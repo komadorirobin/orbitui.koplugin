@@ -453,11 +453,23 @@ end
 
 function M.started()
     if not context or started then return end
-    local ok, err = pcall(require("orbitui_bootstrap").healthy, context.root)
-    if not ok then info("Could not confirm OrbitUI startup:\n" .. tostring(err)); return end
+    local boot = require("orbitui_bootstrap")
+    local ok, activated = pcall(function()
+        local state = boot.state(context.root)
+        boot.healthy(context.root)
+        return state.pending and state.current == context.slot
+    end)
+    if not ok then info("Could not confirm OrbitUI startup:\n" .. tostring(activated)); return end
     started = true
     context._orbitui_storage_ready = true
-    if context.notice then info(context.notice) end
+    if context.notice then
+        info(context.notice)
+    elseif activated then
+        require("ui/uimanager"):show(require("ui/widget/notification"):new{
+            text = string.format(_("OrbitUI %s is now active."), context.version),
+            timeout = 3,
+        })
+    end
     require("ui/uimanager"):scheduleIn(1, function()
         M.cleanStorage(function()
             M.checkExternal(false)

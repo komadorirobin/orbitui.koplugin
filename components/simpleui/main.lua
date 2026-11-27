@@ -238,7 +238,9 @@ function SimpleUIPlugin:init()
         local prev_version = SUISettings:get("simpleui_loaded_version")
             or G_reader_settings:readSetting("simpleui_loaded_version")
         if current_version then
-            if prev_version and prev_version ~= current_version then
+            -- OrbitUI loads its selected runtime at process start and confirms
+            -- activation itself. Only standalone SimpleUI can hot-update here.
+            if not self._orbitui_owned and prev_version and prev_version ~= current_version then
                 _evictLoadedModules(_HOT_UPDATE_MODULES)
                 logger.info("simpleui: updated from", prev_version, "to", current_version,
                     "— restart recommended")

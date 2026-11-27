@@ -19,6 +19,7 @@ panelStub(Updates)
 local messages = {}
 package.loaded["ui/uimanager"] = { show = function(_, msg) messages[#messages + 1] = msg.text end }
 package.loaded["ui/widget/infomessage"] = { new = function(_, msg) return msg end }
+package.loaded["ui/widget/notification"] = { new = function(_, msg) return msg end }
 H.test("both components use the shared OrbitUI update label", function()
     H.eq(Updates.menuLabel, "Uppdatera OrbitUI")
     for _, name in ipairs({ "bookshelf", "simpleui" }) do
@@ -170,7 +171,8 @@ local function startupFixture(mode)
         if mode == "health-failed" then error("cannot write health record") end
         f.healthy = true
     end
-    Boot.state = function() return { current = context.slot, previous = string.rep("b", 64), pending = false } end
+    f.state = { current = context.slot, previous = string.rep("b", 64), pending = false }
+    Boot.state = function() return f.state end
     G_reader_settings = { isTrue = function() return true end, readSetting = function(_, key)
         return key == "orbitui_update_last_check" and 0 or nil
     end }
@@ -213,6 +215,7 @@ H.test("storage cleanup waits for healthy startup and runs once before external/
     U.cleanStorage(); H.eq(#f.order, 0)
     U.started(); U.started()
     H.eq(#f.order, 1); H.eq(f.order[1], "healthy"); H.eq(#f.queue, 1)
+    H.eq(#f.shown, 0)
     H.eq(f.queue[1].delay, 1); H.eq(f.checks, 0)
     f.queue[1].fn()
     H.eq(f.order[2], "cleanup"); H.eq(f.checks, 0)
@@ -222,12 +225,32 @@ H.test("storage cleanup waits for healthy startup and runs once before external/
     U.started(); H.eq(#f.queue, 3)
     f.restore()
 end)
+H.test("successful activation names the running OrbitUI version just once", function()
+    local U, f = startupFixture()
+    f.state.pending = true
+    U.started(); U.started()
+    H.eq(#f.shown, 1); H.eq(f.shown[1].text, "OrbitUI 3.0.0 is now active.")
+    H.eq(f.shown[1].timeout, 3)
+    f.restore()
+end)
+H.test("a different selected slot and a failed boot cannot announce activation", function()
+    local U, f = startupFixture()
+    f.state.pending, f.state.current = true, f.state.previous
+    U.started(); H.eq(#f.shown, 0)
+    f.restore()
+
+    U, f = startupFixture()
+    f.context.notice = "Previous version restored"
+    U.started(); H.eq(#f.shown, 1); H.eq(f.shown[1].text, f.context.notice)
+    f.restore()
+end)
 H.test("failed startup confirmation never starts storage cleanup", function()
     local U, f = startupFixture("health-failed")
+    f.state.pending = true
     U.started(); U.cleanStorage()
     H.eq(f.context._orbitui_storage_ready, nil)
     H.eq(#f.queue, 0); H.eq(#f.order, 1)
-    assert(f.shown[1].text:find("Could not confirm OrbitUI startup", 1, true))
+    H.eq(#f.shown, 1); assert(f.shown[1].text:find("Could not confirm OrbitUI startup", 1, true))
     f.restore()
 end)
 H.test("cleanup failure or cancellation cannot block startup or later update checks", function()

@@ -1404,6 +1404,11 @@ bootstrap checks or invalidate an otherwise safe update. Five-percent/256-KiB
 throttling bounds repaints; no invented percentage when total size is unknown.
 Approved implementation is local only, not push/release/device-install approval.
 
+OrbitUI confirms a newly activated version once, after its first successful
+startup, using the version of the running OrbitUI package. A recovery notice
+takes precedence. The hosted SimpleUI component records its own version
+silently since OrbitUI loads both components together on restart.
+
 November 1 post-Beta-28 merge-only request retains the public Beta 28 archive,
 VERSION and stable bootstrap/API 1. Two new Bookshelf 6.2 helpers are exact-source
 lazy entries in the existing registry: 22 embedded entries, 405 canonical module
