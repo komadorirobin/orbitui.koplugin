@@ -1,5 +1,16 @@
 # Verification and device acceptance
 
+## 2026-11-27 — Notice after an OrbitUI update
+
+On the Swedish Tolino Vision Color emulator, the published beta.7 ZIP showed
+the SimpleUI restart recommendation on the first boot of a pending update
+with a saved SimpleUI version of 3.1.0. Under the same conditions the local
+build of `da57d19fe` showed “OrbitUI 1.5.0-beta.7 är nu aktivt.” once. Both
+recorded SimpleUI 3.1.1 and confirmed the running OrbitUI version. A second
+boot with the fixed build showed neither notice. The control and fixed runs
+used separate profiles with beta.6 as the previous installation. The packaged
+build was tested in the emulator only.
+
 ## 2026-11-27 — Bulk Hardcover edition linking
 
 The Tolino Vision Color emulator ran KOReader with a fresh profile, synthetic
