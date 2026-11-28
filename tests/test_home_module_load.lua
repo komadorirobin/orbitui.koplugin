@@ -64,7 +64,7 @@ local function fixture(done)
         "libs/libkoreader-lfs", "infra/sui_virtual_paths", "features/sui_wallpaper", "infra/sui_backdrop",
     }) do deps[name] = {} end
     local actual = { ["engines/sui_screen_engine"] = true, ["screens/sui_homescreen"] = true,
-        ["infra/sui_screen_nav"] = true }
+        ["infra/sui_screen_nav"] = true, ["engines/sui_screen_gestures"] = true }
     local env = setmetatable({ package = { loaded = deps } }, { __index = function(_, key)
         -- Never inherit these helpers, even if another suite populated _G.
         if key ~= "Blitbuffer" and key ~= "logger" then return _G[key] end
