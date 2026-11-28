@@ -451,11 +451,12 @@ package.loaded["lib/bookshelf_spine_shelf"] = {
     boardColor = function() return {r = 90, g = 120, b = 80} end,
 }
 local Painter = require("lib/bookshelf_series_box_widget")
-local function visibleBox(raw, scale, name, position)
+local function visibleBox(raw, scale, name, position, plain)
     scale = scale or 1
     local box = Boxes.box(raw, name or "Saga")
     local shape = Boxes.geometry(box, {w = 160 * scale, h = 248 * scale,
-        face_h = 240 * scale, depth = 8 * scale}, {content_w = 800, series_title_position = position})
+        face_h = 240 * scale, depth = 8 * scale}, {content_w = 800, series_title_position = position,
+        series_box_plain = plain})
     local w = Painter:new{entry = {book = box, series_box = shape}, width = shape.w, height = 400}
     return w, box, shape
 end
@@ -1050,6 +1051,21 @@ H.test("shelf-only titles free the front strip and all placements share the disp
                 assert(t.text:find("Aria:", 1, true))
                 title_seen = true
             end
+        end
+        H.eq(title_seen, position ~= "shelf")
+        w:free()
+    end
+end)
+
+H.test("plain boxes render each title placement without creating or fitting artwork", function()
+    for _, position in ipairs({"shelf", "below", "overlay", "both"}) do
+        local w = visibleBox(members(3), 1, "Saga", position, true)
+        local bb = surface(w.width, 400)
+        w:paintTo(bb, 0, 0)
+        H.eq(w.art_cover, nil)
+        local title_seen = false
+        for _, label in ipairs(bb.texts) do
+            if label.text == "Saga" then title_seen = true end
         end
         H.eq(title_seen, position ~= "shelf")
         w:free()

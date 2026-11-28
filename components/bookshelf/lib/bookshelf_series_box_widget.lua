@@ -430,7 +430,7 @@ function Box:_paintSlipcase(bb, x, y)
     -- Probe/decode failures fall back to the book. The decoded buffer remains
     -- cache-owned; use its actual dimensions rather than a stale size tag.
     local custom
-    if self.custom_path then
+    if not p.plain and self.custom_path then
         local ok, image = pcall(function()
             local source = require("lib/bookshelf_image_source")
             if self.preserve_cover_aspect then
@@ -441,7 +441,7 @@ function Box:_paintSlipcase(bb, x, y)
         end)
         if ok then custom = image end
     end
-    if self.preserve_cover_aspect then
+    if self.preserve_cover_aspect and not p.plain then
         local aspect = self.first_look and self.first_look.aspect
         if custom then
             local ok, ratio = pcall(function() return custom:getHeight() / custom:getWidth() end)
