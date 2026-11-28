@@ -82,7 +82,7 @@ function OrbitUI:onReaderReady()
     panel.attachDictionary(self.ui)
     panel.attachFooter(self.ui)
     panel.attachBookmarkColors(self.ui)
-    require("adapters/orbitui_next_volume").install()
+    require("adapters/orbitui_next_volume").install(self.ui)
     local Dispatcher = require("dispatcher")
     local _ = require("core/orbitui_i18n")
     Dispatcher:registerAction("orbitui_reader_pins", { category = "none", event = "OrbitUIReaderPins",

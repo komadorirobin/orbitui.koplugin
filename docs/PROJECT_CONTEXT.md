@@ -3058,6 +3058,10 @@ provides canonical module names and legacy aliases while preserving
 - Opening a series from search preserves the query, scope, sort order and
   results page for the current session. Closing a book takes the reader back
   to its selected volume in the series, and Back restores the search.
+- OrbitUI enables KOReader's automatic completion setting on first opening a
+  book after install or upgrade. Reaching the native end-of-book event marks
+  the book finished before the chosen end action. The dialog omits the status
+  toggle in this mode. KOReader's existing checkbox can still turn it off.
 - At the end of a numbered series volume, the native reader dialog offers the
   next available local volume with its title and cover when available. The
   action names the missing part when the numbering skips ahead.

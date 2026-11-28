@@ -80,18 +80,65 @@ local function addAction(dialog, reader)
     row.not_focusable = true
     table.insert(dialog.buttons, 1, {button})
     dialog:addWidget(row)
+    return true
 end
 
-function M.install()
+local function enableAutomaticCompletion(status)
+    -- Use KOReader's EndOfBook event and all its configured end actions.
+    -- Seed the native checkbox once, so changing it later remains effective.
+    if not G_reader_settings:isTrue("orbitui_auto_finish_initialized") then
+        G_reader_settings:saveSetting("end_document_auto_mark", true)
+        G_reader_settings:saveSetting("orbitui_auto_finish_initialized", true)
+    end
+    if status._orbitui_mark_once then return end
+    local mark = status.markBook
+    status.markBook = function(self, mark_read, ...)
+        if mark_read then
+            local summary = self.ui.doc_settings:readSetting("summary")
+            if summary and summary.status == "complete" then return end
+        end
+        return mark(self, mark_read, ...)
+    end
+    status._orbitui_mark_once = true
+end
+
+local function removeStatusToggle(dialog)
+    local gettext = require("gettext")
+    local finished, reading = gettext("Mark as finished"), gettext("Mark as reading")
+    -- The native toggle has no ID. Match its translated label so extra
+    -- actions from other plugins may move it without losing their buttons.
+    for i, row in ipairs(dialog.buttons) do
+        for j, button in ipairs(row) do
+            local label = button.text
+            if button.text_func then
+                local ok, value = pcall(button.text_func)
+                if ok then label = value end
+            end
+            if label == finished or label == reading then
+                table.remove(row, j)
+                if #row == 0 then table.remove(dialog.buttons, i) end
+                -- ButtonDialog retains the old keyboard focus grid on reinit.
+                dialog.layout = nil
+                return true
+            end
+        end
+    end
+end
+
+function M.install(reader)
+    if reader and reader.status then enableAutomaticCompletion(reader.status) end
     local hooks = require("infra/sui_window_hooks")
     hooks.register{ id = "orbitui_next_volume", point = hooks.POINT.SHOW,
         order = hooks.ORDER.show.NATIVE_SHEETS - 1, intercept = function(dialog)
             if not dialog or dialog.name ~= "end_document" or dialog._orbitui_volume_checked then return end
             dialog._orbitui_volume_checked = true
-            local reader = require("apps/reader/readerui").instance
-            if reader and dialog.addWidget then
-                local ok, err = pcall(addAction, dialog, reader)
-                if not ok then require("logger").warn("OrbitUI next volume:", err) end
+            local current = require("apps/reader/readerui").instance
+            if current and dialog.addWidget then
+                local removed = G_reader_settings:isTrue("end_document_auto_mark") and removeStatusToggle(dialog)
+                local ok, added = pcall(addAction, dialog, current)
+                if not ok then require("logger").warn("OrbitUI next volume:", added) end
+                -- A volume preview already rebuilds the dialog via addWidget.
+                if removed and not (ok and added) then dialog:reinit() end
             end
         end }
 end
