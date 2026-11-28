@@ -185,6 +185,8 @@ H.test("Next rendering starts no synchronous library work; the native query choo
     H.eq(state.phase, "ready"); H.eq(#state.files, 2); H.eq(state.files[1], "/manga/A02.epub")
     H.eq(state.files[2], "/books/B02.epub"); H.eq(queries, 1); H.eq(refreshes, 1); H.eq(writes, 0)
     local ready = mod.build(500, ctx); H.eq(#ready.files, 2)
+    H.eq(mod.spec.labelForItem({}, ready.files[2], last_child), "Read volume 2")
+    H.eq(mod.spec.labelForItem({ title = "Unnumbered" }, "/unknown", last_child), "Unnumbered")
     last_child.open_fn(ready.files[1]); last_child.hold_fn(ready.files[1]); H.eq(opens, 1); H.eq(holds, 1)
     last_child.open_fn("/books/unstarted.epub"); H.eq(opens, 1)
     widget:free(); H.eq(Shelves.nextState(ctx.pfx).phase, "ready")
@@ -352,11 +354,14 @@ H.test("native decimal order, source-query ownership and cooperative checkpoints
         local file = "/manga/" .. n .. ".epub"; add(file, "Decimal", n, n == 1 and 1 or 0)
         records[#records + 1] = { filepath = file, title = file, series_name = "Decimal", series_num = n }
     end
+    local copy = "/manga/alternate.epub"
+    add(copy, "Decimal", 1)
+    records[#records + 1] = { filepath = copy, title = "ZZZ", series_name = "Decimal", series_num = 1 }
     local checkpoints = 0
     local rows = Native.getNextUnreadInSeries(400, 0, nil, { records = records, light_only = true,
         checkpoint = function() checkpoints = checkpoints + 1 end })
     H.eq(rows[1].filepath, "/manga/2.5.epub"); assert(checkpoints >= 6)
-    H.eq(records[2].series_num, 2.5); H.eq(books["/manga/1.epub"].pct, 1)
+    H.eq(rows[1].series_num, 2.5); H.eq(records[2].series_num, 2.5); H.eq(books["/manga/1.epub"].pct, 1)
 end)
 H.test("Next uses Swedish and English strings independently of series and file names", function()
     local _ = require("core/orbitui_i18n")

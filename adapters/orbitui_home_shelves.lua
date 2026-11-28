@@ -247,8 +247,14 @@ local function prepareNext(state)
     local function failed()
         stopNext(state); state.phase = "error"; nextRefresh(state)
     end
-    local function finish(files, total)
-        stopNext(state); state.files, state.total, state.phase = files, total, "ready"
+    local function finish(picks, total)
+        local files, volume_numbers = {}, {}
+        for i, book in ipairs(picks) do
+            files[i] = book.filepath
+            volume_numbers[book.filepath] = book.series_num
+        end
+        stopNext(state)
+        state.files, state.volume_numbers, state.total, state.phase = files, volume_numbers, total, "ready"
         nextRefresh(state)
     end
     state.running, state.phase, state.job = true, "loading", job
@@ -282,19 +288,17 @@ local function prepareNext(state)
                                 else state.missing = state.missing + 1 end
                                 checkpoint()
                             end
-                            local picks, total = Repo.getNextUnreadInSeries(400, 0, { roots = state.roots }, {
+                            return Repo.getNextUnreadInSeries(400, 0, { roots = state.roots }, {
                                 records = records, light_only = true, checkpoint = checkpoint,
                                 series_key = function(book) return Query.tagSeriesKey(book, book._tag_profile) end,
                             })
-                            local files = {}; for _i, book in ipairs(picks) do files[#files + 1] = book.filepath end
-                            return files, total
                         end)
                         state.tick = function()
                             if not current() then return end
                             count, started = 0, time.now()
-                            local resumed, files, total = coroutine.resume(state.co)
+                            local resumed, picks, total = coroutine.resume(state.co)
                             if not resumed then failed()
-                            elseif coroutine.status(state.co) == "dead" then finish(files, total)
+                            elseif coroutine.status(state.co) == "dead" then finish(picks, total)
                             else UI:scheduleIn(.01, state.tick) end
                         end
                         UI:scheduleIn(.01, state.tick)
@@ -346,6 +350,10 @@ function M.nextModule()
         id = NEXT_ID, name = _("Next in series"), label = _("Next in series"), category = "books",
         default_on = false, is_book_mod = true, paged = true, grid = true, default_rows = 1, default_cols = 5,
         getFileList = function(ctx) return copy(M.nextState(ctx.pfx).files) end,
+        labelForItem = function(book, file, ctx)
+            local volume = ctx._orbitui_next_volume_numbers[file]
+            return volume and string.format(_("Read volume %g"), volume) or book.title
+        end,
         progress_style = { default = "bar_text" }, badges = { pages = "off", series = "off", new = "locked_off" },
         extra_menu_items_before = menu,
     }
@@ -372,6 +380,7 @@ function M.nextModule()
         state.lease = lease
         local child = {}; for k, value in pairs(ctx) do child[k] = value end
         child["_row_fps_" .. NEXT_ID] = nil
+        child._orbitui_next_volume_numbers = state.volume_numbers
         local function allowed(file)
             if not nextLive(state) or state.lease ~= lease then return false end
             for _i, path in ipairs(state.files) do

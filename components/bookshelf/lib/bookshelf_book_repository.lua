@@ -9013,11 +9013,12 @@ function Repo.getNextUnreadInSeries(limit, offset, scope, opts)
 
         local pick = in_progress
         if not pick and started and latest_completed_idx then
+            local last_volume = books[latest_completed_idx].series_num
             for i = latest_completed_idx + 1, #books do
                 local b = books[i]
                 local pct = b.pct or 0
                 local finished = b.status == "finished" or b.status == "complete" or pct >= 1
-                if not finished then
+                if not finished and (not last_volume or not b.series_num or b.series_num > last_volume) then
                     pick = b
                     break
                 end
@@ -9028,6 +9029,7 @@ function Repo.getNextUnreadInSeries(limit, offset, scope, opts)
         if pick then
             picks[#picks + 1] = {
                 filepath = pick.filepath,
+                series_num = pick.series_num,
                 latest_completed_time = latest_completed_time > 0 and latest_completed_time
                     or (pick.read_time or 0),
                 series_name = sname,

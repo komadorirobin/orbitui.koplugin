@@ -336,8 +336,10 @@ function M.readData(ctx)
     local show_ongoing = combined or not cover_layout and visible("ongoing")
     local featured = config.ongoing_style and (combined or not cover_layout and visible("hero")) and {} or nil
     local featured_limit = featured and config.cover_row_count - (current and 1 or 0) or 0
-    local candidates = Model.ongoing(current and current.file, ctx.recent_fps, read,
-        math.max(show_ongoing and ongoing_limit or 0, featured_limit))
+    local replace_current = current and (combined or featured) and not Model.isOngoing(current.data, true)
+    local limit = math.max(show_ongoing and ongoing_limit or 0, featured_limit)
+    local candidates = Model.ongoing(current and current.file, ctx.recent_fps, read, limit + (replace_current and 1 or 0))
+    if replace_current then current = table.remove(candidates, 1) end
     local ongoing = {}
     if featured and current then featured[1] = current end
     for i, book in ipairs(candidates) do

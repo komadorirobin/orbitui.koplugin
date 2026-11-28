@@ -614,7 +614,7 @@ end
 --                         persist across restarts.
 --   filterItem  function? (fp, ctx) -> bool — excludes items from the list
 --                         (applied once, before caching in ctx)
---   labelForItem function? (bd) -> string — replaces the default "XX% Read"
+--   labelForItem function? (bd, filepath, ctx) -> string — replaces the default "XX% Read"
 --                         text (e.g. "New" for New Books)
 --   progress_style  table?  { default=style, locked=style, allowed={...} } —
 --                         see GridRenderer.getProgressStyle's doc comment.
@@ -795,8 +795,8 @@ function GridRenderer.build(w, ctx, opts)
     -- visual frame of each cover on both sides; between rows, that full
     -- distance reads as too loose, making the two rows look like one block.
     local row_gap = math.max(0, math.floor((ctx.orbitui_card_layout and PAD or gap) / 2))
-    local function progressLabel(book)
-        local label = opts.labelForItem and opts.labelForItem(book)
+    local function progressLabel(book, fp)
+        local label = opts.labelForItem and opts.labelForItem(book, fp, ctx)
         if label then return label end
         local pct = math.floor((book and book.percent or 0) * 100 + 0.5)
         return string.format(ctx.orbitui_card_layout and "%d%%" or _("%d%% Read"), pct)
@@ -954,7 +954,7 @@ function GridRenderer.build(w, ctx, opts)
             cell[#cell+1] = SH.vspan(draw_progress and D.RB_GAP2 or D.RB_GAP1, ctx.vspan_pool)
             local _pct_fg = ink.sub
             local pct_w = UI.makeColoredText{
-                text      = progressLabel(bd),
+                text      = progressLabel(bd, fp),
                 face      = pct_face,
                 bold      = pct_bold,
                 fgcolor   = _pct_fg,
@@ -968,7 +968,7 @@ function GridRenderer.build(w, ctx, opts)
             }
             _update_text = function(nd)
                 UI.updateColoredText(pct_w,
-                    progressLabel(nd),
+                    progressLabel(nd, fp),
                     _pct_fg)
             end
         end
@@ -1681,7 +1681,7 @@ end
 --   getFileList   function (ctx) -> { fp, ... }  (required unless getSource)
 --   cache_key     string?
 --   filterItem    function? (fp, ctx) -> bool
---   labelForItem  function? (bd) -> string
+--   labelForItem  function? (bd, filepath, ctx) -> string
 --   getSource     function? (ctx) -> { getFileList, filterItem?, labelForItem?, cell? }
 --       — resolves the book source on every build, for modules whose source
 --       changes at runtime (see engines/sui_book_sources.lua's Sources.bind).

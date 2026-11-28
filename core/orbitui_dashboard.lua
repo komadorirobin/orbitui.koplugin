@@ -575,9 +575,10 @@ function M.fraction(value)
     return math.max(0, math.min(1, n))
 end
 
-function M.isOngoing(data)
+function M.isOngoing(data, include_just_opened)
     local pct = M.fraction(data.percent)
-    return pct > 0 and pct < 1 and data.status ~= "complete" and data.status ~= "abandoned"
+    return (pct > 0 or include_just_opened == true) and pct < 1
+        and data.status ~= "complete" and data.status ~= "finished" and data.status ~= "abandoned"
 end
 
 function M.ongoing(current, paths, read, limit)

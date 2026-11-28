@@ -653,6 +653,32 @@ H.test("straight row honors one or five books and fits single-line title caption
     saved[layout_key], saved[config_key] = layout, config
 end)
 
+H.test("ongoing presentations replace a finished lead and keep the classic last-opened card", function()
+    local pfx = "series_home_"
+    local feed = setmetatable({ current_fp = "/finished", pfx = pfx }, { __index = ctx })
+    local config = Model.config(nil)
+    saved[pfx .. "orbitui_dashboard_config"] = config
+    for _, layout in ipairs({ "classic", "cover_row", "cover_stairs" }) do
+        saved[pfx .. "orbitui_dashboard_layout"] = layout
+        for _, style in ipairs({ false, "focus", "fan" }) do
+            config.ongoing_style = style or nil
+            feed.recent_fps = { "/finished", "/zero", "/abandoned", "/first", "/first", "/done", "/second", "/third", "/fourth" }
+            local data = Dashboard.readData(feed)
+            if layout == "classic" and not style then
+                H.eq(data.current.file, "/finished")
+            else
+                H.eq(data.current.file, "/first")
+                H.eq(data.ongoing[1].file, "/second")
+                if style then H.eq(#data.featured, 4); H.eq(data.featured[4].file, "/fourth") end
+                feed.recent_fps = { "/finished", "/done", "/abandoned" }
+                H.eq(Dashboard.readData(feed).current, nil)
+            end
+        end
+    end
+    feed.current_fp = "/zero"
+    H.eq(Dashboard.readData(feed).current.file, "/zero")
+end)
+
 H.test("ongoing display picker, selection and opening stay local to the book card", function()
     local config_key, layout_key = ctx.pfx .. "orbitui_dashboard_config", ctx.pfx .. "orbitui_dashboard_layout"
     local original, layout = saved[config_key], saved[layout_key]
