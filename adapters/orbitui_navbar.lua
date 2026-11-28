@@ -880,8 +880,7 @@ function M.core(module)
     local previous = module.beforeGesture
     module.beforeGesture = function(owner, ges)
         if previous and previous(owner, ges) then return true end
-        -- Only Home/custom screens delegate their configured FM gestures via
-        -- _fmGestureAction. Do not override native file-manager/other routing.
+        -- Home status cells run the file manager’s matching zones before opening quick controls.
         if not owner or owner.name ~= "homescreen" or not ges or ges.ges ~= "tap" or not ges.pos
                 or ui()._input_gestures_disabled or not enabled() then return false end
         local function findCell(widget, depth)
@@ -934,7 +933,7 @@ function M.topbar(module)
             if owner ~= topWidget() or call(ui(), "isWidgetShown", owner) ~= true
                     or owner._closed or owner._suspended or owner._parked
                     or sleeping or device().screen_saver_mode or device().screen_saver_lock then return false end
-            if ges and owner._fmGestureAction and owner:_fmGestureAction(ges) then return true end
+            if ges and owner.name == "homescreen" and owner._runFMZones and owner:_runFMZones(ges) then return true end
             return M.showQuickControls(kind, { owner = self._orbitui_owner, anchor = self.dimen }) ~= false
         end
         return cell

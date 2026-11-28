@@ -1238,13 +1238,15 @@ H.test("native SimpleUI swipe routing reaches the dashboard while retaining Home
     for _, name in ipairs({ "_inXRange", "_findSwipeWidget", "_pageHasMod" }) do
         code = code .. assert(source:match("(local function " .. name .. "%b().-\nend)")) .. "\n"
     end
-    for _, name in ipairs({ "_isSideEdge", "_isModOnVisiblePage", "_bookModHitDimen", "_swipeBookMod", "onScreenSwipe" }) do
+    for _, name in ipairs({ "_isSideEdge", "_isModOnVisiblePage", "_bookModHitDimen", "_swipeBookMod", "onScreenSwipe", "_registerFMZones", "_runFMZones" }) do
         code = code .. assert(source:match("(function ScreenWidget:" .. name .. "%b().-\nend)")) .. "\n"
     end
     local current, page_ctx = pagedWidget()
     local screen = page_ctx._screen_widget
     local env = setmetatable({ ScreenWidget = screen, Screen = { getWidth = function() return 640 end },
-        _isLandscape = function() return false end }, { __index = _G })
+        _isLandscape = function() return false end, _hasModalOnTop = function() return false end,
+        _pcallBroadcasting = pcall, InputContainer = { onGesture = function() end },
+        ScreenGestures = dofile("components/simpleui/engines/sui_screen_gestures.lua") }, { __index = _G })
     if setfenv then setfenv(assert(loadstring(code)), env)()
     else assert(load(code, "native dashboard swipe routing", "t", env))() end
     local home_turns, forwarded = 0, 0
@@ -1253,26 +1255,43 @@ H.test("native SimpleUI swipe routing reaches the dashboard while retaining Home
     screen._enabled_mods_cache = { pages_of_mods = { [4] = { { id = Model.id } }, [5] = {} } }
     screen._book_mod_slots = { [Model.id] = { widget = Widget:new{ dimen = current.dimen, current } } }
     function screen:_swipePage() home_turns = home_turns + 1 end
-    function screen:_fmGestureAction() forwarded = forwarded + 1; return true end
+    local fm_name = "apps/filemanager/filemanager"
+    local previous_fm = package.loaded[fm_name]
+    local zone = { def = { id = "plugin_swipe", ges = "swipe" }, gs_range = {
+        match = function(_, g) return g.pos.x < 32 or g.direction == "north" end },
+        handler = function() forwarded = forwarded + 1; return true end }
+    package.loaded[fm_name] = { instance = { _ordered_touch_zones = { zone } } }
+    local forward_swipe
+    screen._pfx = "simpleui_hs_"
+    function screen:registerTouchZones(zones)
+        for _, z in ipairs(zones) do
+            if z.ges == "swipe" then forward_swipe = z.handler end
+        end
+    end
+    screen:_registerFMZones()
+    local function swipe(gesture)
+        return forward_swipe(gesture) or screen:onScreenSwipe(nil, gesture)
+    end
     -- Only the screen registers a swipe range, so its edge priority cannot be bypassed.
     for _, ranges in pairs(current.ges_events) do
         for _, range in ipairs(ranges) do assert(range.ges ~= "swipe") end
     end
-    H.eq(screen:onScreenSwipe(nil, swipeAt(current, "want", "west")), true)
+    H.eq(swipe(swipeAt(current, "want", "west")), true)
     H.eq(screen._orbitui_dashboard_pages.want, 2); H.eq(home_turns, 0)
-    screen:onScreenSwipe(nil, swipeAt(current, "new", "west"))
-    screen:onScreenSwipe(nil, swipeAt(current, "new", "west"))
+    swipe(swipeAt(current, "new", "west"))
+    swipe(swipeAt(current, "new", "west"))
     H.eq(screen._orbitui_dashboard_pages.new, 2); H.eq(home_turns, 0)
-    screen:onScreenSwipe(nil, swipeAt(current, "ongoing", "west"))
+    swipe(swipeAt(current, "ongoing", "west"))
     H.eq(home_turns, 1)
     local edge = swipeAt(current, "want", "east"); edge.pos.x = 20
-    screen:onScreenSwipe(nil, edge)
+    swipe(edge)
     H.eq(forwarded, 1); H.eq(screen._orbitui_dashboard_pages.want, 2)
-    screen:onScreenSwipe(nil, swipeAt(current, "new", "north"))
+    swipe(swipeAt(current, "new", "north"))
     H.eq(forwarded, 2)
     screen._current_page = 5
-    screen:onScreenSwipe(nil, swipeAt(current, "want", "west"))
+    swipe(swipeAt(current, "want", "west"))
     H.eq(home_turns, 2); H.eq(screen._orbitui_dashboard_pages.want, 2)
+    package.loaded[fm_name] = previous_fm
     current:free()
 end)
 

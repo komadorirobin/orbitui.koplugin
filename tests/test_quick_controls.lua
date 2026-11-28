@@ -278,11 +278,11 @@ H.test("topbar preserves content and measurement; stale/nonpainted cells do not 
     local cell = Topbar.itemWidget("battery", content)
     H.eq(cell[1], content); H.eq(cell:getSize().w, 100); H.eq(cell:onQuickControls(), false)
     cell:paintTo(nil, 10, 10); assert(cell:onQuickControls()); M.closeQuickControls()
-    host._fmGestureAction = function() return true end
+    host._runFMZones = function() return true end
     local before = shown; assert(cell:onQuickControls(nil, { ges = "tap" })); H.eq(shown, before)
-    host._fmGestureAction = function() error("stale gesture must not run") end
+    host._runFMZones = function() error("stale gesture must not run") end
     stack = { { name = "ReaderUI" } }; H.eq(cell:onQuickControls(nil, { ges = "tap" }), false)
-    host._fmGestureAction = nil
+    host._runFMZones = nil
 end)
 H.test("owned Swedish/English labels, help and errors are translated without exposing diagnostics", function()
     reset(); locale = "sv"; local d = M.showQuickControls("wifi")
@@ -409,7 +409,7 @@ local function statusOwner(setting)
     host._navbar_topbar = W:new{ W:new{ W:new{ cell } } }
     host[1] = host._navbar_topbar
     local menus, corners, holds, swipes = 0, 0, 0, 0
-    host._fmGestureAction = function() corners = corners + 1; return false end
+    host._runFMZones = function() corners = corners + 1; return false end
     local function zone(kind, action)
         return { def = { id = "test_" .. kind }, gs_range = package.loaded["ui/gesturerange"]:new{
             ges = kind, range = geom{ x = 0, y = 0, w = width, h = 50 },
@@ -453,13 +453,13 @@ H.test("a cell built while disabled activates and deactivates without rebuilding
 end)
 H.test("priority keeps configured corners, holds, swipes and other host hooks", function()
     local _, send, counts = statusOwner(true)
-    host._fmGestureAction = function() return true end
+    host._runFMZones = function() return true end
     assert(send()); H.eq((counts()), 0); H.eq(#stack, 1)
     assert(send("hold")); assert(send("swipe"))
     local menus, _, holds, swipes = counts()
     H.eq(menus, 0); H.eq(holds, 1); H.eq(swipes, 1)
     host.name = "filemanager"
-    host._fmGestureAction = function() error("native FM routing belongs to its own zones") end
+    host._runFMZones = function() error("native FM routing belongs to its own zones") end
     assert(send()); H.eq((counts()), 1); H.eq(#stack, 1)
     host.name = "homescreen"
     local hook_calls = 0
@@ -487,9 +487,9 @@ H.test("priority cannot use retired, covered, unmounted, hidden or touch-disable
     end
     cell.dimen.w = 0; assert(send()); H.eq(#stack, 1); cell.dimen.w = 100
     stack[#stack + 1] = { name = "ReaderUI" }
-    host._fmGestureAction = function() error("covered owner must not forward gestures") end
+    host._runFMZones = function() error("covered owner must not forward gestures") end
     assert(send()); H.eq(#stack, 2); table.remove(stack)
-    host._fmGestureAction = nil
+    host._runFMZones = nil
     UI._input_gestures_disabled = true
     H.eq(Core.beforeGesture(host, { ges = "tap", pos = geom{ x = 20, y = 20 } }), false)
     local on_gesture = Input.onGesture

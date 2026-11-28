@@ -2,6 +2,7 @@
 -- already at 2,000 files. Keep exact source in this existing registry, compiled
 -- lazily by the canonical loader. This explicit list also controls export-ignore.
 local embedded_names = {
+    "engines/sui_screen_gestures",
     "core/orbitui_folder_order", "core/orbitui_custom_metadata",
     "adapters/orbitui_ongoing_display",
     "adapters/orbitui_fingertips", "orbitui/fingertips/main", "orbitui/fingertips/actions",

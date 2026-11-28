@@ -96,3 +96,4 @@
 /components/bookshelf/lib/bookshelf_widget_opds.lua export-ignore
 /core/orbitui_folder_order.lua export-ignore
 /core/orbitui_custom_metadata.lua export-ignore
+/components/simpleui/engines/sui_screen_gestures.lua export-ignore
