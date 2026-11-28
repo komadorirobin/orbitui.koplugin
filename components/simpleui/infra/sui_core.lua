@@ -557,8 +557,13 @@ function M.applyGesturePriorityHandleEvent(target)
             -- Optional host-owned chrome targets must run before a full-width
             -- menu zone can consume their tap. Unhandled input stays native.
             if ges and M.beforeGesture and M.beforeGesture(self, ges) then return true end
-            if ges and InputContainer.onGesture(self, ges) then
-                return true
+            if ges then
+                if InputContainer.onGesture(self, ges) then return true end
+                -- The native container would run these zones again after its children.
+                if self._fm_zone_ids and inherit == WidgetContainer.handleEvent
+                        and self.onGesture == InputContainer.onGesture then
+                    return self:propagateEvent(event)
+                end
             end
             return inherit(self, event)
         end

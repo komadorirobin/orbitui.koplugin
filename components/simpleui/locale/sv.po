@@ -1643,7 +1643,7 @@ msgstr "Bekräfta"
 
 #: infra/sui_config.lua:1214 screens/sui_menu.lua:2857
 msgid "Content"
-msgstr ""
+msgstr "Innehåll"
 
 #: features/sui_quickactions.lua:786 infra/sui_config.lua:130
 #: screens/sui_onboarding.lua:417 screens/sui_onboarding.lua:423

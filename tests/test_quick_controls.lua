@@ -438,6 +438,25 @@ H.test("real chrome priority routes an opted-in status tap before the legacy men
     M.closeQuickControls()
     assert(send("tap", 200, 20)); H.eq((counts()), 1); H.eq(#stack, 1)
 end)
+H.test("Home forwards a declined gesture once and lets its children handle it", function()
+    local _, send = statusOwner(true)
+    host._fm_zone_ids = { simpleui_fm_rotate = true }
+    local calls, child_calls, consume = 0, 0, false
+    host._ordered_touch_zones = {{
+        def = { id = "simpleui_fm_rotate" },
+        gs_range = { match = function(_, ges) return ges.ges == "rotate" end },
+        handler = function() calls = calls + 1; return false end,
+    }}
+    host[1] = W:new{ onGesture = function()
+        child_calls = child_calls + 1
+        return consume
+    end }
+    assert(not send("rotate"))
+    H.eq(calls, 1); H.eq(child_calls, 1)
+    consume = true
+    assert(send("rotate"))
+    H.eq(calls, 2); H.eq(child_calls, 2)
+end)
 H.test("a cell built while disabled activates and deactivates without rebuilding chrome or book data", function()
     local cell, send, counts = statusOwner(false)
     assert(cell.onQuickControls, "retain dormant touch wrapper for live activation")
