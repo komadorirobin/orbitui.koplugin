@@ -173,7 +173,9 @@ function M.shareLightMetadata(repo)
         seen = seen or {}
         if seen[value] then return seen[value] end
         local out = {}; seen[value] = out
-        for key, item in pairs(value) do out[key] = copy(item, seen) end
+        for key, item in pairs(value) do
+            out[key] = type(item) == "table" and copy(item, seen) or item
+        end
         return out
     end
     repo.deriveLightRecord = function(fp, info, rows, build)

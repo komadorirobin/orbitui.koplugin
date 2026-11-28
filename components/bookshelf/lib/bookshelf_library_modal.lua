@@ -295,10 +295,10 @@ function LibraryModal.sheetRow(row, dimen)
         local cw, ch = px(33), math.max(1, math.min(px(46), h - head - px(4)))
         local image
         local cache = package.loaded["infra/sui_cover_cache"]
-        local bb = cache and row.file and cache:get(row.file)
+        local bb = row.cover_bb or (cache and row.file and cache:get(row.file))
         if bb and bb:getWidth() > 0 and bb:getHeight() > 0 then
             local scale = math.min(cw / bb:getWidth(), ch / bb:getHeight(), 1)
-            image = require("ui/widget/imagewidget"):new{ image = bb, image_disposable = false,
+            image = require("ui/widget/imagewidget"):new{ image = bb, image_disposable = row.cover_bb ~= nil,
                 width = math.max(1, math.floor(bb:getWidth() * scale)), height = math.max(1, math.floor(bb:getHeight() * scale)) }
         elseif row.cover_icon then
             image = sheetIcon(row.cover_icon, 16)

@@ -1512,6 +1512,7 @@ end
 function BookshelfWidget:_serializeDrillPath()
     local out = {}
     for _, e in ipairs(self._drilldown_path) do
+        local prior_count = #out
         if e.kind == "folder" then
             out[#out + 1] = { kind = "folder", label = e.label,
                               path = e.payload and e.payload.path }
@@ -1545,6 +1546,7 @@ function BookshelfWidget:_serializeDrillPath()
                               server_key = e.payload and e.payload.server_key,
                               feed_url   = e.payload and e.payload.feed_url }
         end
+        if #out > prior_count then out[#out].orbitui_search_return = e.orbitui_search_return end
         -- Other kinds (transient overlays) are deliberately not persisted.
     end
     return out
@@ -1654,6 +1656,7 @@ end
 function BookshelfWidget:_restoreDrillPath(saved)
     if type(saved) ~= "table" or #saved == 0 then return end
     for _, e in ipairs(saved) do
+        local prior_count = #self._drilldown_path
         if e.kind == "folder" and e.path then
             self._drilldown_path[#self._drilldown_path + 1] = {
                 kind = "folder",
@@ -1720,6 +1723,9 @@ function BookshelfWidget:_restoreDrillPath(saved)
                     }
                 end
             end
+        end
+        if #self._drilldown_path > prior_count then
+            self._drilldown_path[#self._drilldown_path].orbitui_search_return = e.orbitui_search_return
         end
     end
 end
@@ -22327,9 +22333,10 @@ function BookshelfWidget:_drillBackTo(depth)
     -- before search was invoked); restore it so backing out of search
     -- returns the user to where they were, not to a bare chip top.
     local restore_cursor = 1
-    local restore_path
+    local restore_path, search_return
     if #self._drilldown_path > depth then
         local first_pop = self._drilldown_path[depth + 1]
+        search_return = first_pop and first_pop.orbitui_search_return
         if first_pop and first_pop.parent_cursor then
             restore_cursor = first_pop.parent_cursor
         end
@@ -22365,6 +22372,8 @@ function BookshelfWidget:_drillBackTo(depth)
     self:_markOpdsNav()
     self:_rebuild()
     UIManager:setDirty(self, "ui")
+    local search = search_return and package.loaded["core/orbitui_search"]
+    if search then search.restoreResults(search_return) end
 end
 
 -- Convenience for the existing series-expand call sites.

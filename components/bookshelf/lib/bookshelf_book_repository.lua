@@ -64,7 +64,7 @@ end
 
 local function _filenameAuthorPrefix(filepath)
     if type(filepath) ~= "string" then return nil end
-    local filename = (filepath:match("([^/]+)$") or filepath):gsub("%.[^.]+$", "")
+    local filename = (filepath:match("^.*/([^/]+)$") or filepath):gsub("%.[^.]+$", "")
     local prefix = filename:match("^(.-)%s+%-%s+.+$")
     if not prefix then return nil end
     prefix = prefix:gsub("_", " "):gsub("^%s+", ""):gsub("%s+$", "")
@@ -113,7 +113,7 @@ local function authorsFromInfo(filepath, info)
             return role_authors
         end
     end
-    if authors and #authors == 1 then
+    if authors and #authors == 1 and type(info.description) == "string" and info.description ~= "" then
         -- EPUB3 files may expose only the first creator to BIM even when
         -- OPF roles mark that creator as translator. Avoid an expensive
         -- OPF/unzip lookup here: for Booklore-style "Author - Title"
@@ -122,9 +122,9 @@ local function authorsFromInfo(filepath, info)
         -- single author. This fixes translator-first files like Min kamp
         -- without making startup walk every EPUB archive.
         local prefix = _filenameAuthorPrefix(filepath)
-        if prefix
-                and not _namesShareToken(prefix, authors[1])
-                and _textMentions(info and info.description, prefix) then
+        if prefix and prefix ~= authors[1]
+                and _textMentions(info.description, prefix)
+                and not _namesShareToken(prefix, authors[1]) then
             return { prefix }
         end
     end
@@ -588,7 +588,7 @@ local function _resolveTextMeta(filepath, cb, info, cp, cached_only)
         out.authors = authorsFromInfo(filepath, info)
     end
 
-    out.filename = (filepath:match("([^/]+)$") or filepath):gsub("%.[^.]+$", "")
+    out.filename = (filepath:match("^.*/([^/]+)$") or filepath):gsub("%.[^.]+$", "")
     out.title = _cpText(cp, "title")
                  or (cb and type(cb.title) == "string" and cb.title ~= "" and cb.title)
                  or (info.title and info.title ~= "" and info.title)
@@ -8881,7 +8881,7 @@ end
 -- shelf: the group as the shelf shows it (Repo._oneGroupShapes), for a
 -- drill-down restored after a sleep. Without it, every book with that value,
 -- as search and "more by this author" want.
-function Repo.findGroup(kind, name, scope, shelf)
+function Repo.findGroup(kind, name, scope, shelf, light_only)
     -- Upstream's third argument is a shelf flag; OrbitUI also accepts a scope.
     if type(scope) == "boolean" then shelf, scope = scope, nil end
     if not name or name == "" then return nil end
@@ -8911,7 +8911,7 @@ function Repo.findGroup(kind, name, scope, shelf)
     local lname = name:lower()
     for _i, shape in ipairs(shelf and Repo._oneGroupShapes(cache) or cache.groups) do
         if (shape.series_name or ""):lower() == lname then
-            return _hydrateGroupShape(shape)
+            return _hydrateGroupShape(shape, nil, nil, light_only)
         end
     end
     return nil

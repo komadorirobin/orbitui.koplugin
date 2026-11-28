@@ -6,6 +6,7 @@ local HISTORY = "orbitui_search_history"
 local TYPOS = "orbitui_search_typos"
 local SUGGESTIONS = "orbitui_search_word_suggestions"
 local session = 0
+local return_to_results
 M.sorts = { { id = "relevance", text = "Relevance" }, { id = "title", text = "Title" },
     { id = "author", text = "Author" }, { id = "series", text = "Series" } }
 
@@ -555,6 +556,7 @@ local function openBookSearch(Modal, opts, submitted)
     local UI = require("ui/uimanager")
     local navigation = UI._simpleui_navigation_generation
     session = session + 1
+    return_to_results = nil
     local request, retired, modal, picker = session, false, nil, nil
     local scope_id = opts.scope or (opts.ref and opts.ref.profile) or "all"
     local sort_id = "relevance"
@@ -672,7 +674,7 @@ local function openBookSearch(Modal, opts, submitted)
 
     if submitted and not apply(opts.query) then Context.notify(empty); return end
     modal = Modal:new{ name = "sui_win_orbitui_search", _sui_keep_homescreen = true,
-        search_query = opts.query, config = {
+        search_query = opts.query, page = opts.page or 1, config = {
         title = _("Search OrbitUI"),
         sheet = {
             max_rows = 6, row_height = 64,
@@ -710,13 +712,38 @@ local function openBookSearch(Modal, opts, submitted)
         on_cell_tap = function(row)
             if row.revision ~= revision or not interactive() then return end
             local record = row.record
-            modal:onClose()
             if row.open_group then
-                Context.withShelf(scope_id ~= "all" and scope_id or nil, function(shelf)
+                local saved = { query = modal.search_query, page = modal.page, scope = scope_id,
+                    sort = sort_id, ref = opts.ref, open_book = opts.open_book }
+                modal:onClose()
+                local profile = scope_id ~= "all" and scope_id or nil
+                if scope_id == "current" then profile = opts.ref and opts.ref.profile end
+                if scope_id == "all" and row.open_group == "_expandSeries" then
+                    local profiles = require("lib/bookshelf_profiles")
+                    for i, book in ipairs(record.books or {}) do
+                        local key = profiles.matchFile(book.filepath)
+                        if i == 1 then profile = key elseif key ~= profile then profile = nil; break end
+                    end
+                end
+                Context.withShelf(profile, function(shelf)
+                    local path = shelf._drilldown_path
+                    local previous = path and path[#path]
                     shelf[row.open_group](shelf, record)
+                    path = shelf._drilldown_path
+                    local entry = path and path[#path]
+                    if entry and entry ~= previous then
+                        -- Only the opaque handle crosses widget recreation. The query and
+                        -- caller stay in memory, including when search history is disabled.
+                        local handle = tostring(saved) .. "/" .. tostring(request)
+                        entry.orbitui_search_return = handle
+                        return_to_results = { handle = handle, options = saved }
+                        shelf:_persistNavState()
+                    end
                 end, { is_current = function() return request == session end })
             else
-                (opts.open_book or Context.openBook)(record.filepath, record)
+                modal:onClose()
+                local open = opts.open_book or Context.openBook
+                open(record.filepath, record)
             end
         end,
         cell_long_tap = function(row)
@@ -732,6 +759,14 @@ local function openBookSearch(Modal, opts, submitted)
         modal._search_input:onShowKeyboard()
     end
     return modal
+end
+
+function M.restoreResults(handle)
+    if return_to_results and return_to_results.handle == handle then
+        local saved = return_to_results.options
+        return_to_results = nil
+        return openBookSearch(require("lib/bookshelf_library_modal"), saved, true)
+    end
 end
 
 function M.results(text, scope_id, ref, opts)
