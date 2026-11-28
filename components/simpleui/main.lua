@@ -940,9 +940,22 @@ function SimpleUIPlugin:init()
 
             Config.applyFirstRunDefaults()
             Config.migrateOldCustomSlots()
-            -- Always run sanitizeQASlots: it cleans both custom QA slot references
-            -- and any stale built-in IDs from navbar_tabs.
-            Config.sanitizeQASlots()
+            -- External plugins may register dock actions after OrbitUI initializes.
+            -- Older Silverfish versions register on the first UI tick.
+            if self.ui.postInitCallback then
+                self.ui:registerPostInitCallback(function()
+                    UIManager:nextTick(function()
+                        local previous = Config.loadTabConfig()
+                        Config.invalidateTabsCache()
+                        Config.sanitizeQASlots()
+                        if table.concat(previous, "\n") ~= table.concat(Config.loadTabConfig(), "\n") then
+                            self:_rebuildAllNavbars()
+                        end
+                    end)
+                end)
+            else
+                Config.sanitizeQASlots()
+            end
         end
         -- -------------------------------------------------------------------
 
