@@ -414,7 +414,7 @@ Install and enable [Silverfish](https://github.com/theusmaoliveiras/silverfish-k
 separately and restart KOReader. Its existing Home card or adaptive Bookshelf
 card can then be selected; tapping opens Silverfish itself. OrbitUI neither
 copies its creature engine/assets nor changes its save or screensaver settings.
-Desktop checks use Silverfish 2.0.0 source d3da0797; Android acceptance is pending.
+Desktop checks use Silverfish 2.0.0 and 2.0.1; Android acceptance is pending.
 Its own language support remains the plugin's, not an OrbitUI translation.
 
 Long-press a card’s heading or background to open its usual settings. Choose
@@ -468,7 +468,7 @@ och raderar inte dess data. Äldre OrbitUI-versioner kan inte redigera den nya
 kortlayouten, men ska inte skriva över den.
 
 The **Get more modules… / Hämta fler moduler…** prototype offers a separate
-executable-plugin catalog with Silverfish 2.0.0 and Literary Clock 0.1.1.
+executable-plugin catalog with Silverfish 2.0.1 and Literary Clock 0.1.1.
 Literary Clock is an offline, full-width Shelf module with English quotes.
 The catalog records the verification scope for each pinned release.
 No automatic installation, latest-version chasing, overwrite, enable, downgrade,
@@ -478,7 +478,7 @@ new-directory rename precede restart. Check catalog shows no publication yet;
 a reviewed JSON catalog can later ship independently through modules-N releases.
 Existing/legacy conflicts remain manual. Another updater's changed files show
 unverified; status is refreshed on catalog open/explicit refresh, not Home paint.
-Own UI is SV/EN; Silverfish itself remains upstream English/Portuguese.
+Own UI is SV/EN; Silverfish itself remains available in English, Portuguese and Spanish.
 See ADDONS for trust limits, licenses, data and manual recovery.
 
 ### Currently reading + Silverfish (included in 1.1)
@@ -488,7 +488,7 @@ module through the Home module picker or the Reading dashboard's **Add module…
 picker. It leaves Continue reading and existing placements unchanged. The active
 companion sits on the left, reading information in the middle and the book cover
 on the right. Companion/name taps open Silverfish; the title/cover resume the book.
-Install and enable the reviewed public Silverfish 2.0.0 separately and restart.
+Install and enable the reviewed public Silverfish 2.0.0 or 2.0.1 separately and restart.
 OrbitUI uses checked public APIs, not a fork or copied artwork, and never advances
 the creature or changes its save. Missing/unsupported APIs show a reason instead.
 

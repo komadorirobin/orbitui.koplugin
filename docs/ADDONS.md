@@ -18,11 +18,11 @@ och välj sedan dess kort i modulväljaren. Märket **Adaptertestad på dator**
 är varken en säkerhetscertifiering eller ett test av hela pluginet på Bigme.
 Först stöds bara nyinstallation; uppdatering och avinstallation görs manuellt.
 Inget befintligt plugin skrivs över och inga sparfiler ändras av katalogen.
-Silverfishs eget gränssnitt är på engelska/portugisiska, inte svenska.
+Silverfishs eget gränssnitt är på engelska, portugisiska och spanska.
 
-The bundled first entry is upstream Silverfish 2.0.0, commit d3da0797b6e51ee73afdb4da6745b297b3a19830,
-asset silverfish-v2.0.0.zip (842,889 bytes), SHA-256
-959d61798e1d4ad4899ea220103492cb95d8c24fc5e7b874566855914c6e38f8.
+The bundled first entry is upstream Silverfish 2.0.1, commit 056e8321ff400a8b4b942e2a79db5a87bb020ce7,
+asset silverfish-v2.0.1.zip (1,297,024 bytes), SHA-256
+1f1baa1ca8c9131373e80d0142e3aef873b301cf7356b88b4ae43cc188812920.
 Download comes directly from the author's GitHub release; OrbitUI redistributes
 no pet code or artwork. Preserve all six archive-level documentation/license
 files inside the installed plugin's orbitui-catalog-docs directory; plugin

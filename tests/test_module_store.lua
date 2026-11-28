@@ -59,7 +59,7 @@ local function reset()
     files, directories, links, fail_save, rename_fail = {}, {}, {}, false, false
 end
 local function pack()
-    local p = M.bundled().plugins[1]; p.version = "2.0.1"; p.size, p.sha256 = 3, digest("zip"); return p
+    local p = M.bundled().plugins[1]; p.version = "9.0.0"; p.size, p.sha256 = 3, digest("zip"); return p
 end
 local function store(p)
     local s = M.new("/plugins", "/settings/store", { "/plugins", "/extra" })
@@ -102,7 +102,7 @@ os.rename = function(from, to)
 end
 H.test("catalog is pinned, bounded and source/evidence explicit; never a latest URL", function()
     reset(); local c = M.bundled(); M.catalog(c)
-    assert(M.url(c.plugins[1]):find("/v2.0.0/", 1, true))
+    assert(M.url(c.plugins[1]):find("/v2.0.1/", 1, true))
     for _, change in ipairs({
         function(c) c.api = 2 end, function(c) c.plugins[1].folder = "orbitui.koplugin" end,
         function(c) c.plugins[1].repository = "evil/x?query" end,
@@ -124,15 +124,19 @@ H.test("catalog rollback, same-revision edits and reused versions are rejected a
     c.revision = c.revision + 1; c.plugins = {pack()}; c.plugins[1].version = "1.0.0"
     assert(not pcall(s.saveCatalog, s, c)); H.eq(s:catalog().revision, c.revision - 1)
 end)
-H.test("a cached revision one falls through to the newer bundled catalog", function()
+H.test("cached catalogs fall through to the new Silverfish release and keep Literary Clock", function()
     reset()
     local s = M.new("/plugins", "/settings/store", { "/plugins" })
-    local old = M.bundled()
-    old.revision, old.plugins[2] = 1, nil
-    F.save(s.directory .. "/catalog.json", { catalog = old, known = {} })
-    H.eq(s:catalog().plugins[2].id, "literaryclock")
-    H.eq(F.json(s.directory .. "/catalog.json").catalog.revision, 1)
-    assert(not pcall(s.saveCatalog, s, old))
+    for revision = 1, 2 do
+        local old = M.bundled()
+        old.revision, old.plugins[1].version = revision, "2.0.0"
+        if revision == 1 then old.plugins[2] = nil end
+        F.save(s.directory .. "/catalog.json", { catalog = old, known = {} })
+        H.eq(s:catalog().plugins[1].version, "2.0.1")
+        H.eq(s:catalog().plugins[2].id, "literaryclock")
+        H.eq(F.json(s.directory .. "/catalog.json").catalog.revision, revision)
+        assert(not pcall(s.saveCatalog, s, old))
+    end
 end)
 H.test("prepare stages only, activate installs atomically without executing metadata or main", function()
     reset(); goodArchive(); local s, p = store(), pack()
@@ -243,7 +247,7 @@ H.test("real bundled catalog builds visible adapter rows and deferred details wi
         local rows = Adapter.items(nil, {})
         H.eq(#rows, 3)
         H.eq(rows[1].text, tr("Check reviewed catalog"))
-        H.eq(rows[2].text, "Silverfish 2.0.0 · " .. tr("Desktop adapter test"))
+        H.eq(rows[2].text, "Silverfish 2.0.1 · " .. tr("Desktop adapter test"))
         local details = rows[2].sub_item_table_func()
         H.eq(details[2].text_func(), tr("Not installed"))
         H.eq(details[3].enabled_func(), true)

@@ -17,7 +17,7 @@ this card. Existing modules and layouts are not changed automatically.
 The card combines KOReader's current/recent book cover, title/author and
 progress with the active Silverfish companion's name, stage and sprite.
 Tap the book to resume; tap the companion to open Silverfish. Enable the
-separately installed public Silverfish **2.0.0** and restart KOReader first.
+separately installed public Silverfish **2.0.0 or 2.0.1** and restart KOReader first.
 Missing/unsupported versions display an explanation; later versions require
 an OrbitUI compatibility review. Colour follows the existing Silverfish
 renderer and KOReader's colour setting, otherwise it draws in greyscale.

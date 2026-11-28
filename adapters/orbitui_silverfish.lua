@@ -21,13 +21,18 @@ local function callable(fn)
     return type(fn) == "function" or type(mt) == "table" and type(mt.__call) == "function"
 end
 
+local function reviewed(version)
+    return type(version) == "table" and version.publica == true
+        and (version.numero == "2.0.0" or version.numero == "2.0.1")
+end
+
 function M.snapshot(now)
     local pet = livePet()
     if type(pet) ~= "table" then return nil, _("Enable Silverfish and restart KOReader to show your companion here.") end
     -- Fail closed on unreviewed releases, not on guessed method compatibility.
     local version, draw, state, species = package.loaded.traca_versao, package.loaded.traca_desenho,
         package.loaded.traca_estado, package.loaded.traca_species
-    if type(version) ~= "table" or version.numero ~= "2.0.0" or version.publica ~= true
+    if not reviewed(version)
             or type(draw) ~= "table" or draw.LARGURA ~= 64 or draw.ALTURA ~= 64
             or type(draw.pintarSprite) ~= "function" or type(draw.sprite) ~= "function"
             or type(state) ~= "table" or type(state.fase) ~= "function" or type(state.sprite) ~= "function"
@@ -85,7 +90,7 @@ end
 function M.current(s)
     local ok, result = pcall(function()
         return s and livePet() == s.pet and s.pet.estado == s.state
-            and package.loaded.traca_versao == s.version and s.version.numero == "2.0.0" and s.version.publica == true
+            and package.loaded.traca_versao == s.version and reviewed(s.version)
             and package.loaded.traca_desenho == s.draw and package.loaded.traca_species == s.species_module
             and callable(s.pet.onMostrarTraca)
             and (s.state.especie or "traca") == s.species and s.species_module.current().id == s.species

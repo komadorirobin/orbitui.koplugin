@@ -2336,7 +2336,7 @@ keep Continue reading/the native currently module and existing placements
 unchanged. The new descriptor orbitui_reading_silverfish defaults off; reuse
 the native registry and dashboard's existing kind-qualified opt-in picker.
 KOReader owns current file, metadata, cover, progress and resume. Borrow only
-already-loaded public Silverfish 2.0.0 APIs/state for the active creature;
+already-loaded public Silverfish 2.0.0 and 2.0.1 APIs/state for the active creature;
 fail closed for unreviewed versions, mismatched state/species or missing APIs.
 Never initialize the plugin, advance progression, read/write saves, switch
 global species, copy artwork, replace plugin files or capture its full UI.

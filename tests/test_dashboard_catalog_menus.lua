@@ -367,14 +367,14 @@ for _, lang in ipairs{ "en", "sv" } do
         reset(lang)
         Store.show(); local win = assert(windows[1], "Module window not shown")
         healthy(win, 3); H.eq(verifications, 2)
-        local label = "Silverfish 2.0.0 · " .. tr("Desktop adapter test")
+        local label = "Silverfish 2.0.1 · " .. tr("Desktop adapter test")
         tap(win, label); healthy(win, 3)
         row(win, tr("Information and test scope")); row(win, tr("Not installed")); row(win, tr("Install plugin"))
         package.loaded["ui/widget/textviewer"] = W
         local viewer
         package.loaded["ui/uimanager"].show = function(_, w) viewer = w end
         tap(win, tr("Information and test scope"))
-        assert(viewer and viewer.text:find("Silverfish 2.0.0", 1, true), "native callback was swallowed")
+        assert(viewer and viewer.text:find("Silverfish 2.0.1", 1, true), "native callback was swallowed")
         win:pop(); healthy(win, 3); H.eq(verifications, 2)
         win:close()
         local picker = Settings.show("simpleui_hs_", {}, "add")

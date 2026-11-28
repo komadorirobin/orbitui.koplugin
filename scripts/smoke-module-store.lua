@@ -35,8 +35,8 @@ print(string.format("Activation CPU seconds (desktop, not Bigme): %.3f", os.cloc
 assert(s:status(p) == "verified")
 local target = root .. "/plugins/" .. p.folder
 local checks = {
-    ["traca_simpleui.lua"] = "eca31747662055c3c4379bcebc1d10ea22530975251494dcc8b773c18570dd65",
-    ["traca_bookshelf.lua"] = "f66c0c11e9d25defc3fb0faf0735d6805a83335d17eae159c1c110d2d15ad2ae",
+    ["traca_simpleui.lua"] = "fb0a1f4a68434ce027380b5d1de48563474fc6c875a8d546c2700ee883d42ef7",
+    ["traca_bookshelf.lua"] = "f766b0e8d8c746dfdd3a2d1246eb1820a1b9ac2dde6d221fdcfd4bf37d52bccd",
     ["bookshelf_modules/traca.lua"] = "0af88b41ad83b9baa6c6e089428b76804efb77c1bb8c27232bdcf9d96a4acdfe"
 }
 -- Exact upstream adapter hashes are independently recorded in the dashboard
