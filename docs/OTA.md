@@ -1,5 +1,11 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.5.0-beta.8
+
+The preview includes end-of-book and series navigation, reusable folder
+order after restart, background Hardcover status and configurable series
+box captions. See [device and emulator results](TESTING.md).
+
 ## OrbitUI 1.5.0-beta.7
 
 Published on 2026-11-27T17:33:45Z as GitHub prerelease 460892419

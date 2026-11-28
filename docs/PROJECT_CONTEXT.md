@@ -20,6 +20,20 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
+## OrbitUI 1.5.0-beta.8, 2026-11-28
+
+At the end of a book, OrbitUI marks it finished by default. The end dialog
+can open the next local volume, and Home's Next in series card shows its
+cover and volume number. Returning to Home drops finished books from the
+ongoing fan. The local annual goal counts a completion once across restarts.
+
+Folder shelves can reuse their verified order after a restart. Returning to
+a series opened from search restores the selected volume. Hardcover exposes
+background rating and edition-link activity, series boxes have a title
+placement setting, and Swedish translator credits use “(övers.)”. The
+post-update notice identifies the active OrbitUI release. Device and emulator
+results are in [Testing](TESTING.md).
+
 ## OrbitUI 1.5.0-beta.7, 2026-11-27
 
 Hardcover bulk linking groups explicit edition IDs in batches of up to 25.
