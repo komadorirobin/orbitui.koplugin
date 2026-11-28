@@ -1,5 +1,23 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Automatic completion at the end of a book
+
+The Swedish Tolino Vision Color emulator ran package `d309c554` from
+`485cc5133` with three local test EPUBs and a previously disabled auto-mark
+setting. Opening a book left it in progress. Turning forward from its final
+page marked it complete before displaying the end dialog. Both the rendered
+button table and the action definitions omitted the manual status toggle.
+Book status and File browser remained available.
+
+Dismissing and reopening the dialog retained completion and its date. The
+next-volume action opened volume 5, then volume 7 with the gap notice. The
+previous volume stayed complete on disk. The last volume also completed when
+the selected end action was “Do nothing”. Unit coverage includes an explicit
+opt-out via KOReader's checkbox after the initial default has been applied.
+The HiBreak restarted on OrbitUI Home with the same package. Its installed
+KOReader end-dialog implementation matched the emulator's byte for byte.
+All book completion tests used the isolated emulator library.
+
 ## 2026-11-28 — Opening folder shelves after a restart
 
 On the HiBreak, three alternating pairs compared the previous package
