@@ -27,6 +27,10 @@ changes made while Home is open. An assigned status-corner gesture takes
 priority over OrbitUI quick controls. The SimpleUI library banner can show
 a reading icon or the default percentage. [Import record](MERGE_LOG.md)
 
+The module library offers the official Silverfish 2.0.1 download for new
+installations. Both 2.0.0 and 2.0.1 can supply the companion on Home. The
+dock validates saved actions after external plugins have registered them.
+
 ## OrbitUI 1.5.0-beta.8, 2026-11-28
 
 At the end of a book, OrbitUI marks it finished by default. The end dialog

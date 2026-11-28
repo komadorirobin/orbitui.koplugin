@@ -257,7 +257,7 @@ local test_scope = {
     },
     ["adapter-emulator"] = {
         badge = "KOReader emulator test",
-        details = "Tested in the KOReader emulator: installation, dashboard card and minute updates.",
+        details = "The dashboard integration was tested in the KOReader emulator.",
         confirm = "Install this executable plugin? It runs with KOReader's access to files and the network. The dashboard card was tested in the KOReader emulator.",
     },
 }

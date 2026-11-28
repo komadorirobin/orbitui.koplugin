@@ -101,7 +101,7 @@ function M.bundled()
         license_sv = "Kod: GPL-3.0; bilder/texter: CC BY-NC-SA 4.0; typsnitt/data: se CREDITS.md.",
         data_note = "Silverfish owns settings/traca.lua and its screensaver options. This catalog does not change or back up that data.",
         data_note_sv = "Silverfish hanterar settings/traca.lua och sina skärmsläckarval. Katalogen varken ändrar eller säkerhetskopierar dessa data.",
-        test = { scope = "adapter-desktop", koreader = "Native widgets and blitbuffer (desktop)",
+        test = { scope = "adapter-emulator", koreader = "2026.07.1 (Tolino emulator)",
             orbitui = "1.5 development", date = "2026-11-28",
             evidence = "docs/TESTING.md · Silverfish 2.0.1" },
     }, {

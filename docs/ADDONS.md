@@ -14,8 +14,7 @@ if needed and add its existing SimpleUI or Bookshelf card in the picker.
 **Svenska:** Håll inne Läsöversikt → Lägg till modul… → Hämta fler moduler…
 (eller använd +). Läs **Information och testomfattning** före installation.
 Starta om KOReader, aktivera vid behov pluginet i den vanliga pluginhanteraren
-och välj sedan dess kort i modulväljaren. Märket **Adaptertestad på dator**
-är varken en säkerhetscertifiering eller ett test av hela pluginet på Bigme.
+och välj sedan dess kort i modulväljaren. Märket **Testad i KOReader-emulator** gäller integrationen med Läsöversikten.
 Först stöds bara nyinstallation; uppdatering och avinstallation görs manuellt.
 Inget befintligt plugin skrivs över och inga sparfiler ändras av katalogen.
 Silverfishs eget gränssnitt är på engelska, portugisiska och spanska.
@@ -40,9 +39,8 @@ Quotes and the plugin’s settings are in English. The card works offline.
 The catalog links to the upstream [credits and licence notice](https://github.com/readinpixels/literary-clock/blob/v0.1.1/NOTICE.md).
 The code is AGPL-3.0 and the quote collection is offered under CC BY-NC-SA 2.5.
 
-Test evidence is scoped to the two existing dashboard adapters at the recorded
-OrbitUI revision/native widget fixtures, not all plugin features, user patches,
-KOReader versions or physical devices. See TESTING. No badge certifies absence
+Test evidence covers the dashboard adapters, pet rendering and dock integration.
+The test record identifies the Silverfish versions and KOReader environment. See TESTING. No badge certifies absence
 of malicious code/native crashes. Plugins run with KOReader's file/network
 access, may own startup/screensaver behavior and are **not sandboxed**. HTTPS
 and pinned SHA-256 check artifact integrity against our reviewed catalog, not

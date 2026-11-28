@@ -247,7 +247,7 @@ H.test("real bundled catalog builds visible adapter rows and deferred details wi
         local rows = Adapter.items(nil, {})
         H.eq(#rows, 3)
         H.eq(rows[1].text, tr("Check reviewed catalog"))
-        H.eq(rows[2].text, "Silverfish 2.0.1 · " .. tr("Desktop adapter test"))
+        H.eq(rows[2].text, "Silverfish 2.0.1 · " .. tr("KOReader emulator test"))
         local details = rows[2].sub_item_table_func()
         H.eq(details[2].text_func(), tr("Not installed"))
         H.eq(details[3].enabled_func(), true)
@@ -302,8 +302,11 @@ H.test("owned catalog wording is bilingual and external names/state stay unchang
     local p=M.bundled().plugins[1]; settings.language="sv"
     H.eq(M.localized(p,"description"),p.description_sv)
     H.eq(M.localized(p,"data_note","en"),p.data_note)
-    assert(Adapter.details(p,"missing"):find("Ingen säkerhetscertifiering",1,true))
-    settings.language="en"; assert(Adapter.details(p,"missing"):find("Not a safety certificate",1,true))
+    for _,language in ipairs{"sv","en"} do
+        settings.language=language
+        local scope=translate("The dashboard integration was tested in the KOReader emulator.",language)
+        assert(Adapter.details(p,"missing"):find(scope,1,true))
+    end
     H.eq(p.id,"silverfish"); H.eq(p.folder,"silverfish.koplugin")
 end)
 os.rename = rename

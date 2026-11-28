@@ -1,5 +1,22 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Silverfish 2.0.1
+
+The official 2.0.1 ZIP (SHA-256 `1f1baa1ca8c9131373e80d0142e3aef873b301cf7356b88b4ae43cc188812920`)
+matched all 155 files in tag `056e8321`. The native catalog installer verified
+and installed the archive in an empty test directory and preserved a fixture
+pet save. The SimpleUI and Bookshelf adapter tests and the combined reading
+card ran against 2.0.0 and 2.0.1. The native buffer checks drew both species
+in color and grayscale at three card sizes.
+
+In the Swedish Tolino Vision Color emulator (KOReader 2026.07.1), each public
+Silverfish version supplied a live companion and tapping it opened Silverfish.
+Before the startup fix, OrbitUI removed the 2.0.1 dock action on the second
+launch. With the fix, both versions retained the saved tab in the settings
+and in the live dock configuration after restarting KOReader. A tab already
+lost on a previous build must be added again. Physical reader testing was
+unavailable. Evidence is in `test-results/silverfish-201-20261128/`.
+
 ## 2026-11-28 — Home gestures and library cover badges
 
 The Swedish Tolino Vision Color emulator loaded the runtime at `756e0500d`
