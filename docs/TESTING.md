@@ -1,5 +1,38 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Search return, next local volume and shelf opening times
+
+On a physical HiBreak, packaged build `027043f3c` returned 51 Manga results
+for “Aria”. After entering the seven-volume *Aria: The Masterpiece* series,
+putting the reader to sleep and waking it, Back restored the same query and
+51 results. A read-only preview called the installed native end-of-book dialog
+for volume 4 and displayed the local volume 5 cover, title and Swedish action
+“Läs del 5”. The preview suppressed reading-status updates on personal books.
+
+In a separate Swedish Tolino Vision Color emulator, three local EPUBs covered
+the complete reading path. Both an ordinary book close and the reader menu's
+return to Bookshelf restored the visible series with volume 4 selected, then
+Back reopened the original results. The native end dialog opened volume 5,
+offered volume 7 with an explicit warning about missing volume 6, and showed
+only the standard KOReader actions at the end of volume 7.
+
+The HiBreak shelf benchmark tapped Library (623 indexed files), Manga (2,556),
+then each destination again in the same KOReader process. Timings end when a
+real cover is painted and the visible shelf is ready for input. The table gives
+medians across six fresh starts of the prior build (archive `4f0bf9e0`) and
+four of the tested build (archive `87de8a54`), including two alternating
+rounds. Only complete four-tap runs with tracing off are included.
+
+| Shelf | Prior first visit | Tested first visit | Prior repeat | Tested repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Library | 1.28 s | 1.34 s | 0.11 s | 0.12 s |
+| Manga | 2.16 s | 2.23 s | 0.17 s | 0.16 s |
+
+The first Manga visit ranged from 2.14 to 2.37 seconds on the prior build
+and from 1.93 to 2.59 seconds on the tested build. A separate trace placed
+1.64 seconds in building the ordered Manga folder sections. Skipping redundant
+author metadata work did not yield a consistent end-to-end improvement.
+
 ## 2026-11-28 — Background Hardcover activity
 
 The Swedish Tolino Vision Color emulator ran packaged build `f3afb8c39` with

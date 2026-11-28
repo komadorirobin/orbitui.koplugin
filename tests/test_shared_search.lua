@@ -243,23 +243,29 @@ H.test("stale results are inert and series still drill into the selected library
     modal.config.on_cell_tap(stale)
     local series = { series_name = "Series", books = { { filepath = "/book" } } }
     local repo = package.loaded["lib/bookshelf_book_repository"]
-    local search, withShelf, opened, handle = repo.searchAll, Context.withShelf
+    local search, withShelf, opened, handle, shelf = repo.searchAll, Context.withShelf
     repo.searchAll = function() return { series = { series }, books = search_records } end
     Context.withShelf = function(profile, open, opts)
         H.eq(profile, "comics"); assert(opts.is_current())
-        open{ _drilldown_path = {}, _expandSeries = function(self, record)
+        shelf = { _drilldown_path = {}, _expandSeries = function(self, record)
             opened = record
-            self._drilldown_path[1] = { kind = "series" }
+            self._drilldown_path[1] = { kind = "series", payload = record }
         end, _persistNavState = function(self) handle = self._drilldown_path[1].orbitui_search_return end }
+        open(shelf)
     end
     modal:_onSearchSubmit("S")
     H.eq(modal.config.item_at(1).subtitle, "1 volume")
     H.eq(modal.config.sheet.hint(), "1 book · 1 series")
+    modal.page = 2
     modal.config.on_cell_tap(modal.config.item_at(1))
     H.eq(opened, series); assert(modal.closed)
     assert(handle)
+    H.eq(Search.selectSeriesVolume(shelf, "/wrong"), nil)
+    assert(Search.selectSeriesVolume(shelf, "/book"))
+    H.eq(shelf._tap_selected_fp, "/book")
     H.eq(Search.restoreResults("obsolete"), nil)
     local restored = Search.restoreResults(handle)
+    H.eq(restored.page, 2)
     H.eq(restored.search_query, "S"); H.eq(restored.config.item_at(1).record, series)
     H.eq(restored.config.sheet.filters[1].label_func(), Profiles.get("comics").label)
     H.eq(restored._search_input.keyboard_shown, nil)

@@ -3051,6 +3051,12 @@ provides canonical module names and legacy aliases while preserving
   missing.
 - Shared search supports the entire library, configured sections and supported
   current local shelves. Remote OPDS search remains separate.
+- Opening a series from search preserves the query, scope, sort order and
+  results page for the current session. Closing a book takes the reader back
+  to its selected volume in the series, and Back restores the search.
+- At the end of a numbered series volume, the native reader dialog offers the
+  next available local volume with its title and cover when available. The
+  action names the missing part when the numbering skips ahead.
 - Home and search reuse the real Bookshelf detail panel without constructing a
   second hidden shelf or event owner.
 
