@@ -27,8 +27,8 @@ local function widget(profile, chip)
 end
 
 H.test("series title placement defaults below without reading-data or preference writes", function()
-    H.eq(M.position("authors"),"below")
-    H.eq(widget():_spinePlanBase(800,300).series_title_position,"below")
+    H.eq(M.position("authors"),"shelf")
+    H.eq(widget():_spinePlanBase(800,300).series_title_position,"shelf")
     H.eq(next(saved),nil); H.eq(flushes,0)
 end)
 
@@ -39,10 +39,10 @@ H.test("native nested prose and manga chips retain independent title positions a
     package.loaded["adapters/orbitui_series_titles"] = nil
     M = require("adapters/orbitui_series_titles")
     for _, w in ipairs({native,manga}) do H.eq(M.position(Labels.id(w)),"overlay") end
-    for _, w in ipairs({nested,prose}) do H.eq(M.position(Labels.id(w)),"below") end
+    for _, w in ipairs({nested,prose}) do H.eq(M.position(Labels.id(w)),"shelf") end
     H.eq(native:_spinePlanBase(800,300).content_w,800)
     H.eq(manga:_spinePlanBase(800,300).series_title_position,"overlay")
-    H.eq(prose:_spinePlanBase(800,300).series_title_position,"below")
+    H.eq(prose:_spinePlanBase(800,300).series_title_position,"shelf")
     H.eq(tabs.authors.cover_label_position,nil)
 end)
 
@@ -51,7 +51,7 @@ H.test("invalid choices are rejected and unrelated saved values survive changes"
     saved[key].future={keep=true}; saved[key].bad="unknown"
     local old, count=saved[key],flushes
     H.eq(M.save("","overlay"),false); H.eq(M.save("authors","above"),false)
-    H.eq(M.position("bad"),"below"); H.eq(flushes,count)
+    H.eq(M.position("bad"),"shelf"); H.eq(flushes,count)
     H.eq(M.save("authors","below"),true)
     H.eq(old.authors,"overlay"); H.eq(saved[key].future.keep,true); H.eq(saved[key].bad,"unknown")
     H.eq(M.position("orbitui:comics:authors"),"overlay")
@@ -60,17 +60,17 @@ end)
 H.test("the chip menu targets that chip and invalidates planning before the immediate redraw", function()
     local w=widget("prose")
     M.show(w,"authors")
-    H.eq(#menu.item_table,2); H.eq(menu.item_table[1].checked_func(),true)
+    H.eq(#menu.item_table,4); H.eq(menu.item_table[1].checked_func(),true)
     local old=menu
-    menu.item_table[2].callback()
+    menu.item_table[3].callback()
     H.eq(old.closed,true); H.eq(drops,1); H.eq(rebuilds,1); H.eq(dirties,1)
     H.eq(M.position(Labels.id(w)),"overlay")
-    M.show(w,"authors"); H.eq(menu.item_table[2].checked_func(),true)
+    M.show(w,"authors"); H.eq(menu.item_table[3].checked_func(),true)
     menu.item_table[1].callback()
-    H.eq(M.position(Labels.id(w)),"below")
+    H.eq(M.position(Labels.id(w)),"shelf")
     local native=widget()
-    M.show(native,"nested"); menu.item_table[2].callback()
-    H.eq(M.position("nested"),"overlay"); H.eq(M.position("authors"),"below")
+    M.show(native,"nested"); menu.item_table[4].callback()
+    H.eq(M.position("nested"),"both"); H.eq(M.position("authors"),"below")
     local writes=flushes
     H.eq(M.show(native,"missing"),nil); H.eq(flushes,writes)
 end)
@@ -82,8 +82,10 @@ H.test("title choices use Swedish only for Swedish and English otherwise", funct
         M.show(widget(),"authors")
         local swedish=lang:sub(1,2)=="sv"
         H.eq(menu.title,(swedish and "Serieboxarnas titel" or "Series box title")..": Authors")
-        H.eq(menu.item_table[1].text,swedish and "Under omslaget (standard)" or "Below the cover (default)")
-        H.eq(menu.item_table[2].text,swedish and "På omslaget, nedtill" or "On the cover (bottom)")
+        H.eq(menu.item_table[1].text,swedish and "Under boxen (standard)" or "Under the box (default)")
+        H.eq(menu.item_table[2].text,swedish and "På boxen, under omslaget" or "On the box, below the cover")
+        H.eq(menu.item_table[3].text,swedish and "På omslaget, nedtill" or "On the cover (bottom)")
+        H.eq(menu.item_table[4].text,swedish and "Både på och under boxen" or "Both on and under the box")
     end
     G_reader_settings=before
 end)

@@ -3046,7 +3046,7 @@ function ShelfBadges:drawAt(bb, x, y)
                 -- ("T…"): skip it. Back-to-back single-book sections on a
                 -- dense authors shelf fall out naturally; anything with a
                 -- run, a face-out or breathing room keeps its name.
-                if allow < Screen:scaleBySize(55) then return end
+                if not s.box_title and allow < Screen:scaleBySize(55) then return end
                 local tw = TextWidget:new{
                     text      = s.label,
                     face      = face,
@@ -3069,6 +3069,9 @@ function ShelfBadges:drawAt(bb, x, y)
                     -- shallower than the label.
                     local fh = SpineShelf.plankFace(h)
                     local by = y + h - fh - 2
+                    -- A distinct parent (e.g. the author) keeps its own badge
+                    -- just above the series captions sharing this stretch of plank.
+                    if s.above_titles then by = by - badge_h - 1 end
                     -- Through the RGB32-aware dispatch: plain
                     -- paintRoundedRect fills with getColor8(), so a chosen
                     -- Folder overlay colour came out as its grey (issue 525).
@@ -5695,6 +5698,7 @@ function SpineShelf.rowWidget(opts)
     -- extent in row coordinates) so ShelfBadges can hang its name off the
     -- plank beneath it.
     local cursor, badge_spans = lead, {}
+    local last_section
     -- Where the current FLUSH block begins: spines in a run stand with no gap
     -- between them, so the shelf beside a lifted one is only visible left of
     -- the block's first book. A new block starts at the row's first book and
@@ -5779,26 +5783,33 @@ function SpineShelf.rowWidget(opts)
                 cursor = cursor + gap_w
                 if gap_w > 0 then block_x0 = cursor end
             end
-            -- A box that is a shelf item of its own (Series chip) carries its
-            -- name on its front and gets no badge; a box inside a group or a
-            -- tagged section is one of its books, under its badge (issue
-            -- 620: an author whose books were all boxed lost its name).
-            local own_box = e.series_box and e.item == e.book and not e.section_label
-            if opts.show_section_badges ~= false and not own_box and ((e.item and e.item.books) or e.section_label) then
+            -- A box can have its own caption as well as a parent section.
+            -- The latter still spans its whole run, even when all its books
+            -- have been boxed (issue 620).
+            local it = e.item or {}
+            local own_box = e.series_box and it == e.book and not e.section_label
+            local label
+            if opts.show_section_badges ~= false and not own_box and (it.books or e.section_label) then
+                label = e.section_label or it.label or it.series_name or it.name
+                if it.kind == "folder" or (e.section_label and it.shelf_section_path) then
+                    label = require("lib/bookshelf_folder_label").display(label)
+                end
+            end
+            local box_title = e.series_box and e.series_box.shelf_title
+            -- A same-named folder is already represented by the box.
+            if e.series_box and label == e.series_box.display_title and (box_title or not it.shelf_subshelf) then
+                label = nil
+            end
+            if label then
                 -- Every GROUP gets a badge, single-member ones included --
                 -- on a grouping chip each item is a section, and an
                 -- unbadged lone book reads as a stray (user report: the
                 -- narrator-split singles looked like anonymous duplicates).
                 -- e.in_group stays the >1 flatten/gap semantics.
-                local seg = badge_spans[#badge_spans]
+                local seg = last_section
                 if seg and seg.run == e.run_idx then
                     seg.w = (cursor + e.w) - seg.x
                 else
-                    local it = e.item or {}
-                    -- A section tag names its own run (the folder it came
-                    -- from); a group's name comes off the group.
-                    local label = e.section_label
-                                  or it.label or it.series_name or it.name
                     -- Author sections sort by SURNAME, and the surname is
                     -- what a shopper scans the shelf edge for -- so the
                     -- badge always reads "Last, First", whatever the
@@ -5811,14 +5822,24 @@ function SpineShelf.rowWidget(opts)
                             label = AuthorName.formatted(label, "last_first")
                         end)
                     end
-                    badge_spans[#badge_spans + 1] = {
+                    seg = {
                         item  = e.item,
                         run   = e.run_idx,
                         x     = cursor,
                         w     = e.w,
                         label = label,
                     }
+                    badge_spans[#badge_spans + 1] = seg
+                    last_section = seg
                 end
+                if box_title then seg.above_titles = true end
+            else
+                last_section = nil
+            end
+            if box_title then
+                badge_spans[#badge_spans + 1] = {
+                    x = cursor, w = e.w, label = box_title, box_title = true, item = it,
+                }
             end
             local fx_here
             local is_sel = opts.selected_filepath ~= nil

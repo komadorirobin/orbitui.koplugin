@@ -1034,6 +1034,28 @@ H.test("custom-image refits and missing images move the notch with the current f
     package.loaded["lib/bookshelf_image_source"] = nil
 end)
 
+H.test("shelf-only titles free the front strip and all placements share the display spelling", function()
+    local raw = "Aria_ The Masterpiece_A"
+    for _, position in ipairs({"shelf", "below", "overlay", "both"}) do
+        local w, box, shape = visibleBox(members(3), 1, raw, position)
+        H.eq(box.series_name, raw)
+        H.eq(shape.display_title, "Aria: The Masterpiece_A")
+        H.eq(shape.shelf_title, (position == "shelf" or position == "both") and shape.display_title or nil)
+        H.eq(shape.strip_h == 0, position == "shelf")
+        local bb = surface(w.width + 20, 420)
+        w:paintTo(bb, 0, 0)
+        local title_seen = false
+        for _, t in ipairs(bb.texts) do
+            if t.text:find("Aria", 1, true) then
+                assert(t.text:find("Aria:", 1, true))
+                title_seen = true
+            end
+        end
+        H.eq(title_seen, position ~= "shelf")
+        w:free()
+    end
+end)
+
 H.test("overlay titles reclaim the name strip and anchor aspect-true covers at the foot", function()
     for _, factor in ipairs({1,1.5,2,3}) do
         dpi=factor

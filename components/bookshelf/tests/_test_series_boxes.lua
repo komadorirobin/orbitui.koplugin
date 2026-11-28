@@ -750,6 +750,26 @@ H.test("a box inside an author's run sits under the author's label; a box of its
     H.eq(badges(box),nil,"a box of its own got a label under its own name")
     local f=badges(box,"Adventure")
     assert(f and f.spans and f.spans[1].label=="Adventure", "a box in a Home folder's run lost the folder's label")
+    box.shelf_section_path = "/manga/Aria_ The Masterpiece"
+    shape.display_title = "Aria: The Masterpiece"
+    for _, position in ipairs({"shelf", "both", "below", "overlay"}) do
+        shape.shelf_title = (position == "shelf" or position == "both") and shape.display_title or nil
+        local names = badges(box, "Aria_ The Masterpiece")
+        if position == "shelf" or position == "both" then
+            H.eq(#names.spans, 1)
+            H.eq(names.spans[1].label, shape.display_title)
+            H.eq(names.spans[1].item, box)
+            H.eq(badges(box).spans[1].box_title, true)
+            local grouped = badges(author).spans
+            H.eq(#grouped, 2)
+            H.eq(grouped[1].above_titles, true)
+            H.eq(grouped[2].label, shape.display_title)
+        else
+            H.eq(names, nil)
+            H.eq(#badges(author).spans, 1)
+        end
+    end
+    H.eq(box.shelf_section_path, "/manga/Aria_ The Masterpiece")
 end)
 
 H.test("a box keeps its books' section and never spans two sections (620)", function()

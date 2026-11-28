@@ -346,7 +346,7 @@ function Box:_fitSlipcaseCount(shape, font, more_text)
 end
 
 function Box:_initSlipcaseName(entry, shape, font)
-    if shape.title_on_cover then return end -- An optional host painter owns the inset title.
+    if shape.strip_h == 0 or shape.title_on_cover then return end
     local room = math.max(1, self.art_w - 2 * shape.pad)
     if shape.name_lines then
         -- Two lines, broken where the geometry chose (the box was sized to
@@ -356,7 +356,7 @@ function Box:_initSlipcaseName(entry, shape, font)
             self.name_lines[i] = fitName(line, shape.label_size, room, font)
         end
     else
-        self.name = fitName(entry.book.series_name or "", shape.label_size, room, font)
+        self.name = fitName(shape.display_title or entry.book.series_name or "", shape.label_size, room, font)
     end
 end
 
@@ -606,7 +606,7 @@ function Box:_paintSlipcase(bb, x, y)
     end
     local stripy = front_y + p.front_h - p.strip_h
     local name_ink = name_ink_for(night)
-    local lines = p.title_on_cover and {} or self.name_lines or { self.name }
+    local lines = (p.strip_h == 0 or p.title_on_cover) and {} or self.name_lines or { self.name }
     local total = 0
     for _, ln in ipairs(lines) do total = total + ln:getSize().h end
     local ly = stripy + math.floor((p.strip_h - total) / 2)
@@ -724,8 +724,10 @@ function Box:_initSpines()
     self.count = TextWidget:new{ text = string.format(COUNT_FORMAT,
         finishedCount(entry.book.books), #entry.book.books),
         face = countFace(math.max(8, math.floor(14 * scale / 100 + 0.5)), font), padding = 0 }
-    self.name = fitName(entry.book.series_name or "", shape.label_size,
-        math.max(1, shape.w - 2 * shape.border - 2 * shape.pad), font)
+    if shape.strip_h > 0 then
+        self.name = fitName(shape.display_title or entry.book.series_name or "", shape.label_size,
+            math.max(1, shape.w - 2 * shape.border - 2 * shape.pad), font)
+    end
 end
 
 -- _spinesArt(bb, night) -> the quietened crop of the cover, run_w x inner_h,
@@ -851,12 +853,14 @@ function Box:_paintSpines(bb, x, y)
     end
     if #self.slots > 0 then bb:paintRectRGB32(sx - seam, iy, seam, p.inner_h, ink_dark) end
     -- Name strip across the foot of the front, the name centred on it.
-    local stripy = iy + p.inner_h
-    bb:paintRectRGB32(x + B, stripy, p.w - 2*B, p.strip_h, lit(.7))
-    local sz = self.name:getSize()
-    self.name.fgcolor = name_ink_for(night)
-    self.name:paintTo(bb, x + math.max(B + p.pad, math.floor((p.w - sz.w)/2)),
-        stripy + math.floor((p.strip_h - sz.h)/2))
+    if p.strip_h > 0 then
+        local stripy = iy + p.inner_h
+        bb:paintRectRGB32(x + B, stripy, p.w - 2*B, p.strip_h, lit(.7))
+        local sz = self.name:getSize()
+        self.name.fgcolor = name_ink_for(night)
+        self.name:paintTo(bb, x + math.max(B + p.pad, math.floor((p.w - sz.w)/2)),
+            stripy + math.floor((p.strip_h - sz.h)/2))
+    end
     -- The count, printed on the lid at its bottom-right corner: no badge
     -- behind it, the glyphs painted through their own mask a shade lighter
     -- than the lid, squashed as the lid foreshortens it.

@@ -1,7 +1,7 @@
 local M = {}
 local _ = require("core/orbitui_i18n")
 local KEY = "orbitui_series_title_positions"
-local valid = { below = true, overlay = true }
+local valid = { shelf = true, below = true, overlay = true, both = true }
 
 local function preferences()
     local value = require("lib/bookshelf_settings_store").read(KEY)
@@ -10,7 +10,7 @@ end
 
 function M.position(id)
     local value = preferences()[id]
-    return valid[value] and value or "below"
+    return valid[value] and value or "shelf"
 end
 
 function M.save(id, position)
@@ -30,7 +30,12 @@ function M.show(widget, chip)
     if not tab then return end
     local Host = require("lib/bookshelf_menu_host")
     local items, host = {}, nil
-    for _i, choice in ipairs({{"below", "Below the cover (default)"}, {"overlay", "On the cover (bottom)"}}) do
+    for _i, choice in ipairs({
+        {"shelf", "Under the box (default)"},
+        {"below", "On the box, below the cover"},
+        {"overlay", "On the cover (bottom)"},
+        {"both", "Both on and under the box"},
+    }) do
         local position = choice[1]
         items[#items + 1] = {
             text = _(choice[2]), radio = true,
@@ -65,8 +70,20 @@ function M.geometry(boxes)
     boxes._orbitui_series_titles_wrapped = true
     local geometry = boxes.geometry
     boxes.geometry = function(book, base, opts)
-        local shape = geometry(book, base, opts)
-        if shape and opts and opts.series_title_position == "overlay" then shape.title_on_cover = true end
+        local position = opts and opts.series_title_position
+        local title = position and book and book._series_box
+            and require("lib/bookshelf_folder_label").display(book.series_name)
+        local shape = geometry(book, base, opts, title)
+        if shape and position then
+            shape.display_title = title
+            if position == "shelf" or position == "both" then shape.shelf_title = title end
+            if position == "shelf" then
+                if shape.inner_h then shape.inner_h = shape.inner_h + shape.strip_h end
+                shape.strip_h = 0
+            elseif position == "overlay" and not shape.plain and shape.style ~= "spines" then
+                shape.title_on_cover = true
+            end
+        end
         return shape
     end
 end
@@ -107,7 +124,7 @@ local function paintTitle(self, bb, rect, board, ink)
     local room_w = rect.w - 2 * (rect.border + side)
     local room_h = math.floor(math.min((rect.h - 2 * rect.border) * .45,
         rect.h - 2 * rect.border - rect.notch_h - pad)) - 2 * pad
-    local name = self.book.series_name or ""
+    local name = self.shape.display_title or self.book.series_name or ""
     if name == "" or room_w < Screen:scaleBySize(12) or room_h < Screen:scaleBySize(8) then
         clear(self)
         return

@@ -192,7 +192,7 @@ M.SLIPCASE_NAME_FIT = true
 -- the books by `rise`; the name strip runs along its foot as on the
 -- spine-out box. Up to SLIPCASE_SPINES books, at their own spine widths, or
 -- sharing the cover's width in proportion to them when they would not fit.
-function M.slipcaseGeometry(book, base, opts)
+function M.slipcaseGeometry(book, base, opts, display_title)
     local Screen = require("device").screen
     local SpineLayout = require("lib/bookshelf_spine_layout")
     local SpineShelf = require("lib/bookshelf_spine_shelf")
@@ -248,7 +248,7 @@ function M.slipcaseGeometry(book, base, opts)
                 if tw.free then tw:free() end
                 return wd
             end
-            local name = book.series_name or ""
+            local name = display_title or book.series_name or ""
             local frame = 2 * border + 2 * pad
             local one = width(name) + frame
             if one <= base_w then return end
@@ -360,11 +360,11 @@ end
 -- geometry(book, base, opts) -> the box's shape, or nil for anything else.
 -- opts.series_box_style "spines" is the spine-out box; anything else the
 -- slipcase (Cover or Plain).
-function M.geometry(book, base, opts)
+function M.geometry(book, base, opts, display_title)
     if not M.isBox(book) then return nil end
     opts = opts or {}
     if opts.series_box_style == "spines" then return M.spinesGeometry(book, base, opts) end
-    return M.slipcaseGeometry(book, base, opts)
+    return M.slipcaseGeometry(book, base, opts, display_title)
 end
 
 -- shadowColumns(p, x, inset) -> the columns the row's recess shadow follows:

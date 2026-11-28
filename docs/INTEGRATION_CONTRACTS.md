@@ -967,8 +967,8 @@ hook returns host-owned text; the native painter fits it after image decoding,
 without resizing the cover or reserving a new band. This masks only the corner,
 not a new anisotropic fit or permanent edit of the artwork.
 
-Keep `+N` and read/total in the head, with the series name below the image by
-default. Rating lookup alone leaves native box/cover geometry unchanged.
+Keep `+N` and read/total in the head. The shelf's title placement controls
+where the series name appears. Rating lookup alone leaves native box/cover geometry unchanged.
 Omit both cutout and text if the complete
 label plus rounded transitions cannot fit; never clip digits or collide with
 another label. Missing/removed ratings restore the original corner on repaint.
@@ -981,10 +981,13 @@ repaint, day/night and custom-image refits.
 
 The approved October 18 title-placement follow-up adds **Series box title**
 to each shelf chip's hold menu. `orbitui_series_title_positions` stores only
-explicit per-shelf choices (`below` or `overlay`), using the same native/nested
-and profile-qualified IDs as other chip presentation settings. Default to the
-old below-image strip without writing preferences; preserve unrelated/unknown
-values and all book metadata. Keep this independent of individual-book cover
+explicit per-shelf choices, using the same native/nested and profile-qualified
+IDs as other chip presentation settings. The November 28 revision defaults to
+a single shelf-edge caption (`shelf`) without writing preferences. Existing
+`below` (on the box under its artwork) and `overlay` choices retain their
+placement, and `both` adds the shelf caption to the on-box strip. Use the same
+display-only punctuation cleanup for the box and its caption. Preserve distinct
+group headings, book metadata and paths. Keep this independent of individual-book cover
 captions, folder cards, bindings and theme changes. Translate the new choices
 to Swedish for Swedish locales and otherwise use English.
 
@@ -1000,7 +1003,7 @@ change, and keep clear of the MAL notch. Omit text on exceptionally tiny images
 rather than overrun the cover. No image crop/stretch, source-artwork edit,
 network lookup or new image-cache ownership. Own/free only the added title
 text on refit, widget reinit and teardown; repeated installation is idempotent.
-Untouched shelves and standalone Bookshelf retain their prior layout.
+Standalone Bookshelf retains its prior title placement.
 
 The next approved October 17 refinement stops normalizing member widths to the
 box interior. Optional `memberSpineWidth` / `packSpines` hooks use the native

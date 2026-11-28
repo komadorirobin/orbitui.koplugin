@@ -511,8 +511,10 @@ Presets do not reset Home, wallpapers, icons or saved per-shelf preferences.
 Long-press a shelf chip for its editor and presentation controls, including
 **Cover text**, **Book binding** and **Series box title**. **Cover size** is in
 the editor's physical-shelf style controls. Caption content and placement are independent per shelf;
-above-cover labels also work in the physical bookcase. Series titles may sit
-below the cover or on a readable plate at its bottom.
+above-cover labels also work in the physical bookcase. Series box titles appear
+on the shelf edge under each box by default. The shelf's **Series box title**
+menu can also put the name on the box under its cover, on the cover itself,
+or both on the box and on the shelf edge.
 
 Bindings include **Hardcover**, **Paperback** and **Kanzenban / large format**.
 Long-press a series box to override the shelf's binding just for that series.
