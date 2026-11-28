@@ -253,6 +253,9 @@ function M.wrap(name, module)
         module.preserve_legacy = true
     elseif name == "lib/bookshelf_book_repository" then
         module.orbitui_defer_lightmeta_write = true
+        module.customMetadataInDir = function(dir, fs)
+            return require("core/orbitui_custom_metadata").find(dir, fs)
+        end
         module.orbitui_cb7_reader = function()
             local registry = require("document/documentregistry")
             return registry.filetype_provider and registry.filetype_provider.cb7

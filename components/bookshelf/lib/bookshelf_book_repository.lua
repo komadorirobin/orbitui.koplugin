@@ -370,6 +370,9 @@ function CM.inDir(dir, sdr)
     if dir and _dirHasEntry(dir, sdr) then
         local candidate = dir .. sdr .. "/custom_metadata.lua"
         local ok_lfs, lfs = pcall(require, "libs/libkoreader-lfs")
+        if ok_lfs and lfs and Repo and Repo.customMetadataInDir then
+            return Repo.customMetadataInDir(dir .. sdr, lfs)
+        end
         if ok_lfs and lfs and lfs.attributes(candidate, "mode") == "file" then
             return candidate
         end
@@ -7841,7 +7844,7 @@ end
 -- books"). Under the library root it reuses the library's own walk and
 -- light-meta cache, so opening a folder costs no second pass over the disk;
 -- a folder outside it is walked on its own.
-function Repo._orderFolderSections(sources, mixed, sp, filter, within)
+function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key)
     local FolderSections = require("lib/bookshelf_folder_sections")
     local sections, walks, light_caches, seen_files = {}, {}, {}, {}
     for i = 1, #sources do
@@ -7952,7 +7955,7 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within)
 
     -- Optional integration policy; native Bookshelf keeps tree order.
     -- Run before slicing so page boundaries and full-library scans agree.
-    if Repo.orderShelfSections then ordered = Repo.orderShelfSections(ordered, sp) end
+    if Repo.orderShelfSections then ordered = Repo.orderShelfSections(ordered, sp, order_key) end
     return ordered
 end
 
@@ -8011,7 +8014,7 @@ function Repo.getFolderSections(limit, offset, sort_priority_override, scope_or_
         key = FolderSections.orderKey(sp, SortEngine.keySignature(), mixed)
     end
     local ordered = FolderSections.ordered(sources, key, Repo.cacheEpoch(), Repo.orderShelfSections,
-        function() return Repo._orderFolderSections(sources, mixed, sp, filter, within) end)
+        function() return Repo._orderFolderSections(sources, mixed, sp, filter, within, key) end)
     local total = #ordered
     offset = offset or 0
     local stop = _hydrationStop(offset, limit, total, 8, "getFolderSections",

@@ -5,6 +5,8 @@ local map = {
     ["adapters/orbitui_fingertips"] = "adapters/orbitui_fingertips.lua",
     ["adapters/orbitui_ongoing_display"] = "adapters/orbitui_ongoing_display.lua",
     ["adapters/orbitui_reading_log"] = "adapters/orbitui_reading_log.lua",
+    ["core/orbitui_custom_metadata"] = "core/orbitui_custom_metadata.lua",
+    ["core/orbitui_folder_order"] = "core/orbitui_folder_order.lua",
     ["engines/sui_action_sheet"] = "components/simpleui/engines/sui_action_sheet.lua",
     ["engines/sui_asset_browser"] = "components/simpleui/engines/sui_asset_browser.lua",
     ["engines/sui_bento_preview"] = "components/simpleui/engines/sui_bento_preview.lua",
@@ -458,6 +460,169 @@ local map = {
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["core/orbitui_folder_order"] = "-- Persist only the permutation and block boundaries. Every returned row and\
+-- alphabet-jump key is rebuilt from this run's metadata, including overrides.\
+local M = {}\
+local layout = {}\
+layout.__index = layout\
+\
+local function fingerprint(entries, key, json, digest)\
+    local parts = { key }\
+    local previous\
+    for i, entry in ipairs(entries) do\
+        local b, section = entry.rec, entry.section\
+        -- The native light-record fields read by the static comparators and\
+        -- folderKey. Explicit false keeps absent fields in their array slots.\
+        parts[i + 1] = json.encode({\
+            section ~= previous and section.path or false, section.label or false,\
+            b.filepath, b.filename or false, b.title or false, b.title_sort or false,\
+            b.author or false, b.authors or false, b.author_sort or false,\
+            b.series_name or false, b.series or false, b.series_num or false,\
+            b.series_index or false, b.date_added or false, b.size or false,\
+        })\
+        previous = section\
+    end\
+    return digest(table.concat(parts, \"\\n\"))\
+end\
+\
+local function read(file, json, boot)\
+    local raw = boot.read(file, 256 * 1024)\
+    if raw then\
+        local ok, data = pcall(json.decode, raw)\
+        if ok and type(data) == \"table\" then return data end\
+    end\
+    return {}\
+end\
+\
+function M.prepare(entries, key)\
+    local ok, state = pcall(function()\
+        local json = require(\"rapidjson\")\
+        local boot = require(\"orbitui_bootstrap\")\
+        local file = require(\"lib/bookshelf_paths\").cacheFile(\"orbitui-folder-order-v1.json\")\
+        local signature = fingerprint(entries, key, json, require(\"ffi/sha2\").sha256)\
+        return setmetatable({ file = file, entries = entries, signature = signature,\
+            data = read(file, json, boot), json = json, boot = boot }, layout)\
+    end)\
+    return ok and state or nil\
+end\
+\
+function layout:restore(entries, folderKey)\
+    for _, slot in ipairs(self.data) do\
+        if type(slot) == \"table\" and slot.signature == self.signature\
+                and type(slot.order) == \"table\" and #slot.order == #entries then\
+            local rows, seen, block = {}, {}, {}\
+            local function finish()\
+                if #block == 0 then return end\
+                local key = folderKey(block)\
+                for _, row in ipairs(block) do row.sort_record = key end\
+                block = {}\
+            end\
+            for i, pos in ipairs(slot.order) do\
+                if type(pos) ~= \"number\" or pos % 1 ~= 0 or (i == 1 and pos >= 0) then return end\
+                if pos < 0 then finish(); pos = -pos end\
+                local source = entries[pos]\
+                if not source or seen[pos] then return end\
+                seen[pos] = true\
+                local row = { rec = source.rec, section = source.section }\
+                rows[i], block[#block + 1] = row, row\
+            end\
+            finish()\
+            return rows\
+        end\
+    end\
+end\
+\
+function layout:remember(ordered)\
+    local index, order, last = {}, {}, nil\
+    for i, entry in ipairs(self.entries) do index[entry.rec] = i end\
+    for i, row in ipairs(ordered) do\
+        local pos = index[row.rec]\
+        if not pos then return end\
+        order[i] = row.sort_record == last and pos or -pos\
+        last = row.sort_record\
+    end\
+    local slot = { signature = self.signature, order = order }\
+    local function save()\
+        -- Other shelves can finish building while this write is queued.\
+        local current = read(self.file, self.json, self.boot)\
+        local slots = { slot }\
+        for _, entry in ipairs(current) do\
+            if type(entry) == \"table\" and entry.signature ~= slot.signature then\
+                slots[#slots + 1] = entry\
+                if #slots == 4 then break end\
+            end\
+        end\
+        self.boot.atomicWrite(self.file, self.json.encode(slots))\
+    end\
+    self.entries, self.data = nil, nil\
+    local ui = package.loaded[\"ui/uimanager\"]\
+    if ui and ui.scheduleIn then ui:scheduleIn(.5, function() pcall(save) end)\
+    else pcall(save) end\
+end\
+\
+return M\
+",
+    ["core/orbitui_custom_metadata"] = "-- On Android an unsuccessful stat of custom_metadata.lua on removable media\
+-- can cost much more than a successful stat of its parent. Remember only a\
+-- confirmed ENOENT, and always check the directory again before reusing it.\
+local M = {}\
+local limit = 8192\
+local entries, count, pending, file\
+\
+local function loadEntries()\
+    entries, count = {}, 0\
+    local ok, loaded = pcall(function()\
+        file = require(\"lib/bookshelf_paths\").cacheFile(\"orbitui-custom-absence-v1.json\")\
+        local raw = require(\"orbitui_bootstrap\").read(file, 4 * 1024 * 1024)\
+        return raw and require(\"rapidjson\").decode(raw)\
+    end)\
+    if ok and type(loaded) == \"table\" then\
+        for path, stamp in pairs(loaded) do\
+            if type(path) == \"string\" and type(stamp) == \"string\" then\
+                entries[path], count = stamp, count + 1\
+                if count == limit then break end\
+            end\
+        end\
+    end\
+end\
+\
+local function saveLater()\
+    local ui = package.loaded[\"ui/uimanager\"]\
+    if pending or not file or not (ui and ui.scheduleIn) then return end\
+    pending = true\
+    ui:scheduleIn(1, function()\
+        pending = nil\
+        pcall(function()\
+            require(\"orbitui_bootstrap\").atomicWrite(file, require(\"rapidjson\").encode(entries))\
+        end)\
+    end)\
+end\
+\
+function M.find(dir, fs)\
+    if not entries then loadEntries() end\
+    local attr = fs.attributes(dir)\
+    local stamp\
+    -- FAT can report times with two-second precision. Never learn or trust\
+    -- absence in a directory still inside that timestamp's write window.\
+    if type(attr) == \"table\" and attr.mode == \"directory\" and attr.modification and attr.change\
+            and math.max(attr.modification, attr.change) + 2 < os.time() then\
+        stamp = table.concat({ attr.modification, attr.change, attr.dev or 0, attr.ino or 0, attr.size or 0 }, \":\")\
+        if entries[dir] == stamp then return end\
+    end\
+    local path = dir .. \"/custom_metadata.lua\"\
+    local mode, _, errno = fs.attributes(path, \"mode\")\
+    if mode == \"file\" then return path end\
+    if stamp and errno == 2 then\
+        if not entries[dir] then\
+            if count >= limit then entries[next(entries)] = nil else count = count + 1 end\
+        end\
+        entries[dir] = stamp\
+        saveLater()\
+    end\
+end\
+\
+return M\
+",
     ["adapters/orbitui_ongoing_display"] = "-- Two presentations of the same ongoing-book card. The selected title is a\
 -- preview; only opening it goes through KOReader's normal reading history.\
 local Model = require(\"core/orbitui_dashboard\")\

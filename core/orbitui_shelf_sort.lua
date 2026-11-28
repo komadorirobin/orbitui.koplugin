@@ -74,8 +74,37 @@ local function sortBlocks(blocks, priority, engine)
     end)
 end
 
-function M.folderEntries(entries, priority)
+local function folderKey(items)
+    local members, common, conflicting = {}, nil, false
+    for i, entry in ipairs(items) do
+        members[i] = entry.rec
+        local name = series(entry.rec)
+        if name then
+            if common and common ~= name then conflicting = true end
+            common = common or name
+        end
+    end
+    local section = items[1].section
+    local name = not conflicting and common or nil
+    -- A folder without usable series metadata keeps its existing block;
+    -- its first volume supplies the title, not the arbitrary folder name.
+    local key = proxy(members, name,
+        section.label and section.path or members[1].filepath,
+        section.label ~= nil or #members > 1)
+    key.title = key.title or section.label
+    return key
+end
+
+function M.folderEntries(entries, priority, cache_key)
     if not M.enabled(priority) then return entries end
+    local saved
+    if cache_key and #entries >= 64 and #entries <= 6000 then
+        saved = require("core/orbitui_folder_order").prepare(entries, cache_key)
+        if saved then
+            local ordered = saved:restore(entries, folderKey)
+            if ordered then return ordered end
+        end
+    end
     local engine = require("lib/bookshelf_sort_engine")
     local blocks, folders, loose_series = {}, {}, {}
     for _, entry in ipairs(entries) do
@@ -103,23 +132,7 @@ function M.folderEntries(entries, priority)
     for _, block in ipairs(blocks) do
         local items = block.entries
         table.sort(items, function(a, b) return volume_cmp(a.rec, b.rec) end)
-        local members, common, conflicting = {}, nil, false
-        for i, entry in ipairs(items) do
-            members[i] = entry.rec
-            local name = series(entry.rec)
-            if name then
-                if common and common ~= name then conflicting = true end
-                common = common or name
-            end
-        end
-        local section = items[1].section
-        local name = not conflicting and common or nil
-        -- A folder without usable series metadata keeps its existing block;
-        -- its first volume supplies the title, not the arbitrary folder name.
-        block.key = proxy(members, name,
-            section.label and section.path or members[1].filepath,
-            section.label ~= nil or #members > 1)
-        block.key.title = block.key.title or section.label
+        block.key = folderKey(items)
     end
     sortBlocks(blocks, priority, engine)
     local out = {}
@@ -128,6 +141,7 @@ function M.folderEntries(entries, priority)
             out[#out + 1] = { rec = entry.rec, section = entry.section, sort_record = block.key }
         end
     end
+    if saved then saved:remember(out) end
     return out
 end
 
