@@ -82,6 +82,29 @@ end)
 test("metadata: %translator", function()
     eq(Tokens.expand("%translator", bookFixture()), "Susanne Widén")
 end)
+test("translator credits follow the reader language in saved and default author templates", function()
+    local previous_settings, previous_logger = G_reader_settings, package.loaded.logger
+    local regions = require("lib/bookshelf_hero_regions")
+    local book = bookFixture()
+    book.illustrator = nil
+    for _, locale in ipairs({ "sv", "sv_SE", "en", "fr" }) do
+        package.loaded.logger = { dbg = function() end }
+        G_reader_settings = { readSetting = function(_, key)
+            if key == "language" then return locale end
+        end }
+        package.loaded["lib/bookshelf_i18n"] = dofile("lib/bookshelf_i18n.lua")
+        local tokens = dofile("lib/bookshelf_tokens.lua")
+        G_reader_settings, package.loaded.logger = previous_settings, previous_logger
+        package.loaded["lib/bookshelf_i18n"] = _i18n_stub
+        local suffix = locale:sub(1, 2) == "sv" and "(övers.)" or "(trans.)"
+        for _, layout in ipairs({ regions.DEFAULTS, regions.FRESH_INSTALL }) do
+            eq(tokens.expand(layout.author.template, book), "Frank Herbert, Susanne Widén " .. suffix)
+        end
+        eq(tokens.expand("%<translator> (trans.)", book), "Susanne Widén " .. suffix)
+        eq(tokens.expand("By %translator (guest)", book), "By Susanne Widén (guest)")
+        eq(tokens.expand("%title", { title = "Original (trans.)" }), "Original (trans.)")
+    end
+end)
 test("metadata: optional illustrator composes on the author line", function()
     local template = "%authors_short[if:illustrator]"
         .. "[if:author_count], [/if]%illustrator (art)"

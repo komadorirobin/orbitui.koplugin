@@ -1093,11 +1093,12 @@ function HeroCard:_buildRightColumn(book, regions, state, dimen)
                     .. illustrator .. " (art)"
             end
         elseif not has_illustrator and has_translator
-                and not author_template:find("%translator", 1, true) then
+                and not author_template:find("%translator", 1, true)
+                and not author_template:find("%<translator>", 1, true) then
             local translator = Tokens.expand("%translator", book, state)
             if not Tokens.isEmpty(translator) then
                 author_text = (Tokens.isEmpty(author_text) and "" or author_text .. ", ")
-                    .. translator .. " (trans.)"
+                    .. translator .. " " .. Tokens.TRANSLATOR_SUFFIX
             end
         end
         if not Tokens.isEmpty(author_text) then

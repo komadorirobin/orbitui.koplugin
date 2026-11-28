@@ -121,3 +121,6 @@ msgstr "Serier"
 msgctxt "one series"
 msgid "Series"
 msgstr "Serie"
+
+msgid "(trans.)"
+msgstr "(övers.)"

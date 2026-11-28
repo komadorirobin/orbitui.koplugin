@@ -20,6 +20,7 @@ local InlineStyle = require("lib/bookshelf_inline_style")
 local Semantics = require("lib/token_semantics")
 
 local Tokens = {}
+Tokens.TRANSLATOR_SUFFIX = _("(trans.)")
 
 -- Display labels for the token-picker category headers. Kept as literal
 -- _() strings (instead of _(t.category) at the picker) so xgettext can
@@ -1542,6 +1543,11 @@ function Tokens.expand(format, book, state)
     -- token gsub pipeline below. Cheap (~0.5µs) when there ARE tokens.
     if not format:find("[%%[{]") then return format end
     local result = expandWrappedTokens(format)
+    -- Existing author templates store the English suffix literally. Translate
+    -- it next to the translator token before inserting any names or titles.
+    if Tokens.TRANSLATOR_SUFFIX ~= "(trans.)" and result:find("%translator", 1, true) then
+        result = result:gsub("(%%translator" .. WRAP_SENTINEL .. "? )%(trans%.%)", "%1" .. Tokens.TRANSLATOR_SUFFIX)
+    end
     result = expandDatetimeBraces(result, state)
     result = expandConditionals(result, book, state)
     result = Tokens.expandCalibreBraces(result, book)

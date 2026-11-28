@@ -9944,3 +9944,6 @@ msgstr ""
 #: lib/bookshelf_widget.lua:25230
 msgid "Link…"
 msgstr ""
+
+msgid "(trans.)"
+msgstr ""
