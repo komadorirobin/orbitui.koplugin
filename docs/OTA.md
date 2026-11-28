@@ -2,6 +2,23 @@
 
 ## OrbitUI 1.5.0-beta.8
 
+Published on 2026-11-28T16:56:06Z as GitHub prerelease 461707834
+from **575722f18**. The 10,562,635-byte ZIP and its checksum
+matched the draft and local build. SHA-256 is
+`bc83244067ba05ed485f197dd223f24c306b63b47261e5480bf7fb1b7f151914`. GitHub Latest and the stable updater both offer 1.4.0.
+
+Both interpreter jobs passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46167329942)
+and the [release tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46167333475).
+All four CI archives matched the 2,000 installed files and executable bits.
+KOReader’s preview updater on 1.4.0 and 1.5.0-beta.7 discovered the release
+over anonymous HTTPS, installed the public bytes, restarted and rolled back.
+The Swedish Tolino Vision Color emulator ran the release ZIP across two
+KOReader launches. Volume 4 left the ongoing fan at completion, volume 5
+opened from its Home cover, and the local annual goal counted one book.
+The activation notice named OrbitUI 1.5.0-beta.8 on the first launch after
+an upgrade from beta 7 and appeared only once. HiBreak benchmarks used
+the preceding private build and are recorded in TESTING.md.
+
 The preview includes end-of-book and series navigation, reusable folder
 order after restart, background Hardcover status and configurable series
 box captions. See [device and emulator results](TESTING.md).
