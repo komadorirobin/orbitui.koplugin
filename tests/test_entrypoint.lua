@@ -120,7 +120,9 @@ H.test("unknown setup state blocks initialization before component defaults or a
 end)
 H.test("reader panel/reference menus and actions are reader-only and stay lazy on ready", function()
     fixture()
-    local actions = {}
+    local actions, hook = {}, nil
+    package.loaded["infra/sui_window_hooks"] = { POINT = { SHOW = "show" },
+        ORDER = {show = {NATIVE_SHEETS = 5}}, register = function(step) hook = step end }
     package.loaded.dispatcher = { registerAction = function(_, id, action) actions[id] = action end }
     local class = dofile(root .. "/main.lua")
     local fm = instantiate(class)
@@ -131,6 +133,7 @@ H.test("reader panel/reference menus and actions are reader-only and stay lazy o
     local tap, swipe, native = function() end, function() end, function() end
     reader.ui.config = { ui = reader.ui, onTapShowConfigMenu = tap, onSwipeShowConfigMenu = swipe, onShowConfigMenu = native }
     reader:onReaderReady()
+    H.eq(hook.id, "orbitui_next_volume"); H.eq(hook.point, "show")
     assert(reader.ui.config.onTapShowConfigMenu ~= tap and reader.ui.config.onSwipeShowConfigMenu ~= swipe)
     H.eq(reader.ui.config.onShowConfigMenu, native)
     assert(actions.orbitui_reader_pins.reader and actions.orbitui_pin_page.reader)
