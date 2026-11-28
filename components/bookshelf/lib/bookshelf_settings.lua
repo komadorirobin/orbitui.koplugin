@@ -3740,6 +3740,12 @@ local function _formatCacheTime(ts)
 end
 
 function Settings:_hardcoverSubItems()
+    local Activity = require("lib/bookshelf_hardcover_activity")
+    local function closeMenu(menu)
+        if menu and menu.closeMenu then menu:closeMenu()
+        elseif menu then UIManager:close(menu) end
+    end
+
     local function markDirty(reason)
         pcall(function()
             local Repo = require("lib/bookshelf_book_repository")
@@ -3754,9 +3760,10 @@ function Settings:_hardcoverSubItems()
         pcall(function()
             require("lib/bookshelf_image_source").invalidateCache()
         end)
-        if self._bw and self._bw._rebuild then
-            self._bw:_rebuild()
-            UIManager:setDirty(self._bw, "ui")
+        local shelf = require("lib/bookshelf_scan_progress").liveShelf(self._bw)
+        if shelf and shelf._rebuild and UIManager:isWidgetShown(shelf) then
+            shelf:_rebuild()
+            UIManager:setDirty(shelf, "ui")
         end
     end
 
@@ -3772,6 +3779,7 @@ function Settings:_hardcoverSubItems()
     -- across the library. Paced to stay under Hardcover's 60/min API
     -- limit; progress is in the shelf's status line, with Stop.
     local function autoLinkAll(touchmenu_instance, repair_editions)
+        if Activity.busy() then return end
         local ok_hc, Hardcover = pcall(require, "lib/bookshelf_hardcover")
         if not ok_hc or not Hardcover
                 or not (Hardcover.isAvailable and Hardcover.isAvailable()) then
@@ -3829,7 +3837,7 @@ function Settings:_hardcoverSubItems()
         -- The pass itself is lib/bookshelf_hardcover_autolink: progress in the
         -- shelf's status line with Stop, the shelf usable while it runs.
         local function run(best_guess)
-            if touchmenu_instance then UIManager:close(touchmenu_instance) end
+            closeMenu(touchmenu_instance)
             -- Connected first (offers Wi-Fi when off): a pass started offline
             -- gave up after three books with "could not be looked up".
             Hardcover.whenOnline(function()
@@ -3839,8 +3847,8 @@ function Settings:_hardcoverSubItems()
                     edition_only = best_guess == nil,
                     on_finish  = function(st)
                         if (st.linked or 0) > 0 then markDirty("hardcover-auto-link-all") end
-                        showReport(st, best_guess)
                     end,
+                    on_report = function(st) showReport(st, best_guess) end,
                 }
             end)
         end
@@ -3900,8 +3908,10 @@ function Settings:_hardcoverSubItems()
             end,
             enabled_func = function() return false end,
         },
+        { text = _("Hardcover activity"), keep_menu_open = true, callback = Activity.show },
         {
             text = _("Auto-link all books"),
+            keep_menu_open = true,
             help_text = _("Scan the library and link books to Hardcover, fetching each match's details (description, cover, rating) in the same pass. Choose Exact match (uses an embedded ISBN / Hardcover id, fast) or Best guess (searches by title and author and picks the most confident match, slower but catches books with no embedded id). A report at the end lists exactly what was linked. Contacts Hardcover (rate-limited) with cancellable progress."),
             enabled_func = function()
                 local ok_hc, HC = pcall(require, "lib/bookshelf_hardcover")
@@ -3913,6 +3923,7 @@ function Settings:_hardcoverSubItems()
         },
         {
             text = _("Re-scan all books with edition IDs"),
+            keep_menu_open = true,
             help_text = _("Scan every book for an embedded Hardcover edition ID. Unlinked books are linked, incorrect existing links are corrected, and correct links are left untouched. Use this after changing edition metadata across the library; for normal imports, use Auto-link all books instead."),
             enabled_func = function()
                 local ok_hc, HC = pcall(require, "lib/bookshelf_hardcover")
@@ -4042,33 +4053,18 @@ function Settings:_hardcoverSubItems()
                     -- keeps the public ratings current as they drift on
                     -- Hardcover (one batched query, no per-book covers/text).
                     text = _("Refresh ratings only"),
+                    keep_menu_open = true,
                     enabled_func = function()
                         local ok_hc, HC = pcall(require, "lib/bookshelf_hardcover")
                         return (ok_hc and HC and HC.isAvailable and HC.isAvailable()) or false
                     end,
                     help_text = _("Fetch up-to-date public ratings and review counts for every linked book in one quick batched request -- seconds, even for a large library. Ratings drift daily; for the rarely-changing details (author, genres, series, description, pages) use Refresh linked book details instead."),
                     callback = function(touchmenu_instance)
-                        if touchmenu_instance then
-                            UIManager:close(touchmenu_instance)
-                        end
-                        UIManager:nextTick(function()
-                            local ok_hc, Hardcover = pcall(require, "lib/bookshelf_hardcover")
-                            if not ok_hc or not Hardcover or not Hardcover.refreshRatingsOnline then
-                                notify(_("Hardcover integration could not be loaded"))
-                                return
-                            end
-                            notify(_("Fetching Hardcover ratings..."), 1)
-                            Hardcover.refreshRatingsOnline(function(ok, stats)
-                                if not ok then
-                                    notify(tostring(stats or _("Hardcover ratings refresh failed")), 5)
-                                    return
-                                end
-                                markDirty("hardcover-ratings-refresh")
-                                stats = type(stats) == "table" and stats or {}
-                                notify(T(_("Hardcover ratings refreshed: %1 rated of %2 linked books"),
-                                         tostring(stats.rated or 0),
-                                         tostring(stats.linked or 0)), 4)
-                            end)
+                        if Activity.busy() then return end
+                        closeMenu(touchmenu_instance)
+                        local Hardcover = require("lib/bookshelf_hardcover")
+                        Hardcover.refreshRatingsOnline(function(ok)
+                            if ok then markDirty("hardcover-ratings-refresh") end
                         end)
                     end,
                 },

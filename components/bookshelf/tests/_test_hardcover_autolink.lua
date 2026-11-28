@@ -13,8 +13,10 @@ local t, eq = helpers.runner(), helpers.eq
 local queue, waits
 package.loaded["ui/uimanager"] = {
     scheduleIn = function(_s, sec, fn) queue[#queue + 1] = fn; waits[#waits + 1] = sec end,
+    tickAfterNext = function(_s, fn) queue[#queue + 1] = fn end,
     nextTick = function(_s, fn) queue[#queue + 1] = fn; waits[#waits + 1] = 0 end,
     show = function() end,
+    isWidgetShown = function() return false end,
 }
 local function pump()
     local guard = 0
@@ -27,7 +29,7 @@ end
 package.loaded["ui/trapper"] = {
     wrap = function(_s, fn) coroutine.wrap(fn)() end,
 }
-package.loaded["ui/widget/infomessage"] = { new = function(_s, o) return o end }
+package.loaded["ui/widget/notification"] = { new = function(_s, o) return o end }
 package.loaded["ffi/util"] = { template = function(s, ...)
     local a = { ... }
     return (s:gsub("%%(%d)", function(i) return tostring(a[tonumber(i)]) end))
@@ -40,8 +42,9 @@ package.loaded["lib/bookshelf_scan_progress"] = {
     active = function() return active end,
     reading = function() return reading and reading() or false end,
     BOOK_ICONS = { "a", "b", "c" },
-    begin = function(o) job = { stopped = false, title = o.title, icons = o.icons }; return job end,
+    begin = function(o) job = { stopped = false, fraction = 0, title = o.title, icons = o.icons }; return job end,
     update = function(o)
+        job.fraction = o.fraction
         updates[#updates + 1] = o
         if stop_at and #updates >= stop_at then job.stopped = true end
     end,

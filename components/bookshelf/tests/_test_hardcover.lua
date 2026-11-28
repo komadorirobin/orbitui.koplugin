@@ -490,6 +490,35 @@ test("refreshRatings fetches linked book ratings and caches them", function()
         "unrated books should be cached as false")
 end)
 
+test("a cancelled batch does not publish partial ratings or a new refresh time", function()
+    reset()
+    for id = 1, 205 do hc_settings.books["extra-" .. id] = { book_id = id } end
+    seedCache("rating", "123", { rating = 3.25 })
+    local seen = {}
+    local ok = Hardcover.refreshRatings(function(done, total)
+        assert(total == 206)
+        seen[#seen + 1] = done
+        return done < 100
+    end)
+    assert(not ok and table.concat(seen, ",") == "0,100")
+    assert(cacheKind("rating")["123"].rating == 3.25)
+    assert(not settings.hardcover_ratings_fetched_at)
+end)
+
+test("links changed between batches are respected at commit", function()
+    reset()
+    local ok = Hardcover.refreshRatings(function(done)
+        if done > 0 then
+            hc_settings.books["/books/b.epub"] = nil
+            hc_settings.books["/books/new.epub"] = { book_id = 222 }
+            seedCache("rating", "222", { rating = 3.5 })
+        end
+        return true
+    end)
+    assert(ok and cacheKind("rating")["999"] == nil)
+    assert(cacheKind("rating")["222"].rating == 3.5)
+end)
+
 test("enrichBook adds cached Hardcover rating and review count", function()
     reset()
     seedCache("rating", "123", {

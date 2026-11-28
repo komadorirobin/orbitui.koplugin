@@ -138,7 +138,7 @@ function Client._transport(request, token)
     local body = rapidjson.encode(request)
     local raw
     local job = Client.trap
-    if job and coroutine.running() then
+    if job and coroutine.running() and (not job.thread or job.thread == coroutine.running()) then
         job.in_run = true
         local completed, out = require("ui/trapper"):dismissableRunInSubprocess(function()
             return post(body, token)

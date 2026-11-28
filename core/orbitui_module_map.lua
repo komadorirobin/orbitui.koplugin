@@ -196,6 +196,7 @@ local map = {
     ["lib/bookshelf_grid_container"] = "components/bookshelf/lib/bookshelf_grid_container.lua",
     ["lib/bookshelf_grid_margins"] = "components/bookshelf/lib/bookshelf_grid_margins.lua",
     ["lib/bookshelf_hardcover"] = "components/bookshelf/lib/bookshelf_hardcover.lua",
+    ["lib/bookshelf_hardcover_activity"] = "components/bookshelf/lib/bookshelf_hardcover_activity.lua",
     ["lib/bookshelf_hardcover_autolink"] = "components/bookshelf/lib/bookshelf_hardcover_autolink.lua",
     ["lib/bookshelf_hardcover_client"] = "components/bookshelf/lib/bookshelf_hardcover_client.lua",
     ["lib/bookshelf_hardcover_key"] = "components/bookshelf/lib/bookshelf_hardcover_key.lua",
@@ -10609,12 +10610,7 @@ return UI\
 -- It waits while a book is open (the device may sleep meanwhile) and carries\
 -- on back on the shelf.\
 --\
--- The pass runs inside a Trapper coroutine. The Hardcover client is borrowed\
--- from a sync plugin and sends each request from a forked child when it is\
--- called from a coroutine, so the shelf keeps answering taps. The client's\
--- own tap trap comes with that: a tap while a request is in flight reaches\
--- the shelf AND aborts the request. Such a book is tried again (RETRIES)\
--- before it counts as an error.\
+-- Requests use the shared background job as their explicit Stop target.\
 \
 local UIManager = require(\"ui/uimanager\")\
 local T         = require(\"ffi/util\").template\
@@ -10762,15 +10758,12 @@ end\
 --     linked_list, nomatch_list\
 function M.run(opts)\
     local Progress = require(\"lib/bookshelf_scan_progress\")\
-    if Progress.active() then\
-        UIManager:show(require(\"ui/widget/infomessage\"):new{\
-            text = _(\"Another job is running. Try again when it has finished.\"), timeout = 3 })\
-        return false\
-    end\
+    local Activity = require(\"lib/bookshelf_hardcover_activity\")\
+    if Activity.busy() then return false end\
     local items = opts.items or {}\
     local total = #items\
     local best_guess = opts.best_guess and true or false\
-    local st = { i = 0, cancelled = false, linked_list = {}, nomatch_list = {} }\
+    local st = { i = 0, checked = 0, cancelled = false, linked_list = {}, nomatch_list = {} }\
     local function title(i) return T(_(\"Linking book %1 of %2\"), i, total) end\
 \
     require(\"ui/trapper\"):wrap(function()\
@@ -10782,13 +10775,16 @@ function M.run(opts)\
         }\
         -- Bookshelf's own client runs each request under the job: the shelf\
         -- keeps answering taps, and only Stop aborts a request in flight.\
-        local own\
+        local own, release\
         local ok_run, err_run = xpcall(function()\
             local Hardcover = require(\"lib/bookshelf_hardcover\")\
             local Repo = require(\"lib/bookshelf_book_repository\")\
-            if Hardcover.source and Hardcover.source() == \"own\" then\
+            local source = Hardcover.source()\
+            release = Activity.bindRequests(job, source)\
+            Activity.begin(job, _(\"Linking books to Hardcover…\"))\
+            Activity.yieldToUI()\
+            if source == \"own\" then\
                 own = require(\"lib/bookshelf_hardcover_client\")\
-                own.trap = job\
             end\
             -- pace() -> false when there is no budget left to wait for.\
             local function pace()\
@@ -10800,8 +10796,10 @@ function M.run(opts)\
             end\
             local function ready()\
                 if Progress.reading and Progress.reading() then\
+                    job.paused = true\
                     Progress.holdAwake(false)\
                     while Progress.reading() and not job.stopped do breathe(2) end\
+                    job.paused = false\
                     Progress.holdAwake(true)\
                 end\
                 if job.stopped then st.cancelled = true end\
@@ -10826,6 +10824,7 @@ function M.run(opts)\
             for i, fp in ipairs(items) do\
                 Progress.update{ title = title(i), fraction = (i - 1) / total }\
                 if not ready() then break end\
+                Activity.progress(job)\
                 if batch and i > batch.last then batch = nil end\
                 if use_batches and not batch then\
                     batch = prepareEditions(Hardcover, items, i, opts.edition_only, ready)\
@@ -10849,7 +10848,8 @@ function M.run(opts)\
                         break\
                     end\
                 end\
-                if outcome == \"stopped\" then break end\
+                if outcome == \"stopped\" or (job.stopped and outcome == \"error\") then break end\
+                st.checked = i\
                 if outcome == \"linked\" then\
                     st.linked = (st.linked or 0) + 1\
                     -- Details and the cover/description decision now, so the\
@@ -10900,13 +10900,23 @@ function M.run(opts)\
             end\
         end, debug.traceback)\
         -- Whatever happened, the status line lets go of the job.\
-        if own then own.trap = nil end\
+        if release then release() end\
+        if job.stopped then st.cancelled = true end\
         Progress.finish()\
         Progress.holdAwake(false)\
         if not ok_run then\
             st.errors = (st.errors or 0) + 1\
             require(\"logger\").warn(\"[bookshelf] Hardcover auto-link failed:\", tostring(err_run))\
         end\
+        local message\
+        if st.rate_limited then message = _(\"Hardcover linking stopped at the request limit\")\
+        elseif st.gave_up or not ok_run then message = _(\"Hardcover linking interrupted\")\
+        elseif st.cancelled then message = _(\"Hardcover linking stopped\")\
+        else message = _(\"Hardcover linking complete\") end\
+        message = message .. \" · \" .. T(_(\"%1/%2 checked, %3 links updated\"), st.checked, total, st.linked or 0)\
+        if (st.errors or 0) > 0 then message = message .. \" · \" .. T(_(\"%1 errors\"), st.errors) end\
+        local report = opts.on_report\
+        Activity.finish(message, report and function() report(st) end)\
         if opts.on_finish then opts.on_finish(st) end\
     end)\
     return true\
@@ -11054,7 +11064,7 @@ function Client._transport(request, token)\
     local body = rapidjson.encode(request)\
     local raw\
     local job = Client.trap\
-    if job and coroutine.running() then\
+    if job and coroutine.running() and (not job.thread or job.thread == coroutine.running()) then\
         job.in_run = true\
         local completed, out = require(\"ui/trapper\"):dismissableRunInSubprocess(function()\
             return post(body, token)\

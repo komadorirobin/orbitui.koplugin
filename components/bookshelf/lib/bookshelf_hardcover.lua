@@ -453,24 +453,33 @@ local function _cacheReadKindRaw(kind)
 end
 
 local function _cacheReplaceKind(kind, tbl)
-    _cacheDelKind(kind)
-    local db = _cacheDb(true)   -- write path: create the DB on demand
+    local db = _cacheDb(true)
     if not db then
-        local key = _legacyCacheSettingsKey(kind)
-        if key then BookshelfSettings.save(key, tbl or {}) end
-        _cache_memo[kind] = nil
-        return
-    end
-    pcall(function()
-        local stmt = db:prepare(
-            "INSERT OR REPLACE INTO cache (kind, ckey, data) VALUES (?, ?, ?)")
-        for ckey, value in pairs(tbl or {}) do
-            local json = _cacheEncode(value)
-            if json then stmt:bind(kind, tostring(ckey), json):step() end
-            stmt:clearbind():reset()
+        BookshelfSettings.save(_legacyCacheSettingsKey(kind), tbl)
+    else
+        -- Commit once for the whole sweep. A write error rolls back to the
+        -- last good ratings and must not advance the last-refresh timestamp.
+        db:exec("BEGIN IMMEDIATE")
+        local stmt
+        local ok, err = pcall(function()
+            stmt = db:prepare("DELETE FROM cache WHERE kind = ?")
+            stmt:bind(kind):step()
+            stmt:close()
+            stmt = db:prepare("INSERT OR REPLACE INTO cache (kind, ckey, data) VALUES (?, ?, ?)")
+            for ckey, value in pairs(tbl) do
+                stmt:bind(kind, tostring(ckey), assert(_cacheEncode(value))):step()
+                stmt:clearbind():reset()
+            end
+            stmt:close()
+            stmt = nil
+            db:exec("COMMIT")
+        end)
+        if not ok then
+            if stmt then pcall(stmt.close, stmt) end
+            db:exec("ROLLBACK")
+            error(err, 0)
         end
-        stmt:close()
-    end)
+    end
     _cache_memo[kind] = nil
     _cache_raw[kind] = nil
     _cache_bulk[kind] = nil
@@ -2719,7 +2728,7 @@ function Hardcover.fetchReviewsOnline(book_id, opts, callback)
     end)
 end
 
-function Hardcover.refreshRatings()
+function Hardcover.refreshRatings(checkpoint)
     local Api, api_err = _loadApi()
     if not Api then return false, api_err end
 
@@ -2729,6 +2738,7 @@ function Hardcover.refreshRatings()
     end
 
     local ids = _collectLinkedBookIds()
+    if checkpoint and not checkpoint(0, #ids) then return false, "stopped" end
     if #ids == 0 then
         _cacheReplaceKind("rating", {})
         BookshelfSettings.save(RATINGS_TIME_KEY, os.time())
@@ -2765,14 +2775,7 @@ function Hardcover.refreshRatings()
     -- books that are still linked. Querying in batches keeps each response
     -- under any server-side row cap.
     local now = os.time()
-    local linked_set = {}
-    for _, id in ipairs(ids) do linked_set[tostring(id)] = true end
-
-    local cache = {}
-    for key, entry in pairs(_cacheReadKind("rating")) do
-        if linked_set[key] then cache[key] = entry end
-    end
-
+    local fetched = {}
     local BATCH = 100
     local rated, updated = 0, 0
     local i = 1
@@ -2797,7 +2800,7 @@ function Hardcover.refreshRatings()
                 local user_rating = user_book and tonumber(user_book.rating) or nil
                 if rating then rated = rated + 1 end
                 updated = updated + 1
-                cache[tostring(row.id)] = {
+                fetched[tostring(row.id)] = {
                     rating = rating or false,
                     ratings_count = tonumber(row.ratings_count) or 0,
                     reviews_count = tonumber(row.reviews_count) or 0,
@@ -2807,9 +2810,18 @@ function Hardcover.refreshRatings()
                 }
             end
         end
+        if checkpoint and not checkpoint(i + #batch - 1, #ids) then return false, "stopped" end
         i = i + BATCH
     end
 
+    -- A user may link or unlink books between batches. Take the membership
+    -- and previously cached values at commit time, after the last yield.
+    local previous = _cacheReadKind("rating")
+    local cache = {}
+    for _, id in ipairs(checkpoint and _collectLinkedBookIds() or ids) do
+        local key = tostring(id)
+        cache[key] = fetched[key] or previous[key]
+    end
     _cacheReplaceKind("rating", cache)
     BookshelfSettings.save(RATINGS_TIME_KEY, os.time())
     return true, {
@@ -2821,9 +2833,9 @@ end
 
 function Hardcover.refreshRatingsOnline(callback)
     return _runWhenOnline(function()
-        local ok, stats = Hardcover.refreshRatings()
-        if callback then callback(ok, stats) end
+        require("lib/bookshelf_hardcover_activity").runRatings(Hardcover, callback)
     end, function(err)
+        require("lib/bookshelf_hardcover_activity").finish(tostring(err))
         if callback then callback(false, err) end
     end)
 end
