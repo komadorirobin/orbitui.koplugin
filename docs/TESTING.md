@@ -1,5 +1,17 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Background Hardcover activity
+
+The Swedish Tolino Vision Color emulator ran packaged build `f3afb8c39` with
+an isolated library and a simulated Hardcover service. The settings action
+updated 225 linked books in three batches. A tap during each in-flight request
+reached the underlying screen. Outside Bookshelf, the activity screen advanced
+through 100/225 and 200/225. Stopping a second refresh during a request kept
+the previously saved ratings in SQLite. Rechecking 25 EPUBs by edition ID
+produced a completion notice. Opening the last report from the activity screen
+showed all 25 links were already correct. Live-account and physical-reader
+verification is pending.
+
 ## 2026-11-28 — Series box captions
 
 The Swedish Tolino Vision Color emulator rendered all four title placements in
