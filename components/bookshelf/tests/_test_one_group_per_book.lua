@@ -105,7 +105,7 @@ t.test("Authors and Genres shelves read the view; lookups read the cache", funct
         local body = fn("\nfunction Repo%." .. name .. "%(.-\nend\n", name)
         assert(not body:find("_oneGroupShapes", 1, true), name .. " would lose co-authors")
     end
-    local f = fn("\nfunction Repo%.findGroup%(kind, name, scope, shelf%).-\nend\n", "findGroup")
+    local f = fn("\nfunction Repo%.findGroup%(kind, name, scope, shelf, light_only%).-\nend\n", "findGroup")
     assert(f:find("shelf and Repo._oneGroupShapes(cache) or cache.groups", 1, true))
     local w = assert(io.open("lib/bookshelf_widget.lua")):read("*a")
     assert(w:find("Repo.findGroup(e.kind, e.label, self:_profileScope(), true)", 1, true),

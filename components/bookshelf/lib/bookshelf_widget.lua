@@ -1546,7 +1546,10 @@ function BookshelfWidget:_serializeDrillPath()
                               server_key = e.payload and e.payload.server_key,
                               feed_url   = e.payload and e.payload.feed_url }
         end
-        if #out > prior_count then out[#out].orbitui_search_return = e.orbitui_search_return end
+        if #out > prior_count and e.orbitui_search_return then
+            out[#out].orbitui_search_return = e.orbitui_search_return
+            out[#out].selected_file = e.selected_file
+        end
         -- Other kinds (transient overlays) are deliberately not persisted.
     end
     return out
@@ -1587,6 +1590,7 @@ function BookshelfWidget:_persistNavState()
         -- would read a real navigation as "nothing moved" and skip the save.
         snap[#snap + 1] = (e.kind or "") .. "\2"
             .. (e.path or e.query or e.feed_url or e.label or "")
+            .. (e.orbitui_search_return or "") .. (e.selected_file or "")
     end
     snap = tostring(self.profile and self.profile.key or "") .. "\1"
         .. tostring(self.chip) .. "\1" .. tostring(self._cursor) .. "\1"
@@ -1725,7 +1729,16 @@ function BookshelfWidget:_restoreDrillPath(saved)
             end
         end
         if #self._drilldown_path > prior_count then
-            self._drilldown_path[#self._drilldown_path].orbitui_search_return = e.orbitui_search_return
+            local entry = self._drilldown_path[#self._drilldown_path]
+            entry.orbitui_search_return = e.orbitui_search_return
+            if e.selected_file and entry.payload then
+                for _, book in ipairs(entry.payload.books or {}) do
+                    if book.filepath == e.selected_file then
+                        entry.selected_file, self._tap_selected_fp = e.selected_file, e.selected_file
+                        break
+                    end
+                end
+            end
         end
     end
 end
@@ -22337,6 +22350,7 @@ function BookshelfWidget:_drillBackTo(depth)
     if #self._drilldown_path > depth then
         local first_pop = self._drilldown_path[depth + 1]
         search_return = first_pop and first_pop.orbitui_search_return
+        if search_return then self._tap_selected_fp = nil end
         if first_pop and first_pop.parent_cursor then
             restore_cursor = first_pop.parent_cursor
         end

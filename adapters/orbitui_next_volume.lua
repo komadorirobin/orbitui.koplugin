@@ -49,6 +49,13 @@ local function addAction(dialog, reader)
         ui:close(dialog)
         ui:nextTick(function()
             if require("apps/reader/readerui").instance == reader then
+                local shelf_class = package.loaded["lib/bookshelf_widget"]
+                local shelf = shelf_class and shelf_class.live
+                local search = package.loaded["core/orbitui_search"]
+                if search and shelf and shelf._orbitui_reader_file == file
+                        and search.selectSeriesVolume(shelf, book.filepath) then
+                    shelf._orbitui_reader_file = book.filepath
+                end
                 require("apps/filemanager/filemanagerutil").openFile(reader, book.filepath)
             end
         end)

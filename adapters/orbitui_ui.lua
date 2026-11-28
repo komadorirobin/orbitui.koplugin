@@ -165,6 +165,8 @@ function M.wrap(name, module)
         if launch then
             module._launchReader = function(self, file, ...)
                 self._orbitui_reader_file = file
+                local search = package.loaded["core/orbitui_search"]
+                if search then search.selectSeriesVolume(self, file) end
                 return launch(self, file, ...)
             end
         end

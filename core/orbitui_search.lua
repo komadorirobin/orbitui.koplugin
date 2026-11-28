@@ -761,6 +761,20 @@ local function openBookSearch(Modal, opts, submitted)
     return modal
 end
 
+function M.selectSeriesVolume(shelf, file)
+    local path = shelf and shelf._drilldown_path
+    local entry = path and path[#path]
+    if not (entry and entry.kind == "series" and return_to_results
+            and entry.orbitui_search_return == return_to_results.handle) then return end
+    for _, member in ipairs(entry.payload.books or {}) do
+        if member.filepath == file then
+            entry.selected_file, shelf._tap_selected_fp = file, file
+            shelf:_persistNavState()
+            return true
+        end
+    end
+end
+
 function M.restoreResults(handle)
     if return_to_results and return_to_results.handle == handle then
         local saved = return_to_results.options
