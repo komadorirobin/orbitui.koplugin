@@ -298,7 +298,7 @@ function LibraryModal.sheetRow(row, dimen)
         local bb = row.cover_bb or (cache and row.file and cache:get(row.file))
         if bb and bb:getWidth() > 0 and bb:getHeight() > 0 then
             local scale = math.min(cw / bb:getWidth(), ch / bb:getHeight(), 1)
-            image = require("ui/widget/imagewidget"):new{ image = bb, image_disposable = row.cover_bb ~= nil,
+            image = require("ui/widget/imagewidget"):new{ image = bb, image_disposable = row.cover_owned == true,
                 width = math.max(1, math.floor(bb:getWidth() * scale)), height = math.max(1, math.floor(bb:getHeight() * scale)) }
         elseif row.cover_icon then
             image = sheetIcon(row.cover_icon, 16)

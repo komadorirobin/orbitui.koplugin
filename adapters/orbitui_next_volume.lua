@@ -22,6 +22,17 @@ function M.nextBook(current, members, exists)
     end
 end
 
+-- Borrow thumbnails from the same shelves that already display these books.
+-- A cache miss reads at most one local cover through KOReader's book-info path.
+local function coverFor(repo, file)
+    local shared = package.loaded["infra/sui_cover_cache"]
+    local cached = (shared and shared:get(file)) or require("lib/bookshelf_scaled_cover_cache"):get(file)
+    if cached then return cached, false end
+    local bb = repo.getCoverBB(file)
+    if not bb then bb = require("apps/filemanager/filemanagerbookinfo"):getCoverImage(nil, file) end
+    return bb, bb ~= nil
+end
+
 local function addAction(dialog, reader)
     local file = reader.document and reader.document.file
     if not file then return end
@@ -62,8 +73,9 @@ local function addAction(dialog, reader)
     end }
     local screen = require("device").screen
     local sheet = require("lib/bookshelf_library_modal")
+    local ok_cover, bb, owned = pcall(coverFor, repo, book.filepath)
     local row = sheet.sheetRow({ title = title, file = book.filepath, cover = true,
-        cover_icon = "library_books", cover_bb = repo.getCoverBB(book.filepath), chevron = false },
+        cover_icon = "library_books", cover_bb = ok_cover and bb, cover_owned = owned, chevron = false },
         { w = dialog:getAddedWidgetAvailableWidth(), h = screen:scaleBySize(54) })
     row.not_focusable = true
     table.insert(dialog.buttons, 1, {button})
