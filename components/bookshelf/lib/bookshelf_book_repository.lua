@@ -7923,7 +7923,7 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
             end
         end
     end
-    local ordered = {}
+    local batches = {}
     for si = 1, #sections do
         local s = sections[si]
         local light_cache = light_caches[s]
@@ -7943,20 +7943,28 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
             recs[#recs + 1] = rec
         end
         if _filterIsActive(filter) then recs = _applyFilter(recs, filter) end
-        if #recs > 1 and sp and #sp > 0 then
-            _prefetchSortProgress(recs, sp, "getFolderSections")
-            local SortEngine = require("lib/bookshelf_sort_engine")
-            SortEngine.sort(recs, sp)
-        end
-        for i = 1, #recs do
-            ordered[#ordered + 1] = { rec = recs[i], section = s }
-        end
+        batches[#batches + 1] = { records = recs, section = s }
     end
 
-    -- Optional integration policy; native Bookshelf keeps tree order.
-    -- Run before slicing so page boundaries and full-library scans agree.
-    if Repo.orderShelfSections then ordered = Repo.orderShelfSections(ordered, sp, order_key) end
-    return ordered
+    local function build()
+        local ordered = {}
+        for _, batch in ipairs(batches) do
+            local recs = batch.records
+            if #recs > 1 and sp and #sp > 0 then
+                _prefetchSortProgress(recs, sp, "getFolderSections")
+                SortEngine.sort(recs, sp)
+            end
+            for _, rec in ipairs(recs) do
+                ordered[#ordered + 1] = { rec = rec, section = batch.section }
+            end
+        end
+        if Repo.orderShelfSections then ordered = Repo.orderShelfSections(ordered, sp) end
+        return ordered
+    end
+    if order_key and Repo.reuseFolderSectionOrder then
+        return Repo.reuseFolderSectionOrder(batches, sp, order_key, build)
+    end
+    return build()
 end
 
 function Repo.getFolderSections(limit, offset, sort_priority_override, scope_or_filter, maybe_filter, maybe_opts)

@@ -322,6 +322,10 @@ function M.repository(repo)
     require("core/orbitui_host").shareLightMetadata(repo)
     local Sort = require("core/orbitui_shelf_sort")
     repo.orderShelfSections = Sort.folderEntries
+    repo.reuseFolderSectionOrder = function(batches, priority, key, build)
+        if repo.orderShelfSections ~= Sort.folderEntries then return build() end
+        return Sort.cachedFolderEntries(batches, priority, key, build)
+    end
     local order = Sort.seriesOrderCache()
     repo.orderShelfSeries = function(shapes, priority, groups)
         return order(shapes, priority, groups,

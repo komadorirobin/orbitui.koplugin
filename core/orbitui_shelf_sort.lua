@@ -95,16 +95,27 @@ local function folderKey(items)
     return key
 end
 
-function M.folderEntries(entries, priority, cache_key)
-    if not M.enabled(priority) then return entries end
-    local saved
-    if cache_key and #entries >= 64 and #entries <= 6000 then
-        saved = require("core/orbitui_folder_order").prepare(entries, cache_key)
-        if saved then
-            local ordered = saved:restore(entries, folderKey)
-            if ordered then return ordered end
+function M.cachedFolderEntries(batches, priority, key, build)
+    local count = 0
+    for _, batch in ipairs(batches) do count = count + #batch.records end
+    if count < 64 or count > 6000 then return build() end
+    local entries = {}
+    for _, batch in ipairs(batches) do
+        for _, rec in ipairs(batch.records) do
+            entries[#entries + 1] = { rec = rec, section = batch.section }
         end
     end
+    local state = require("core/orbitui_folder_order").prepare(entries, key)
+    if not state then return build() end
+    local ordered = state:restore(entries, M.enabled(priority) and folderKey)
+    if ordered then return ordered end
+    ordered = build()
+    state:remember(ordered)
+    return ordered
+end
+
+function M.folderEntries(entries, priority)
+    if not M.enabled(priority) then return entries end
     local engine = require("lib/bookshelf_sort_engine")
     local blocks, folders, loose_series = {}, {}, {}
     for _, entry in ipairs(entries) do
@@ -141,7 +152,6 @@ function M.folderEntries(entries, priority, cache_key)
             out[#out + 1] = { rec = entry.rec, section = entry.section, sort_record = block.key }
         end
     end
-    if saved then saved:remember(out) end
     return out
 end
 

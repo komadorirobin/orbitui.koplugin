@@ -499,9 +499,11 @@ function M.prepare(entries, key)\
         local json = require(\"rapidjson\")\
         local boot = require(\"orbitui_bootstrap\")\
         local file = require(\"lib/bookshelf_paths\").cacheFile(\"orbitui-folder-order-v1.json\")\
-        local signature = fingerprint(entries, key, json, require(\"ffi/sha2\").sha256)\
+        local digest = require(\"ffi/sha2\").sha256\
+        local version = require(\"version\")\
+        local signature = fingerprint(entries, version:getCurrentRevision() .. \"/\" .. key, json, digest)\
         return setmetatable({ file = file, entries = entries, signature = signature,\
-            data = read(file, json, boot), json = json, boot = boot }, layout)\
+            data = read(file, json, boot), json = json, boot = boot, digest = digest }, layout)\
     end)\
     return ok and state or nil\
 end\
@@ -509,7 +511,8 @@ end\
 function layout:restore(entries, folderKey)\
     for _, slot in ipairs(self.data) do\
         if type(slot) == \"table\" and slot.signature == self.signature\
-                and type(slot.order) == \"table\" and #slot.order == #entries then\
+                and type(slot.order) == \"table\" and #slot.order == #entries\
+                and slot.checksum == self.digest(self.json.encode(slot.order)) then\
             local rows, seen, block = {}, {}, {}\
             local function finish()\
                 if #block == 0 then return end\
@@ -518,13 +521,15 @@ function layout:restore(entries, folderKey)\
                 block = {}\
             end\
             for i, pos in ipairs(slot.order) do\
-                if type(pos) ~= \"number\" or pos % 1 ~= 0 or (i == 1 and pos >= 0) then return end\
+                if type(pos) ~= \"number\" or pos % 1 ~= 0 then return end\
+                if (folderKey and i == 1 and pos >= 0) or (not folderKey and pos < 0) then return end\
                 if pos < 0 then finish(); pos = -pos end\
                 local source = entries[pos]\
                 if not source or seen[pos] then return end\
                 seen[pos] = true\
                 local row = { rec = source.rec, section = source.section }\
-                rows[i], block[#block + 1] = row, row\
+                rows[i] = row\
+                if folderKey then block[#block + 1] = row end\
             end\
             finish()\
             return rows\
@@ -541,7 +546,7 @@ function layout:remember(ordered)\
         order[i] = row.sort_record == last and pos or -pos\
         last = row.sort_record\
     end\
-    local slot = { signature = self.signature, order = order }\
+    local slot = { signature = self.signature, order = order, checksum = self.digest(self.json.encode(order)) }\
     local function save()\
         -- Other shelves can finish building while this write is queued.\
         local current = read(self.file, self.json, self.boot)\
