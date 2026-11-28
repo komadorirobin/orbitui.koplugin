@@ -1,5 +1,31 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Opening folder shelves after a restart
+
+On the HiBreak, three alternating pairs compared the previous package
+`87de8a54` with build `75a1bf0e4` (package `b5c002b4`). Each run restarted
+KOReader on Home, opened Library (623 files) and Manga (2,556 files), then
+opened each again. The new build visited both shelves once before timing to
+populate its on-disk caches. Times are medians from the tap until the shelf
+has painted a cover and accepts input, with diagnostic tracing off.
+
+| Shelf | Previous first visit | New first visit | Previous repeat | New repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Library | 1,561 ms | 1,324 ms | 113 ms | 117 ms |
+| Manga | 2,056 ms | 846 ms | 157 ms | 143 ms |
+
+The first Manga visit took 1,943–2,158 ms before the change and 810–877 ms
+afterward. The Library ranges overlapped at 1,309–1,587 ms and 1,318–1,781 ms.
+In a separate diagnostic run, probing for an absent custom metadata file in
+2,148 existing book directories took 1,143 ms. Checking those directories'
+timestamps and identities took 19 ms.
+
+An isolated 80-book fixture on the same device reused its saved order after
+a second KOReader launch. Adding a native custom metadata file changed the
+first book's displayed title and series immediately. Reversing the sort,
+changing another series, renaming a book and removing a row from the shelf
+each produced the same rows and alphabet jump labels as a fresh sort.
+
 ## 2026-11-28 — Search return, next local volume and shelf opening times
 
 On a physical HiBreak, packaged build `027043f3c` returned 51 Manga results

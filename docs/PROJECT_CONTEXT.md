@@ -3051,6 +3051,10 @@ provides canonical module names and legacy aliases while preserving
   missing.
 - Shared search supports the entire library, configured sections and supported
   current local shelves. Remote OPDS search remains separate.
+- On reopening a folder shelf after a restart, OrbitUI can reuse the saved order
+  of 64–6,000 books when their current sort inputs match. Unchanged sidecar
+  directories also allow it to skip repeated checks for absent custom metadata.
+  Filtered shelves and sorts based on reading activity use the live order.
 - Opening a series from search preserves the query, scope, sort order and
   results page for the current session. Closing a book takes the reader back
   to its selected volume in the series, and Back restores the search.
