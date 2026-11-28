@@ -24,6 +24,12 @@ Source: `main.lua`, `core/orbitui_plugin.lua`, `core/orbitui_guard.lua`, `core/o
 
 ## C02: Navigation and close ownership
 
+Home must honor the priority of active file-manager plugin gestures before
+opening its optional quick controls. A plugin that declines the gesture must
+allow normal child handling and receive that gesture only once. A modal above
+Home retains input ownership. Covered by `tests/test_quick_controls.lua` and
+the November 28 emulator check in [Testing](TESTING.md).
+
 November 5 SimpleUI follow-up: only the live file chooser or explicitly
 navbar-injected menus may update navbar subtitles/arrows. Foreign menus retain
 native pagination without competing bar refreshes. Preserve targeted injected

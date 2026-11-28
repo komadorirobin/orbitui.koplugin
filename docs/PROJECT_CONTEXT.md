@@ -20,6 +20,13 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
+## Development after 1.5.0-beta.8
+
+Home honors plugin gestures registered in KOReader's file manager, including
+changes made while Home is open. An assigned status-corner gesture takes
+priority over OrbitUI quick controls. The SimpleUI library banner can show
+a reading icon or the default percentage. [Import record](MERGE_LOG.md)
+
 ## OrbitUI 1.5.0-beta.8, 2026-11-28
 
 At the end of a book, OrbitUI marks it finished by default. The end dialog

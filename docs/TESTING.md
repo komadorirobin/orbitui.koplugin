@@ -1,5 +1,21 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Home gestures and library cover badges
+
+The Swedish Tolino Vision Color emulator loaded the runtime at `756e0500d`
+(package SHA-256 beginning `ee0ae60a`). A live Home status cell gave a
+registered plugin's tap priority. When the plugin declined, quick controls
+opened. Registering a rotation gesture after opening Home took effect
+immediately. A declined rotation reached its handler once, and removing the
+zone stopped subsequent calls. An open dialog blocked the underlying zones.
+The same declined gesture had run twice before the correction.
+
+The native cover painter drew 43%, the reading icon, the completed and
+abandoned states, and 13% after switching back. The quick-control fixture
+also checks that children can consume a declined gesture. Logs and the test
+patch are in `test-results/upstream-20261128/`. Physical HiBreak verification
+was unavailable for this merge.
+
 ## 2026-11-28 — Home after finishing a volume
 
 The Swedish Tolino Vision Color emulator ran private package `4fc80e33`

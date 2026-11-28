@@ -4,6 +4,25 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-11-28 — SimpleUI Home gestures and cover progress
+
+From the beta.8 receipt `d0e11a614`, merge `c160f52df` imports the full
+SimpleUI history from `402686fec` to `eee12b2b2145a5a63d3668852f1a0978ee6c28ed`.
+Bookshelf was already current at `b7be1dd02`. Both component versions are unchanged.
+
+Home forwards matching file manager and plugin gestures in KOReader's priority
+order. OrbitUI's optional status shortcuts yield to those gestures, and a
+declined gesture can reach a child without running the plugin twice (C01/C02).
+The new gesture helper is embedded under its canonical name to fit the existing
+installation file limit. The library cover banner now offers an icon for a
+book in progress, with the percentage as default. The badge setting has a
+Swedish label and the upstream Russian translation was updated.
+
+The gesture change uses KOReader's registered zones. Its implementation and
+upstream history give no indication of a port from OrbitUI's earlier custom
+corner handling. [SimpleUI gesture and badge change](https://github.com/doctorhetfield-cmd/simpleui.koplugin/commit/bc130c30f16c7e31f60b2a9c85f4334088e2300f)
+and [Russian translation](https://github.com/doctorhetfield-cmd/simpleui.koplugin/pull/687).
+
 ## 2026-11-27 — Bookshelf 6.6.1 and SimpleUI 3.1.1
 
 Starting at the beta.5 receipt `6cb867622`, the unsquashed imports
