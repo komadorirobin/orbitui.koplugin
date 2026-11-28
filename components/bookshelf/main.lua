@@ -3181,6 +3181,14 @@ function Bookshelf:onCloseDocument()
     -- Hold the shelf through the CloseWidget cascade still to come in this
     -- same ReaderUI:onClose, so the show() below finds it live and warm
     -- rather than rebuilding the page on the close path (issue 422).
+    -- The normal close of a volume opened in search already has a visible
+    -- destination. Tell SimpleUI before ReaderUI's later CloseWidget hook.
+    local path = _live_widget and _live_widget._drilldown_path
+    local origin = path and path[#path]
+    if origin and origin.orbitui_search_return and origin.selected_file == closed_file
+            and closed_file and readerui then
+        readerui._orbitui_returning_to_search_series = true
+    end
     _close_returns_to_shelf = true
     UIManager:scheduleIn(2, function() _close_returns_to_shelf = false end)
     _expect_onshow_takeover = true

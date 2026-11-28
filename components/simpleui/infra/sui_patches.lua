@@ -2614,6 +2614,7 @@ end
 -- (which sets tearing_down). A reader closed for an in-place reload never
 -- shows a screen: from the user's point of view the book was not closed.
 local function _reopenAfterReaderClose(plugin, reader)
+    if reader._orbitui_returning_to_search_series then return end
     if reader.tearing_down or UIManager._simpleui_reload_in_progress then return end
 
     if Config.getBookCloseTarget() ~= Config.BOOK_CLOSE_TARGET.HOMESCREEN then
