@@ -81,18 +81,19 @@ function M.show()
     local host, last
     local function refresh()
         if not UI:isWidgetShown(host._menu) then return end
-        if UI:getTopmostVisibleWidget() == host._menu and last ~= status() then
-            last = status()
+        local label = status()
+        if UI:getTopmostVisibleWidget() == host._menu and last ~= label then
+            last = label
             host:_refresh()
         end
-        UI:scheduleIn(1, refresh)
+        if current() or last ~= label then UI:scheduleIn(1, refresh) end
     end
     last = status()
     host = require("lib/bookshelf_menu_host").show{
         title = _("Hardcover activity"), item_table = M.menuItems(),
         close_callback = function() UI:unschedule(refresh) end,
     }
-    UI:scheduleIn(1, refresh)
+    if current() then UI:scheduleIn(1, refresh) end
 end
 
 -- A borrowed sync plugin controls its own credentials and request handling.
@@ -173,6 +174,8 @@ function M.runRatings(hardcover, callback)
             if stats then message = message .. " · " .. tostring(stats) end
         elseif stats.linked == 0 then
             message = _("No linked books to update")
+        elseif stats.updated < stats.linked then
+            message = T(_("Hardcover returned ratings data for %1 of %2 books"), stats.updated, stats.linked)
         else
             message = T(_("Hardcover ratings refreshed: %1 rated of %2 linked books"), stats.rated, stats.linked)
         end

@@ -45,7 +45,7 @@ t.test("ratings yield, report off-shelf, and only Stop cancels the active job", 
             if not checkpoint(done, 300) then return false, "stopped" end
         end
         committed = true
-        return true, { rated = 270, linked = 300 }
+        return true, { rated = 270, linked = 300, updated = 300 }
     end }
     local function start() A.runRatings(hc, function(ok) ok_result = ok end) end
     start()

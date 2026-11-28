@@ -3869,8 +3869,8 @@ function Settings:_hardcoverSubItems()
         buttons[#buttons + 1] = {{ text = _("Cancel"), callback = function() UIManager:close(dialog) end }}
         dialog = ButtonDialog:new{
             title = repair_editions
-                and T(_("Scan %1 book(s) for embedded Hardcover edition IDs?\n\nBooks without an edition ID are skipped. Unlinked books are linked, and existing links are corrected when they point to another edition. Hardcover is contacted only for books that need updating. Cancellable, with a report at the end."), tostring(total))
-                or T(_("Link books to Hardcover? (%1 unlinked)\n\nOrbitUI looks up matches and downloads book details. Large libraries can take hours. You can stop the scan from the status line and see a report."), tostring(total)),
+                and T(_("Scan %1 book(s) for embedded Hardcover edition IDs?\n\nBooks without an edition ID are skipped. Unlinked books are linked, and existing links are corrected when they point to another edition. Hardcover is contacted only for books that need updating. Open Hardcover activity to follow or stop the scan and view its report."), tostring(total))
+                or T(_("Link books to Hardcover? (%1 unlinked)\n\nOrbitUI looks up matches and downloads book details. Large libraries can take hours. Open Hardcover activity to follow or stop the scan and view its report."), tostring(total)),
             title_align = "center",
             buttons = buttons,
         }
@@ -4058,7 +4058,7 @@ function Settings:_hardcoverSubItems()
                         local ok_hc, HC = pcall(require, "lib/bookshelf_hardcover")
                         return (ok_hc and HC and HC.isAvailable and HC.isAvailable()) or false
                     end,
-                    help_text = _("Fetch up-to-date public ratings and review counts for every linked book in one quick batched request -- seconds, even for a large library. Ratings drift daily; for the rarely-changing details (author, genres, series, description, pages) use Refresh linked book details instead."),
+                    help_text = _("Fetch ratings and review counts for linked books in the background. Open Hardcover activity to follow or stop the update."),
                     callback = function(touchmenu_instance)
                         if Activity.busy() then return end
                         closeMenu(touchmenu_instance)

@@ -206,6 +206,7 @@ local native_terms = {
         "Clear cache (keeps links)",
         "Download covers from Hardcover",
         "Exact match (ISBN / Hardcover id)",
+        "Fetch ratings and review counts for linked books in the background. Open Hardcover activity to follow or stop the update.",
         "Hardcover activity",
         "Hardcover cache cleared",
         "Hardcover genres used",
