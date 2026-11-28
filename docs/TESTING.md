@@ -1,5 +1,15 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Series box captions
+
+The Swedish Tolino Vision Color emulator rendered all four title placements in
+the packaged build of `d43944ca0`, using cover, plain and spine-out boxes. A
+fixture paired the folder `Aria_ The Masterpiece` with the series metadata
+`Aria: The Masterpiece`. The default showed a single caption on the shelf edge
+with the colon visible. The plain box also rendered after switching placements.
+The fixture checked the original folder name and path after each draw.
+Physical-reader verification is pending.
+
 ## 2026-11-27 — Notice after an OrbitUI update
 
 On the Swedish Tolino Vision Color emulator, the published beta.7 ZIP showed
