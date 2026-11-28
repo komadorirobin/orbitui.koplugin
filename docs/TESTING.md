@@ -1,5 +1,21 @@
 # Verification and device acceptance
 
+## 2026-11-28 — Home after finishing a volume
+
+The Swedish Tolino Vision Color emulator ran private package `4fc80e33`
+from `3bc2293f0` across two KOReader launches, using isolated EPUBs for
+volumes 4, 5 and 7. Turning past the last page of volume 4 twice and
+returning to Home left the ongoing fan empty. The local annual goal rose
+from zero to one. The Next in series card rendered the cover of volume 5
+and “Läs del 5”. Previewing it left its reading status and history untouched.
+After a full KOReader restart both Home pages still showed the expected
+results. Tapping the cover opened volume 5 and the annual goal stayed at one.
+
+The full test suite passed. Regression cases cover promoting the next
+ongoing book, an empty fan, the classic last-opened card, duplicate editions
+and fractional volume numbers. Emulator logs and the private package are in
+`test-results/series-home-20261128/`. The HiBreak was unavailable for this build.
+
 ## 2026-11-28 — Automatic completion at the end of a book
 
 The Swedish Tolino Vision Color emulator ran package `d309c554` from
