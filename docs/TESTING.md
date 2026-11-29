@@ -1,5 +1,26 @@
 # Verification and device acceptance
 
+## Local reading tools checked on 2026-11-29
+
+The Swedish Tolino Vision Color emulator ran the archive built at
+`2b4b87960` (SHA-256
+`3f81aff035235ad503c0295e1ad442f70d6f51b05d4965edc2d8958e35077a7b`).
+Choosing BookOrbit achievements for the week slot left the saved layout
+intact until Keep. Undo restored the original. The fan recap showed the
+chapter of a local EPUB and Continue reading reopened its saved position.
+With volumes 1–4 finished, the box opened volume 5 when present. Removing
+5 from the box exposed the missing-volume message and the separate
+volume-6 detail action.
+
+The two-pass recorder produced all eight rows with separate content, cover
+and input-wait measurements on an emulator fixture library. The repeated
+Home visit painted content at 397 ms and reached the input wait at 1,744 ms.
+This single emulator run verifies the recorder. Physical library timings
+remain pending. The standard test command passed, including 622 Bookshelf
+suites run with 0 failures and 3 native SQLite suites skipped. All 44
+translation catalogs passed. Local evidence is in
+`test-results/reading-tools-20261129/`.
+
 ## Beta navigation round on a real reader
 
 Use the same library, Home page, Manga shelf, series box, cover settings and
