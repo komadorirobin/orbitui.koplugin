@@ -108,13 +108,22 @@ local function makeCover(fp, r, ctx)
     return image
 end
 
+function Dashboard:propagateEvent(event)
+    -- KOReader normally gives children the tap first. A hosted module may
+    -- have its own book-opening handler underneath the confirmation strip.
+    if self._dashboard_data and self._dashboard_data.preview and event.handler == "onGesture" then return false end
+    return Input.propagateEvent(self, event)
+end
+
 function Dashboard:onDashboardTap(_, ges)
     if not ges or not ges.pos then return end
     local x, y = ges.pos.x - self.dimen.x, ges.pos.y - self.dimen.y
-    for i = #self._actions, 1, -1 do
-        local action = self._actions[i]
+    local actions = self._preview_actions or self._actions
+    for i = #actions, 1, -1 do
+        local action = actions[i]
         if hit(action, x, y) then action.tap(x - action.x, y - action.y); return true end
     end
+    if self._dashboard_data.preview then return true end
 end
 
 function Dashboard:onDashboardHold(_, ges)
@@ -203,7 +212,7 @@ function Dashboard:replaceContent(ctx, data)
     if self._focus_source ~= current_file then self._focus_file = nil end
     self._focus_source = current_file
     self._dashboard_ctx, self._dashboard_data = ctx, data
-    self._actions, self._cover_slots, self._held = {}, {}, nil
+    self._actions, self._cover_slots, self._held, self._preview_actions = {}, {}, nil, nil
     self._module_cover_slots = {}
     self._hero_apply_colour = nil
     self._swipe_areas = {}
@@ -1228,6 +1237,7 @@ function M.content(widget, p, ctx, data)
                 keep and paper or ink, 1, false, "center")
             action(b, function() preview.finish(keep) end)
         end
+        widget._preview_actions = { widget._actions[1], widget._actions[2] }
     end
     return root
 end

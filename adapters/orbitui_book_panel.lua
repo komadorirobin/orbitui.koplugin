@@ -59,6 +59,10 @@ function M.readingRecap(file)
                 and type(mark.datetime) == "string" and (not newest or mark.datetime >= newest.datetime) then
             newest = mark
         end
+        if not recap.chapter and type(mark) == "table" and pos and mark.page == pos
+                and type(mark.chapter) == "string" and mark.chapter:find("%S") then
+            recap.chapter = mark.chapter
+        end
     end
     if newest then
         local line = newest.text:gsub("%s+", " ")

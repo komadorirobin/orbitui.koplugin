@@ -31,10 +31,11 @@ local function homeContent(widget)
     local function visit(node, depth)
         if type(node) ~= "table" or depth > 32 or (tappable and cover) then return end
         local d = node.dimen
-        if d and d.x and d.y and d.w > 0 and d.h > 0 then
+        if d and d.x and d.y and d.w and d.h and d.w > 0 and d.h > 0 then
             if node._has_cover_picture then cover = true end
             if node._actions and #node._actions > 0 or node.onTapBook then content, tappable = true, true end
         end
+        if rawget(node, "_inner") then visit(node._inner, depth + 1) end
         for i = 1, #node do visit(node[i], depth + 1) end
     end
     visit(widget._body, 0)
