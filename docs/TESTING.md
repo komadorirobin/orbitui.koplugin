@@ -1,5 +1,18 @@
 # Verification and device acceptance
 
+## FingerTips menu choice on 2026-11-29
+
+The Swedish Tolino Vision Color emulator ran the local archive from
+`b8f5802cb` (SHA-256
+`1ea3d41ef99f93286c66d2d780022f94b145300d2d701143e04c9e25581bd80f`).
+The switch was on at first launch. After turning it off from Home, dragging
+across a passage in an EPUB showed the lifted text. Release opened KOReader's
+full menu with both its own Translate action and KOAssistant's Translate.
+Enabling the switch in the open book restored six shortcuts and More.
+Turning it off with the bar open dismissed it. The choice survived a full
+restart with either the bundled component or standalone FingerTips 0.2.0.
+Local logs are in `test-results/fingertips-020-20261129/`.
+
 ## Local reading tools checked on 2026-11-29
 
 The Swedish Tolino Vision Color emulator ran the archive built at
