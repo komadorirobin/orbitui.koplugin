@@ -2,6 +2,22 @@
 
 ## OrbitUI 1.5.0-beta.9
 
+Published on 2026-11-29T12:16:08Z as GitHub prerelease 462322886
+from **38e1c6541**. The 10,588,868-byte ZIP and its checksum
+matched the draft and local build. SHA-256 is
+`0ca0244c9f11d57eb5a7ebc67d0dfbad67edf809f2816c86342c2c56b8c797af`. GitHub Latest and the stable updater both offer 1.4.0.
+
+Both interpreter jobs passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46260896953)
+and the [release tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46260900794).
+All four CI archives matched the 2,000 installed files and executable bits.
+KOReader’s preview updater on 1.4.0 and 1.5.0-beta.8 discovered the release
+over anonymous HTTPS, installed the public bytes, restarted and rolled back.
+The release archive ran on the Swedish Tolino Vision Color emulator.
+After a restart, FingerTips still lifted the selection and opened KOReader’s
+full menu with KOAssistant actions. The same archive passed the dashboard
+replacement, reading recap and numbered-series navigation checks. Physical
+reader testing of this exact release is pending.
+
 The preview adds FingerTips' full-menu choice, in-place dashboard card
 previews, a reading recap in the cover fan and reading order inside series
 boxes. Home supports Silverfish 2.0.1 and honors assigned file-manager
