@@ -22,7 +22,7 @@ day, how much you read this week and your activity over the last twelve weeks.
 Add the optional **BookOrbit achievements** card to browse badges and track your next goal. You can also choose the first six actions in the text selection
 menu. Library and Manga do less work when opening large shelves.
 
-**[Try 1.5.0-beta.8](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.5.0-beta.8)** · Finish a book, then open the next local volume from the end dialog or Home. Follow library-wide Hardcover updates while you keep reading.
+**[Try 1.5.0-beta.9](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.5.0-beta.9)** · Keep the FingerTips text preview with KOReader’s full highlight menu. Preview a replacement dashboard card in place and check your reading order in a series box.
 
 FingerTips is included on touchscreens. While you
 select text, you can see the line above your finger. Lift your finger and drag

@@ -1,5 +1,12 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.5.0-beta.9
+
+The preview adds FingerTips' full-menu choice, in-place dashboard card
+previews, a reading recap in the cover fan and reading order inside series
+boxes. Home supports Silverfish 2.0.1 and honors assigned file-manager
+gestures. See [emulator and device coverage](TESTING.md).
+
 ## OrbitUI 1.5.0-beta.8
 
 Published on 2026-11-28T16:56:06Z as GitHub prerelease 461707834

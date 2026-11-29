@@ -20,7 +20,7 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
-## Development after 1.5.0-beta.8
+## OrbitUI 1.5.0-beta.9, 2026-11-29
 
 Home honors plugin gestures registered in KOReader's file manager, including
 changes made while Home is open. An assigned status-corner gesture takes
@@ -30,8 +30,6 @@ a reading icon or the default percentage. [Import record](MERGE_LOG.md)
 The module library offers the official Silverfish 2.0.1 download for new
 installations. Both 2.0.0 and 2.0.1 can supply the companion on Home. The
 dock validates saved actions after external plugins have registered them.
-
-## Local work after beta 8
 
 Bundled FingerTips 0.2.0 can lift selected text while letting KOReader
 open its full highlight menu on release. The compact menu remains the default.
