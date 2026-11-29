@@ -282,6 +282,12 @@ selection. Your six shortcuts are on the first page. With a book open, choose
 **More…**. OrbitUI also recognizes an enabled standalone copy of FingerTips
 and uses the same saved preferences.
 
+**Use FingerTips menu** is on by default. Turn it off from Home or from an
+open book to keep the lifted text while dragging and go directly to the full
+highlight menu on release, including actions from other plugins. Turn it on
+again to use your saved shortcuts. Standalone FingerTips supports this choice
+from version 0.2.0.
+
 Hold **Bookmarks** in the reader panel to choose a color for the current page
 bookmark. New page bookmarks use the last selected color. **Colored bookmarks**
 filters the list by color and jumps using the native bookmark navigation.

@@ -1101,7 +1101,7 @@ local function highlightOrder()
     return saved
 end
 
--- FingerTips 0.1 uses the same bar builder on release and after a handle
+-- FingerTips uses the same bar builder on release and after a handle
 -- drag. Let it resolve applicable buttons and own the widget and gestures.
 -- Only a highlight instance attached to OrbitUI supplies a page layout.
 local function attachFingerTips(highlight, edit)
@@ -1540,11 +1540,15 @@ function M.readerPins()
                 local show
                 show = function(this, index, expanded)
                     if not live(s) or not this.selected_text then return native(this, index) end
-                    if fingertips_inside and index == nil and not expanded and this.hold_pos then
+                    if index == nil and not expanded then
                         local ft = ui._orbitui_fingertips or readerPlugin(ui, "fingertips")
-                        if ft and ft.enabled and readerCallable(ft.getLineBoxes) then
-                            local ok, boxes = pcall(ft.getLineBoxes, ft)
-                            if ok and boxes then return native(this, index) end
+                        if ft and ft.enabled then
+                            -- With lift only, let the next handler see all registered actions.
+                            if ft.show_menu == false then return native(this, index) end
+                            if fingertips_inside and this.hold_pos and readerCallable(ft.getLineBoxes) then
+                                local ok, boxes = pcall(ft.getLineBoxes, ft)
+                                if ok and boxes then return native(this, index) end
+                            end
                         end
                     end
                     local all = this._highlight_buttons

@@ -1,4 +1,4 @@
--- Adapted from David Friedman's FingerTips v0.1.0 for OrbitUI on 2026-11-21.
+-- Adapted from David Friedman's FingerTips v0.2.0 for OrbitUI.
 --[[
 FingerTips
 
@@ -75,6 +75,7 @@ local FingerTips = WidgetContainer:extend{
 
 function FingerTips:init()
     self.enabled = G_reader_settings:nilOrTrue("fingertips_enabled")
+    self.show_menu = G_reader_settings:nilOrTrue("fingertips_menu")
     self.lift = LIFT
     self.finger = nil -- screen point of the finger (or the dragged handle)
     self.loupe_line_y = nil -- top of the line the drag started on
@@ -162,7 +163,7 @@ function FingerTips:wrapHighlight()
     -- (With an index, it's the popup for an existing highlight: left alone.)
     local orig_onShowHighlightMenu = hl.onShowHighlightMenu
     wrap("onShowHighlightMenu", function(this, index, ...)
-        if index == nil and plugin.enabled and this.selected_text and this.hold_pos then
+        if index == nil and plugin.enabled and plugin.show_menu and this.selected_text and this.hold_pos then
             local ok, shown = pcall(plugin.showBar, plugin)
             if ok and shown then return true end
             if not ok then

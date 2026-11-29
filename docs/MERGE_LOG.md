@@ -4,6 +4,15 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-11-29 — Bundled FingerTips 0.2.0
+
+Ported the [upstream menu switch](https://github.com/ironicsans/fingertips.koplugin/compare/v0.1.0...v0.2.0)
+at `ecfe2806df4a2634d2a5f2c02ef8ed16b38a4df1` to the bundled reader
+component and OrbitUI's existing settings page. The shared preference
+`fingertips_menu` defaults to on. With lift only, the new-selection handler
+receives the complete action registry in either plugin load order. The compact
+bar retains its six shortcuts. The standalone plugin still takes precedence.
+
 ## 2026-11-28 — SimpleUI Home gestures and cover progress
 
 From the beta.8 receipt `d0e11a614`, merge `c160f52df` imports the full

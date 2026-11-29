@@ -33,6 +33,9 @@ dock validates saved actions after external plugins have registered them.
 
 ## Local work after beta 8
 
+Bundled FingerTips 0.2.0 can lift selected text while letting KOReader
+open its full highlight menu on release. The compact menu remains the default.
+
 Replacing a dashboard card from Home previews its real slot before saving.
 The ongoing fan can show a book's local reading recap. Open numbered series
 boxes show reading order and offer a preview of the later volume when a

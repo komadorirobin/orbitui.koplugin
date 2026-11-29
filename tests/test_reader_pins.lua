@@ -165,6 +165,12 @@ H.test("FingerTips keeps both hook orders, full-registry actions and native fall
         H.eq(bar.sets[2][1], extra)
         bar.actions = { { id = "07_translate", button = extra } }
         Bar.makeSets(bar); H.eq(#bar.sets, 1); H.eq(bar.sets[1][1], extra)
+        reader.fingertips.show_menu = false
+        all["90_plugin_action"] = function() return { text = "Plugin action" } end
+        h:onShowHighlightMenu()
+        assert(seen == all and seen["90_plugin_action"] and not seen.zz_orbitui_highlight_more)
+        h:onShowHighlightMenu(2)
+        assert(seen ~= all and seen.zz_orbitui_highlight_more)
         reader.fingertips.enabled = false
         h:onShowHighlightMenu(); assert(seen ~= all and seen.zz_orbitui_highlight_more)
         P.retire(reader, true); H.eq(Bar.makeSets(bar), "original")

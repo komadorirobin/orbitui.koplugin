@@ -27,8 +27,10 @@ menu. Library and Manga do less work when opening large shelves.
 FingerTips is included on touchscreens. While you
 select text, you can see the line above your finger. Lift your finger and drag
 either handle to adjust the selection. The floating menu uses your six OrbitUI
-shortcuts. To turn it off, open **OrbitUI settings → Integrations → Reader
-panel & X-Ray → FingerTips text selection**. An active standalone FingerTips
+shortcuts. Under **OrbitUI settings → Integrations → Reader panel & X-Ray**,
+turn off **Use FingerTips menu** to keep the lifted text and open KOReader's
+full highlight menu on release. **FingerTips text selection** controls the
+entire feature. An active standalone FingerTips
 installation takes priority. Both versions use your existing FingerTips settings.
 
 The beta also adds a monthly chart and goal pace to the Reading log.
@@ -376,7 +378,7 @@ Redact tokens, account details and private paths; do not upload settings backups
 - **Bookshelf:** [AndyHazz and contributors](https://github.com/AndyHazz/bookshelf.koplugin),
   [AGPL-3.0 license](components/bookshelf/LICENSE).
 - **FingerTips** by David Friedman provides the touchscreen selection preview and
-  handles. [Upstream v0.1.0](https://github.com/ironicsans/fingertips.koplugin/tree/v0.1.0)
+  handles. [Upstream v0.2.0](https://github.com/ironicsans/fingertips.koplugin/tree/v0.2.0)
   · [AGPL-3.0 license](components/fingertips/LICENSE).
 - **OrbitUI integration and customizations:** [komadorirobin](https://github.com/komadorirobin),
   [AGPL-3.0](LICENSE). Independent project, not an upstream endorsement.

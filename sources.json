@@ -4,8 +4,8 @@
     "fingertips": {
       "repository": "https://github.com/ironicsans/fingertips.koplugin.git",
       "path": "components/fingertips",
-      "tag": "v0.1.0",
-      "commit": "61617b649318bc5f597bcf61b4ae4d3a0c5b5236",
+      "tag": "v0.2.0",
+      "commit": "ecfe2806df4a2634d2a5f2c02ef8ed16b38a4df1",
       "author": "David Friedman",
       "license": "AGPL-3.0"
     }
