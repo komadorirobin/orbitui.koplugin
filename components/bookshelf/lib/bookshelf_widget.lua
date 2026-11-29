@@ -3303,6 +3303,8 @@ function BookshelfWidget:_buildChipBar(L)
             self:_noteBusy()
         end,
         on_breadcrumb = function(depth)
+            local last = breadcrumb_path and breadcrumb_path[#breadcrumb_path]
+            if last and last.reading_map and depth == #breadcrumb_path + 1 then return last.reading_map.tap() end
             return self:_onBreadcrumb(depth, in_search_mode)
         end,
         -- from_tap: the current shelf's button tapped (its own switch,

@@ -1871,10 +1871,33 @@ function ChipBar:_initBreadcrumb()
 
     -- Plain-text widget for the deepest crumb (the current folder).
     local deepest_widget, deepest_w
+    local reading_map = n > 0 and self.breadcrumb_path[n].reading_map
+    local map_widget, map_w
+    if reading_map then
+        local function line(copy, size)
+            local face = BFont:getFace("infofont", _scaled(size))
+            return TextWidget:new{ text = copy, face = face, fgcolor = _panelChipInk() or _chipInk(),
+                max_width = math.floor(self.width * .48) }
+        end
+        map_widget = require("ui/widget/verticalgroup"):new{ align = "right" }
+        local label = line(reading_map.label .. " ›", 12)
+        if reading_map.info and reading_map.info ~= reading_map.label then
+            local info = line(reading_map.info, 11)
+            if info:getSize().h + label:getSize().h <= band_h then map_widget[#map_widget + 1] = info
+            else
+                info:free()
+                label:free()
+                label = line(reading_map.info .. " · " .. reading_map.label .. " ›", 12)
+            end
+        end
+        map_widget[#map_widget + 1] = label
+        map_w = map_widget:getSize().w
+    end
     if n >= 1 then
         local deepest_label = (self.breadcrumb_path[n].label or ""):gsub("/$", "")
         deepest_widget = TextWidget:new{
             text    = deepest_label,
+            max_width = map_w and math.max(1, self.width - map_w - pill_w - (current_w or 0) - (back_pill_w or 0) - 2 * (pill_tip_w + Space.padding.large)),
             face    = face_text,
             bold    = face_text_bold,
             -- Themed, now this sits on the panel rather than on a white bar:
@@ -1977,11 +2000,25 @@ function ChipBar:_initBreadcrumb()
             visible[#visible + 1] = crumb_pills[i]
         end
         row, zones, total_w, band_w = build(visible)
-        if total_w <= self.width then break end
+        if total_w <= self.width - (map_w or 0) then break end
         if first_visible > #crumb_pills then break end
         first_visible = first_visible + 1
     end
 
+    if map_widget then
+        local x = self.width - map_w
+        -- When even the abbreviated trail is too wide, keep a single Back
+        -- target. Never draw the map on top of a parent breadcrumb.
+        if total_w > x then
+            local back, width = arrowPillFrame("‹", band_h, false)
+            row, total_w, band_w = back, width, width
+            zones = {{ x = 0, w = width, depth = n - 1 }}
+        end
+        row = HorizontalGroup:new{ align = "center", allow_mirroring = false, row,
+            HorizontalSpan:new{ width = math.max(0, x - total_w) }, map_widget }
+        zones[#zones + 1] = { x = x, w = map_w, depth = n + 1, plain = true }
+        band_w = math.min(x, band_w)
+    end
     -- D-pad focus ring over the focused zone, placed via overlap_offset so
     -- it doesn't alter layout dimensions.
     if self.focused_depth ~= nil then

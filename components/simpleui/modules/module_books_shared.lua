@@ -264,7 +264,9 @@ local function buildBookCover(w, h, filepath)
 end
 
 function SH.getBookCover(filepath, w, h, layered)
-    return withShadow(w, h, layered, buildBookCover, filepath)
+    local cover = withShadow(w, h, layered, buildBookCover, filepath)
+    if cover then cover._has_cover_picture = true end
+    return cover
 end
 
 -- ---------------------------------------------------------------------------
@@ -305,7 +307,9 @@ local function buildCroppedBookCover(w, h, filepath, align)
 end
 
 function SH.getCroppedBookCover(filepath, w, h, align, layered)
-    return withShadow(w, h, layered, buildCroppedBookCover, filepath, align)
+    local cover = withShadow(w, h, layered, buildCroppedBookCover, filepath, align)
+    if cover then cover._has_cover_picture = true end
+    return cover
 end
 
 -- ---------------------------------------------------------------------------

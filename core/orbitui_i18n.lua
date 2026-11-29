@@ -1,5 +1,15 @@
 -- OrbitUI-owned strings, independent of the two upstream translation catalogs.
 local sv = {
+    ["Where was I?"] = "Var var jag?",
+    ["Keep"] = "Behåll",
+    ["Undo"] = "Ångra",
+    ["Latest highlight"] = "Senaste markering",
+    ["No saved reading details yet."] = "Det finns ännu inga sparade läsuppgifter.",
+    ["The dashboard changed. Choose the module again."] = "Läsöversikten har ändrats. Välj modulen igen.",
+    ["Page %d"] = "Sida %d",
+    ["Read volumes %s"] = "Läst %s",
+    ["View volume %g"] = "Visa del %g",
+    ["All local volumes read"] = "Alla delar på enheten är lästa",
     ["Reading log"] = "Läslogg",
     ["Log"] = "Logg",
     ["Calendar"] = "Kalender",

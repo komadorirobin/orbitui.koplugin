@@ -214,7 +214,12 @@ function M.pickerItems(refresh, pfx, return_to_parent, replace)
         if entry.kind == "bookorbit" and sourceCard(entry.source, pfx) then
             notify(_("This source already has a card. Manage it in Cards and content."))
         else
-            local ok, saved = pcall(M.add, entry, replace.finish, pfx, target)
+            local ok, saved
+            if replace.apply then
+                ok, saved = pcall(replace.apply, function(c) return Model.placeModule(c, entry, target) end)
+            else
+                ok, saved = pcall(M.add, entry, replace.finish, pfx, target)
+            end
             if not ok or not saved then notify(_("Could not replace this module. Reopen the picker and try again.")) end
         end
     end
@@ -238,7 +243,8 @@ function M.pickerItems(refresh, pfx, return_to_parent, replace)
                         text = string.format(_("Move %s here from its current position?"), entry.label),
                         ok_text = _("Move here"), ok_callback = function()
                             if replace.current() then
-                                dashboard().editConfig(pfx, function(c) return Model.moveModule(c, id, target) end, replace.finish)
+                                local function move(c) return Model.moveModule(c, id, target) end
+                                if replace.apply then replace.apply(move) else dashboard().editConfig(pfx, move, replace.finish) end
                             end
                         end,
                     })
@@ -472,12 +478,18 @@ function M.showReplacement(pfx, ctx, id, on_replaced)
     if not Model.canPlace(config, id) then return end
     local entry = Model.module(config, id)
     local alive, win = true, nil
-    local function finish()
+    local function closePicker()
         win:close()
         if on_replaced then on_replaced() end
+    end
+    local function finish()
+        closePicker()
         if ctx.refresh_fn then ctx.refresh_fn(true) end
     end
     local replace = { id = id, current = function() return alive end, finish = finish }
+    if ctx.preview_owner then
+        replace.apply = function(edit) return dashboard().previewReplacement(ctx.preview_owner, pfx, id, edit, closePicker) end
+    end
     local function cardName(key)
         return Model.heading(dashboard().readHeadings(pfx), key, label(key, config) or key)
     end
@@ -490,7 +502,9 @@ function M.showReplacement(pfx, ctx, id, on_replaced)
             if entry and entry.slot then
                 table.insert(items, 1, { text = string.format(_("Restore %s"), cardName(entry.slot)),
                     callback = function()
-                        if alive then dashboard().editConfig(pfx, function(c) return Model.removeModule(c, id) end, finish) end
+                        if not alive then return end
+                        local function restore(c) return Model.removeModule(c, id) end
+                        if replace.apply then replace.apply(restore) else dashboard().editConfig(pfx, restore, finish) end
                     end })
             end
             return items

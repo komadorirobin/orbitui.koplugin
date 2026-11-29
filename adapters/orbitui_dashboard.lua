@@ -55,6 +55,49 @@ function M.readConfig(pfx)
     return config
 end
 
+-- Demand is calculated before the screen context exists. Scope this override
+-- to the synchronous rebuild of the Home that owns the unsaved preview.
+local building_preview
+local function demandConfig(pfx)
+    if building_preview and building_preview.pfx == pfx then return building_preview.config end
+    return M.readConfig(pfx)
+end
+
+function M.previewReplacement(owner, pfx, target, edit, close_picker)
+    if not owner or not owner._refreshImmediate or owner._parked or owner._suspended then return false end
+    local key = (pfx or "simpleui_hs_") .. "orbitui_dashboard_config"
+    local candidate = M.readConfig(pfx)
+    local original = store():readSetting(key)
+    local old = Model.module(candidate, target)
+    local ok, placed = edit(candidate)
+    if not ok then return false end
+    local preview = { pfx = pfx, config = Model.config(candidate), id = placed or old and old.slot or target }
+    function preview.finish(keep)
+        if owner._orbitui_dashboard_preview ~= preview then return end
+        owner._orbitui_dashboard_preview = nil
+        if keep then
+            if store():readSetting(key) == original then
+                M.editConfig(pfx, edit, function() end)
+            else
+                require("core/orbitui_context").notify(_("The dashboard changed. Choose the module again."))
+            end
+        end
+        owner:_refreshImmediate(false)
+    end
+    close_picker()
+    owner._orbitui_dashboard_preview = preview
+    local previous = building_preview
+    building_preview = preview
+    local built, err = pcall(owner._refreshImmediate, owner, false)
+    building_preview = previous
+    if not built then
+        owner._orbitui_dashboard_preview = nil
+        require("logger").warn("OrbitUI module preview:", err)
+        owner:_refreshImmediate(false)
+    end
+    return built
+end
+
 local function hardcoverGoal(config, pfx)
     return config.goal == "hardcover" or config.goal == "auto"
         and store():readSetting((pfx or "simpleui_hs_") .. "hardcover") == true
@@ -66,7 +109,7 @@ end
 -- candidate bound for those rows rather than silently emptying their source.
 M.needs = {
     recent = function(pfx)
-        local config = M.readConfig(pfx)
+        local config = demandConfig(pfx)
         local demand = Sources.moduleNeed(config, pfx, "recent")
         local cover = Model.isCoverLayout(M.layout(pfx))
         if Model.nativeVisible(config, "ongoing") and not cover
@@ -79,7 +122,7 @@ M.needs = {
         return math.max(demand, Model.nativeVisible(config, "hero") and 1 or 0)
     end,
     stats = function(pfx)
-        local config = M.readConfig(pfx)
+        local config = demandConfig(pfx)
         if Model.isCoverLayout(M.layout(pfx)) or Sources.moduleNeed(config, pfx, "stats") then return true end
         for _, id in ipairs(Model.stat_order) do
             if Model.nativeVisible(config, id) then return true end
@@ -87,7 +130,7 @@ M.needs = {
         return Model.nativeVisible(config, "goal") and not hardcoverGoal(config, pfx)
     end,
     books = function(pfx)
-        local config = M.readConfig(pfx)
+        local config = demandConfig(pfx)
         return Sources.moduleNeed(config, pfx, "books")
             or Model.nativeVisible(config, "goal") and not hardcoverGoal(config, pfx)
     end,
@@ -95,7 +138,7 @@ M.needs = {
 for _, kind in ipairs({ "status", "records", "year", "charts", "current_book_stats" }) do
     local need = kind
     M.needs[need] = function(pfx)
-        local config = M.readConfig(pfx)
+        local config = demandConfig(pfx)
         return need == "current_book_stats" and (Model.isCoverLayout(M.layout(pfx))
                 or config.ongoing_style and Model.nativeVisible(config, "hero"))
             or Sources.moduleNeed(config, pfx, need)
@@ -316,7 +359,8 @@ function M.readGoal(ctx, config, reading_log)
 end
 
 function M.readData(ctx)
-    local config = M.readConfig(ctx.pfx)
+    local preview = ctx._screen_widget and ctx._screen_widget._orbitui_dashboard_preview
+    local config = preview and preview.config or M.readConfig(ctx.pfx)
     local layout = not config.unsupported and M.layout(ctx.pfx) or "classic"
     local cover_layout = Model.isCoverLayout(layout)
     local function visible(id) return Model.nativeVisible(config, id) end
@@ -350,7 +394,7 @@ function M.readData(ctx)
         current = current, ongoing = ongoing, featured = featured,
         time_left = (cover_layout or featured) and current and require("adapters/orbitui_silverfish").timeLeft(ctx, current.file, current.data) or nil,
         want = want, new = new, want_error = want_error, new_error = new_error,
-        config = config, layout = layout,
+        config = config, layout = layout, preview = preview,
         source_labels = { want = visible("want") and Sources.label(config.sources.want) or nil,
             new = visible("new") and Sources.label(config.sources.new) or nil },
         stats = ctx.stats or {}, goal = goal, hardcover = hc_enabled,

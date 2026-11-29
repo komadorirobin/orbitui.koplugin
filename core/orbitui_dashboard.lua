@@ -232,13 +232,13 @@ function M.placeModule(config, entry, target)
             end
             config.hidden[id], config.hidden[target] = config.hidden[target], nil
             config.tap_actions[target] = nil
-            return true
+            return true, id
         end
     end
     placed.slot = target
     config.modules[#config.modules + 1] = placed
     if not target then config.order[#config.order + 1] = id end
-    return true
+    return true, id
 end
 
 function M.removeModule(config, id)
@@ -265,7 +265,7 @@ function M.moveModule(config, id, target)
     M.removeModule(config, id)
     if not M.placeModule(config, existing, target) then return false end
     config.tap_actions[id] = tap
-    return true
+    return true, id
 end
 
 local function ordered(value, defaults)

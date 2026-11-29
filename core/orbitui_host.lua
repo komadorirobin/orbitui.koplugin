@@ -372,7 +372,7 @@ end
 
 -- Inspect only painted shelf rows while a local timing sample is active.
 -- A hero, decorative image or pagination button cannot satisfy a milestone.
-local function shelfMilestones(widget)
+function M.shelfMilestones(widget)
     local dims, rows = widget._shelf_dims, widget._inner_vgroup
     if not (dims and dims.shelf_top_idx and rows) then return end
     local content, tappable, cover
@@ -416,7 +416,7 @@ function M.shelfPainted(widget, stack_top)
         shelf_samples[#shelf_samples + 1] = sample
         pending.result, pending.profile = sample, widget.profile_key
     end
-    local content, tappable, cover = shelfMilestones(widget)
+    local content, tappable, cover = M.shelfMilestones(widget)
     if content and not sample.content_ms then sample.content_ms = ms end
     if cover and not sample.cover_ms then sample.cover_ms = ms end
     if tappable and not pending.queued and not sample.ready_ms and ui and ui.nextTick and ui.getTopmostVisibleWidget then

@@ -1,5 +1,29 @@
 # Verification and device acceptance
 
+## Beta navigation round on a real reader
+
+Use the same library, Home page, Manga shelf, series box, cover settings and
+orientation on both builds. Note the device, KOReader version, OrbitUI commit
+or package checksum and library size alongside the result. Open the Manga
+shelf at its root once to pick a box, then restart KOReader on Home. Leave its
+normal caches intact. “First” means the first measured visit after restart.
+
+1. Copy `scripts/2-orbitui-beta-route.lua` to KOReader's `patches/` directory
+   and start KOReader with user patches enabled. Move any previous
+   `cache/orbitui-beta-route.csv` to your results folder first.
+2. Tap **Library → Manga → a local series box → Home**. Wait four seconds
+   in each destination for late covers. If Manga remembers the open box,
+   return to the Manga root and then Home before starting the second round.
+3. Repeat the same four taps in the same process. After eight rows the
+   recorder detaches. Copy the CSV out of KOReader's cache and remove the
+   QA patch. The test only observes taps and rendered widgets.
+4. Compare each leg first-to-first and repeat-to-repeat. All times start
+   when KOReader receives the tap. The CSV records the first destination
+   paint, identifiable book content, recognizable cover art, and the next
+   native input wait after a tappable item has painted. A blank is an
+   unobserved milestone. These are software timings. Optical e-ink settling
+   requires a camera. The CSV contains no book titles, paths or account data.
+
 ## 2026-11-28 — Silverfish 2.0.1
 
 The official 2.0.1 ZIP (SHA-256 `1f1baa1ca8c9131373e80d0142e3aef873b301cf7356b88b4ae43cc188812920`)

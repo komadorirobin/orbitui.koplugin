@@ -70,7 +70,15 @@ function OrbitUI:onTeardown()
     Host.detach(self, require("pluginloader"))
 end
 
+function OrbitUI:onSaveSettings()
+    if not self._orbitui_error and self.ui and self.ui.document then
+        local ok, failure = pcall(require("adapters/orbitui_book_panel").rememberChapter, self.ui)
+        if not ok then logger.dbg("OrbitUI chapter unavailable:", failure) end
+    end
+end
+
 function OrbitUI:onCloseDocument()
+    self:onSaveSettings()
     if self.ui._orbitui_fingertips then require("adapters/orbitui_fingertips").detach(self.ui) end
 end
 

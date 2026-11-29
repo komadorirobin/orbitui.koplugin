@@ -126,7 +126,117 @@ local function nativeTab(self)
     return require("lib/bookshelf_tab_model").getById(self.chip)
 end
 
+-- A number may have several local editions. A finished edition completes
+-- the volume; otherwise prefer the edition already being read.
+function M.readingMap(members, statusFor, exists)
+    local by_number, numbers = {}, {}
+    for _, book in ipairs(members or {}) do
+        local n, fp = tonumber(book.series_num), book.filepath
+        if n and n >= 0 and n < math.huge and fp and not book.is_remote and exists(fp) then
+            local status = statusFor(fp) or {}
+            local rank = status.state == "read" and 2 or status.state == "reading" and 1 or 0
+            local old = by_number[n]
+            if not old then numbers[#numbers + 1] = n end
+            if not old or rank > old.rank or rank == old.rank and fp < old.book.filepath then
+                by_number[n] = { book = book, rank = rank }
+            end
+        end
+    end
+    if #numbers == 0 then return end
+    table.sort(numbers)
+    local first, last, next_book, missing
+    local ranges, expected = {}, numbers[1] < 1 and numbers[1] or 1
+    local function finishRange()
+        if first then
+            ranges[#ranges + 1] = first == last and tostring(first) or string.format("%g–%g", first, last)
+            first = nil
+        end
+    end
+    for _, n in ipairs(numbers) do
+        local v = by_number[n]
+        if not next_book then
+            if n > expected and not missing then missing = expected end
+            if v.rank ~= 2 then next_book = v.book end
+            expected = math.floor(n) + 1
+        end
+        if v.rank == 2 then
+            if not last or n ~= last + 1 then finishRange() end
+            first, last = first or n, n
+        else finishRange() end
+    end
+    finishRange()
+    return { read = table.concat(ranges, ", "), book = next_book, missing = missing }
+end
+
+local function seriesAction(self, box)
+    local Repo = require("lib/bookshelf_book_repository")
+    local fs = require("libs/libkoreader-lfs")
+    local function exists(fp) return fs.attributes(fp, "mode") == "file" end
+    local gen = Repo.dataGeneration()
+    local memo = self._orbitui_box_map
+    if not memo or memo.box ~= box or memo.gen ~= gen then
+        memo = { box = box, gen = gen }
+        self._orbitui_box_map = memo
+        if #box.books <= 8 then
+            memo.value = M.readingMap(box.books, Repo.getReadingStatus, exists)
+        else
+            -- Long manga runs should paint first. Limit each cold metadata
+            -- pass and abandon it when the reader leaves or edits the box.
+            local ui, time = require("ui/uimanager"), require("ui/time")
+            local started
+            local work = coroutine.create(function()
+                return M.readingMap(box.books, Repo.getReadingStatus, function(fp)
+                    if time.to_us(time.since(started)) >= 6000 then coroutine.yield() end
+                    return exists(fp)
+                end)
+            end)
+            local function step()
+                if self._closed or self._orbitui_box_map ~= memo or not tip(self) or tip(self).payload ~= box
+                        or Repo.dataGeneration() ~= gen then return end
+                if ui:getTopmostVisibleWidget() ~= self then
+                    self._orbitui_box_map = nil
+                    return
+                end
+                started = time.now()
+                local ok, result = coroutine.resume(work)
+                if not ok then require("logger").warn("OrbitUI series reading map:", result); return end
+                if coroutine.status(work) ~= "dead" then ui:scheduleIn(.02, step); return end
+                memo.value = result
+                if result then self:_rebuild(); ui:setDirty(self, "ui") end
+            end
+            ui:scheduleIn(.05, step)
+        end
+    end
+    local map = memo.value
+    if not map then return end
+    local _ = require("core/orbitui_i18n")
+    local read = map.read ~= "" and string.format(_("Read volumes %s"), map.read) or nil
+    local book = map.book
+    local gap = map.missing and string.format(_("Volume %g is missing locally"), map.missing)
+    local action = book and string.format(map.missing and _("View volume %g") or _("Read volume %g"), tonumber(book.series_num))
+    return { info = gap or read, label = action or gap or _("All local volumes read"), tap = function()
+        if self._closed or not tip(self) or tip(self).payload ~= box then return end
+        if not book then
+            require("core/orbitui_context").notify(table.concat({ read or "", gap or _("All local volumes read") }, "\n"))
+        elseif not exists(book.filepath) then
+            self._orbitui_box_map = nil
+            require("core/orbitui_context").notify(_("This volume is no longer on the device."))
+            self:_rebuild()
+        elseif gap then self:_showBookDetail(book)
+        else self:_openBook(book) end
+    end }
+end
+
 function M.widget(widget)
+    local buildBar = widget._buildChipBar
+    if buildBar then widget._buildChipBar = function(self, args)
+        local entry = tip(self)
+        if entry and entry.kind == "series" and entry.payload and entry.payload._series_box
+                and args.breadcrumb_path and #args.breadcrumb_path > 0 then
+            args.breadcrumb_path[#args.breadcrumb_path].reading_map = seriesAction(self, entry.payload)
+        else self._orbitui_box_map = nil end
+        return buildBar(self, args)
+    end end
     local coverBoxes = widget._coverSeriesBoxes
     if coverBoxes then widget._coverSeriesBoxes = function(self)
         if require("adapters/orbitui_appearance").policy().boxes == "off" then return false end

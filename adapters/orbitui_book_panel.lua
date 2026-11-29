@@ -18,6 +18,81 @@ local function pageCount(book)
     if count and count > 0 and count < math.huge and count % 1 == 0 then return count end
 end
 
+-- Record the chapter only while the reader already has this document open.
+-- Bind it to KOReader's position so a later sync cannot surface a stale title.
+function M.rememberChapter(reader)
+    if not (reader and reader.document and reader.toc and reader.doc_settings) then return end
+    local pos = reader.rolling and reader.rolling.xpointer
+        or reader.paging and reader.paging:getTopPage()
+    if not pos or reader._orbitui_chapter_position == pos then return end
+    local title = reader.toc:getTocTitleByPage(pos)
+    if type(title) == "string" and title:find("%S") then
+        reader.doc_settings:saveSetting("orbitui_resume_chapter", { position = pos, title = title })
+    end
+    reader._orbitui_chapter_position = pos
+end
+
+function M.readingRecap(file)
+    local ds = require("docsettings")
+    local fs = require("libs/libkoreader-lfs")
+    local recap = { available = fs.attributes(file, "mode") == "file" }
+    if not recap.available then return recap end
+    for _, item in ipairs(require("readhistory").hist or {}) do
+        local stamp = tonumber(item.time)
+        if item.file == file and stamp and stamp > 0 then
+            recap.last = math.max(recap.last or 0, stamp)
+        end
+    end
+    local path = ds:findSidecarFile(file)
+    if not path or (fs.attributes(file, "modification") or 0) > (fs.attributes(path, "modification") or 0) then return recap end
+    local ok, sidecar = pcall(ds.openSettingsFile, path)
+    if not ok or not sidecar then return recap end
+    local pos = sidecar:readSetting("last_xpointer") or sidecar:readSetting("last_page")
+    local chapter = sidecar:readSetting("orbitui_resume_chapter")
+    if pos and type(chapter) == "table" and chapter.position == pos and type(chapter.title) == "string" then
+        recap.chapter = chapter.title
+    elseif type(pos) == "number" and pos >= 1 then recap.page = pos end
+    local annotations = sidecar:readSetting("annotations")
+    local newest
+    for _, mark in ipairs(type(annotations) == "table" and annotations or {}) do
+        if type(mark) == "table" and mark.pos0 and type(mark.text) == "string" and mark.text:find("%S")
+                and type(mark.datetime) == "string" and (not newest or mark.datetime >= newest.datetime) then
+            newest = mark
+        end
+    end
+    if newest then
+        local line = newest.text:gsub("%s+", " ")
+        -- Keep the preview short without cutting a UTF-8 code point.
+        recap.quote = line
+        local count = 0
+        for byte in line:gmatch("()[^\128-\191]") do
+            count = count + 1
+            if count == 161 then recap.quote = line:sub(1, byte - 1) .. "…"; break end
+        end
+    end
+    local props = sidecar:readSetting("doc_props")
+    recap.title = type(props) == "table" and type(props.title) == "string" and props.title or nil
+    return recap
+end
+
+function M.showReadingRecap(file, open)
+    local _ = require("core/orbitui_i18n")
+    local recap = M.readingRecap(file)
+    if not recap.available then require("core/orbitui_context").notify(_("This book is no longer on the device.")); return end
+    local lines = { recap.title or file:match("[^/]+$") or file }
+    if recap.last then lines[#lines + 1] = _("Last read") .. " · " .. require("datetime").secondsToDate(recap.last, true) end
+    if recap.chapter then lines[#lines + 1] = recap.chapter
+    elseif recap.page then lines[#lines + 1] = string.format(_("Page %d"), recap.page) end
+    if recap.quote then lines[#lines + 1] = _("Latest highlight") .. "\n“" .. recap.quote .. "”" end
+    if #lines == 1 then lines[#lines + 1] = _("No saved reading details yet.") end
+    require("ui/uimanager"):show(require("ui/widget/confirmbox"):new{ text = table.concat(lines, "\n\n"),
+        cancel_text = _("Close"), ok_text = _("Continue reading"), _sui_keep_homescreen = true,
+        ok_callback = function()
+            if require("libs/libkoreader-lfs").attributes(file, "mode") == "file" then open(file)
+            else require("core/orbitui_context").notify(_("This book is no longer on the device.")) end
+        end })
+end
+
 function M.information(book)
     local _ = require("core/orbitui_i18n")
     local rows = {}
@@ -594,6 +669,12 @@ function M.bookPage(owner, record, options, classic)
             top[#top + 1] = space(12)
             body[#body + 1] = jacket; body[#body + 1] = space(24)
             self.body_focus = { from = 2 }
+        end
+        if context and context.recap then
+            local remember = button("recap", context.recap_label .. " ›", w,
+                function() context.recap(function() self:onClose() end) end, false, nil, nil, { height = 32 })
+            body[#body + 1] = remember; body[#body + 1] = space(8)
+            self.layout[#self.layout + 1] = { remember }
         end
         local facts = {}
         local function fact(label, value) value = clean(value, 512); if value ~= "" then facts[#facts + 1] = { _(label), value } end end

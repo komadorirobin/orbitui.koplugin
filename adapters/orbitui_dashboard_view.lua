@@ -118,6 +118,7 @@ function Dashboard:onDashboardTap(_, ges)
 end
 
 function Dashboard:onDashboardHold(_, ges)
+    if self._dashboard_data.preview then return true end
     self._held = nil
     if not ges or not ges.pos then return end
     local x, y = ges.pos.x - self.dimen.x, ges.pos.y - self.dimen.y
@@ -164,7 +165,7 @@ function Dashboard:editModules(id, close_book_menu)
     end
     local editor = require("adapters/orbitui_dashboard_settings")
     local show = close_book_menu and editor.showReplacement or editor.show
-    show(ctx.pfx, { native_settings = native_settings, refresh_fn = function(layout_changed)
+    show(ctx.pfx, { preview_owner = ctx._screen_widget, native_settings = native_settings, refresh_fn = function(layout_changed)
         if self._disposed or generation ~= self._module_generation then return end
         local owner = ctx._screen_widget
         -- The new layout can ask for statistics or recent books that were
@@ -211,7 +212,17 @@ function Dashboard:replaceContent(ctx, data)
     local p = Model.plan(self.dimen.w, self.dimen.h, data.config,
         self._module_page or owner and owner._orbitui_dashboard_module_page, data.layout)
     self._module_page, self._plan = p.page, p
-    if owner then owner._orbitui_dashboard_module_page = p.page end
+    if data.preview and not p.cards[data.preview.id] then
+        for page = 1, p.pages do
+            local other = Model.plan(self.dimen.w, self.dimen.h, data.config, page, data.layout)
+            if other.cards[data.preview.id] or data.preview.id == "hero" and other.cards.ladder then
+                p = other
+                break
+            end
+        end
+        self._module_page, self._plan = p.page, p
+    end
+    if owner and not data.preview then owner._orbitui_dashboard_module_page = p.page end
     self[1] = M.content(self, p, ctx, data)
     if old then old:free() end
 end
@@ -342,7 +353,7 @@ function M.content(widget, p, ctx, data)
             get_goal = function() return data.goal or require("adapters/orbitui_dashboard").readGoal(ctx, data.config, true) end,
         }
     end
-    local function bookHold(fp, module, card)
+    local function bookHold(fp, module, card, fan)
         if not ctx.hold_fn then return end
         local replace = card and { text = _("Replace module…"),
             callback = function(close) widget:editModules(card, close) end }
@@ -351,6 +362,14 @@ function M.content(widget, p, ctx, data)
                 require("adapters/orbitui_dashboard_settings").presentationItem(ctx.pfx, close).callback()
             end
             replace.presentation_label = _("Ongoing book display")
+        end
+        if fan and ctx.open_fn then
+            replace = replace or {}
+            replace.recap_label = _("Where was I?")
+            replace.recap = function(close)
+                close()
+                require("adapters/orbitui_book_panel").showReadingRecap(fp, ctx.open_fn)
+            end
         end
         return ctx.hold_fn(fp, module, replace)
     end
@@ -496,7 +515,7 @@ function M.content(widget, p, ctx, data)
                 openPet = Silverfish.openPet,
                 bookAction = bookAction,
                 open = function(file) if ctx.open_fn then ctx.open_fn(file) end end,
-                hold = function(file, card) bookHold(file, Model.id, card) end,
+                hold = function(file, card) bookHold(file, Model.id, card, data.config.ongoing_style == "fan") end,
                 swipe = function(bounds, turn)
                     local swipe = rect(bounds.x, bounds.y, bounds.w, bounds.h)
                     swipe.turn, swipe.row_card = turn, card_scope
@@ -1188,6 +1207,27 @@ function M.content(widget, p, ctx, data)
             or "No cards selected. Tap to configure."), p.pad, p.header_h + p.gap,
             p.w - 2 * p.pad, 16, false, muted, 3)
         action(rect(0, p.header_h, p.w, p.h - p.header_h), settings(Model.id))
+    end
+    if data.preview then
+        local preview = data.preview
+        local slot = p.cards[preview.id] or preview.id == "hero" and p.cards.ladder
+        local h = math.min(p.h, math.max(px(36), Screen:scaleBySize(32)))
+        local w = math.min(p.w, math.max(slot and slot.w or 0, px(180)))
+        local x = math.min(slot and slot.x or 0, p.w - w)
+        local y = slot and slot.y + slot.h or p.header_h
+        if y + h > p.h then y = math.max(0, (slot and slot.y or p.h) - h) end
+        -- Draw outside the candidate slot so even the smallest card keeps
+        -- its real dimensions. A preview tap must never launch its book.
+        widget._actions, widget._swipe_areas = {}, {}
+        for i, label in ipairs({ _("Undo"), _("Keep") }) do
+            local keep = i == 2
+            local left = x + math.floor((i - 1) * w / 2)
+            local b = rect(left, y, x + math.floor(i * w / 2) - left, h)
+            box(b, keep and ink or paper)
+            text(label, b.x, y + math.max(1, math.floor((h - px(22)) / 2)), b.w, 16, true,
+                keep and paper or ink, 1, false, "center")
+            action(b, function() preview.finish(keep) end)
+        end
     end
     return root
 end

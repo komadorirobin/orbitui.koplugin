@@ -31,6 +31,14 @@ The module library offers the official Silverfish 2.0.1 download for new
 installations. Both 2.0.0 and 2.0.1 can supply the companion on Home. The
 dock validates saved actions after external plugins have registered them.
 
+## Local work after beta 8
+
+Replacing a dashboard card from Home previews its real slot before saving.
+The ongoing fan can show a book's local reading recap. Open numbered series
+boxes show reading order and offer a preview of the later volume when a
+part is missing. The optional beta navigation recorder and its two-pass
+device procedure are in `docs/TESTING.md`.
+
 ## OrbitUI 1.5.0-beta.8, 2026-11-28
 
 At the end of a book, OrbitUI marks it finished by default. The end dialog

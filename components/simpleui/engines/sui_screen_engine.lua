@@ -1557,6 +1557,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function ScreenWidget:_setPage(page)
+    self._orbitui_dashboard_preview = nil
     self._current_page = page
     self.page          = page
     self:_refresh(true, nil, nil, true)
@@ -2162,11 +2163,15 @@ function ScreenWidget:_showBookHoldDialog(fp, mod_id, context_item)
                     if recent_hidden.hide(file) then close_and_refresh() end
                 end }}
             end
+            if context_item and context_item.recap then
+                rows[#rows + 1] = { _bs_id = "orbitui_reading_recap", { text = context_item.recap_label,
+                    callback = function() context_item.recap(close_and_refresh) end } }
+            end
             if context_item and context_item.presentation then
                 rows[#rows + 1] = { _bs_id = "orbitui_dashboard_display", { text = context_item.presentation_label,
                     callback = function() context_item.presentation(close_and_refresh) end } }
             end
-            if context_item then
+            if context_item and context_item.callback then
                 rows[#rows + 1] = { _bs_id = "orbitui_dashboard_replace", {
                     text = context_item.text, callback = function() context_item.callback(close_and_refresh) end,
                 } }
@@ -4306,6 +4311,7 @@ function ScreenWidget:onSetRotationMode(mode)
 end
 
 function ScreenWidget:onCloseWidget()
+    self._orbitui_dashboard_preview = nil
     if self._id == _BUILTIN_ID then
         local ok_bridge, Bridge = pcall(require, "sui_bookshelf_bridge")
         if ok_bridge and Bridge and Bridge.cancelHomePrewarm then
