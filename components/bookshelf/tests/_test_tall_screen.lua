@@ -226,6 +226,22 @@ test("_collapsedGridSplit reserves the SimpleUI dock", function()
         "collapsed cover grid must not allocate rows inside the dock")
 end)
 
+test("hiding the Bookshelf dock gives its full height to details without regridding", function()
+    for _, screen in ipairs({ { 1264, 1680 }, { 1680, 1264 }, { 750, 1024 } }) do
+        local dock = 160
+        local visible = bw(screen[1], screen[2], false, dock)
+        local hidden = bw(screen[1], screen[2], false)
+        hidden._simpleui_hidden_dock_h = dock
+        eq(hidden:_simpleUIReservedBottom(), 0)
+        eq(hidden:_gridCols(), visible:_gridCols())
+        eq(hidden:_baseShelves(), visible:_baseShelves())
+        local row, hero = visible:_collapsedGridSplit(false)
+        local new_row, new_hero = hidden:_collapsedGridSplit(false)
+        eq(new_row, row)
+        eq(new_hero, hero + dock)
+    end
+end)
+
 local function spineShelf(width, height, dock_h)
     local shelf = bw(width, height, false, dock_h)
     shelf._chipViewMode = function() return "spines" end

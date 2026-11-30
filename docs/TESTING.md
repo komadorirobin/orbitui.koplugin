@@ -1,5 +1,20 @@
 # Verification and device acceptance
 
+## Optional Bookshelf dock, 2026-11-30
+
+The local runtime from `a5490f5df` was tested on the Bigme and on the
+Tolino Vision Color emulator. On the Bigme, switching off **Show dock in
+Bookshelf** grew the book details panel from 491 to 658 pixels while keeping
+two cover rows. USB touch input opened the configured Start menu, paged from
+items 1–9 to 10–18 and back, and returned to Home with its dock visible.
+The original beta 9 and the default preference were restored after the run.
+
+On the emulator the details panel grew from 791 to 1,025 pixels. The native
+pagination controls moved down 234 pixels. Manga reopened with the dock hidden
+after restarting KOReader, and enabling the switch restored the dock. The host
+suite passed, with three native SQLite suites skipped in the Bookshelf runner.
+Local logs and device screenshots are in `test-results/bookshelf-dock-20261130/`.
+
 ## FingerTips menu choice on 2026-11-29
 
 The Swedish Tolino Vision Color emulator ran the local archive from
