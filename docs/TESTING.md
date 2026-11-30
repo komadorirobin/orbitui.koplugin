@@ -1,5 +1,18 @@
 # Verification and device acceptance
 
+## Stable 1.5.0 gallery, 2026-11-30
+
+An English KOReader session on a Bigme Android reader loaded the 1.5.0
+runtime using an isolated library. The Home fan and Book in focus showed
+*Record of a Night Too Brief*. The same session displayed the Fiction and
+Manga shelves, the book overview and actions, library search, the reader
+panel, the card picker, dock settings and the shelf Start menu. Its library
+and reading activity were independent of the owner's live configuration.
+
+An English Tolino Vision Color emulator opened the Reading log from the
+dashboard and its calendar from the log. Selecting a day showed the expected
+books from the local sample statistics database.
+
 ## Temporary Bookshelf dock, 2026-11-30
 
 On the Swedish Tolino Vision Color emulator, touch opened the first Start menu

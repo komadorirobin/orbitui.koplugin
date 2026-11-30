@@ -46,33 +46,31 @@ Builder words with definitions from your installed dictionaries.
 
 ## A look around
 
-| Reading dashboard | Book shelves | Manga series |
-| --- | --- | --- |
-| [![Reading dashboard with cover rows, Silverfish, a streak and weekly reading stats](docs/screenshots/reading-dashboard.jpg)](docs/screenshots/reading-dashboard.jpg) | [![Fiction shelf with Record of a Night Too Brief by Hiromi Kawakami in the book panel](docs/screenshots/book-shelves.jpg)](docs/screenshots/book-shelves.jpg) | [![Manga series boxes with volume counts, ratings and a transparent alphabet strip](docs/screenshots/manga-series.jpg)](docs/screenshots/manga-series.jpg) |
+The Reading dashboard offers two ways to put your current book first. Tap a cover to resume reading. Long-press the card to change its presentation.
 
-| Book overview | Library search | Reader panel |
-| --- | --- | --- |
-| [![Book overview with the cover and English synopsis for Record of a Night Too Brief](docs/screenshots/book-overview.jpg)](docs/screenshots/book-overview.jpg) | [![Search OrbitUI showing a result for Record of a Night Too Brief](docs/screenshots/library-search.jpg)](docs/screenshots/library-search.jpg) | [![OrbitUI reader panel with book tools and a shortcut to KOReader reading settings](docs/screenshots/reader-panel.jpg)](docs/screenshots/reader-panel.jpg) |
-
-Click a screenshot to view it full-size. See also the
-[book actions](docs/screenshots/book-actions.jpg) and
-[module picker](docs/screenshots/module-picker.jpg). These screenshots were taken in
-KOReader on a Bigme B7 Pro with customized shelves and wallpaper. Silverfish,
-ornaments and manga ratings are optional. Manga ratings use the separate
-[MyAnimeList Manga Sync plugin](https://github.com/komadorirobin/myanimelist.koplugin).
-
-| OrbitUI menu | Dock editor |
+| Cover fan | Book in focus |
 | --- | --- |
-| [![OrbitUI tab beside Quick Actions with Home, Library and Dock settings](docs/screenshots/orbitui-menu.jpg)](docs/screenshots/orbitui-menu.jpg) | [![Dock editor with reorder arrows, remove buttons and Add shortcut](docs/screenshots/dock-editor.jpg)](docs/screenshots/dock-editor.jpg) |
+| [![The Reading dashboard with Record of a Night Too Brief at the front of five covers](docs/screenshots/reading-dashboard.jpg)](docs/screenshots/reading-dashboard.jpg) | [![A large cover and reading progress beside the other ongoing books](docs/screenshots/book-in-focus.jpg)](docs/screenshots/book-in-focus.jpg) |
 
-The menu and dock editor above were captured in the Kobo emulator.
+The Library shelf below shows its dock. The Manga shelf uses that space for book details and keeps the pagination bar at the bottom.
+
+| Fiction shelf | Manga shelf | Book overview |
+| --- | --- | --- |
+| [![Record of a Night Too Brief above the Fiction shelf](docs/screenshots/book-shelves.jpg)](docs/screenshots/book-shelves.jpg) | [![Akira, Vol. 1 above two rows of manga series with the dock hidden](docs/screenshots/manga-series.jpg)](docs/screenshots/manga-series.jpg) | [![The cover, synopsis and reading status of Record of a Night Too Brief](docs/screenshots/book-overview.jpg)](docs/screenshots/book-overview.jpg) |
+
+| Library search | Reader panel | Shelf Start menu |
+| --- | --- | --- |
+| [![A library search for Record of a Night Too Brief](docs/screenshots/library-search.jpg)](docs/screenshots/library-search.jpg) | [![Reading tools and bookmarks for the current book](docs/screenshots/reader-panel.jpg)](docs/screenshots/reader-panel.jpg) | [![Show dock temporarily in the shelf Start menu](docs/screenshots/shelf-start.jpg)](docs/screenshots/shelf-start.jpg) |
+
+Tap **Reading streak** on Home to open the Reading log. Select a day in the calendar to see which books you read.
 
 | Reading log | Reading calendar |
 | --- | --- |
-| [![Weekly reading time, pages, current streak and recent books](docs/screenshots/reading-log.jpg)](docs/screenshots/reading-log.jpg) | [![Twelve-week reading calendar with daily activity and a reading-time legend](docs/screenshots/reading-calendar.jpg)](docs/screenshots/reading-calendar.jpg) |
+| [![Reading time, pages and recent books over the past seven days](docs/screenshots/reading-log.jpg)](docs/screenshots/reading-log.jpg) | [![Twelve weeks of daily reading activity](docs/screenshots/reading-calendar.jpg)](docs/screenshots/reading-calendar.jpg) |
 
-These views show example reading sessions in KOReader on an emulated Tolino
-Vision Color. Open them from the **Reading streak** card on Home.
+More views · [Book actions](docs/screenshots/book-actions.jpg) · [Replace a dashboard card](docs/screenshots/module-picker.jpg) · [Dock and interface settings](docs/screenshots/orbitui-menu.jpg) · [Edit dock](docs/screenshots/dock-editor.jpg).
+
+Click any image for the full-size screenshot. The Home, shelf and reader views were captured in English on a Bigme HiBreak with a separate sample library. The Reading log and calendar show example sessions on an emulated Tolino Vision Color.
 
 ## What OrbitUI adds
 
