@@ -465,8 +465,14 @@ end
 -- over its footer for one choice, without resizing the grid or saving a setting.
 function M.showTemporaryDock(shelf)
     local UI = require("ui/uimanager")
+    local function shelfHasInput()
+        for widget in UI:topdown_widgets_iter() do
+            if not widget.toast then return widget == shelf end
+        end
+        return false
+    end
     if not shelf or not shelf._simpleui_hidden_dock_h or shelfDockVisible()
-            or UI:getTopmostVisibleWidget() ~= shelf or shelf._orbitui_dock_overlay then return end
+            or not shelfHasInput() or shelf._orbitui_dock_overlay then return end
     local ctx = shelf:_getSimpleUIBarContext(true)
     if not ctx then return end
 
@@ -507,8 +513,9 @@ function M.showTemporaryDock(shelf)
         self:free()
     end
     local function choose(slot)
+        if shelf._orbitui_dock_overlay ~= overlay then return true end
         overlay:onClose()
-        if not slot or UI:getTopmostVisibleWidget() ~= shelf then return true end
+        if not slot or not shelfHasInput() then return true end
         if ctx.navpager_on then
             if slot == 1 then shelf:_paginatePrev(); return true end
             if slot == ctx.slot_count then shelf:_paginateNext(); return true end

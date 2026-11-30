@@ -1,5 +1,13 @@
 # Verification and device acceptance
 
+## Temporary Bookshelf dock, 2026-11-30
+
+On the Swedish Tolino Vision Color emulator, touch opened the first Start menu
+entry in Library and revealed the configured dock. An outside tap dismissed it
+on the same shelf page. Choosing Manga opened its shelf with the dock hidden.
+Choosing Home restored its ordinary dock. Restarting KOReader retained the
+shelf preference. The menu model had no saved copy of the one-use shortcut.
+
 ## Optional Bookshelf dock, 2026-11-30
 
 The local runtime from `a5490f5df` was tested on the Bigme and on the

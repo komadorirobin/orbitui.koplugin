@@ -285,4 +285,53 @@ H.test("Home and custom-screen footer geometry follows a changed navbar without 
         H.eq(w.tree.footer_height, 1402); H.eq(swaps, 2)
     end
 end)
+H.test("temporary dock consumes outside taps and routes one choice through the configured slots", function()
+    package.loaded["ui/geometry"], package.loaded["ui/gesturerange"] = Box, Box
+    package.loaded["ffi/blitbuffer"] = {}
+    package.loaded["device"] = { hasDPad = function() return true end, hasKeys = function() return true end,
+        input = { group = { Back = { "Back" } } } }
+    package.loaded["ui/widget/container/inputcontainer"] = { new = function(_, spec)
+        spec.key_events, spec.free = {}, noop
+        return spec
+    end }
+    local top, selected, page = nil, {}, 2
+    local ctx = { total_h = 100, bar_h = 80, top_sp = 10, side_m = 10, navpager_on = true,
+        tabs = { "homescreen", "comics" }, slot_count = 4,
+        bottombar = { getTabWidths = function() return { 100, 100, 100, 100 } end,
+            buildBarWidgetWithArrows = function() return {} end } }
+    local owner = { width = 420, height = 600, _simpleui_hidden_dock_h = 100,
+        _getSimpleUIBarContext = function(_, temporary) H.eq(temporary, true); return ctx end,
+        _hasNextPaginationTarget = noop, _hasPrevPaginationTarget = noop,
+        _paginateNext = function() page = page + 1 end,
+        _dispatchSimpleUIBarAction = function(_, id, actual)
+            H.eq(actual, ctx); selected[#selected + 1] = id; return true
+        end }
+    UIManager.show = function(_, w) top = w end
+    UIManager.close = function(_, w) H.eq(top, w); w:onCloseWidget(); top = owner end
+    UIManager.topdown_widgets_iter = function()
+        local windows = { { toast = true }, top, owner }
+        local index = 0
+        return function() index = index + 1; return windows[index] end
+    end
+    top = owner
+    settings.simpleui_orbitui_show_shelf_dock = false
+    local show = require("adapters/orbitui_navbar").showTemporaryDock
+    local function tap(w, x, y) w:onDockTap(nil, { pos = { x = x, y = y } }) end
+    local overlay = show(owner)
+    H.eq(show(owner), nil)
+    tap(overlay, 240, 200)
+    H.eq(top, owner); H.eq(#selected, 0); H.eq(page, 2)
+    tap(overlay, 240, 550)
+    H.eq(#selected, 0)
+    tap(show(owner), 240, 550)
+    H.eq(selected[1], "comics"); H.eq(top, owner)
+    tap(show(owner), 350, 550)
+    H.eq(page, 3); H.eq(#selected, 1)
+    overlay = show(owner); overlay:onDockSelect()
+    H.eq(selected[2], "homescreen"); H.eq(top, owner)
+    overlay = show(owner); overlay:onClose()
+    H.eq(top, owner); H.eq(#selected, 2)
+    top = {}; H.eq(show(owner), nil)
+    H.eq(settings.simpleui_orbitui_show_shelf_dock, false)
+end)
 H.finish()
