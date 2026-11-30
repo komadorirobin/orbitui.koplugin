@@ -102,7 +102,7 @@ for _, name in ipairs({ "_getSimpleUIBarContext", "_wrapWithSimpleUIBottomBar", 
 end
 function Shelf:_rebuild()
     self.builds = self.builds + 1
-    self._simpleui_bar_ctx = self:_getSimpleUIBarContext()
+    self._simpleui_bar_ctx, self._simpleui_hidden_dock_h = self:_getSimpleUIBarContext()
     self.tree = self:_wrapWithSimpleUIBottomBar({ content = true })
 end
 function Shelf:_startStatusTimer() self.timers = self.timers + 1 end
@@ -220,6 +220,7 @@ H.test("Edit dock toggles only the shelf dock, including a warm shelf and a glob
     H.eq(shelf.tree.content, true)
     H.eq(shelf:_simpleUIReservedBottom(), 0)
     H.eq(shelf:_isInSimpleUIBottomBand({ y = sh - 1 }), false)
+    H.eq(shelf:_simpleUIReservedBottom(true), global_height)
     H.eq(shelf._cursor, 21)
     H.eq(BB.TOTAL_H(), global_height); H.eq(home._navbar_bar, home_bar)
 

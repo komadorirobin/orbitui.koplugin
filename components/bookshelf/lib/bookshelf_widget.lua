@@ -400,7 +400,7 @@ function BookshelfWidget:_getSimpleUIBarContext()
             or active_action
     end
     -- Keep the navigation target in sync even when this shelf has no dock.
-    if self.orbitui_show_shelf_dock and not self:orbitui_show_shelf_dock() then return nil end
+    if self.orbitui_show_shelf_dock and not self:orbitui_show_shelf_dock() then return nil, total_h end
     local slot_count = navpager_on and (#tabs + 2)
         or ((Config.getNumTabs and Config.getNumTabs()) or #tabs)
     local Settings = _getSimpleUISettings()
@@ -433,7 +433,10 @@ function BookshelfWidget:setSimpleUIBarHost(host)
     end
 end
 
-function BookshelfWidget:_simpleUIReservedBottom()
+function BookshelfWidget:_simpleUIReservedBottom(for_grid_sizing)
+    if self._simpleui_hidden_dock_h then
+        return for_grid_sizing and self._simpleui_hidden_dock_h or 0
+    end
     local ctx = self._simpleui_bar_ctx or self:_getSimpleUIBarContext()
     return (ctx and ctx.total_h) or 0
 end
@@ -1918,7 +1921,7 @@ function BookshelfWidget:_rebuild()
     local PAD         = math.min(pad_natural, pad_capped)
     local side_pad  = PAD
     local content_w = self.width - side_pad * 2
-    self._simpleui_bar_ctx = self:_getSimpleUIBarContext()
+    self._simpleui_bar_ctx, self._simpleui_hidden_dock_h = self:_getSimpleUIBarContext()
     local usable_h = self.height - self:_simpleUIReservedBottom()
 
     -- Height constants. Size.item.height_small does not exist (Phase 3-5 lesson);
@@ -6453,6 +6456,7 @@ function BookshelfWidget:_buildHero(content_w, hero_cover_w, hero_cover_h, hero_
         height       = hero_h,
         cover_w      = hero_cover_w,
         cover_h      = hero_cover_h,
+        details_h    = self._simpleui_hidden_dock_h and hero_h,
         pad          = PAD,
         device_state = device_state,
         tags_builder = tags_builder,
@@ -17534,7 +17538,9 @@ function BookshelfWidget:_collapsedGridSplit(hide_chip_bar, n_shelves, slot_h_na
     -- were therefore allocated into the dock band and folder cards could paint
     -- through the pagination footer.  Keep the split on the same usable-height
     -- basis as _rebuild, _maxRows and _maxShelfRows.
-    local usable_h    = self.height - self:_simpleUIReservedBottom()
+    -- Keep the collapsed cover grid at its usual size. List and spine views
+    -- also take their details panel height from this split.
+    local usable_h    = self.height - self:_simpleUIReservedBottom(true)
     local available   = usable_h - chip_contrib - label_h - total_pad
     local hero_target = math.floor(available * HERO_MIN_FRAC)
     local lscale = BookshelfSettings.read("expanded_shelf_font_scale") or 100
@@ -17558,7 +17564,7 @@ function BookshelfWidget:_collapsedGridSplit(hide_chip_bar, n_shelves, slot_h_na
     local ref_shelf_h = math.max(1, math.min(hi, math.max(lo, raw)))
     local hero_h  = math.max(hero_target, available - n_shelves * ref_shelf_h)
     local shelf_h = math.max(1, ref_shelf_h - (ref_strip - own_strip))
-    return shelf_h, hero_h
+    return shelf_h, hero_h + (self._simpleui_hidden_dock_h or 0)
 end
 
 -- _anyShelfShowsCaptions() -> does any shelf print a caption line under its
@@ -18046,7 +18052,7 @@ function BookshelfWidget:_maxShelfRows()
     if slot_w < 1 then return 1 end
     local slot_h = math.floor(slot_w * self:_coverAspect())
     local hero_chip_pad = Size.padding.large
-    local usable = self.height - self:_simpleUIReservedBottom()
+    local usable = self.height - self:_simpleUIReservedBottom(true)
                  - PAD - hero_chip_pad - chip_h - PAD - footer_h
     local row_unit = math.floor(slot_h * SHELF_PACK_FLOOR) + PAD
     if row_unit < 1 then return 1 end
@@ -18107,7 +18113,7 @@ function BookshelfWidget:_baseShelves()
     if slot_w < 1 then return 1 end
     local slot_h = math.floor(slot_w * self:_coverAspect())
     local hero_chip_pad = Size.padding.large
-    local usable = self.height - self:_simpleUIReservedBottom()
+    local usable = self.height - self:_simpleUIReservedBottom(true)
                  - PAD - hero_chip_pad - chip_h - PAD - footer_h
     local hero_target  = math.floor(usable * (HERO_HEIGHT_FRAC.regular or 0.30))
     local row_unit = math.floor(slot_h * SHELF_PACK_FLOOR) + PAD
@@ -18309,7 +18315,7 @@ function BookshelfWidget:_gridCols()
         -- height (cover_h <= H/2  ⇔  cols >= 3*content_w/H). The user's column
         -- choice acts as a floor; landscape only ever adds more.
         local PAD, content_w = self:_layoutPrimitives()
-        local usable_h = self.height - self:_simpleUIReservedBottom()
+        local usable_h = self.height - self:_simpleUIReservedBottom(true)
         local min_cols = math.ceil(3 * content_w / math.max(1, usable_h))
         return math.max(2, math.min(10, math.max(cols, min_cols)))
     end

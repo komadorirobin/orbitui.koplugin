@@ -1525,9 +1525,9 @@ function HeroCard:_renderFull()
 
     local regions = Regions.read()
     local _perf_right_t0 = _gettime()
+    local right_dimen = Geom:new{ w = right_w, h = self.details_h or cover_h }
     local right = self:_buildRightColumn(
-        self.book, regions, self.device_state,
-        Geom:new{ w = right_w, h = cover_h })
+        self.book, regions, self.device_state, right_dimen)
     -- The hero dominates every in-session interaction (70-256ms on the fast
     -- tap path against 12-46ms of shelf repaint), and the caller's `card=`
     -- phase lumped these two together. They have completely different causes:
@@ -1547,7 +1547,7 @@ function HeroCard:_renderFull()
     }
     self._right_holder    = hg
     self._right_slot      = 3
-    self._right_dimen     = Geom:new{ w = right_w, h = cover_h }
+    self._right_dimen     = right_dimen
     return hg
 end
 
