@@ -399,6 +399,8 @@ function BookshelfWidget:_getSimpleUIBarContext()
         active_action = Bridge.activateProfile(profile_key, plugin, tabs)
             or active_action
     end
+    -- Keep the navigation target in sync even when this shelf has no dock.
+    if self.orbitui_show_shelf_dock and not self:orbitui_show_shelf_dock() then return nil end
     local slot_count = navpager_on and (#tabs + 2)
         or ((Config.getNumTabs and Config.getNumTabs()) or #tabs)
     local Settings = _getSimpleUISettings()

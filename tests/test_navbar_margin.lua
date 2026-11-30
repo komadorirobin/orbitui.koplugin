@@ -83,24 +83,23 @@ method(bar_source, "M.rewrapAllWidgets", {
 })
 Integration.wrap("screens/sui_bottombar", BB)
 
-local fm, plugin = {}, { active_action = "comics", _registerTouchZones = noop }
+local fm, plugin = {}, { active_action = "comics", _registerTouchZones = noop, _onTabTap = noop }
 plugin.ui = fm
-local function context()
-    if BB.TOTAL_H() == 0 then return nil end
-    return { fm = fm, plugin = plugin, total_h = BB.TOTAL_H(),
-        top_sp = BB.TOP_SP(), bot_sp = BB.BOT_SP(), bar_h = BB.BAR_H(),
-        side_m = BB.SIDE_M(), sep_h = BB.SEP_H(), bottombar = BB,
-        tabs = Config.loadTabConfig(), active_action = plugin.active_action }
-end
+fm._simpleui_plugin = plugin
+package.loaded["apps/filemanager/filemanager"] = { instance = fm }
+package.loaded["infra/sui_store"] = Store
+package.loaded["infra/sui_config"] = Config
+Config.isNavpagerEnabled = function() return false end
 local Shelf = {}
 local env = { BookshelfWidget = Shelf, UIManager = UIManager,
+    _getSimpleUIBottombar = function() return BB end, _getSimpleUIConfig = function() return Config end,
+    _getSimpleUISettings = function() return Store end,
     Geom = Box, OverlapGroup = Box, SIMPLEUI_USE_OFFICIAL_FOOTER = true,
     logger = { dbg = noop }, unpack = unpack or table.unpack }
-for _, name in ipairs({ "_wrapWithSimpleUIBottomBar", "_simpleUIReservedBottom",
+for _, name in ipairs({ "_getSimpleUIBarContext", "_wrapWithSimpleUIBottomBar", "_simpleUIReservedBottom",
     "_simpleUIBarTopY", "_isInSimpleUIBottomBand", "_rebuildIfSimpleUIContextChanged" }) do
     method(shelf_source, "BookshelfWidget:" .. name, env)
 end
-function Shelf:_getSimpleUIBarContext() return context() end
 function Shelf:_rebuild()
     self.builds = self.builds + 1
     self._simpleui_bar_ctx = self:_getSimpleUIBarContext()
@@ -199,6 +198,44 @@ H.test("icon-only refreshes do not rebuild shelves; suspended and closed shelves
     Shelf.live = nil
     apply(100)
     H.eq(shelf.builds, builds)
+end)
+
+H.test("Edit dock toggles only the shelf dock, including a warm shelf and a globally disabled bar", function()
+    local Window = { new = function(_, opts) opts.show = noop; return opts end,
+        ListRow = function(opts) return opts end, ArrangeCard = function(opts) return opts end }
+    package.loaded["engines/sui_window"] = Window
+    package.loaded["features/sui_quickactions"] = { getMenuLabel = function(id) return id end }
+    local window = require("adapters/orbitui_navbar").editDock()
+    local function toggleRow()
+        for _, row in ipairs(window.screens.__root__({ inner_w = sw, repaint = noop })) do
+            if row.title == "Show dock in Bookshelf" then return row end
+        end
+        error("missing shelf dock setting")
+    end
+    Shelf.live, shown[shelf] = shelf, true
+    local home_bar, global_height = home._navbar_bar, BB.TOTAL_H()
+    H.eq(toggleRow().checked, true)
+    toggleRow().on_tap()
+    H.eq(toggleRow().checked, false)
+    H.eq(shelf.tree.content, true)
+    H.eq(shelf:_simpleUIReservedBottom(), 0)
+    H.eq(shelf:_isInSimpleUIBottomBand({ y = sh - 1 }), false)
+    H.eq(shelf._cursor, 21)
+    H.eq(BB.TOTAL_H(), global_height); H.eq(home._navbar_bar, home_bar)
+
+    shown[shelf] = false
+    local builds = shelf.builds
+    toggleRow().on_tap()
+    H.eq(shelf.builds, builds)
+    shown[shelf] = true
+    H.eq(shelf:_rebuildIfSimpleUIContextChanged(), true)
+    H.eq(shelf:_simpleUIReservedBottom(), global_height)
+    settings.simpleui_bar_enabled = false
+    apply(100)
+    toggleRow().on_tap(); toggleRow().on_tap()
+    H.eq(toggleRow().checked, true); H.eq(shelf:_simpleUIReservedBottom(), 0)
+    settings.simpleui_bar_enabled = true
+    Shelf.live = nil
 end)
 
 H.test("margin geometry scales in portrait and landscape without changing icon size", function()

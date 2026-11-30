@@ -160,6 +160,9 @@ chip, folder and reading lifecycle, and never raise a hidden shelf to refresh
 chrome. Home/custom-screen content and pagination must reflow to the new
 available height after a bottom-margin change, without discarding book caches.
 Ordinary icon-only rebuilds (including Wi-Fi changes) must not rebuild shelves.
+Edit dock can hide the embedded dock across Bookshelf profiles. The default
+is visible. A hidden dock reserves no height or touch area. Bookshelf keeps
+its own pagination and Start menu, and Home uses the global navigation setting.
 Source: `adapters/orbitui_navbar.lua`, SimpleUI `ScreenWidget:_refreshImmediate`.
 Regression coverage: `tests/test_navbar_margin.lua`.
 

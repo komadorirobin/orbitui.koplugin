@@ -358,6 +358,23 @@ function M.shortcutMenu(id, back)
     return dialog
 end
 
+local shelf_dock_key = "simpleui_orbitui_show_shelf_dock"
+
+local function shelfDockVisible()
+    return require("infra/sui_store"):nilOrTrue(shelf_dock_key)
+end
+
+local function refreshShelf()
+    local Widget = package.loaded["lib/bookshelf_widget"]
+    local shelf = Widget and Widget.live
+    if not shelf then return end
+    shelf._orbitui_navbar_pending = true
+    local UIManager = require("ui/uimanager")
+    if UIManager:isWidgetShown(shelf) then
+        shelf:_rebuildIfSimpleUIContextChanged()
+    end
+end
+
 function M.editDock(back)
     local Config = require("infra/sui_config")
     local Window = require("engines/sui_window")
@@ -400,6 +417,12 @@ function M.editDock(back)
                     subtitle = _("Choose where the library button leads."), show_chevron = true,
                     on_tap = chooseExistingDestination }
             end
+            rows[#rows + 1] = Window.ListRow{ inner_w = ctx.inner_w, title = _("Show dock in Bookshelf"),
+                checked = shelfDockVisible(), on_tap = function()
+                    require("infra/sui_store"):set(shelf_dock_key, not shelfDockVisible())
+                    refreshShelf()
+                    ctx.repaint()
+                end }
             return rows
         end },
         screen_footers = { __root__ = function(ctx)
@@ -425,17 +448,6 @@ local function dockHoldEnabled()
     return require("infra/sui_store"):nilOrTrue("simpleui_bar_settings_on_hold")
 end
 
-local function refreshShelf()
-    local Widget = package.loaded["lib/bookshelf_widget"]
-    local shelf = Widget and Widget.live
-    if not shelf then return end
-    shelf._orbitui_navbar_pending = true
-    local UIManager = require("ui/uimanager")
-    if UIManager:isWidgetShown(shelf) then
-        shelf:_rebuildIfSimpleUIContextChanged()
-    end
-end
-
 function M.bottombar(module)
     module.orbitui_hold_shortcut = function(id)
         if not dockHoldEnabled() then return false end
@@ -450,6 +462,7 @@ function M.bottombar(module)
 end
 
 function M.widget(module)
+    module.orbitui_show_shelf_dock = shelfDockVisible
     module.orbitui_dock_hold_enabled = dockHoldEnabled
     module.orbitui_dock_hold = function(_, id) M.holdShortcut(id) end
     module.orbitui_status_tap = function(self, ges)

@@ -1777,6 +1777,7 @@ local sv = {
     ["Shelf content"] = "Hyllinnehåll",
     ["Ready for input"] = "Redo för tryck",
     ["Edit dock"] = "Redigera dockan",
+    ["Show dock in Bookshelf"] = "Visa dockan i Bookshelf",
     ["Add shortcut"] = "Lägg till genväg",
     ["Replace shortcut"] = "Byt genväg",
     ["Remove from dock"] = "Ta bort från dockan",

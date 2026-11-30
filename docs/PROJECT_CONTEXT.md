@@ -20,6 +20,12 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
+## Unreleased
+
+In **Dock & interface → Edit dock**, **Show dock in Bookshelf** controls the
+dock in all shelf profiles. It defaults to on. Turning it off gives its space
+to the shelf while keeping the pagination bar and Start menu available.
+
 ## OrbitUI 1.5.0-beta.9, 2026-11-29
 
 Home honors plugin gestures registered in KOReader's file manager, including
