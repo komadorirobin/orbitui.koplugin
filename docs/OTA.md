@@ -2,6 +2,19 @@
 
 ## OrbitUI 1.5.0
 
+Published on 2026-11-30T16:13:21Z from **07e659a6e** as the latest stable
+release. The public ZIP (10,591,910 bytes) and its checksum matched
+the draft downloads. SHA-256 is
+`afa4e87fdbe9398d985ddccb6b19953efd55913c7cabd3ea5db90d778339d0ce`.
+
+Both interpreters passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46458292636)
+and on the [release tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46458302077).
+All four CI packages matched the 2,000 installed files and executable bits.
+The stable updater on 1.4.0 and the preview updater on 1.5.0-beta.10 both
+discovered and installed the public release over HTTPS, restarted and rolled
+back successfully. The three SQLite suites ran separately in native KOReader.
+All fourteen English gallery images were verified against their public copies.
+
 The stable release includes the runtime from 1.5.0-beta.10. The Reading
 dashboard features the cover fan, in-place card previews and support for
 Silverfish 2.0.1. The Bookshelf dock can be hidden and recalled from the
