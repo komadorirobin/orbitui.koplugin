@@ -11,18 +11,20 @@ Their code, interfaces and features are OrbitUI's foundation, not just
 inspiration. OrbitUI adds a shared workflow and its own optional features on
 top. Please support and credit the original creators.
 
-**[Download OrbitUI 1.4.0](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.4.0)**
+**[Download OrbitUI 1.5.0](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.5.0)**
 | [Installation](#installation)
 | [What OrbitUI adds](#what-orbitui-adds)
 | [Feature guide](docs/FEATURES.md)
 | [Report a problem](https://github.com/komadorirobin/orbitui.koplugin/issues)
 
-**New in 1.4** · Tap **Reading streak** to see which books you read on a given
-day, how much you read this week and your activity over the last twelve weeks.
-Add the optional **BookOrbit achievements** card to browse badges and track your next goal. You can also choose the first six actions in the text selection
-menu. Library and Manga do less work when opening large shelves.
+**New in 1.5** · The Reading dashboard opens with a fan of your ongoing books.
+The book in front is the one you can resume. Long-press the card to switch to
+**Book in focus** or a straight cover row. Long-press another dashboard card
+to preview a replacement in its actual space.
 
-**[Try 1.5.0-beta.10](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.5.0-beta.10)** · Hide the dock in Bookshelf for more room for book details. Open the shelf Start menu to bring it back for one shortcut.
+For a taller book details panel, turn off **Show dock in Bookshelf** under
+**OrbitUI → Dock & interface → Edit dock**. The shelf keeps its page controls.
+Open its Start menu and choose **Show dock temporarily** whenever you need a shortcut.
 
 FingerTips is included on touchscreens. While you
 select text, you can see the line above your finger. Lift your finger and drag
@@ -33,7 +35,7 @@ full highlight menu on release. **FingerTips text selection** controls the
 entire feature. An active standalone FingerTips
 installation takes priority. Both versions use your existing FingerTips settings.
 
-The beta also adds a monthly chart and goal pace to the Reading log.
+The Reading log includes a monthly chart and shows how your reading goal is progressing.
 Bookshelf’s optional **Vocab Word** start-menu card revisits saved Vocabulary
 Builder words with definitions from your installed dictionaries.
 
@@ -292,7 +294,7 @@ recommended by Bookshelf. Keep KOReader's **Cover browser** plugin enabled.
 2. Disable standalone **SimpleUI and Bookshelf**, if installed, and restart
    KOReader. Keep their files and settings for rollback.
 3. Download **`orbitui.koplugin.zip`** from the
-   [stable 1.4.0 release](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.4.0).
+   [stable 1.5.0 release](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.5.0).
    Do not use **Code → Download ZIP**, **Source code**, checksum files or an
    ornament-only release.
 4. Fully exit KOReader. Extract the ZIP and copy **`orbitui.koplugin`** into
@@ -336,7 +338,7 @@ disable OrbitUI and restart before re-enabling the old plugins. Never run both.
 ### Community app stores
 
 Independent stores can find **`komadorirobin/orbitui.koplugin`**. Choose the
-**v1.4.0** release and **`orbitui.koplugin.zip`**, not a repository/source ZIP
+**v1.5.0** release and **`orbitui.koplugin.zip`**, not a repository/source ZIP
 or an add-on release. Their listing is not an endorsement or compatibility
 certification; refresh a stale catalog or install manually.
 
@@ -348,17 +350,7 @@ installation. For subsequent updates, prefer OrbitUI's own updater; consult
 [external-update recovery](docs/OTA.md#external-updates-beta-2-and-later) before
 manually overwriting an existing OTA installation.
 
-## Svenska
-
-Öppna rutnätsikonen **OrbitUI** bredvid snabbåtgärderna för att ändra **Hem**,
-**Bibliotek** eller **Docka och gränssnitt**. Långtryck på en dockikon för att
-lägga till, byta eller ta bort en genväg. Vid nyinstallation är **Historik** en
-av standardgenvägarna. Dina sparade genvägar följer med vid uppgradering och
-Manga går att lägga till från genvägsväljaren.
-
-I 1.4 öppnar du läsloggen genom att trycka på **Lässvit** på hemskärmen.
-Kalendern visar tolv veckor. Tryck på en dag för att se vilka böcker du läste.
-[Versionshistorik](docs/OTA.md#orbitui-140).
+## Testing and feedback
 
 Automated Lua/LuaJIT, native-fixture, packaging and update/rollback checks
 complement user testing. Stable does not certify every device, third-party

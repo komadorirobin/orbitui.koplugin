@@ -1,5 +1,13 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.5.0
+
+The stable release includes the runtime from 1.5.0-beta.10. The Reading
+dashboard features the cover fan, in-place card previews and support for
+Silverfish 2.0.1. The Bookshelf dock can be hidden and recalled from the
+shelf Start menu. The gallery in the [README](../README.md#a-look-around)
+shows these views in English.
+
 ## OrbitUI 1.5.0-beta.10
 
 Published on 2026-11-30T08:16:59Z from **c65d94ef7**. The public ZIP matches the
