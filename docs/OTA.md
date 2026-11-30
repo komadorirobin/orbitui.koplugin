@@ -2,6 +2,17 @@
 
 ## OrbitUI 1.5.0-beta.10
 
+Published on 2026-11-30T08:16:59Z from **c65d94ef7**. The public ZIP matches the
+verified draft and local build. SHA-256 is
+`bdbd9703dc477b4e6effb3e665ed5b4a0f3c7a6df63252f9a42da5871f82f62c`.
+
+Both interpreter jobs passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46378748161)
+and the [release tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46378755432).
+All four CI archives matched the 2,000 installed files and executable bits.
+The preview updater installed the public ZIP from 1.4.0 and 1.5.0-beta.9 and
+successfully rolled back. The stable channel offers 1.4.0. The packaged dock
+passed the [Tolino emulator navigation checks](TESTING.md).
+
 Turn off **Show dock in Bookshelf** in **Dock & interface → Edit dock** to give
 book details more room in Library and Manga. Choose **Show dock temporarily**
 in the shelf Start menu to use a shortcut, or tap outside to dismiss the dock.
