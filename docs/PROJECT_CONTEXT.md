@@ -20,11 +20,13 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
-## Unreleased
+## OrbitUI 1.5.0-beta.10, 2026-11-30
 
 In **Dock & interface → Edit dock**, **Show dock in Bookshelf** controls the
 dock in all shelf profiles. It defaults to on. Turning it off gives its space
-to the shelf while keeping the pagination bar and Start menu available.
+to book details while keeping the pagination bar and Start menu available.
+Choose **Show dock temporarily** at the top of the shelf Start menu to navigate
+with the regular dock. An outside tap or Back dismisses it.
 
 ## OrbitUI 1.5.0-beta.9, 2026-11-29
 

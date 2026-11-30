@@ -1,5 +1,11 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.5.0-beta.10
+
+Turn off **Show dock in Bookshelf** in **Dock & interface → Edit dock** to give
+book details more room in Library and Manga. Choose **Show dock temporarily**
+in the shelf Start menu to use a shortcut, or tap outside to dismiss the dock.
+
 ## OrbitUI 1.5.0-beta.9
 
 Published on 2026-11-29T12:16:08Z as GitHub prerelease 462322886

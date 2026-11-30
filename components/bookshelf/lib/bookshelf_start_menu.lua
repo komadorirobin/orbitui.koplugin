@@ -317,6 +317,14 @@ function StartMenu:_loadItems()
         .. " filterByScope=%.0fms filterByMenuAvailability=%.0fms TOTAL=%.0fms context=%s",
         (_t1 - _t0) * 1000, (_t2 - _t1) * 1000, (_t3 - _t2) * 1000, (_t4 - _t3) * 1000,
         (_t4 - _t0) * 1000, tostring(self.context)))
+    if self.context == "library" and self.bw and self.bw.orbitui_start_menu_shortcut then
+        local shortcut = self.bw:orbitui_start_menu_shortcut()
+        if shortcut then
+            local visible = { shortcut }
+            for _, entry in ipairs(items) do visible[#visible + 1] = entry end
+            return visible
+        end
+    end
     return items
 end
 
@@ -380,7 +388,7 @@ function StartMenu:init()
     -- rows sit by the thumb). Seeding the page past the end makes the first
     -- build clamp it to the real last page; _build runs once per open, so this
     -- is the open-time default and edits/reloads keep the page.
-    self._page     = #self._items -- root panel page (panel-internal pagination)
+    self._page     = self._items[1] and self._items[1].temporary and 1 or #self._items
     self._fly_page = 1            -- flyout panel page (folders open at top)
     self._flyout_for = nil -- id of the open folder, or nil
     self._focus    = nil   -- key-nav focus { panel, entry_id }; set when hasDPad
@@ -967,15 +975,6 @@ function StartMenu:_buildPanel(entries, w, folder_id)
     local in_flyout = folder_id ~= nil
     local vg = VerticalGroup:new{ align = "left" }
     local rows = {}
-    if #entries == 0 then
-        local sm = self
-        local add_entry = { id = "__add", type = "action", label = _("Add…") }
-        local row = self:_buildRow(add_entry, w, false, in_flyout)
-        function row:onTap() sm:_addEntry(nil, folder_id); return true end
-        function row:onHold() sm:_addEntry(nil, folder_id); return true end
-        vg[#vg + 1] = row
-        rows[#rows + 1] = { row = row, entry = add_entry }
-    end
     for _i, entry in ipairs(entries) do
         local is_focused = self._focus and self._cursor_shown and self._focus.entry_id == entry.id
         local row
@@ -990,6 +989,15 @@ function StartMenu:_buildPanel(entries, w, folder_id)
         -- Dividers are never focus targets -- omit `entry` so _panelEntries
         -- (which filters on its truthiness) skips them for free.
         rows[#rows + 1] = { row = row, entry = entry.type ~= "divider" and entry or nil }
+    end
+    if #entries == 0 or (#entries == 1 and entries[1].temporary and #self._items == 1) then
+        local sm = self
+        local add_entry = { id = "__add", type = "action", label = _("Add…") }
+        local row = self:_buildRow(add_entry, w, false, in_flyout)
+        function row:onTap() sm:_addEntry(nil, folder_id); return true end
+        function row:onHold() sm:_addEntry(nil, folder_id); return true end
+        vg[#vg + 1] = row
+        rows[#rows + 1] = { row = row, entry = add_entry }
     end
     local frame = PanelFrame:new{
         bordersize = self._panel_border,
@@ -1023,7 +1031,11 @@ function StartMenu:_pageSlice(entries, page, max_rows)
     local pages = math.ceil(total / per)
     local rem   = total - (pages - 1) * per -- size of page 1 (top), in 1..per
     local first, last
-    if page <= 1 then
+    if entries[1].temporary then
+        -- This menu opens on page one to put the one-use shortcut in reach.
+        first = (page - 1) * per + 1
+        last = math.min(first + per - 1, total)
+    elseif page <= 1 then
         first, last = 1, rem
     else
         first = rem + (page - 2) * per + 1
@@ -1794,6 +1806,7 @@ end
 -- Long-press editing. pcall keeps the widget resilient if the edit module
 -- is missing or broken (e.g. a load-time error in bookshelf_start_menu_edit).
 function StartMenu:_editEntry(entry)
+    if entry.temporary then return end
     local ok, Edit = pcall(require, "lib/bookshelf_start_menu_edit")
     if ok and Edit then Edit.show(self, entry) end
 end

@@ -366,7 +366,7 @@ function BookshelfWidget:_simpleUIPageLabel()
     return string.format("%d of %d", self.page or 1, self._total_pages or 1)
 end
 
-function BookshelfWidget:_getSimpleUIBarContext()
+function BookshelfWidget:_getSimpleUIBarContext(temporary)
     local ok_fm, FM = pcall(require, "apps/filemanager/filemanager")
     local live_fm = ok_fm and FM and FM.instance or nil
     -- KOReader exposes the live FileManager as a table. Treat any other shape
@@ -400,7 +400,7 @@ function BookshelfWidget:_getSimpleUIBarContext()
             or active_action
     end
     -- Keep the navigation target in sync even when this shelf has no dock.
-    if self.orbitui_show_shelf_dock and not self:orbitui_show_shelf_dock() then return nil, total_h end
+    if not temporary and self.orbitui_show_shelf_dock and not self:orbitui_show_shelf_dock() then return nil, total_h end
     local slot_count = navpager_on and (#tabs + 2)
         or ((Config.getNumTabs and Config.getNumTabs()) or #tabs)
     local Settings = _getSimpleUISettings()
@@ -468,8 +468,8 @@ function BookshelfWidget:_isSimpleUIInPlaceAction(action_id)
     return false
 end
 
-function BookshelfWidget:_dispatchSimpleUIBarAction(action_id)
-    local ctx = self._simpleui_bar_ctx
+function BookshelfWidget:_dispatchSimpleUIBarAction(action_id, ctx)
+    ctx = ctx or self._simpleui_bar_ctx
     if not (ctx and action_id) then return true end
 
     local plugin = ctx.plugin

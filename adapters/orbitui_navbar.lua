@@ -461,7 +461,107 @@ function M.bottombar(module)
     end
 end
 
+-- The shelf already has a full-height layout. Paint the real configured bar
+-- over its footer for one choice, without resizing the grid or saving a setting.
+function M.showTemporaryDock(shelf)
+    local UI = require("ui/uimanager")
+    if not shelf or not shelf._simpleui_hidden_dock_h or shelfDockVisible()
+            or UI:getTopmostVisibleWidget() ~= shelf or shelf._orbitui_dock_overlay then return end
+    local ctx = shelf:_getSimpleUIBarContext(true)
+    if not ctx then return end
+
+    local Device = require("device")
+    local Geom = require("ui/geometry")
+    local BB = require("ffi/blitbuffer")
+    local band = Geom:new{ x = 0, y = shelf.height - ctx.total_h, w = shelf.width, h = ctx.total_h }
+    local bar
+    if ctx.navpager_on then
+        bar = ctx.bottombar.buildBarWidgetWithArrows(ctx.active_action, ctx.tabs, ctx.mode,
+            shelf:_hasPrevPaginationTarget(), shelf:_hasNextPaginationTarget())
+    else
+        bar = ctx.bottombar.buildBarWidget(ctx.active_action, ctx.tabs)
+    end
+    local widths = require("core/orbitui_libraries").copy(ctx.bottombar.getTabWidths(ctx.slot_count, band.w - 2 * ctx.side_m))
+    local overlay = require("ui/widget/container/inputcontainer"):new{
+        name = "orbitui_temporary_dock", modal = true, _sui_keep_homescreen = true,
+        dimen = Geom:new{ w = shelf.width, h = shelf.height }, bar,
+    }
+    local focused = Device:hasDPad() and (ctx.navpager_on and 2 or 1) or nil
+    function overlay:paintTo(bb, x, y)
+        local top = y + band.y
+        bb:paintRect(x, top, band.w, band.h, BB.COLOR_WHITE)
+        bar:paintTo(bb, x, top)
+        if focused then
+            local left = x + ctx.side_m
+            for i = 1, focused - 1 do left = left + widths[i] end
+            bb:paintRect(left, top + ctx.top_sp + ctx.bar_h - Device.screen:scaleBySize(2),
+                widths[focused], Device.screen:scaleBySize(2), BB.COLOR_BLACK)
+        end
+    end
+    function overlay:onClose()
+        if shelf._orbitui_dock_overlay == self then UI:close(self, "ui", band) end
+        return true
+    end
+    function overlay:onCloseWidget()
+        shelf._orbitui_dock_overlay = nil
+        self:free()
+    end
+    local function choose(slot)
+        overlay:onClose()
+        if not slot or UI:getTopmostVisibleWidget() ~= shelf then return true end
+        if ctx.navpager_on then
+            if slot == 1 then shelf:_paginatePrev(); return true end
+            if slot == ctx.slot_count then shelf:_paginateNext(); return true end
+            slot = slot - 1
+        end
+        return shelf:_dispatchSimpleUIBarAction(ctx.tabs[slot], ctx)
+    end
+    overlay.ges_events = { DockTap = { require("ui/gesturerange"):new{ ges = "tap", range = overlay.dimen } } }
+    function overlay:onDockTap(_, ges)
+        local pos, left = ges.pos, ctx.side_m
+        local top = band.y + ctx.top_sp
+        if pos.y >= top and pos.y < top + ctx.bar_h and pos.x >= left then
+            for i, width in ipairs(widths) do
+                left = left + width
+                if pos.x < left then return choose(i) end
+            end
+        end
+        return self:onClose()
+    end
+    if Device:hasKeys() then overlay.key_events.Close = { { Device.input.group.Back } } end
+    if focused then
+        overlay.key_events.DockStepLeft = { { "Left" } }
+        overlay.key_events.DockStepRight = { { "Right" } }
+        overlay.key_events.DockSelect = { { "Press" } }
+        local function step(delta)
+            focused = (focused - 1 + delta) % #widths + 1
+            UI:setDirty(overlay, "ui", band)
+            return true
+        end
+        function overlay:onDockStepLeft() return step(-1) end
+        function overlay:onDockStepRight() return step(1) end
+        function overlay:onDockSelect() return choose(focused) end
+    end
+    for _, event in ipairs({ "onSuspend", "onSetRotationMode", "onScreenResize", "onShowingReader" }) do
+        overlay[event] = function(self) self:onClose(); return false end
+    end
+    shelf._orbitui_dock_overlay = overlay
+    UI:show(overlay, "ui", band)
+    return overlay
+end
+
 function M.widget(module)
+    module.orbitui_start_menu_shortcut = function(self)
+        if self._simpleui_hidden_dock_h and not shelfDockVisible() then
+            return { type = "action", id = "orbitui_show_dock", internal = "orbitui_show_dock",
+                label = _("Show dock temporarily"), temporary = true }
+        end
+    end
+    local close = module.onCloseWidget
+    module.onCloseWidget = function(self, ...)
+        if self._orbitui_dock_overlay then self._orbitui_dock_overlay:onClose() end
+        return close(self, ...)
+    end
     module.orbitui_show_shelf_dock = shelfDockVisible
     module.orbitui_dock_hold_enabled = dockHoldEnabled
     module.orbitui_dock_hold = function(_, id) M.holdShortcut(id) end

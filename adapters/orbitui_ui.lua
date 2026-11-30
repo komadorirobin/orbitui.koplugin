@@ -113,6 +113,9 @@ function M.wrap(name, module)
                 return require("adapters/orbitui_settings").open("bookshelf",
                     { profile = widget and widget.profile_key })
             end
+            if type(entry) == "table" and entry.temporary and entry.internal == "orbitui_show_dock" then
+                return require("adapters/orbitui_navbar").showTemporaryDock(widget)
+            end
             return dispatch(entry, widget)
         end
     elseif name == "lib/bookshelf_start_menu_model" then

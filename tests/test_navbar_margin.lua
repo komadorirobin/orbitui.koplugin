@@ -215,8 +215,12 @@ H.test("Edit dock toggles only the shelf dock, including a warm shelf and a glob
     Shelf.live, shown[shelf] = shelf, true
     local home_bar, global_height = home._navbar_bar, BB.TOTAL_H()
     H.eq(toggleRow().checked, true)
+    H.eq(shelf:orbitui_start_menu_shortcut(), nil)
     toggleRow().on_tap()
     H.eq(toggleRow().checked, false)
+    H.eq(shelf:orbitui_start_menu_shortcut().internal, "orbitui_show_dock")
+    H.eq(shelf:_getSimpleUIBarContext(true).total_h, global_height)
+    H.eq(shelf._simpleui_bar_ctx, nil)
     H.eq(shelf.tree.content, true)
     H.eq(shelf:_simpleUIReservedBottom(), 0)
     H.eq(shelf:_isInSimpleUIBottomBand({ y = sh - 1 }), false)
@@ -233,7 +237,10 @@ H.test("Edit dock toggles only the shelf dock, including a warm shelf and a glob
     H.eq(shelf:_simpleUIReservedBottom(), global_height)
     settings.simpleui_bar_enabled = false
     apply(100)
-    toggleRow().on_tap(); toggleRow().on_tap()
+    toggleRow().on_tap()
+    H.eq(shelf:orbitui_start_menu_shortcut(), nil)
+    H.eq(shelf:_getSimpleUIBarContext(true), nil)
+    toggleRow().on_tap()
     H.eq(toggleRow().checked, true); H.eq(shelf:_simpleUIReservedBottom(), 0)
     settings.simpleui_bar_enabled = true
     Shelf.live = nil
