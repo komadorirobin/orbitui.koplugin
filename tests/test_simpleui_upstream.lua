@@ -178,7 +178,7 @@ H.test("freeze refresh touches live screen stats without clearing book data", fu
         H.eq(keep, false); H.eq(books, false); H.eq(stats, true)
     end }
     compile(method(screen, "function ScreenEngine.refreshAllLiveStats("), {
-        ScreenEngine = engine, _liveScreenIds = function() return { "hs", "custom" } end,
+        ScreenEngine = engine, _visibleScreenIds = function() return { "hs", "custom" } end,
     })
     engine.refreshAllLiveStats(); H.eq(table.concat(calls, "|"), "hs|custom")
 end)

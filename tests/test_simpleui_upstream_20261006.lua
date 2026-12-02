@@ -56,7 +56,7 @@ local function layoutFixture(initial, key, prefix)
         SettingsWindow = {}, SUISettings = store, Registry = registry,
         require = function(name) H.eq(name, "infra/sui_config"); return config end,
         package = { loaded = { ["screens/sui_homescreen"] = {
-            _instance = {}, refresh = function() refreshes[#refreshes + 1] = "hs" end,
+            visible = function() return true end, refresh = function() refreshes[#refreshes + 1] = "hs" end,
             refreshScreen = function(id) refreshes[#refreshes + 1] = id end,
         } } },
     })

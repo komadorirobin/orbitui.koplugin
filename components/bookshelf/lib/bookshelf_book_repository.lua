@@ -7864,7 +7864,7 @@ function Repo._walkReaches(lib_root, root, depth)
             return false
         end
         if ko_dir and parent == ko_dir and Repo._KO_OWN_DIRS[part] then return false end
-        parent = parent .. "/" .. part
+        parent = (parent == "/" and "/" or parent .. "/") .. part
     end
     return true
 end

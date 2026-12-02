@@ -35,6 +35,7 @@ local function run(method, opts)
         self:_rebuild()
     end
     local env = {
+        Bookshelf = { _shelfIsFront = function() return true end },
         _live_widget = widget,
         _isWidgetTopmost = function() return true end,
         _gettime = function() return 1 end,

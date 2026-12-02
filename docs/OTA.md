@@ -1,5 +1,11 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.1
+
+The beta includes Home wallpaper text fixes, Bookshelf 6.6.2 and SimpleUI's
+Home and library performance changes. See the [integration tests](TESTING.md)
+and [merge record](MERGE_LOG.md).
+
 ## OrbitUI 1.5.0
 
 Published on 2026-11-30T16:13:21Z from **07e659a6e** as the latest stable

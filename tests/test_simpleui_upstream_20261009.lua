@@ -43,7 +43,7 @@ local store = {
     readSetting = function(_, k, default) if memory[k] == nil then return default end; return memory[k] end,
     saveSetting = function(_, k, v) memory[k] = v end,
     isTrue = function(_, k) return memory[k] == true end,
-    flush = noop,
+    flush = noop, flushPending = noop,
 }
 local Config = { saveTopbarConfig = noop,
     DEFAULT_TABS = { "home", "sui_settings", "homescreen", "history", "power" } }
@@ -178,6 +178,7 @@ local Metadata = run(read("features/library/sui_metadata_source.lua"), { require
     if name == "features/library/sui_filter_state" then return filter end
     if name == "ffi/util" then return { strcoll = function(a, b) return a < b end } end
     if name == "logger" then return { warn = noop } end
+    if name == "libs/libkoreader-lfs" then return { attributes = noop } end
     error("no Calibre metadata")
 end })
 local bim = { openDbConnection = noop, db_conn = { prepare = function()
@@ -262,7 +263,7 @@ H.test("native reader menu honors all close targets without changing explicit Ho
     run(method(patches, "function M.wireReaderMenuFMTab("), {
         M = M, Config = { BOOK_CLOSE_TARGET = Config.BOOK_CLOSE_TARGET,
             getBookCloseTarget = function() return target end },
-        liveFM = function() return fm end, liveHS = function() return {} end,
+        liveFM = function() return fm end, liveHS = function() return { dropParked = noop } end,
         _dropParkedScreen = noop,
         _prepareReaderClose = function() return "/books/one.epub", "prose" end,
         _closeReaderToHomescreenSync = function() destination = "homescreen" end,

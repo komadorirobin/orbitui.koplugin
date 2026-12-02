@@ -165,7 +165,8 @@ function LayoutService.save(layout, pfx, layout_key, screen_id, opts)
     end
 
     -- The screen's module snapshot is stale; a parked instance is dropped.
-    require("engines/sui_screen_engine").setCfgCache(screen_id, nil)
+    local engine = package.loaded["engines/sui_screen_engine"]
+    if engine then engine.setCfgCache(screen_id, nil) end
 
     if opts and opts.silent then return end
 

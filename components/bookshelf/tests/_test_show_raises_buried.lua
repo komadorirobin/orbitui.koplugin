@@ -10,7 +10,7 @@
 package.path = "./?.lua;" .. package.path
 local t = dofile("tests/_helpers.lua").runner()
 local src = io.open("main.lua"):read("*a")
-local body = src:match("\nfunction Bookshelf:show%(%)\n(.-)\nend\n")
+local body = src:match("\nfunction Bookshelf:show%b()\n(.-)\nend\n")
 
 t.test("show() raises a shelf that is on the stack but buried", function()
     assert(body, "Bookshelf:show moved")

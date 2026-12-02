@@ -806,7 +806,8 @@ t.test("a parked reader's own saves take the sidecar's summary, until it is reop
     -- Reopened: guard lifted, the class's saveSettings again.
     rui.document = { file = "/books/a.epub" }
     UIManager._window_stack = { { widget = rui } }
-    Park.unpark(nil)
+    fake_now = fake_now + 2
+    assert(Park.unpark(nil))
     eq(rawget(rui, "saveSettings"), nil)
     UIManager._window_stack = {}
     package.loaded["docsettings"] = nil

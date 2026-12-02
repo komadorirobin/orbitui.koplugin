@@ -412,8 +412,8 @@ local function _scheduleIdleLibraryWarm()
     local function valid()
         local reader = package.loaded["apps/reader/readerui"]
         return token == _idle_warm_token and not isAppExiting()
-            and owner and owner == _live_plugin and not owner._simpleui_suspended
-            and fm and liveFM() == fm and instance and home.visible("hs") == instance
+            and _hs_boot_done and owner and owner == _live_plugin and not owner._simpleui_suspended
+            and fm and liveFM() == fm and instance and not instance._parked and home.visible("hs") == instance
             and generation == UIManager._simpleui_navigation_generation and not (reader and reader.instance)
     end
     local waits = 0
@@ -3367,6 +3367,10 @@ function M.patchMenuForNavpager(plugin)
 
     local function updatePageInfo(menu_self, select_number)
         orig_updatePageInfo(menu_self, select_number)
+        -- Hosted fullscreen menus may end above their native pagination controls.
+        if menu_self._navbar_injected and menu_self.page_info then
+            UIManager:setDirty(menu_self.show_parent or menu_self, "ui", menu_self.page_info.dimen)
+        end
 
         -- Only the file chooser and the widgets that carry the bar get the page
         -- subtitle and drive the bar arrows. Menus owned by anything else keep

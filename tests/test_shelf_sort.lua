@@ -140,7 +140,7 @@ local function folderRepository()
         metadata[rec.filepath] = rec
         walk[i] = { fp = rec.filepath, mtime = i, size = i * 10 }
     end
-    local repo = { getSortPriority = function() return alpha end, cacheEpoch = function() return 1 end }
+    local repo = { _walkReaches = function() return true end, getSortPriority = function() return alpha end, cacheEpoch = function() return 1 end }
     local env = {
         Repo = repo, SortEngine = Engine, _resolveScopeFilterOpts = function(sp, scope, filter, opts)
             return sp, scope, filter, opts or {}

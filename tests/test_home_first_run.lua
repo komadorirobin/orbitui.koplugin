@@ -15,7 +15,7 @@ end
 local function fixture(done)
     local f = { data = { simpleui_onboarding_done = done, custom_layout = "kept" },
         messages = {}, notices = {}, errors = {}, closed = {}, logs = 0, onboarding = 0, refreshes = 0 }
-    local engine = {}
+    local engine = { getParked = function() end }
     f.engine = engine
     local modules, env = {}, {}
     setmetatable(env, { __index = function(_, key)

@@ -240,8 +240,9 @@ t.test("a folder the library walk passes over is walked for itself (632)", funct
     eq(reaches("/m", "/m/koreader/clipboard/tomedown", 2, "/m/koreader"), false, "Tomedown's folder")
     eq(reaches("/m", "/m/koreader/news", 2, "/m/koreader"), true, "the News folder is walked")
     eq(reaches("/m", "/m/koreader/clipboard", 5, nil), true, "outside the data folder a clipboard is anyone's")
+    eq(reaches("/", "/koreader/clipboard", 5, "/koreader"), false, "device root as library")
     local fs_src = src:match("\nfunction Repo%.getFolderSections%(.-\nend\n")
-    assert(fs_src:find("and Repo._walkReaches(lr, root, depth) then", 1, true),
+    assert(fs_src:find("and Repo._walkReaches(ancestor, section_root, depth) then", 1, true),
         "a Folder shelf still takes the library walk wherever its folder is")
 end)
 

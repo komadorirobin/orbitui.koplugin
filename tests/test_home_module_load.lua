@@ -64,7 +64,7 @@ local function fixture(done)
         "libs/libkoreader-lfs", "infra/sui_virtual_paths", "features/sui_wallpaper", "infra/sui_backdrop",
     }) do deps[name] = {} end
     local actual = { ["engines/sui_screen_engine"] = true, ["screens/sui_homescreen"] = true,
-        ["infra/sui_screen_nav"] = true, ["engines/sui_screen_gestures"] = true }
+        ["infra/sui_screen_nav"] = true, ["infra/sui_window_stack"] = true, ["engines/sui_screen_gestures"] = true }
     local env = setmetatable({ package = { loaded = deps } }, { __index = function(_, key)
         -- Never inherit these helpers, even if another suite populated _G.
         if key ~= "Blitbuffer" and key ~= "logger" then return _G[key] end
@@ -84,8 +84,8 @@ H.test("the entire screen engine cold-loads without an ambient Blitbuffer", func
     local f = fixture(nil)
     local engine = f.require("engines/sui_screen_engine")
     H.eq(type(engine), "table"); H.eq(type(engine._open), "function")
-    H.eq(type(engine.showCustomScreen), "function"); H.eq(type(engine._cs_state), "table")
-    H.eq(#engine.liveScreenIds(), 0); H.eq(#f.gray, 1); H.eq(f.gray[1], 0.08)
+    H.eq(type(engine.showCustomScreen), "function"); H.eq(type(engine.knownScreenIds), "function")
+    H.eq(#engine.visibleScreenIds(), 0); H.eq(#f.gray, 1); H.eq(f.gray[1], 0.08)
     H.eq(f.env.Blitbuffer, nil); H.eq(f.env.logger, nil)
     H.eq(f.require("engines/sui_screen_engine"), engine); H.eq(#f.gray, 1)
 end)
@@ -103,7 +103,7 @@ H.test("whole-module Home loads and opens with fresh and existing settings", fun
         H.eq(widget._cached_books_state, cached); H.eq(widget._current_page, 3)
         H.eq(f.onboarding, done and 0 or 1); H.eq(f.logs, done and 0 or 1); H.eq(f.refreshes, 1)
         H.eq(f.data.custom_layout, "kept"); H.eq(f.data.simpleui_onboarding_done, done)
-        H.eq(home.liveScreenIds()[1], "hs")
+        H.eq(home.visibleScreenIds()[1], "hs")
     end
     local f = fixture(nil)
     assert(f.require("screens/sui_homescreen").show())
@@ -116,7 +116,7 @@ H.test("cold-loaded custom screens retain their identity and generic callbacks",
     H.eq(widget.instance.id, "custom_2"); H.eq(widget.instance.pfx, "custom_2_")
     H.eq(widget.instance.layout_key, "custom_2_layout"); H.eq(widget.instance.left_icon, "star")
     H.eq(widget._on_qa_tap, f.qa); H.eq(widget._on_goal_tap, f.goal)
-    H.eq(engine.liveScreenIds()[1], "custom_2"); H.eq(f.onboarding, 0)
+    H.eq(engine.visibleScreenIds()[1], "custom_2"); H.eq(f.onboarding, 0)
 end)
 
 H.finish()

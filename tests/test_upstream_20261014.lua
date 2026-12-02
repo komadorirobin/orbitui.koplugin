@@ -161,11 +161,14 @@ local function statsFixture()
         require = function(name) return assert(f.deps[name], name) end,
         package = { loaded = f.deps },
     })
-    f.conn = { exec = function(_, sql)
+    f.conn = {}
+    f.deps["infra/sui_stats_ledger"].get = function(conn)
+        if conn ~= f.conn then return nil, "database is locked" end
         f.queries = f.queries + 1
-        if sql:find("WITH day_buckets", 1, true) then return { { 10 }, { 1 } } end
-        return { {} }
-    end }
+        local entry = { day = date, secs = 10, pages = 1, turns = 1 }
+        return { list = { entry }, activeDates = function() return { { date } } end,
+            entry = function(_, d) if d == date then return entry end end }
+    end
     return f
 end
 H.test("colliding finished books keep distinct entries across moves, status changes and I/O errors", function()

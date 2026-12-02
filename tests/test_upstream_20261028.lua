@@ -140,7 +140,7 @@ local engine = read("simpleui/engines/sui_screen_engine.lua")
 local repaint = section(engine, "function ScreenWidget:_repaintIfShown(", "\nend") .. "\nend\n"
 H.test("whole cover poll repaints legacy one-result providers but skips explicitly unchanged native providers", function()
     for _, flag in ipairs({ "legacy", false, true }) do
-        local ScreenWidget, timer, dirty = {}, nil, 0
+        local ScreenWidget, timer, dirty = { _applyModCtx = function() end }, nil, 0
         local widget = { _id = "home", _ctx_cache = {}, _cover_mod_slots = {
             sample = { widget = { dimen = { w = 10, h = 20 } }, mod = {
                 updateCovers = function() if flag == "legacy" then return true end; return true, flag end,
@@ -265,7 +265,7 @@ H.test("deferred chooser lists once on exposure and preserves instance callbacks
             section(patches, "local function _materializeLazyListing()", "-- Runs `fn`") ..
             "\nreturn _materializeLazyListing"
         local materialize = run(code, {
-            M = {}, FileChooser = FileChooser, liveFM = function() return fm end,
+            M = {}, _fileManagerCovered = function() return false end, FileChooser = FileChooser, liveFM = function() return fm end,
             UI = { getContentHeight = function() return 600 end, getContentTop = function() return 40 end },
             orig_fc_init = function(self)
                 self:refreshPath()

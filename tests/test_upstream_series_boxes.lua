@@ -45,6 +45,7 @@ local function widget(raw)
     raw = raw or {}
     local w = {chip = "fiction", _drilldown_path = {}, _cursor = 1,
         _isSpineMode = function() return true end, _opdsEffectiveTab = function() end,
+        _shelfSourceRecordFor = function() end,
         _profileScope = function() return {roots = {"/books"}} end,
         _viewSize = function() return 4 end, _spineSkip = function() return 0 end,
         _fetchChipItems = function() return raw, #raw end,

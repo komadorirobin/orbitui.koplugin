@@ -63,6 +63,7 @@ local env = setmetatable({
     _progress_cache = {},
     _finished_on = {},
     getDocSettings = function() return docsettings end,
+    _docSettingsPageCount = function() return nil end,
     _stablePagesOn = function() return false end,
     _writeProgressCache = function() end,
     pageCountFromFilename = function() return nil end,

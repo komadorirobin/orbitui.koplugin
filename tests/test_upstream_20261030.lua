@@ -32,7 +32,7 @@ H.test("all reviewed embedded sources are valid Lua and retain the path-map API"
     local n = 0; for _, path in pairs(map) do H.eq(type(path), "string"); n = n + 1 end
     H.eq(map["lib/bookshelf_hardcover_activity"], "components/bookshelf/lib/bookshelf_hardcover_activity.lua")
     assert(embedded["engines/sui_screen_gestures"])
-    H.eq(n, 459)
+    H.eq(n, 465)
 end)
 H.test("Critter defaults copy only and per-screen picks topics and decorations survive", function()
     local data = { simpleui_hs_critter_pick = "hazel", custom_critter_pick = "suey",
@@ -188,7 +188,7 @@ H.test("grid quick actions stay opt-in and capacity follows its own screen", fun
 end)
 H.test("boot warming is inert after navigation reader suspend rotation or teardown", function()
     local source = read("infra/sui_patches")
-    local code = part(source, "                    local owner, fm = _live_plugin, liveFM()", "                end)\n                return")
+    local code = part(source, "local _idle_warm_token", "-- Runs `open`,")
     local function fixture(change)
         local queue, calls, plugin, fm, instance = {}, {}, {}, {}, {}
         local ui = { scheduleIn = function(_, _, fn) queue[#queue + 1] = fn end,
@@ -199,7 +199,11 @@ H.test("boot warming is inert after navigation reader suspend rotation or teardo
             _materializeLazyListing = function() calls.list = true end,
             _warmFolderCovers = function(valid) H.eq(valid(), true); calls.warm = true end,
             package = { loaded = {} } }
-        run(code, env)
+        env.liveHS = function() return env.HS end
+        env.HS.visible = function() return env.HS._instance end
+        env.UI = { scheduleAfterRound = function(_, fn) queue[#queue+1] = fn end }
+        env._scheduleIdleTabWarm = function() end
+        run(code .. "\n_scheduleIdleLibraryWarm()", env)
         change(env, plugin, instance)
         for _i = 1, 2 do local fn = table.remove(queue, 1); if fn then fn() end end
         return calls
@@ -272,27 +276,19 @@ H.test("long action-sheet messages scroll within half of the native page height"
     local dialog = {}; build(ctx, string.rep("L", 200), false, nil, dialog)
     H.eq(freed, 1); H.eq(scrolling, 1); H.eq(args.height, 50); H.eq(args.dialog, dialog)
 end)
-H.test("page-turn totals reuse the existing aggregate query without changing distinct-page counts", function()
-    local code = part(read("modules/module_stats_provider"), "local function fetchTimeSeries", "-- ---------------------------------------------------------------------------\n-- Query 2")
-    local fetch = run(code .. "\nreturn fetchTimeSeries", { rownum = function(v) return tonumber(v) or 0 end,
-        Perf = { mark = function() end }, logger = { warn = function() end } })
-    local queries, fail = {}, false
-    local conn = { exec = function(_, sql)
-        queries[#queries + 1] = sql
-        if fail then error("database is locked") end
-        if #queries == 1 then
-            return { { 40 }, { 2 }, { 90 }, { 3 }, { 90 }, { 3 }, { 90 }, { 3 }, { "5:40,1:50" } }
-        end
-        return { { 100 }, { 200 }, { 8 }, { 3 } }
+H.test("page-turn totals and weekly bars reuse the same ledger snapshot", function()
+    local code = part(read("modules/module_stats_provider"), "local function timeSeriesFromLedger", "-- Query 2")
+    local fetch = run(code .. "\nreturn timeSeriesFromLedger")
+    local monday = { day="2026-10-26", secs=50, pages=1, turns=5 }
+    local friday = { day="2026-10-30", secs=40, pages=2, turns=3 }
+    local snap = { list={ monday, friday }, entry=function(_, day)
+        if day == friday.day then return friday elseif day == monday.day then return monday end
     end }
-    local stats, err = fetch(conn, 1, 2, 3, "2026-10-30", "2026-10-26", "2026-10-01", "2026-10-24")
-    H.eq(err, nil); H.eq(#queries, 2); H.eq(stats.today_pages, 2); H.eq(stats.total_turns, 8)
-    H.eq(stats.today_turns, 3); assert(queries[2]:find("start_time >= 3", 1, true))
-    H.eq(stats.week_series.start, "2026-10-26")
+    local stats = fetch(snap, friday.day, monday.day, "2026-10-24", "2026-10-01", "2026",
+        {monday.day, "2026-10-27", "2026-10-28", "2026-10-29", friday.day})
+    H.eq(stats.today_pages, 2); H.eq(stats.total_turns, 8); H.eq(stats.today_turns, 3)
+    H.eq(stats.week_series.start, monday.day)
     H.eq(table.concat(stats.week_series.secs, ","), "50,0,0,0,40,0,0")
-    assert(queries[1]:find("d BETWEEN '2026-10-26' AND '2026-10-30'", 1, true))
-    fail = true; local _, failure = fetch(conn, 1, 2, 3, "today", "week", "month", "rolling")
-    assert(failure:find("database is locked", 1, true)) -- no successful-zero signal
 end)
 H.test("Critter panel suggestions cannot open a book after a newer reader or navigation", function()
     local code = part(read("modules/critter/panel_row"), "local function openBook", "-- Opens the settings")

@@ -1,5 +1,14 @@
 # Verification and device acceptance
 
+## 1.6.0-beta.1 integration
+
+The merged Home passed the mixed-wallpaper label test in the English Tolino
+Vision Color emulator, including the manual choices, softening and night mode.
+Four Bookshelf suites ran against SQLite in native KOReader. The reading-time
+suite checked KOReader's rescaled page counts and the query plan, and exercised
+both its Reading stats and Reading goals cards. Physical reader verification
+of this preview is pending.
+
 ## Local text contrast on mixed wallpaper, 2026-12-02
 
 The English Tolino Vision Color emulator ran `982498ca8` with a wallpaper split

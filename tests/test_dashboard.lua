@@ -1238,7 +1238,7 @@ H.test("native SimpleUI swipe routing reaches the dashboard while retaining Home
     for _, name in ipairs({ "_inXRange", "_findSwipeWidget", "_pageHasMod" }) do
         code = code .. assert(source:match("(local function " .. name .. "%b().-\nend)")) .. "\n"
     end
-    for _, name in ipairs({ "_isSideEdge", "_isModOnVisiblePage", "_bookModHitDimen", "_swipeBookMod", "onScreenSwipe", "_registerFMZones", "_runFMZones" }) do
+    for _, name in ipairs({ "_isSideEdge", "_shownMods", "_isModOnVisiblePage", "_bookModHitDimen", "_swipeBookMod", "onScreenSwipe", "_registerFMZones", "_runFMZones" }) do
         code = code .. assert(source:match("(function ScreenWidget:" .. name .. "%b().-\nend)")) .. "\n"
     end
     local current, page_ctx = pagedWidget()

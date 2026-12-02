@@ -46,6 +46,7 @@ end
 method("_repaintIfShown")
 method("_buildModWidget")
 method("_bookModHasItems")
+method("_applyModCtx")
 method("_updateModuleStats")
 method("_refreshBookModSlot")
 local updates, builds = 0, 0

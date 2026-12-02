@@ -153,7 +153,7 @@ local deps = {
     ["engines/sui_library_scan"] = {
         resolveHomeDir = function() return home end,
         getRevision = function() return revision end,
-        getRaw = function() walks = walks + 1; return files end,
+        getRawShared = function() walks = walks + 1; return files end,
         invalidate = function() invalidations = invalidations + 1 end,
     },
     ["features/sui_source_menu"] = {

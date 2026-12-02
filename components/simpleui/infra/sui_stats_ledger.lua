@@ -371,7 +371,6 @@ end
 local Snapshot = {}
 Snapshot.__index = Snapshot
 
-local _current_pages   -- memo of the pages of the current year
 
 local function snapshotOf(c)
     local state = sync(c, todayStart())

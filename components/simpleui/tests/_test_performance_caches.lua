@@ -203,20 +203,23 @@ settings = { summary = { status = "complete", date_finished = os.date("%Y-%m-%d"
 package.loaded.readhistory = { hist = { { file = "/books/finished" } } }
 package.loaded["infra/sui_streak"] = {}
 local queries = 0
-local conn = { exec = function(_, sql)
+local conn = {}
+package.loaded["infra/sui_stats_ledger"] = { get = function(db)
+    if db ~= conn then return nil, "database is locked" end
     queries = queries + 1
-    if sql:find("WITH day_buckets", 1, true) then return { { 10 }, { 1 } } end
-    return { {} }
+    local entry = { day = os.date("%Y-%m-%d"), secs = 10, pages = 1, turns = 1 }
+    return { list = { entry }, activeDates = function() return { { entry.day } } end,
+        entry = function(_, date) if date == entry.day then return entry end end }
 end }
 local SP = dofile("modules/module_stats_provider.lua")
 test("partial stats cache is reused and promoted without querying again", function()
     local partial = SP.get(conn, nil, false)
     assert(not partial._has_books and partial.today_secs == 10)
     assert(SP.get(conn, nil, false) == partial and SP.getStale() == partial)
-    assert(queries == 2 and persisted.simpleui_stale_stats_v1.today_secs == 10)
+    assert(queries == 1 and persisted.simpleui_stale_stats_v1.today_secs == 10)
     local full = SP.get(conn, nil, true)
     assert(full._has_books and full.books_year == 1 and full.books_total == 1)
-    assert(queries == 2 and persisted.simpleui_stale_stats_v1.books_total == 1)
+    assert(queries == 1 and persisted.simpleui_stale_stats_v1.books_total == 1)
 end)
 test("partial time-series invalidation never invents completed book counts", function()
     SP.invalidate()
@@ -245,7 +248,7 @@ test("streak invalidation preserves valid book counts without another sidecar sc
     local before_opens, before_queries = opens, queries
     local full = SP.get(conn, nil, true)
     assert(full.books_total == 1 and not full._changed.books)
-    assert(full._changed.streak and queries == before_queries + 2)
+    assert(full._changed.streak and queries == before_queries + 1)
     assert(opens == before_opens)
 end)
 test("streak invalidation cannot undo a pending full invalidation", function()
@@ -271,22 +274,22 @@ test("day rollover and full invalidation still refresh partial stats", function(
     local before = queries
     now = now + 86400
     SP.get(conn, nil, false)
-    assert(queries == before + 2)
+    assert(queries == before + 1)
     SP.invalidate()
     SP.get(conn, nil, false)
-    assert(queries == before + 4)
+    assert(queries == before + 2)
 end)
 test("a temporarily unavailable or busy database does not freeze zero stats", function()
     SP.invalidate()
     SP.get(nil, nil, false)
     local before = queries
     local stats = SP.get(conn, nil, false)
-    assert(queries == before + 2 and stats.today_secs == 10)
+    assert(queries == before + 1 and stats.today_secs == 10)
     SP.invalidate()
     SP.get({ exec = function() error("database is locked") end }, nil, false)
     before = queries
     stats = SP.get(conn, nil, false)
-    assert(queries == before + 2 and stats.today_secs == 10)
+    assert(queries == before + 1 and stats.today_secs == 10)
 end)
 
 package.loaded.datastorage = { getSettingsDir = function() return "/settings" end }

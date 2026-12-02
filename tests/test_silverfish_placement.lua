@@ -172,7 +172,7 @@ local function native(fresh, reuse)
     if fresh then saved.simpleui_layout = nil end
     package.loaded["infra/sui_bento"] = {}
     package.loaded["infra/sui_i18n"] = { translate=function(s) return s end }
-    package.loaded["screens/sui_homescreen"] = { _instance={}, refresh=function() refreshes=refreshes+1 end }
+    package.loaded["screens/sui_homescreen"] = { visible=function() return true end, _instance={}, refresh=function() refreshes=refreshes+1 end }
     native_registry = H.componentModule(root, "modules/moduleregistry")
     package.loaded["modules/moduleregistry"] = native_registry
     Adapter.registry(native_registry)

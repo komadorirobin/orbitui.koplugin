@@ -137,7 +137,7 @@ end
 --     Stats window's own rolling average.
 -- Dates are pre-computed by SP.get() from a single os.date("*t") call.
 -- ---------------------------------------------------------------------------
-local function timeSeriesFromLedger(snap, today_str, week_date, rolling7_date, month_date, year_str)
+local function timeSeriesFromLedger(snap, today_str, week_date, rolling7_date, month_date, year_str, streak_week_dates)
     local r = {
         today_secs     = 0,
         today_pages    = 0,
@@ -170,6 +170,16 @@ local function timeSeriesFromLedger(snap, today_str, week_date, rolling7_date, m
             r.today_secs, r.today_pages, r.today_turns = e.secs, e.pages, e.turns
         end
     end
+    local series = { 0, 0, 0, 0, 0, 0, 0 }
+    local day_index = 0
+    for _, date in ipairs(streak_week_dates) do
+        if date >= week_date then
+            day_index = day_index + 1
+            local day = snap:entry(date)
+            series[day_index] = day and day.secs or 0
+        end
+    end
+    r.week_series = { start = week_date, secs = series }
     r.avg_secs  = math.floor(r.rolling7_secs  / 7)
     r.avg_pages = math.floor(r.rolling7_pages / 7)
     return r
@@ -1436,21 +1446,12 @@ function SP.get(db_conn, year_str, needs_books)
         timeseries_ok = snap ~= nil
         if snap then
             local ts = timeSeriesFromLedger(snap, today_str, week_date, rolling7_date, month_date,
-                                            tostring(t.year))
+                                            tostring(t.year), streak_week_dates)
             result.today_secs  = ts.today_secs
             result.today_pages = ts.today_pages
             result.week_secs   = ts.week_secs
             result.week_pages  = ts.week_pages
-            local series = { 0, 0, 0, 0, 0, 0, 0 }
-            local day_index = 0
-            for _, date in ipairs(streak_week_dates) do
-                if date >= week_date then
-                    day_index = day_index + 1
-                    local day = snap:entry(date)
-                    series[day_index] = day and day.secs or 0
-                end
-            end
-            result.week_series = { start = week_date, secs = series }
+            result.week_series = ts.week_series
             result.avg_secs    = ts.avg_secs
             result.avg_pages   = ts.avg_pages
             result.month_secs  = ts.month_secs

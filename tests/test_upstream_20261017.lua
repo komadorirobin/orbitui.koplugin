@@ -180,8 +180,10 @@ local Patches = require("adapters/orbitui_ui").wrap("infra/sui_patches", {})
 local menuOpen, carry = run(section(patches, "local function _mainMenuOpenAbove", "-- FileManager class patches")
     .. "\nreturn _mainMenuOpenAbove, _carryDisplacedScreen", {M = Patches})
 local stack, fm, shown, hs, manager = {}, {}, {}, {}, {}
+hs.visible = function() return hs._instance end
+hs.getParked = noop
 package.loaded["apps/filemanager/filemanager"] = {instance = fm}
-package.loaded["engines/sui_screen_engine"] = {getInstance = function() end}
+package.loaded["engines/sui_screen_engine"] = {alive = function() end}
 package.loaded["infra/sui_screen_nav"] = {reopen = function(id) shown[#shown + 1] = id end}
 local reopen = run(section(patches, "local function _doShowHS", "-- Gate of the reopen step")
     .. "\nreturn _doShowHS", {

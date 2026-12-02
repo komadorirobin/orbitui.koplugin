@@ -111,8 +111,8 @@ H.test("Dispatcher sinks the topmost live custom screen then restores it on succ
         if fail then error("action failed") end
         stack[#stack + 1] = { widget = popup }
     end }
-    local hs = { liveScreenIds = function() return { "hs", "custom" } end,
-        getInstance = function(id) return id == "hs" and home or custom end }
+    local hs = { visibleScreenIds = function() return { "hs", "custom" } end,
+        alive = function(id) return id == "hs" and home or custom end }
     run(code, { M = {}, UIManager = { _window_stack = stack }, liveHS = function() return hs end,
         _materializeLazyListing = noop, logger = { warn = noop }, require = function() return dispatcher end })
     dispatcher:execute({}); H.eq(stack[3].widget, custom); H.eq(stack[4].widget, popup)
@@ -140,7 +140,7 @@ H.test("passive toasts allow Home return while modal windows and stale generatio
     local ui = { _simpleui_navigation_generation = 4 }
     local code = part(read("infra/sui_patches"), "local function _doShowHS", "-- Gate of the reopen step")
     local reopen = run(code .. "return _doShowHS", { UIManager = ui,
-        isAppExiting = function() return false end, liveHS = function() return {} end,
+        isAppExiting = function() return false end, liveHS = function() return {visible = noop, getParked = noop} end,
         package = { loaded = {} }, UI = { getWindowStack = function() return stack end },
         _isTransientToast = function() return false end, _closeOrphanedPopups = noop,
         _showHSCold = function() shown = shown + 1 end, _carryDisplacedScreen = noop })
