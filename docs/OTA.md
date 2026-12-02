@@ -2,6 +2,17 @@
 
 ## OrbitUI 1.6.0-beta.1
 
+Published on 2026-12-02T22:04:44Z from **1abd022fe**. The public ZIP matches the
+verified draft and local build. SHA-256 is
+`729fa7141f972aafb39ff8834f97fd0c24a3d3e182f18f74f7c4ed23bf907fab`.
+
+Both interpreter jobs passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46980330090)
+and the [release tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/46980350102).
+All four CI archives matched the 2,000 installed files and executable bits.
+The preview updater installed the public ZIP from 1.5.0 and 1.5.0-beta.10 and
+successfully rolled back. The stable channel offers 1.5.0. The packaged Home passed local contrast checks on solid and split wallpapers,
+and the dock passed the [Tolino emulator navigation checks](TESTING.md).
+
 The beta includes Home wallpaper text fixes, Bookshelf 6.6.2 and SimpleUI's
 Home and library performance changes. See the [integration tests](TESTING.md)
 and [merge record](MERGE_LOG.md).
