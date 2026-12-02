@@ -1090,30 +1090,6 @@ function Bookshelf:show(profile_key, target_file)
     if self._widget and self._widget ~= _live_widget then
         self._widget = nil
     end
-    -- If another home UI (notably SimpleUI's "always start on Home" path
-    -- after wake) has been shown on top of Bookshelf, the widget is still in
-    -- UIManager's stack but is no longer the visible surface. Promote the
-    -- existing widget instead of closing it and immediately trying to create
-    -- another one. UIManager:close completes through widget callbacks, so the
-    -- old close/recreate path briefly left _live_widget pointing at a closing
-    -- widget; an explicit dock tap during that window then adopted the stale
-    -- instance and appeared to do nothing.
-    if _live_widget and UIManager:isWidgetShown(_live_widget)
-            and not _isWidgetTopmost(_live_widget) then
-        local covered = _live_widget
-        logger.dbg("[bookshelf] raising covered live widget before show")
-        if self:_raiseInPlace() then
-            -- Re-adopt below so the active FM-side plugin instance owns the
-            -- close callback even if another host originally created it.
-            if self._widget == covered then self._widget = nil end
-        else
-            -- Defensive fallback for inconsistent stack state: make the
-            -- closing widget impossible to re-adopt during close teardown.
-            UIManager:close(covered, "ui")
-            if self._widget == covered then self._widget = nil end
-            if _live_widget == covered then _live_widget = nil end
-        end
-    end
     -- Idempotency: if a bookshelf widget already exists on the UIManager
     -- stack (created by some other plugin instance — a fresh
     -- bookshelf_fm:init + _takeOver after a reader-return, say — at the
@@ -1135,6 +1111,24 @@ function Bookshelf:show(profile_key, target_file)
         end
     end
     if self._widget then
+        -- On the stack but under something -- the file browser a book's
+        -- close left above it (since issue 422 the shelf survives the close)
+        -- -- it is raised: whoever calls show() wants the shelf seen. Our own
+        -- routes pair _raiseInPlace() with show() already; a caller from
+        -- outside could not know to (Simple UI's "Plugin: Bookshelf" quick
+        -- action, Reddit 2026-11-30: it got Simple UI's library). Never over
+        -- an active book, which the shelf sits under on purpose (#82); a
+        -- PARKED reader sits below the shelf and is no bar.
+        -- Under a FULL-SCREEN widget only: a popup open over the shelf is not
+        -- burying it, and raising would hide the popup behind the shelf.
+        do
+            if not Bookshelf._shelfIsFront(self.ui, self._widget) then
+                local ok_rui, ReaderUI = pcall(require, "apps/reader/readerui")
+                local reading = ok_rui and ReaderUI and ReaderUI.instance
+                    and not require("lib/bookshelf_reader_park").isParked()
+                if not reading then self:_raiseInPlace() end
+            end
+        end
         -- Already on the stack (probably underneath the Reader). Refresh data
         -- and request a repaint so freshly-closed books surface in Recent etc.
         -- Restore screen rotation saved before the reader opened — the reader
@@ -2637,8 +2631,14 @@ function Bookshelf:onToggleBookshelf()
         self:_safeShow()
         return true
     end
-    if self:_isShowing() then
+    if self:_isShowing() and Bookshelf._shelfIsFront(self.ui, _live_widget) then
         UIManager:close(_live_widget)
+    elseif self:_isShowing() then
+        -- On the stack but out of sight (under the file browser a book's close
+        -- left over it): what the reader sees is "closed", so the toggle opens
+        -- it. Closing it there changed nothing on screen and took the home
+        -- overlay with it (Simple UI, Reddit 2026-11-30).
+        self:show()
     else
         self:_safeShow()
     end
@@ -2713,7 +2713,12 @@ function Bookshelf:onSetBookshelf(visible)
         return true
     end
     if visible then
-        if not self:_isShowing() or not _isLiveWidgetTopmost() then self:_safeShow() end
+        if not self:_isShowing() then
+            self:_safeShow()
+        elseif not Bookshelf._shelfIsFront(self.ui, _live_widget) then
+            -- On the stack but out of sight: show() raises it (see the toggle).
+            self:show()
+        end
     else
         if self:_isShowing() then UIManager:close(_live_widget) end
     end

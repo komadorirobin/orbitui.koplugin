@@ -791,7 +791,15 @@ end
 -- Returns (widget, placement_w, tip_w). `placement_w` is what
 -- HorizontalGroup uses for layout (notch + body, NOT including tip);
 -- the tip overhangs into the next slot.
-local function arrowPillFrame(label, h, chained, glyph)
+local function arrowPillFrame(label, h, chained, glyph, max_w)
+    -- max_w (optional): the most the pill may take (its placement width).
+    -- A plain text label longer than that is cut short with an ellipsis, so
+    -- one long shelf name in the breadcrumb cannot take the whole strip.
+    local text_budget
+    if max_w then
+        local pads = 2 * Space.padding.large + (chained and math.floor(h * 0.4) or 0)
+        text_budget = _maxWidthOrNil(max_w - pads)
+    end
     -- glyph (optional): a UTF-8 string (typically a nerd-font icon) shown
     -- in the pill. Three render modes depending on which of label/glyph
     -- are supplied:
@@ -836,13 +844,14 @@ local function arrowPillFrame(label, h, chained, glyph)
         end
         if not glyph and label_text:find("[icon=", 1, true) then
             -- A shelf label with an SVG/PNG icon in it (issue 469).
-            content_widget = _buildLabelContent(label, _scaled(16), nil, Blitbuffer.COLOR_BLACK)
+            content_widget = _buildLabelContent(label, _scaled(16), text_budget, Blitbuffer.COLOR_BLACK)
         else
         content_widget = TextWidget:new{
             text    = label_text,
             face    = face,
             bold    = bold,
             fgcolor = Blitbuffer.COLOR_BLACK,
+            max_width = not glyph and text_budget or nil,
         }
         if not glyph then CapCentre.centre(content_widget) end
         end
@@ -1860,7 +1869,10 @@ function ChipBar:_initBreadcrumb()
     local crumb_pills = {}
     for i = 1, n - 1 do
         local label = (self.breadcrumb_path[i].label or ""):gsub("/$", "")
-        local cp_widget, cp_w, cp_tip_w = arrowPillFrame(label, band_h, true)
+        -- About half the strip at most: one long name (a manga's full title)
+        -- is cut short rather than pushing everything else off.
+        local cp_widget, cp_w, cp_tip_w = arrowPillFrame(label, band_h, true, nil,
+            math.floor(self.width / 2))
         crumb_pills[#crumb_pills + 1] = {
             widget = cp_widget,
             width  = cp_w,
@@ -1893,11 +1905,12 @@ function ChipBar:_initBreadcrumb()
         map_widget[#map_widget + 1] = label
         map_w = map_widget:getSize().w
     end
-    if n >= 1 then
+    -- max_w (optional): cut the name short with an ellipsis to fit.
+    local function buildDeepest(max_w)
         local deepest_label = (self.breadcrumb_path[n].label or ""):gsub("/$", "")
         deepest_widget = TextWidget:new{
+            max_width = _maxWidthOrNil(max_w),
             text    = deepest_label,
-            max_width = map_w and math.max(1, self.width - map_w - pill_w - (current_w or 0) - (back_pill_w or 0) - 2 * (pill_tip_w + Space.padding.large)),
             face    = face_text,
             bold    = face_text_bold,
             -- Themed, now this sits on the panel rather than on a white bar:
@@ -1915,6 +1928,7 @@ function ChipBar:_initBreadcrumb()
         }
         deepest_w = deepest_widget:getSize().w
     end
+    if n >= 1 then buildDeepest() end
 
     -- Layout helper. Pills lay out adjacently in HorizontalGroup but
     -- the chained pills' placement_w EXCLUDES the right tip, so each
@@ -1985,8 +1999,9 @@ function ChipBar:_initBreadcrumb()
     -- the truncated middle.
     local first_visible = 1
     local row, zones, total_w, band_w
+    local visible
     while true do
-        local visible = {}
+        visible = {}
         if first_visible > 1 then
             local ep, ew, etw = arrowPillFrame("…", band_h, true)
             visible[1] = {
@@ -2003,6 +2018,19 @@ function ChipBar:_initBreadcrumb()
         if total_w <= self.width - (map_w or 0) then break end
         if first_visible > #crumb_pills then break end
         first_visible = first_visible + 1
+    end
+    -- Every parent is gone and it still overflows: the current folder's own
+    -- name is too long for the strip (a manga's full title, opened from a
+    -- shelf). Cut it short with an ellipsis to what is left; its tap zone
+    -- takes the cut width.
+    local trail_width = self.width - (map_w or 0)
+    if total_w > trail_width and deepest_widget then
+        local room = deepest_w - (total_w - trail_width)
+        if room > 0 then
+            if deepest_widget.free then deepest_widget:free() end
+            buildDeepest(room)
+            row, zones, total_w, band_w = build(visible)
+        end
     end
 
     if map_widget then
