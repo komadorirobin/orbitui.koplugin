@@ -465,7 +465,8 @@ function M.content(widget, p, ctx, data)
                 local paint = child.paintTo
                 local original = child._fg or child.color
                 function child:paintTo(bb, x, y)
-                    local fg, dim, outline = wp:orbituiWallpaperInk(y + self:getSize().h / 2, surface)
+                    local size = self:getSize()
+                    local fg, dim, outline = wp:orbituiWallpaperInk(surface, x, y, size.w, size.h)
                     if not fg then return paint(self, bb, x, y) end
                     if self._inner then
                         if outline then

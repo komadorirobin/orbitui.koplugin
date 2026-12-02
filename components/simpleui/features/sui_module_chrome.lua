@@ -80,7 +80,7 @@ M.PLAIN_INK = { blk = SUIStyle.COLOR.text_primary, sub = UI.CLR_TEXT_SUB }
 function M.ink(chrome, has_wallpaper)
     if not (chrome and chrome.foreground) then
         if has_wallpaper and chrome and SUIWallpaper.orbituiWallpaperInk then
-            local primary, secondary = SUIWallpaper:orbituiWallpaperInk(nil, chrome)
+            local primary, secondary = SUIWallpaper:orbituiWallpaperInk(chrome)
             if primary then return { blk = primary, sub = secondary } end
         end
         return M.PLAIN_INK

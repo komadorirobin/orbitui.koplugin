@@ -861,6 +861,16 @@ local function _glyphBleed(inner)
     return math.max(0, -ink.left), math.max(0, ink.left + ink.width - inner:getWidth())
 end
 
+-- Legacy module APIs pass real Blitbuffer colours through to icons and bars.
+-- Give adaptive text its own colour object so equal-valued palette colours
+-- remain independent. Mounted text keeps the key alive until it is freed.
+local text_resolvers = setmetatable({}, { __mode = "k" })
+function M.adaptiveTextColor(fallback, resolve)
+    local color = Blitbuffer.Color8(fallback:getColor8().a)
+    text_resolvers[color] = resolve
+    return color
+end
+
 -- ---------------------------------------------------------------------------
 -- makeAlphaMaskWidget — generic WidgetContainer wrapper that paints `inner`
 -- through paintWithAlphaMask, recolored to `fgcolor`, at the widget's own
@@ -905,12 +915,14 @@ function M.makeAlphaMaskWidget(inner, fgcolor, dimen)
         local w = self.dimen.w
         local h = self.dimen.h
         if w <= 0 or h <= 0 then return end
+        local resolve = text_resolvers[self._fg]
+        local fg = resolve and resolve(x, y, w, h) or self._fg
         local left, right = bleed()
         if left + right == 0 then
-            M.paintWithAlphaMask(self._inner, bb, x, y, w, h, self._fg)
+            M.paintWithAlphaMask(self._inner, bb, x, y, w, h, fg)
             return
         end
-        M.paintWithAlphaMask(self._inner, bb, x - left, y, w + left + right, h, self._fg,
+        M.paintWithAlphaMask(self._inner, bb, x - left, y, w + left + right, h, fg,
             function(inner, mask, mx, my) inner:paintTo(mask, mx + left, my) end)
     end
 
@@ -1005,6 +1017,13 @@ function M.updateColoredText(wgt, txt, fg)
         wgt:setText(txt)
         if fg then wgt.fgcolor = fg end
     end
+end
+
+-- ---------------------------------------------------------------------------
+-- Keep the native single-line widget unless its ink depends on its position.
+function M.makeNativeText(opts)
+    if text_resolvers[opts.fgcolor] then return M.makeColoredText(opts) end
+    return _TW():new(opts)
 end
 
 -- ---------------------------------------------------------------------------

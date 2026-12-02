@@ -66,6 +66,9 @@ local function wallpaper()
             end, free = function() opts.image:free() end }
         end },
     }
+    deps["infra/sui_accent"] = run(read("infra/sui_accent.lua"), {
+        require = function(name) return assert(deps[name], name) end,
+    })
     f.module = run(read("features/sui_wallpaper.lua"), {
         require = function(name) return assert(deps[name], name) end,
         os = { time = function() return f.now end },
@@ -73,6 +76,33 @@ local function wallpaper()
     })
     return f
 end
+
+H.test("automatic ink samples each label and reuses the result until the wallpaper changes", function()
+    local f = wallpaper()
+    local m, reads = f.module, 0
+    local function install()
+        assert(m.styleGetBgWidget())
+        local raster = f.buffers[#f.buffers]
+        function raster:getPixel(x, y)
+            assert(x >= 0 and x < self.w and y >= 0 and y < self.h)
+            reads = reads + 1
+            local rgb = {r = 0, g = 0, b = 255}
+            if y >= 80 then rgb = {r = 118, g = 118, b = 118}
+            elseif x >= 60 then rgb = {r = 255, g = 0, b = 0} end
+            return { getColorRGB32 = function() return rgb end }
+        end
+    end
+    install()
+    local function white(x, y) return m.wallpaperPrefersWhite(x, y, 20, 10, 1, 0, 0, 0) end
+    H.eq(white(-5, 0), true)
+    H.eq(white(80, 0), false, "black has higher contrast on saturated red")
+    H.eq(white(0, 90), false, "middle gray is brighter than the black/white contrast crossover")
+    H.eq(white(120, 0), nil)
+    local before = reads
+    H.eq(white(80, 0), false); H.eq(reads, before)
+    m.styleFreeBgCache(); install()
+    H.eq(white(80, 0), false); assert(reads > before)
+end)
 
 H.test("whole wallpaper module owns one raster and a safe legacy painting facade", function()
     local f = wallpaper(); local m = f.module

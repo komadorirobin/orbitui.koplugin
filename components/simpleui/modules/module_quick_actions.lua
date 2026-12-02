@@ -11,7 +11,6 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan  = require("ui/widget/horizontalspan")
 local VerticalGroup   = require("ui/widget/verticalgroup")
 local VerticalSpan    = require("ui/widget/verticalspan")
-local TextWidget      = require("ui/widget/textwidget")
 local Screen          = Device.screen
 local T               = require("ffi/util").template
 local _ = require("infra/sui_i18n").translate
@@ -192,7 +191,7 @@ local function buildQAWidget(w, action_ids, show_labels, on_tap_fn, d, shape, su
                                  or _("No actions configured")
         return CenterContainer:new{
             dimen = Geom:new{ w = w, h = d.frame_sz },
-            TextWidget:new{
+            UI.makeNativeText{
                 text    = ph_text,
                 face    = Font:getFace(SUIStyle.FACE_REGULAR, ph_fs),
                 fgcolor = clr_sub,

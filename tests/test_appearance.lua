@@ -222,17 +222,28 @@ H.test("Home ink follows local brightness and tint, respects explicit fills and 
     }
     package.loaded.device = { screen = {} }
     package.loaded["ffi/blitbuffer"] = { COLOR_WHITE = "white", COLOR_BLACK = "black", COLOR_LIGHT_GRAY = "light", COLOR_DARK_GRAY = "dark" }
-    local wp = { wallpaperBandLuma = function(y) return y == 1 and 0 or 255 end, styleGetWallpaperDarken = function() return 0 end }
+    local samples = 0
+    local wp = {
+        hasWallpaperRaster = function() return true end,
+        wallpaperPrefersWhite = function(x, _, _, _, gain, r)
+            samples = samples + 1
+            return (x == 1 and 0 or 255) * gain + r < 117
+        end,
+        styleGetWallpaperDarken = function() return 0 end,
+    }
     prefs.simpleui_orbitui_soften_wallpaper = false
-    H.eq(A.wallpaperInk(wp, 1), "white"); H.eq(A.wallpaperInk(wp, 2), "black")
-    H.eq(A.wallpaperInk(wp, 1, { strength = 100 }), nil)
+    H.eq(A.wallpaperInk(wp, nil, 1, 0, 1, 1), "white")
+    H.eq(A.wallpaperInk(wp, nil, 2, 0, 1, 1), "black")
+    H.eq(A.wallpaperInk(wp, { strength = 100 }), nil)
     prefs.simpleui_orbitui_soften_wallpaper, prefs.simpleui_style_wallpaper_opacity = true, 80
-    H.eq(A.wallpaperInk(wp, 1), "black")
+    H.eq(A.wallpaperInk(wp, nil, 1, 0, 1, 1), "black")
     local rows = A.wallpaperTextMenu(function() refreshed = refreshed + 1 end).sub_item_table
+    assert(rows[1].checked_func())
     rows[3].callback(); rows[4].callback(); H.eq(refreshed, 2); assert(rows[3].checked_func())
-    local fg, _, outline = A.wallpaperInk(wp, 2); H.eq(fg, "white"); H.eq(outline, "black")
+    local fg, _, outline = A.wallpaperInk(wp); H.eq(fg, "white"); H.eq(outline, "black")
     package.loaded.device.screen.night_mode = true
-    H.eq(A.wallpaperInk(wp, 2), "black")
+    H.eq(A.wallpaperInk(wp), "black")
+    H.eq(samples, 3, "manual colours and opaque surfaces skip sampling")
     package.loaded.device, package.loaded["infra/sui_store"], package.loaded["ffi/blitbuffer"] = old_device, old_store, old_bb
 end)
 H.finish()

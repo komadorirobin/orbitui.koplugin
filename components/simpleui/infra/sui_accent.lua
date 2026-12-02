@@ -61,7 +61,7 @@ Accent.PALETTE = {
 }
 
 -- Relative luminance above which black text reads better than white.
-local LUMINANCE_SPLIT = 0.179
+local LUMINANCE_SPLIT = math.sqrt(0.05 * 1.05) - 0.05
 
 -- Least contrast ratio at which the accent counts as standing out from a fill.
 local MIN_CONTRAST = 2
@@ -183,14 +183,22 @@ function Accent.toHex(color)
     return string.format("#%02X%02X%02X", r, g, b)
 end
 
+function Accent.relativeLuminance(r, g, b)
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+end
+
+function Accent.prefersWhite(luminance)
+    return luminance < LUMINANCE_SPLIT
+end
+
 local function luminance(color)
     local rgb = color:getColorRGB32()
-    return 0.2126 * linear(rgb.r) + 0.7152 * linear(rgb.g) + 0.0722 * linear(rgb.b)
+    return Accent.relativeLuminance(rgb.r, rgb.g, rgb.b)
 end
 
 -- Black or white, whichever reads better on `color`.
 local function foregroundOn(color)
-    return luminance(color) > LUMINANCE_SPLIT and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE
+    return Accent.prefersWhite(luminance(color)) and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK
 end
 
 -- `color` painted at `strength` percent (default 100) over white paper.

@@ -166,7 +166,7 @@ function DotWidget:paintTo(bb, x, y)
     local active, inactive = Backdrop.contentColors(surface, _getDotInactive())
     active = Backdrop.accentOn(surface) or active
     if SUIWallpaper.orbituiWallpaperInk then
-        local fg, dim = SUIWallpaper:orbituiWallpaperInk(y + self.bar_h / 2, surface)
+        local fg, dim = SUIWallpaper:orbituiWallpaperInk(surface, x, y, self.total_pages * self.touch_w, self.bar_h)
         if fg then active, inactive = fg, dim end
     end
     local dot_r = math.floor(self.dot_size / 2)
@@ -625,7 +625,7 @@ local ChevronBar = InputContainer:extend{}
 function ChevronBar:paintTo(bb, x, y)
     SUIWallpaper.paintPaginationBar(bb, y, self.dimen.h)
     if SUIWallpaper.orbituiWallpaperInk then
-        local fg, dim = SUIWallpaper:orbituiWallpaperInk(y + self.dimen.h / 2, SUIWallpaper.resolveBar("pagination"))
+        local fg, dim = SUIWallpaper:orbituiWallpaperInk(SUIWallpaper.resolveBar("pagination"), x, y, self.dimen.w, self.dimen.h)
         if fg and fg ~= Blitbuffer.COLOR_BLACK then
             return UI.paintInk(fg, dim, {}, self.ink_buttons, InputContainer.paintTo, self, bb, x, y)
         end

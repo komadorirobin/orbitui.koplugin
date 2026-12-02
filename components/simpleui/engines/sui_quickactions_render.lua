@@ -475,7 +475,7 @@ end
 -- is cut with a trailing ellipsis.
 -- opts: text, face, bold, fgcolor, max_width — forwarded to TextWidget.
 function QARenderer.buildLabel(opts)
-    return TextWidget():new{
+    return UI().makeNativeText{
         text                   = opts.text,
         face                   = opts.face,
         bold                   = opts.bold,

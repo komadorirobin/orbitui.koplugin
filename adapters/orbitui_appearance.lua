@@ -72,29 +72,64 @@ function M.wallpaperTextMenu(refresh)
     return { text = _("Text over Home wallpaper"), sub_item_table = rows }
 end
 
--- Work in the same logical colours as KOReader's painter. A custom opaque
--- or explicitly tinted surface owns its own ink.
-function M.wallpaperInk(wp, y, surface)
+-- Fold the wallpaper painter's lighten, darken, night scrim and module fill
+-- into one transform per channel. Contrast is measured after screen inversion.
+local function visibleWallpaper(wp, surface, night)
+    local light, dark = M.wallpaperLighten() / 100, wp.styleGetWallpaperDarken() / 100
+    if night then light, dark = dark, light end
+    local gain = (1 - light) * (1 - dark)
+    local offset = 255 * light * (1 - dark)
+    if night then
+        gain = gain * (1 - Model.NIGHT_BACKDROP)
+        offset = offset + (255 - offset) * Model.NIGHT_BACKDROP
+    end
+    local r, g, b = offset, offset, offset
+    if surface and surface.strength > 0 then
+        local alpha = surface.strength / 100
+        local fill = surface.color:getColorRGB32()
+        gain = gain * (1 - alpha)
+        r = offset + (fill.r - offset) * alpha
+        g = offset + (fill.g - offset) * alpha
+        b = offset + (fill.b - offset) * alpha
+    end
+    if night then return -gain, 255 - r, 255 - g, 255 - b end
+    return gain, r, g, b
+end
+
+function M.wallpaperInk(wp, surface, x, y, w, h)
     if surface and (surface.foreground or surface.strength >= 100) then return end
-    local lum = wp.wallpaperBandLuma(y)
-    if lum == nil then return end
+    if not wp.hasWallpaperRaster() then return end
     local store = require("infra/sui_store")
     local choice = store:readSetting(WP_INK)
-    local night = frameNight()
-    local light, dark = M.wallpaperLighten(), wp.styleGetWallpaperDarken()
-    if night then light, dark = dark, light end
-    lum = (lum + (255 - lum) * light / 100) * (1 - dark / 100)
-    if night then lum = lum + (255 - lum) * Model.NIGHT_BACKDROP end
-    if surface and surface.strength > 0 then
-        lum = lum + (surface.color:getColor8().a - lum) * surface.strength / 100
-    end
-    local white = lum < 128
-    -- Manual choices describe the visible text colour after screen inversion.
-    if choice == "dark" or choice == "light" then white = (choice == "light") ~= night end
+    local night, white = frameNight(), choice == "light"
     local BB = require("ffi/blitbuffer")
-    return white and BB.COLOR_WHITE or BB.COLOR_BLACK,
-        white and BB.COLOR_LIGHT_GRAY or BB.COLOR_DARK_GRAY,
-        store:readSetting(WP_OUTLINE) == true and (white and BB.COLOR_BLACK or BB.COLOR_WHITE) or nil
+    local locate
+    if choice ~= "light" and choice ~= "dark" then
+        local gain, r, g, b = visibleWallpaper(wp, surface, night)
+        local function prefersWhite(tx, ty, tw, th)
+            return wp.wallpaperPrefersWhite(tx, ty, tw, th, gain, r, g, b)
+        end
+        white = prefersWhite(x, y, w, h)
+        if white == nil then return end
+        if not x then locate = prefersWhite end
+    end
+    local light_ink = white ~= night
+    local fg = light_ink and BB.COLOR_WHITE or BB.COLOR_BLACK
+    local dim = light_ink and BB.COLOR_LIGHT_GRAY or BB.COLOR_DARK_GRAY
+    local outline = store:readSetting(WP_OUTLINE) == true and (light_ink and BB.COLOR_BLACK or BB.COLOR_WHITE) or nil
+    if locate then
+        -- Modules build before KOReader assigns positions. Use the complete
+        -- wallpaper as a fallback for primitives without a text paint hook.
+        local UI = require("infra/sui_core")
+        fg = UI.adaptiveTextColor(fg, function(tx, ty, tw, th)
+            local local_white = locate(tx, ty, tw, th)
+            if local_white == nil then local_white = white end
+            return local_white ~= night and BB.COLOR_WHITE or BB.COLOR_BLACK
+        end)
+        -- Secondary labels on photographs need the same contrast as titles.
+        dim = fg
+    end
+    return fg, dim, outline
 end
 
 function M.wallpaperSettings(settings)
