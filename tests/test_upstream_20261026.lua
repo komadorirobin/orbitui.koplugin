@@ -100,7 +100,7 @@ H.test("automatic ink samples each label and reuses the result until the wallpap
     H.eq(white(120, 0), nil)
     local before = reads
     H.eq(white(80, 0), false); H.eq(reads, before)
-    m.styleFreeBgCache(); install()
+    m.freeCache(); install()
     H.eq(white(80, 0), false); assert(reads > before)
 end)
 

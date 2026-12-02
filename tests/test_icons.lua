@@ -121,6 +121,7 @@ package.loaded["infra/sui_aa_paint"] = {}
 package.loaded["infra/sui_core"] = {
     getPortraitDims = function() return math.min(screen.width, screen.height), math.max(screen.width, screen.height) end,
     makeColoredText = function(opts) return Widget:new(opts) end,
+    makeNativeText = function(opts) return Widget:new(opts) end,
     wrapDimmable = function(w, dim) w.dim = dim; return w end,
     makeAlphaMaskWidget = function(inner, fg, dimen)
         return Widget:new{ _inner = inner, _fg = fg, dimen = dimen }

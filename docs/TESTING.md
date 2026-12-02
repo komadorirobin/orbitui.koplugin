@@ -1,5 +1,16 @@
 # Verification and device acceptance
 
+## Local text contrast on mixed wallpaper, 2026-12-02
+
+The English Tolino Vision Color emulator ran `982498ca8` with a wallpaper split
+vertically into black and white halves. With **Automatic**, the Quick Actions
+row painted **History** in white on the left and **Collections** in black on
+the right. Both manual choices applied to both labels. At 85% lightening,
+Automatic chose black on both sides. After switching KOReader to night mode
+with softening off, both labels used the logical ink for white on the darkened
+screen. The host tests also cover saturated red and blue, middle gray,
+partially offscreen labels, and cache invalidation when the raster changes.
+
 ## Home wallpaper text, 2026-12-02
 
 The English Tolino Vision Color emulator reproduced issue #3 on the published
