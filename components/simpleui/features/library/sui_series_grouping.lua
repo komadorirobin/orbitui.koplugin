@@ -489,7 +489,7 @@ function SeriesGrouping.install()
         -- Flush disk-level cover caches only when the library was actually
         -- visited (files may have been added/removed).
         local HS = package.loaded["screens/sui_homescreen"]
-        if HS and HS._library_was_visited then
+        if HS and HS.libraryVisited() then
             FolderCovers.clearCoverFinderCache()
         end
 

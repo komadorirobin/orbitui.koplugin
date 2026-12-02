@@ -325,7 +325,7 @@ local function scanNewestBooks(home)
         if a.mtime ~= b.mtime then return a.mtime > b.mtime end
         return a.fp < b.fp
     end
-    for _, record in ipairs(LibraryScan.getRaw(home)) do
+    for _, record in ipairs(LibraryScan.getRawShared(home)) do
         if #books < NEW_BOOKS_CANDIDATES or before(record, books[#books]) then
             local i = 1
             while books[i] and not before(record, books[i]) do i = i + 1 end

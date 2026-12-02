@@ -1883,7 +1883,7 @@ M.ICON = {
     sort        = "\u{EBB9}",  -- sorted lines
     arrange     = "\u{E8DA}",  -- drag handle
     history     = "\u{E9D9}",  -- clock with arrow
-    random      = "\u{EB30}",  -- random
+    random      = "\u{E8CD}",  -- dice
 
     -- Windows
     close       = "\u{E855}",  -- cross
