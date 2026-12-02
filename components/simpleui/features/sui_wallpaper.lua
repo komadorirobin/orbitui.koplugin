@@ -200,11 +200,14 @@ end
 function M.wallpaperBandLuma(y)
     if not _raster or not M.isWallpaperActive() then return end
     local w, h = _raster:getWidth(), _raster:getHeight()
-    local band = math.max(0, math.min(15, math.floor(16 * y / h)))
+    -- Module content is built before its vertical position is known. Cache
+    -- one whole-wallpaper sample for it alongside the positioned bands.
+    local band = y and math.max(0, math.min(15, math.floor(16 * y / h))) or -1
     if band_luma[band] == nil then
         local sum = 0
         for j = 0, 2 do
-            local sy = math.min(h - 1, math.floor((band + (j + .5) / 3) * h / 16))
+            local row = (j + .5) / 3
+            local sy = math.floor((band == -1 and row or (band + row) / 16) * h)
             for i = 0, 15 do
                 local sx = math.floor((i + .5) * w / 16)
                 sum = sum + _raster:getPixel(sx, sy):getColor8().a

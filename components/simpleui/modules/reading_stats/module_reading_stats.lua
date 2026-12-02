@@ -1048,12 +1048,11 @@ end
 -- Cards mode: a rounded card drawn from the card `surface` (a resolved
 -- surface: tone, opacity and optional frame).
 -- `d` is the scaled-dims table produced once per build() call.
-local function buildStatCardWidget(card_w, card_h, stat_id, stats, d, align, surface)
-    local clr_blk = SUIStyle.COLOR.text_primary
-    local clr_sub = CLR_TEXT_SUB
+local function buildStatCardWidget(card_w, card_h, stat_id, stats, d, align, surface, has_wallpaper)
+    local ink = ModuleChrome.ink(surface, has_wallpaper)
+    local clr_blk, clr_sub = ink.blk, ink.sub
     -- On an accent fill, all the card text takes the colour that reads on it.
     local clr_icon = surface and surface.foreground
-    if clr_icon then clr_blk, clr_sub = clr_icon, clr_icon end
     local clr_accent = d.detailed and Backdrop.accentOn(surface) or nil
     local function buildInner(card_stats)
         if d.detailed then
@@ -1092,9 +1091,9 @@ local function buildStatCardWidget(card_w, card_h, stat_id, stats, d, align, sur
     return card, update_fn
 end
 
-local function buildStatListCell(cell_w, stat_id, stats, show_sep, d, align)
-    local clr_blk = SUIStyle.COLOR.text_primary
-    local clr_sub = CLR_TEXT_SUB
+local function buildStatListCell(cell_w, stat_id, stats, show_sep, d, align, ink)
+    ink = ink or ModuleChrome.PLAIN_INK
+    local clr_blk, clr_sub = ink.blk, ink.sub
 
     local cc = CenterContainer:new{
         dimen = Geom:new{ w = cell_w, h = d.card_h },
@@ -1208,10 +1207,11 @@ local function buildPager(ctx, id, w, page, npages, lf)
     local face  = pagerFace(lf)
     local row_h = PageNav.rowHeight(face)
     local indicator, stops = PageNav.buildPager(page, npages, row_h,
-        UI.makeColoredText{ text = string.format("%d/%d", page, npages), face = face, bold = false },
+        UI.makeColoredText{ text = string.format("%d/%d", page, npages), face = face, bold = false,
+            fgcolor = ctx.ink and ctx.ink.blk },
         PAD,
         function(delta) GridRenderer.requestPageTurn(ctx, id, delta) end,
-        ctx.kbStops ~= nil)
+        ctx.kbStops ~= nil, ctx.ink)
     return RightContainer:new{ dimen = Geom:new{ w = w + Size.padding.button, h = row_h }, indicator }, stops
 end
 
@@ -1337,7 +1337,7 @@ local function build(id, w, ctx)
             UI.makeColoredText{
                 text    = ph_text,
                 face    = d.face_ph,
-                fgcolor = CLR_TEXT_SUB,
+                fgcolor = ctx.ink and ctx.ink.sub or CLR_TEXT_SUB,
                 width   = w - PAD * 2,
             },
         }
@@ -1411,9 +1411,10 @@ local function build(id, w, ctx)
             local cd = dimsFor(cell.span)
             local card, update_fn
             if list then
-                card, update_fn = buildStatListCell(cardWidth(cell.span), cell.id, stats, c < #row.cells, cd, align)
+                card, update_fn = buildStatListCell(cardWidth(cell.span), cell.id, stats, c < #row.cells, cd, align, ctx.ink)
             else
-                card, update_fn = buildStatCardWidget(cardWidth(cell.span), row_h[r], cell.id, stats, cd, align, surfaceFor(cell.id))
+                card, update_fn = buildStatCardWidget(cardWidth(cell.span), row_h[r], cell.id, stats, cd, align,
+                    surfaceFor(cell.id), ctx.has_wallpaper and not ctx.orbitui_dashboard_hosted)
             end
             table.insert(update_funcs, { fn = update_fn, cats = changedCats(cell.id, mode) })
             if c > 1 and col_gap > 0 then hrow[#hrow + 1] = HorizontalSpan:new{ width = col_gap } end

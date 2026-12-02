@@ -20,7 +20,7 @@ package.loaded["features/sui_module_chrome"] = {
     resolve = function(pfx, id) return { pfx = pfx, id = id } end,
     hasFill = function() return false end,
     hasChrome = function() return false end,
-    ink = function() return {} end, palette = function() return {} end,
+    ink = function(_, wallpaper) return { blk = wallpaper and "wallpaper" or "plain" } end, palette = function() return {} end,
     contentWidth = function(w) return w - 20 end,
     wrap = function(content, chrome, w)
         H.eq(chrome.pfx, "simpleui_hs_")
@@ -89,6 +89,13 @@ H.test("chrome and module contents have separate identities on initial build", f
     }
     s._stats_mod_slots.currently = { mod = mod, widget = widget, content = content }
     H.eq(s:_updateModuleStats(s._book_mod_slots.currently), true)
+end)
+H.test("Home passes wallpaper ink to a transparent module on initial build and refresh", function()
+    local surface = { id = "quote", build = function(_, ctx) return node(ctx.ink.blk) end }
+    for _, wallpaper in ipairs({ true, false }) do
+        local _, content = s:_buildModWidget(surface, 200, { has_wallpaper = wallpaper })
+        H.eq(content[1], wallpaper and "wallpaper" or "plain")
+    end
 end)
 H.test("page rebuild retains labels and retargets both stats and cover polling", function()
     H.eq(s:_refreshBookModSlot("currently"), true)

@@ -883,7 +883,9 @@ local function _rebuildModule(screen)
         -- Build at the same content width the page path would use.
         local build_w = legacy and inner_w or Chrome.contentWidth(col_w, chrome)
         local live = {}
-        local ok_w, new_widget = pcall(build, build_w, pfx, screen._vspan_pool, lf, nil, live, Chrome.ink(chrome), Chrome.palette(chrome))
+        local wallpaper = not legacy and screen._ctx_cache and screen._ctx_cache.has_wallpaper
+        local ok_w, new_widget = pcall(build, build_w, pfx, screen._vspan_pool, lf, nil, live,
+            Chrome.ink(chrome, wallpaper), Chrome.palette(chrome))
 
         if ok_w and new_widget then
             -- Re-apply module chrome so the surgical swap keeps the same

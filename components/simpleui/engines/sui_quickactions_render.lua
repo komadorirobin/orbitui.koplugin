@@ -526,7 +526,7 @@ function QARenderer.buildCell(action_id, spec)
     local entry = QA().getEntry(action_id)
 
     local frame_sz = spec.frame_sz or spec.icon_sz
-    local fgcolor  = spec.fgcolor or style.COLOR.text_primary
+    local fgcolor  = spec.label_fgcolor or spec.fgcolor or style.COLOR.text_primary
 
     -- The icon sits on the surface, the label below it on the page.
     local icon_fg, on_surface = QARenderer.onSurfaceColor(spec)

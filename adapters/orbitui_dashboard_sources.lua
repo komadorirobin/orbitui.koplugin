@@ -204,6 +204,8 @@ function M.buildModule(entry, w, h, ctx)
         local layout = require("core/orbitui_dashboard").cardLayout(w, h, unit)
         args.orbitui_card_layout = layout
         if entry.kind == "simpleui" then
+            -- The card paints its own background behind the child.
+            args.ink = nil
             args.orbitui_dashboard_hosted = true
             args.landscape_factor = (ctx.landscape_factor or 1) * layout.factor
             -- Home uses grow_h as *additional* space for row-filling modules.

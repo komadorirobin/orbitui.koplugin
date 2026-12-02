@@ -124,8 +124,7 @@ end
 -- palette colours that read on it.
 M.buildPageNavButtons = PageNav.buildButtons
 
-local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside)
-    local ink = inside and inside.ink or nil
+local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside, ink)
     local fg = ink and ink.blk or nil
     local title_fg = LabelStyle.color(inside) or fg
     local face_right = PageNav.indicatorFace(scale)
@@ -160,14 +159,13 @@ local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside)
     return row, stops
 end
 
-local function buildWidget(desc, w, scale, turn_page, focusable, inside)
+local function buildWidget(desc, w, scale, turn_page, focusable, inside, ink)
     local side    = inside and 0 or PAD
-    local ink     = inside and inside.ink or nil
     local avail_w = w - side * 2
     local content
     local stops = {}
     if desc.right_text then
-        content, stops = buildTitleRow(desc, avail_w, scale, desc.npages > 1 and turn_page or nil, focusable, inside)
+        content, stops = buildTitleRow(desc, avail_w, scale, desc.npages > 1 and turn_page or nil, focusable, inside, ink)
     else
         content = LabelStyle.makeText{
             text = desc.text, scale = scale, max_width = avail_w,
@@ -194,12 +192,12 @@ end
 --                    inside it: { ink = colours of a tinted fill | nil,
 --                    palette = ModuleChrome.palette of the box | nil }
 -- Returns the widget and its focus stops, { id, widget } from left to right.
-function M.get(cache, id, desc, w, landscape_factor, turn_page, focusable, inside, pfx)
+function M.get(cache, id, desc, w, landscape_factor, turn_page, focusable, inside, pfx, wallpaper_ink)
     local scale  = Config.getSectionLabelScale(id, pfx) * (landscape_factor or 1)
     local paged  = desc.right_text ~= nil and desc.npages > 1
     local nav = paged and turn_page and function(delta) turn_page(id, delta) end or nil
-    local widget, stops = buildWidget(desc, w, scale, nav, focusable, inside)
-    local ink = inside and inside.ink
+    local ink = inside and inside.ink or wallpaper_ink
+    local widget, stops = buildWidget(desc, w, scale, nav, focusable, inside, ink)
     widget._orbitui_label_signature = table.concat({
         id, desc.text, w, scale, desc.right_text or "", desc.page or 1, desc.npages or 1,
         inside and 1 or 0, ink and tostring(ink.blk) or "",

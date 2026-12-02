@@ -219,7 +219,9 @@ local function buildQAWidget(w, action_ids, show_labels, on_tap_fn, d, shape, su
             corner_r       = d.corner_r,
             shape          = shape,
             surface        = surface,
-            fgcolor        = clr_blk,
+            fgcolor        = shape ~= "bare" and surface and surface.strength >= 100
+                and SUIStyle.COLOR.text_primary or clr_blk,
+            label_fgcolor  = clr_blk,
             show_label     = show_labels,
             lbl_sp         = lbl_sp,
             lbl_h          = lbl_h,
@@ -475,7 +477,7 @@ local function makeInstance(inst_id)
         local styles = Config.resolveTextStyles(ctx, S.id, S.text_elems)
         d.lbl_fs = math.max(6, math.floor(d.lbl_fs * lf * (styles.label.scale or 1)))
         d.lbl_face, d.lbl_bold = SUIStyle.getTextFace(styles.label, d.lbl_fs)
-        return buildQAWidget(w, qa_ids, show_labels, ctx.on_qa_tap, d, getShape(ctx.pfx), SUIWallpaper.resolveSurface(buttonSurface(ctx.pfx)), nil, getAlign(ctx.pfx),
+        return buildQAWidget(w, qa_ids, show_labels, ctx.on_qa_tap, d, getShape(ctx.pfx), SUIWallpaper.resolveSurface(buttonSurface(ctx.pfx)), ctx.ink, getAlign(ctx.pfx),
             ctx.kbStops and function(stops, row) ctx.kbStops(row and (S.id .. ":r" .. row) or S.id, stops) end,
             grid)
     end

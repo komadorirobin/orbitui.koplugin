@@ -2352,7 +2352,7 @@ function ScreenWidget:_buildModWidget(mod, col_w, ctx, min_h)
         ctx.grow_h     = self._grow_h and self._grow_h[mod.id]
         ctx.module_surface = chrome
         ctx.text_alpha = ctx.has_wallpaper or (chrome ~= nil and ModuleChrome.hasFill(chrome))
-        ctx.ink        = chrome and ModuleChrome.ink(chrome) or nil
+        ctx.ink        = chrome and ModuleChrome.ink(chrome, ctx.has_wallpaper) or nil
         ctx.palette    = ModuleChrome.palette(chrome)
     end
     local ok_w, widget = pcall(mod.build, build_w, ctx)
@@ -2367,7 +2367,7 @@ function ScreenWidget:_buildModWidget(mod, col_w, ctx, min_h)
     local content, label_inside = widget, false
     if ctx and ModuleChrome.hasChrome(chrome) and not Config.isLabelOutside(mod.id) then
         local inside = {
-            ink     = chrome.foreground and ctx.ink or nil,
+            ink     = ctx.ink ~= ModuleChrome.PLAIN_INK and ctx.ink or nil,
             palette = ModuleChrome.palette(chrome),
         }
         local label  = self:_labelFor(mod, build_w, ctx, inside)
@@ -3605,8 +3605,13 @@ function ScreenWidget:_labelFor(mod, col_w, ctx, inside)
     self._turn_page_fn = self._turn_page_fn or function(mod_id, delta)
         return self:_turnBookModPage(mod_id, delta)
     end
+    local wallpaper_ink
+    if not inside and ctx.has_wallpaper then
+        local chrome = require("features/sui_module_chrome")
+        wallpaper_ink = chrome.ink(chrome.NO_CHROME, true)
+    end
     local label, stops = SectionLabel.get(self._label_cache, mod.id, desc, col_w,
-        ctx.landscape_factor, self._turn_page_fn, ctx.kbStops ~= nil, inside, self._pfx)
+        ctx.landscape_factor, self._turn_page_fn, ctx.kbStops ~= nil, inside, self._pfx, wallpaper_ink)
     if mod.is_book_mod and ctx.kbStops then ctx.kbStops(mod.id .. ":label", stops) end
     return label
 end

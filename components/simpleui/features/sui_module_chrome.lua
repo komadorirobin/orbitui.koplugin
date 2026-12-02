@@ -75,11 +75,16 @@ end
 -- progress bars and rings (`bar_fg`, `bar_bg`; nil keeps the plain UI's).
 M.PLAIN_INK = { blk = SUIStyle.COLOR.text_primary, sub = UI.CLR_TEXT_SUB }
 
--- Ink of a resolved chrome: over a tinted fill it follows the fill's
--- `foreground`, otherwise it is PLAIN_INK. Progress bars keep the accent
--- where it stands out from the fill, else they take the `foreground`.
-function M.ink(chrome)
-    if not (chrome and chrome.foreground) then return M.PLAIN_INK end
+-- A tinted fill owns its foreground. Transparent Home modules share the
+-- wallpaper preference; ordinary pages keep the default text colours.
+function M.ink(chrome, has_wallpaper)
+    if not (chrome and chrome.foreground) then
+        if has_wallpaper and chrome and SUIWallpaper.orbituiWallpaperInk then
+            local primary, secondary = SUIWallpaper:orbituiWallpaperInk(nil, chrome)
+            if primary then return { blk = primary, sub = secondary } end
+        end
+        return M.PLAIN_INK
+    end
     local COLOR = SUIStyle.COLOR
     local blk = Backdrop.contentColors(chrome)
     return {

@@ -1046,7 +1046,7 @@ local function makeInstance(inst_id)
         local tab_bar = buildTabBar(col_w, ctx, tabs, active, layout)
         if ctx.kbStops and pager.position == POSITION_TOP then ctx.kbStops(inst_id .. ":pager", {}) end
         -- The grid cells and the pager inside the box take the box's ink.
-        local ink     = ModuleChrome.ink(layout.chrome)
+        local ink     = ModuleChrome.ink(layout.chrome, ctx.has_wallpaper and not ctx.orbitui_dashboard_hosted)
         ctx.ink       = ink
         local pager_ink = ink ~= ModuleChrome.PLAIN_INK and ink or nil
         local grid    = buildGrid(grid_w, ctx)
