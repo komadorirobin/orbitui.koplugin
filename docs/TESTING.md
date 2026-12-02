@@ -1,5 +1,18 @@
 # Verification and device acceptance
 
+## Home wallpaper text, 2026-12-02
+
+The English Tolino Vision Color emulator reproduced issue #3 on the published
+1.5.0 build. On a black wallpaper, the Reading goals rings module had exactly
+23,008 bright pixels with each of the three text settings.
+
+With runtime `33d61996b`, switching from Dark text to Light text increased that
+count to 24,814. The Cover Deck caption, a fixed quote with attribution, and the
+Quick Actions labels also changed. For all four modules, Automatic matched
+Light text on black wallpaper and Dark text on white wallpaper. Each choice
+took effect in the running Home session. The comparison used the same book,
+quote and actions and counted the mounted widgets' pixels on a black buffer.
+
 ## Stable 1.5.0 gallery, 2026-11-30
 
 An English KOReader session on a Bigme Android reader loaded the 1.5.0
