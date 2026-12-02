@@ -47,10 +47,12 @@ local map = {
     ["features/library/sui_book_hold_dialog"] = "components/simpleui/features/library/sui_book_hold_dialog.lua",
     ["features/library/sui_book_rows"] = "components/simpleui/features/library/sui_book_rows.lua",
     ["features/library/sui_collection_rows"] = "components/simpleui/features/library/sui_collection_rows.lua",
+    ["features/library/sui_collection_views"] = "components/simpleui/features/library/sui_collection_views.lua",
     ["features/library/sui_cover_finder"] = "components/simpleui/features/library/sui_cover_finder.lua",
     ["features/library/sui_cover_overrides"] = "components/simpleui/features/library/sui_cover_overrides.lua",
     ["features/library/sui_cover_widgets"] = "components/simpleui/features/library/sui_cover_widgets.lua",
     ["features/library/sui_facet_groups"] = "components/simpleui/features/library/sui_facet_groups.lua",
+    ["features/library/sui_fan_cards"] = "components/simpleui/features/library/sui_fan_cards.lua",
     ["features/library/sui_filter_state"] = "components/simpleui/features/library/sui_filter_state.lua",
     ["features/library/sui_finished_books"] = "components/simpleui/features/library/sui_finished_books.lua",
     ["features/library/sui_folder_fan"] = "components/simpleui/features/library/sui_folder_fan.lua",
@@ -122,6 +124,7 @@ local map = {
     ["infra/sui_updater"] = "components/simpleui/infra/sui_updater.lua",
     ["infra/sui_virtual_paths"] = "components/simpleui/infra/sui_virtual_paths.lua",
     ["infra/sui_window_hooks"] = "components/simpleui/infra/sui_window_hooks.lua",
+    ["infra/sui_window_stack"] = "components/simpleui/infra/sui_window_stack.lua",
     ["integrations/sui_bookorbit_want"] = "components/simpleui/integrations/sui_bookorbit_want.lua",
     ["lib/bookshelf_action_chooser"] = "components/bookshelf/lib/bookshelf_action_chooser.lua",
     ["lib/bookshelf_action_exec"] = "components/bookshelf/lib/bookshelf_action_exec.lua",
@@ -178,6 +181,7 @@ local map = {
     ["lib/bookshelf_file_poll"] = "components/bookshelf/lib/bookshelf_file_poll.lua",
     ["lib/bookshelf_file_store"] = "components/bookshelf/lib/bookshelf_file_store.lua",
     ["lib/bookshelf_filter"] = "components/bookshelf/lib/bookshelf_filter.lua",
+    ["lib/bookshelf_finished_ledger"] = "components/bookshelf/lib/bookshelf_finished_ledger.lua",
     ["lib/bookshelf_focus"] = "components/bookshelf/lib/bookshelf_focus.lua",
     ["lib/bookshelf_folder_actions"] = "components/bookshelf/lib/bookshelf_folder_actions.lua",
     ["lib/bookshelf_folder_badges"] = "components/bookshelf/lib/bookshelf_folder_badges.lua",
@@ -290,6 +294,7 @@ local map = {
     ["lib/bookshelf_perf"] = "components/bookshelf/lib/bookshelf_perf.lua",
     ["lib/bookshelf_picker_cell"] = "components/bookshelf/lib/bookshelf_picker_cell.lua",
     ["lib/bookshelf_picker_sort"] = "components/bookshelf/lib/bookshelf_picker_sort.lua",
+    ["lib/bookshelf_pill_fit"] = "components/bookshelf/lib/bookshelf_pill_fit.lua",
     ["lib/bookshelf_pinyin"] = "components/bookshelf/lib/bookshelf_pinyin.lua",
     ["lib/bookshelf_placeholders"] = "components/bookshelf/lib/bookshelf_placeholders.lua",
     ["lib/bookshelf_plank_browser"] = "components/bookshelf/lib/bookshelf_plank_browser.lua",
@@ -308,6 +313,7 @@ local map = {
     ["lib/bookshelf_reader_park"] = "components/bookshelf/lib/bookshelf_reader_park.lua",
     ["lib/bookshelf_reader_prewarm_indicator"] = "components/bookshelf/lib/bookshelf_reader_prewarm_indicator.lua",
     ["lib/bookshelf_reader_status"] = "components/bookshelf/lib/bookshelf_reader_status.lua",
+    ["lib/bookshelf_reading_time"] = "components/bookshelf/lib/bookshelf_reading_time.lua",
     ["lib/bookshelf_record_actions"] = "components/bookshelf/lib/bookshelf_record_actions.lua",
     ["lib/bookshelf_render_guard"] = "components/bookshelf/lib/bookshelf_render_guard.lua",
     ["lib/bookshelf_reviews_modal"] = "components/bookshelf/lib/bookshelf_reviews_modal.lua",
@@ -461,6 +467,611 @@ local map = {
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["lib/bookshelf_finished_ledger"] = "-- lib/bookshelf_finished_ledger.lua\
+-- The books Bookshelf has seen finished, so a finished book keeps counting\
+-- after its file is deleted.\
+--\
+-- WHY. \"Books read\" (Reading goals' books this month / year, %books_read) was\
+-- worked out from what is on disk now: each book's sidecar status. Delete a\
+-- finished book and its sidecar goes with it, so the book fell out of the\
+-- count, while its reading time stayed in KOReader's statistics database and\
+-- in every time total. KOReader's statistics record no finished flag (the\
+-- book table has pages and pages read, which do not say \"finished\"), so the\
+-- fact has to be kept here, at the moment a book is seen finished.\
+--\
+-- KEY. The book's partial MD5, the checksum KOReader's statistics key books\
+-- by, so the same book under two paths, or moved, is one book; the path when\
+-- there is no checksum. One row per book: a book finished twice counts once,\
+-- under its latest finish date.\
+--\
+-- COUNTING. Live finished books (from the sidecars, as before) come first.\
+-- A recorded book is added only when its key is not already counted AND its\
+-- file is gone: while the file is there, its sidecar is the authority, so a\
+-- book marked unread or being read again is not counted from an old record.\
+--\
+-- Stored in the per-book facts database (lib/bookshelf_book_facts_db).\
+local M = {}\
+\
+local function facts()\
+    local ok, F = pcall(require, \"lib/bookshelf_book_facts_db\")\
+    if ok and F and F.finishedRows then return F end\
+    return nil\
+end\
+\
+-- key(md5, fp) -> the record key for a book.\
+function M.key(md5, fp)\
+    if type(md5) == \"string\" and md5 ~= \"\" then return md5 end\
+    return \"fp:\" .. tostring(fp)\
+end\
+\
+-- dateOf(v) -> \"YYYY-MM-DD\" | nil, from a sidecar's summary.modified in any of\
+-- the shapes KOReader has written (a date string, a timestamp, an os.date\
+-- table).\
+function M.dateOf(v)\
+    if type(v) == \"string\" then\
+        local d = v:match(\"^(%d%d%d%d%-%d%d%-%d%d)\")\
+        if d then return d end\
+        local y, m = v:match(\"^(%d%d%d%d)%-(%d%d)\")\
+        if y then return y .. \"-\" .. m .. \"-01\" end\
+        return nil\
+    end\
+    if type(v) == \"number\" then return os.date(\"%Y-%m-%d\", v) end\
+    if type(v) == \"table\" and tonumber(v.year) then\
+        return string.format(\"%04d-%02d-%02d\", tonumber(v.year),\
+            tonumber(v.month) or 1, tonumber(v.day) or 1)\
+    end\
+    return nil\
+end\
+\
+-- seen(fp, status, md5, on): what a book's sidecar, actually read, says now.\
+-- Callers pass the sidecar's own summary.status, and only when there was a\
+-- summary to read: a deleted file, a missing sidecar or an unmounted card has\
+-- none, and must leave the record alone (that is the whole point of it).\
+--\
+-- Finished (\"complete\" in the sidecar, \"finished\" once normalised) records the\
+-- book. Any other status forgets the records under this path. So a finished\
+-- book read again (set back to reading) and then deleted before it is\
+-- finished a second time no longer counts, even for the year it was first\
+-- finished in: the record holds one finish per book, and a reader who\
+-- restarts a book has told KOReader it is not finished.\
+--\
+-- No summary.modified means no finish date: the book counts in lifetime\
+-- totals, but in no year's or month's goal once its file is gone.\
+-- Writes only on a change.\
+function M.seen(fp, status, md5, on)\
+    local F = facts()\
+    if not (F and fp) then return end\
+    local path_key = \"fp:\" .. tostring(fp)\
+    local changed = false\
+    if status == \"complete\" or status == \"finished\" then\
+        local key = M.key(md5, fp)\
+        local date = M.dateOf(on)\
+        local keep_fp = fp\
+        local r = F.finishedRow(key)\
+        if r then\
+            -- Another copy of the same book, still on disk, already holds the\
+            -- record: leave it there, or two copies rewrite it in turn.\
+            if r.fp and r.fp ~= fp and M._exists(r.fp) then keep_fp = r.fp end\
+            if r.on and (date == nil or r.on > date) then date = r.on end\
+        end\
+        changed = F.putFinished(key, keep_fp, date)\
+        -- The checksum is known now: the record made under the path goes.\
+        if key ~= path_key and F.finishedRow(path_key) then\
+            F.dropFinished(path_key); changed = true\
+        end\
+    elseif type(status) == \"string\" then\
+        -- Every record under this path: by checksum and by path (an older\
+        -- build could leave both).\
+        local keys = { path_key }\
+        local by_path = F.finishedKeyFor(fp)\
+        if by_path then keys[#keys + 1] = by_path end\
+        if type(md5) == \"string\" and md5 ~= \"\" then keys[#keys + 1] = md5 end\
+        for _i, k in ipairs(keys) do\
+            local r = F.finishedRow(k)\
+            if r and r.fp == fp then F.dropFinished(k); changed = true end\
+        end\
+    end\
+    if changed and F.flushSoon then F.flushSoon() end\
+end\
+\
+-- knownMd5(fp) -> the checksum this path was recorded under, or nil. Saves\
+-- opening the sidecar again for a book already recorded.\
+function M.knownMd5(fp)\
+    local F = facts()\
+    local k = F and F.finishedKeyFor(fp)\
+    if k and k:sub(1, 3) ~= \"fp:\" then return k end\
+    return nil\
+end\
+\
+function M.rows()\
+    local F = facts()\
+    return F and F.finishedRows() or {}\
+end\
+\
+function M.exists(fp)\
+    local lfs = require(\"libs/libkoreader-lfs\")\
+    return lfs.attributes(fp, \"mode\") == \"file\"\
+end\
+-- The check seen() uses; tests swap it.\
+M._exists = function(fp) return M.exists(fp) end\
+\
+-- merge(live, rows, exists) -> { { key, fp, on }, ... }, one per book.\
+-- live: { { fp, md5, on }, ... } the books seen finished now.\
+-- rows: recorded books ({ key, fp, on }); exists(fp) -> is the file there.\
+function M.merge(live, rows, exists)\
+    local out, at = {}, {}\
+    for _i, e in ipairs(live or {}) do\
+        local k = M.key(e.md5, e.fp)\
+        local on = M.dateOf(e.on)\
+        local i = at[k]\
+        if not i then\
+            out[#out + 1] = { key = k, fp = e.fp, on = on }\
+            at[k] = #out\
+        elseif on and (out[i].on == nil or on > out[i].on) then\
+            out[i].on = on\
+        end\
+    end\
+    for _i, r in ipairs(rows or {}) do\
+        if not at[r.key] and not exists(r.fp) then\
+            out[#out + 1] = { key = r.key, fp = r.fp, on = r.on }\
+            at[r.key] = #out\
+        end\
+    end\
+    return out\
+end\
+\
+-- counted(live, keep, exists) -> merge over the recorded books, those `keep`\
+-- turns down left out before any file is looked at (a stat each, and a tired\
+-- Kindle can take 60ms over one).\
+function M.counted(live, keep, exists)\
+    local rows = M.rows()\
+    if keep then\
+        local kept = {}\
+        for _i, r in ipairs(rows) do if keep(r) then kept[#kept + 1] = r end end\
+        rows = kept\
+    end\
+    return M.merge(live, rows, exists or M.exists)\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_pill_fit"] = "-- lib/bookshelf_pill_fit.lua\
+-- Fitting the tag pills (author, series, genres) into their row.\
+--\
+-- fitLabel cuts a label too wide for its pill with an ellipsis. A series\
+-- pill reads \"NAME #N\" (or \"NAME Vol. 4\", \"NAME Ch. 153\" for a MangaDex\
+-- book, the word joined to its number by a hairline); the number is the part\
+-- worth keeping, so the name is cut and the suffix stays. TextWidget's own\
+-- max_width would cut from the end and take the number with it.\
+--\
+-- planOverflowRow squeezes the \"+N\" overflow pill into the last row. It drops\
+-- trailing pills to make room, but never the row's first one: a single pill\
+-- as wide as the row (a very long series name) used to be dropped too,\
+-- leaving a lone \"+13\". Now that pill is cut short to sit beside the \"+N\".\
+-- Pure: widths come in, a plan goes out, so it tests without widgets.\
+local M = {}\
+\
+local ELLIPSIS = \"\\xE2\\x80\\xA6\"\
+\
+-- Byte offsets where each UTF-8 character of s starts.\
+local function charStarts(s)\
+    local starts = {}\
+    for i = 1, #s do\
+        local b = s:byte(i)\
+        if b < 0x80 or b >= 0xC0 then starts[#starts + 1] = i end\
+    end\
+    return starts\
+end\
+\
+-- splitSuffix(label) -> name, suffix: the trailing number a cut keeps,\
+-- \" #N\", or a last word joined to a number by a hairline (U+200A) or a space\
+-- (\" Vol. 4\"); nil when the label ends in neither.\
+local HAIR = \"\\xE2\\x80\\x8A\"\
+local NUM = \"[%d][%d%.]*\"\
+function M.splitSuffix(label)\
+    local name, suffix = label:match(\"^(.-)(%s+#%S+)$\")\
+    if name then return name, suffix end\
+    name, suffix = label:match(\"^(.-)(%s+[^%s%d]+\" .. HAIR .. NUM .. \")$\")\
+    if name then return name, suffix end\
+    return label:match(\"^(.-)(%s+[^%s%d]+%s+\" .. NUM .. \")$\")\
+end\
+\
+-- fitLabel(label, max_w, measure) -> label, cut to fit max_w when it is wider.\
+-- measure(text) -> px. A trailing number (splitSuffix) is kept whole. When not even the\
+-- ellipsis (and number) fits, or the label has no number, it comes back as is,\
+-- for the caller's own max_width to deal with.\
+function M.fitLabel(label, max_w, measure)\
+    if not label or label == \"\" or measure(label) <= max_w then return label end\
+    local name, suffix = M.splitSuffix(label)\
+    -- No number to keep: TextWidget's own cut does the same job, so skip the\
+    -- measuring.\
+    if not name or name == \"\" then return label end\
+    if measure(ELLIPSIS .. suffix) > max_w then return label end\
+    local starts = charStarts(name)\
+    -- Longest prefix (in characters) that fits with the ellipsis and suffix.\
+    local lo, hi = 0, #starts - 1\
+    local function prefix(n)\
+        if n <= 0 then return \"\" end\
+        local stop = starts[n + 1] and (starts[n + 1] - 1) or #name\
+        return (name:sub(1, stop):gsub(\"%s+$\", \"\"))\
+    end\
+    while lo < hi do\
+        local mid = math.floor((lo + hi + 1) / 2)\
+        if measure(prefix(mid) .. ELLIPSIS .. suffix) <= max_w then lo = mid else hi = mid - 1 end\
+    end\
+    return prefix(lo) .. ELLIPSIS .. suffix\
+end\
+\
+-- planOverflowRow(widths, gap, available_w, more_w_of, hidden)\
+--   -> keep, hidden, first_max_w\
+-- widths: the last row's pill widths, left to right. more_w_of(hidden) -> the\
+-- width of the \"+hidden\" pill. keep is how many of the row's pills stay\
+-- (trailing ones go, each adding to hidden). first_max_w, when set, is the\
+-- width the first pill must be cut to so it fits beside the \"+N\". When even\
+-- that leaves less room than the \"+N\" itself, the first pill goes too.\
+function M.planOverflowRow(widths, gap, available_w, more_w_of, hidden)\
+    local keep = #widths\
+    local row_w = 0\
+    for j = 1, keep do row_w = row_w + ((j == 1) and widths[j] or (gap + widths[j])) end\
+    local more_w = more_w_of(hidden)\
+    while keep > 1 and row_w + gap + more_w > available_w do\
+        row_w = row_w - widths[keep] - gap\
+        keep = keep - 1\
+        hidden = hidden + 1\
+        more_w = more_w_of(hidden)\
+    end\
+    if keep == 1 and row_w + gap + more_w > available_w then\
+        local room = available_w - gap - more_w\
+        if room >= more_w then return 1, hidden, room end\
+        return 0, hidden + 1, nil\
+    end\
+    return keep, hidden, nil\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_reading_time"] = "-- lib/bookshelf_reading_time.lua\
+-- Reading time and pages over a period, counted the way KOReader's own\
+-- statistics screens count them (ReaderStatistics:getTodayBookStats and its\
+-- daily / weekly lists), so the Reading stats and Reading goals cards and the\
+-- %time_today / %pages_today tokens show the numbers KOReader shows:\
+--\
+--   * From the page_stat VIEW, not the page_stat_data table. The view rescales\
+--     a book's recorded pages to its current page count, so a book whose\
+--     pagination changed (font size, margins) counts the pages it has now.\
+--   * Time is the plain sum of the durations. KOReader caps each page visit at\
+--     its max page duration setting when it writes the row, and its period\
+--     screens add those rows up without a second cap.\
+--   * Pages are distinct (book, page) pairs in the period.\
+--\
+-- One deliberate difference stays: \"this week\" here starts on Monday, where\
+-- KOReader's reading progress screen shows the last 7 days.\
+local M = {}\
+\
+-- GROUP BY id_book+0, page+0, not id_book, page: the same groups, but bare\
+-- columns let SQLite walk the (id_book, page, start_time) unique index over\
+-- the whole table to get them in order, and skip the start_time index. On a\
+-- 300k-row history (desktop) that was 69ms a query against 9ms.\
+M.PERIOD_SQL = \"SELECT count(*), sum(d) FROM (\"\
+    .. \"SELECT sum(duration) AS d FROM page_stat \"\
+    .. \"WHERE start_time >= ? GROUP BY id_book+0, page+0)\"\
+\
+-- dayStart(now) -> local midnight of now's day.\
+function M.dayStart(now)\
+    local t = os.date(\"*t\", now)\
+    return os.time{ year = t.year, month = t.month, day = t.day,\
+                    hour = 0, min = 0, sec = 0 }\
+end\
+\
+-- weekStart(now) -> local midnight of the Monday of now's week.\
+function M.weekStart(now)\
+    local t = os.date(\"*t\", now)\
+    return M.dayStart(now) - ((t.wday + 5) % 7) * 86400\
+end\
+\
+-- period(conn, since) -> seconds, pages read since `since`.\
+function M.period(conn, since)\
+    local stmt = conn:prepare(M.PERIOD_SQL)\
+    local row = stmt:reset():bind(since):step()\
+    stmt:close()\
+    if not row then return 0, 0 end\
+    return tonumber(row[2]) or 0, tonumber(row[1]) or 0\
+end\
+\
+-- withStats(fn) -> fn(conn)'s first result, or nil.\
+-- Opens KOReader's statistics database read-only with a short busy timeout\
+-- (the statistics plugin may be mid-write; a render must never wait on it).\
+-- nil with no fuss when there is no database; nil and a warning on a failure.\
+function M.withStats(fn)\
+    local DataStorage = require(\"datastorage\")\
+    local path = DataStorage:getSettingsDir() .. \"/statistics.sqlite3\"\
+    local lfs = require(\"libs/libkoreader-lfs\")\
+    if lfs.attributes(path, \"mode\") ~= \"file\" then return nil end\
+    local ok, res = pcall(function()\
+        local SQ3 = require(\"lua-ljsqlite3/init\")\
+        local conn = SQ3.open(path, \"ro\")\
+        local out\
+        local ok_q, err = pcall(function()\
+            conn:exec(\"PRAGMA busy_timeout=200;\")\
+            out = fn(conn)\
+        end)\
+        conn:close()\
+        if not ok_q then error(err) end\
+        return out\
+    end)\
+    if not ok then\
+        require(\"logger\").warn(\"[bookshelf] reading statistics unavailable:\", res)\
+        return nil\
+    end\
+    return res\
+end\
+\
+return M\
+",
+    ["features/library/sui_collection_views"] = "-- sui_collection_views.lua — Simple UI\
+-- View of the collections list, chosen on the Collections tab as the view of\
+-- the Authors / Series / Tags lists is (stored by sui_tab_views). The detailed\
+-- list without images is the list's own rows (sui_collection_rows); the other\
+-- views lay it out with the CoverBrowser's mosaic or list, each collection\
+-- drawn as a virtual folder whose cover is made of its books, in the\
+-- collection's order. A list in select mode always keeps its rows.\
+--\
+--   CollectionViews.MODE               -- tab id of the collections list\
+--   CollectionViews.getView()          -- view of the list, an id of TabViews.VIEWS\
+--   CollectionViews.setView(view)      -- stores it and rebuilds the open lists in it\
+--   CollectionViews.usesPerPage()      -- whether the chosen view has items per page\
+--   CollectionViews.apply(menu)        -- lays out a collections list in the view\
+\
+local TabViews       = require(\"features/library/sui_tab_views\")\
+local CollectionRows = require(\"features/library/sui_collection_rows\")\
+\
+local M = {}\
+\
+M.MODE = \"collections\"\
+\
+-- The view drawn by the list's own rows.\
+local ROWS_VIEW = \"list_only_meta\"\
+\
+-- Prefix of the path of a collection drawn as a folder; only a key.\
+local PATH_PREFIX = \".simpleui-collection/\"\
+\
+-- Menu methods a cover view replaces, restored for the rows.\
+local LAYOUT_METHODS = { \"updateItems\", \"onCloseWidget\", \"_recalculateDimen\", \"_updateItemsBuildUI\" }\
+\
+function M.getView()\
+    return TabViews.getView(M.MODE)\
+end\
+\
+function M.usesPerPage()\
+    local view = M.getView()\
+    return TabViews.isListView(view) and (view ~= ROWS_VIEW or CollectionRows.isActive())\
+end\
+\
+-- Book paths of a collection in its order; books without one go last, by path.\
+local function _bookPaths(name)\
+    local books = {}\
+    for _file, book in pairs(require(\"readcollection\").coll[name] or {}) do books[#books + 1] = book end\
+    table.sort(books, function(a, b)\
+        if a.order ~= b.order then\
+            if not a.order then return false end\
+            if not b.order then return true end\
+            return a.order < b.order\
+        end\
+        return a.file < b.file\
+    end)\
+    local paths = {}\
+    for i, book in ipairs(books) do paths[i] = book.file end\
+    return paths\
+end\
+\
+-- Gives every collection of the list the fields of a virtual folder; the book\
+-- count goes in the form a folder's badge reads. An entry the manager updated\
+-- since (it rewrites the count of a changed collection) is read again.\
+local function _asFolders(item_table)\
+    for _i, entry in ipairs(item_table or {}) do\
+        if entry.name and (not entry.cover_paths or entry.mandatory ~= entry._sui_mandatory) then\
+            local paths = _bookPaths(entry.name)\
+            entry.path                 = PATH_PREFIX .. entry.name\
+            entry.is_virtual_meta_leaf = true\
+            entry.cover_paths          = paths\
+            entry.virtual_leaf_count   = #paths\
+            entry.nb_sub_files         = #paths\
+            entry.mandatory            = #paths .. \" \\u{F016}\"\
+            entry._sui_mandatory       = entry.mandatory\
+        end\
+    end\
+end\
+\
+local function _coverUpdateItems(menu, ...)\
+    _asFolders(menu.item_table)\
+    if menu.display_mode_type == \"list\" then menu.files_per_page = CollectionRows.getPerPage() end\
+    return require(\"covermenu\").updateItems(menu, ...)\
+end\
+\
+-- The cover view `menu` is shown in, or nil for its rows.\
+local function _coverView(menu)\
+    local view    = M.getView()\
+    local manager = menu._manager\
+    if view == ROWS_VIEW or (manager and manager.selected_collections) then return nil end\
+    local cb = manager and manager.ui and manager.ui.coverbrowser\
+    return cb and view, cb\
+end\
+\
+function M.apply(menu)\
+    if not menu._sui_coll_layout then\
+        local saved = {}\
+        for _i, key in ipairs(LAYOUT_METHODS) do saved[key] = rawget(menu, key) or false end\
+        menu._sui_coll_layout = saved\
+    end\
+    local view, cb = _coverView(menu)\
+    if not view then\
+        for key, fn in pairs(menu._sui_coll_layout) do menu[key] = fn or nil end\
+        menu.display_mode_type = nil\
+        return\
+    end\
+    local mosaic = view:sub(1, 7) == \"mosaic_\"\
+    local Layout = require(mosaic and \"mosaicmenu\" or \"listmenu\")\
+    menu.updateItems         = _coverUpdateItems\
+    menu.onCloseWidget       = require(\"covermenu\").onCloseWidget\
+    menu._recalculateDimen   = Layout._recalculateDimen\
+    menu._updateItemsBuildUI = Layout._updateItemsBuildUI\
+    cb.initGrid(menu, view)\
+    menu._do_hint_opened = false\
+    if mosaic then\
+        menu._do_cover_images        = view ~= \"mosaic_text\"\
+        menu._do_center_partial_rows = true\
+    else\
+        menu._do_cover_images  = true\
+        menu._do_filename_only = view == \"list_image_filename\"\
+    end\
+end\
+\
+function M.setView(view)\
+    TabViews.setView(M.MODE, view)\
+    -- The manager lists its collections again, from fresh entries.\
+    CollectionRows.eachOpenList(function(list)\
+        M.apply(list)\
+        list.page = 1\
+        list._manager:updateCollListItemTable(true)\
+    end)\
+end\
+\
+return M\
+",
+    ["features/library/sui_fan_cards"] = "-- sui_fan_cards.lua — Simple UI\
+-- Byte-budgeted cache of the scaled covers drawn as cards in the folder fans\
+-- of the list with covers, so a page of fans shown again neither decodes nor\
+-- scales its covers.\
+--\
+-- A card is keyed by its book, the box it is fitted in and the look it is\
+-- fitted with. Widgets get their own copy of a cached card, never the cached\
+-- buffer, so evicting a card never frees a buffer that is on screen. sync(),\
+-- called once before each fan is planned, drops every card when the book-info\
+-- database changed, since a cover may have been extracted again.\
+--\
+-- Public API\
+-- ----------\
+--   FanCards.sync()                           -> drops every card after a database change\
+--   FanCards.key(path, max_w, max_h, uniform) -> key of a card\
+--   FanCards.has(key)                         -> whether the card is cached\
+--   FanCards.widget(key)                      -> rendered ImageWidget owning a copy\
+--       of the card, or nil when it is not cached\
+--   FanCards.store(key, image_widget)         -> caches a copy of the rendered\
+--       buffer of image_widget, laid out at its size\
+--   FanCards.clear()                          -> frees every card\
+\
+local LRU      = require(\"infra/sui_lru\")\
+local Memory   = require(\"infra/sui_memory\")\
+local BimStamp = require(\"features/library/sui_bim_stamp\")\
+\
+local FanCards = {}\
+\
+-- Entries are { bb = Blitbuffer, w = layout width, h = layout height }.\
+local _cards = LRU.new{\
+    max_bytes = Memory.budgets().fan,\
+    free      = function(card) card.bb:free() end,\
+}\
+\
+-- Stamp of the book-info database the cached cards were read from.\
+local _stamp = nil\
+\
+function FanCards.sync()\
+    local stamp = BimStamp.get() or \"\"\
+    if stamp ~= _stamp then\
+        if _stamp ~= nil then _cards:clear() end\
+        _stamp = stamp\
+    end\
+end\
+\
+function FanCards.key(path, max_w, max_h, uniform)\
+    local night = G_reader_settings:isTrue(\"night_mode\") and \"n\" or \"d\"\
+    return table.concat({ path, max_w, max_h, uniform and \"u\" or \"f\", night }, \"\\31\")\
+end\
+\
+function FanCards.has(key)\
+    return _cards:has(key)\
+end\
+\
+-- The copy lays out at the size the card was fitted at (a cover fitted in a\
+-- 2:3 box may be smaller than the box) and is not scaled again.\
+function FanCards.widget(key)\
+    local card = _cards:get(key)\
+    if not card then return nil end\
+    local image = require(\"ui/widget/imagewidget\"):new{\
+        image = card.bb:copy(), image_disposable = true,\
+        width = card.w, height = card.h, scale_factor = 1,\
+    }\
+    image:_render()\
+    return image\
+end\
+\
+function FanCards.store(key, image_widget)\
+    local bb = image_widget._bb\
+    if not bb then return end\
+    local size = image_widget:getSize()\
+    local copy = bb:copy()\
+    _cards:put(key, { bb = copy, w = size.w, h = size.h }, Memory.bbBytes(copy))\
+end\
+\
+function FanCards.clear()\
+    _cards:clear()\
+end\
+\
+Memory.onReset(FanCards.clear)\
+\
+return FanCards\
+",
+    ["infra/sui_window_stack"] = "-- sui_window_stack.lua\
+-- Pure helpers to reorder a UIManager window stack (entries: { widget = w, ... }).\
+\
+local M = {}\
+\
+-- Returns the stack index of `widget`, or nil when absent.\
+function M.indexOf(stack, widget)\
+    if not (stack and widget) then return nil end\
+    for i = 1, #stack do\
+        if stack[i].widget == widget then return i end\
+    end\
+    return nil\
+end\
+\
+-- Moves `widget` to `index` (clamped to [1, #stack]). False when absent.\
+function M.moveTo(stack, widget, index)\
+    local i = M.indexOf(stack, widget)\
+    if not i then return false end\
+    index = math.max(1, math.min(index, #stack))\
+    if i ~= index then\
+        table.insert(stack, index, table.remove(stack, i))\
+    end\
+    return true\
+end\
+\
+-- Moves `widget` to the top of the stack. Like UIManager:show, a non-modal\
+-- widget stays below modal widgets and toasts. False when absent.\
+function M.moveToTop(stack, widget)\
+    if not M.indexOf(stack, widget) then return false end\
+    local top = #stack\
+    if not widget.modal then\
+        while top > 1 and stack[top].widget ~= widget\
+                and (stack[top].widget.modal or stack[top].widget.toast) do\
+            top = top - 1\
+        end\
+    end\
+    return M.moveTo(stack, widget, top)\
+end\
+\
+-- Places `widget` immediately below `anchor`. False when either is absent.\
+function M.moveBelow(stack, widget, anchor)\
+    local i = M.indexOf(stack, widget)\
+    if not (i and M.indexOf(stack, anchor)) then return false end\
+    if widget == anchor then return true end\
+    local entry = table.remove(stack, i)\
+    table.insert(stack, M.indexOf(stack, anchor), entry)\
+    return true\
+end\
+\
+return M\
+",
     ["engines/sui_screen_gestures"] = "-- engines/sui_screen_gestures.lua — selects and runs the file manager touch\
 -- zones that a fullscreen screen shown over it has to forward.\
 \
@@ -14294,6 +14905,7 @@ function BookshelfWidget:_buildPillGroup(pill_specs, available_w, max_rows, base
     local VerticalSpan_    = require(\"ui/widget/verticalspan\")\
     local InputContainer_  = require(\"ui/widget/container/inputcontainer\")\
     local GestureRange_    = require(\"ui/gesturerange\")\
+    local PillFit          = require(\"lib/bookshelf_pill_fit\")\
 \
     max_rows = max_rows or 2\
     -- align controls horizontal placement of the pill block (#99). Rows\
@@ -14326,23 +14938,51 @@ function BookshelfWidget:_buildPillGroup(pill_specs, available_w, max_rows, base
     -- so it reads as an action rather than another tag.\
     -- trailing (optional) is a glyph after the label, inside the pill (the\
     -- Tags tab's edit mode puts a remove cross there).\
-    local function _buildPill(label_text, on_tap_cb, extra_pad, on_hold_cb, link_style, trailing)\
+    -- max_w (optional) caps the whole pill tighter than the row, for the one\
+    -- pill the \"+N\" squeeze cuts short to sit beside it.\
+    local function _buildPill(label_text, on_tap_cb, extra_pad, on_hold_cb, link_style, trailing, max_w)\
         local trail_w, trail_gap\
         if trailing then\
             trail_w = TextWidget_:new{ text = trailing, face = pill_face, bold = pill_bold,\
                 fgcolor = ink }\
             trail_gap = Space.px(10)\
         end\
+        local label_max = pill_label_max\
+        if max_w then\
+            label_max = math.min(label_max,\
+                max_w - 2 * (pill_pad_h + (extra_pad or 0)) - 2 * pill_border)\
+        end\
+        label_max = math.max(1, label_max\
+            - (trail_w and (trail_w:getSize().w + trail_gap) or 0))\
+        local function labelWidget(text)\
+            return TextWidget_:new{\
+                text = text,\
+                face = pill_face,\
+                bold = pill_bold,\
+                fgcolor = ink,  -- nil: TextWidget's own black\
+                max_width = label_max,\
+            }\
+        end\
+        local label_up = TextSegments.upper(label_text or \"\")\
+        local label_w = labelWidget(label_up)\
+        -- A label too long for the pill: TextWidget's own cut takes a series'\
+        -- \"#N\" with it, so cut the name instead and keep the number\
+        -- (lib/bookshelf_pill_fit). Only a truncated label pays for this.\
+        if label_w.isTruncated and label_w:isTruncated() then\
+            local fitted = PillFit.fitLabel(label_up, label_max, function(t)\
+                local probe = TextWidget_:new{ text = t, face = pill_face, bold = pill_bold }\
+                local tw = probe:getSize().w\
+                probe:free()\
+                return tw\
+            end)\
+            if fitted ~= label_up then\
+                label_w:free()\
+                label_w = labelWidget(fitted)\
+            end\
+        end\
         -- Upper-case label: centre its capitals, not its line box\
         -- (lib/bookshelf_cap_centre), as the shelf chips do.\
-        local label_w = require(\"lib/bookshelf_cap_centre\").centre(TextWidget_:new{\
-            text = TextSegments.upper(label_text or \"\"),\
-            face = pill_face,\
-            bold = pill_bold,\
-            fgcolor = ink,  -- nil: TextWidget's own black\
-            max_width = math.max(1, pill_label_max\
-                - (trail_w and (trail_w:getSize().w + trail_gap) or 0)),\
-        })\
+        label_w = require(\"lib/bookshelf_cap_centre\").centre(label_w)\
         local content = label_w\
         if trail_w then\
             content = HorizontalGroup_:new{ align = \"center\",\
@@ -14443,7 +15083,7 @@ function BookshelfWidget:_buildPillGroup(pill_specs, available_w, max_rows, base
     for _i, spec in ipairs(pill_specs) do\
         local on_tap = spec.on_tap\
         local pill, pw = _buildPill(spec.label, on_tap, nil, spec.on_hold, spec.link, spec.trailing)\
-        pill_widgets[#pill_widgets + 1] = { widget = pill, w = pw }\
+        pill_widgets[#pill_widgets + 1] = { widget = pill, w = pw, spec = spec }\
     end\
 \
     -- Greedy width-bounded pack into rows; stop at max_rows and track\
@@ -14480,20 +15120,28 @@ function BookshelfWidget:_buildPillGroup(pill_specs, available_w, max_rows, base
         local more_cb = on_overflow\
         local more_extra = Screen:scaleBySize(8)\
         local hidden = #pill_widgets - stopped_at + 1\
-        local more_pill, more_w = _buildPill(\"+\" .. hidden, more_cb, more_extra)\
+        local more_pill, more_w\
+        local function moreW(n)\
+            if more_pill and more_pill.free then more_pill:free() end\
+            more_pill, more_w = _buildPill(\"+\" .. n, more_cb, more_extra)\
+            return more_w\
+        end\
+        -- Make room for the \"+N\" by dropping trailing pills, but never leave\
+        -- it alone: a first pill as wide as the row (a long series name) is\
+        -- cut short to fit beside it (lib/bookshelf_pill_fit).\
         local last_row = rows[#rows]\
-        local last_w = 0\
-        for j, p in ipairs(last_row) do\
-            last_w = last_w + ((j == 1) and p.w or (pill_gap + p.w))\
+        local widths = {}\
+        for j, p in ipairs(last_row) do widths[j] = p.w end\
+        local keep, first_max\
+        keep, hidden, first_max = PillFit.planOverflowRow(widths, pill_gap, available_w, moreW, hidden)\
+        while #last_row > keep do table.remove(last_row) end\
+        if first_max and last_row[1] and last_row[1].spec then\
+            local s = last_row[1].spec\
+            if last_row[1].widget.free then last_row[1].widget:free() end\
+            local pill, pw = _buildPill(s.label, s.on_tap, nil, s.on_hold, s.link, s.trailing, first_max)\
+            last_row[1] = { widget = pill, w = pw, spec = s }\
         end\
-        while #last_row > 0\
-                and (last_w + pill_gap + more_w) > available_w do\
-            local dropped = table.remove(last_row)\
-            hidden = hidden + 1\
-            last_w = last_w - dropped.w\
-            if #last_row > 0 then last_w = last_w - pill_gap end\
-            more_pill, more_w = _buildPill(\"+\" .. hidden, more_cb, more_extra)\
-        end\
+        moreW(hidden)\
         last_row[#last_row + 1] = { widget = more_pill, w = more_w }\
     end\
 \
@@ -14555,6 +15203,8 @@ function BookshelfWidget:_setBookReview(book, text)\
     summary.note = (type(text) == \"string\" and text:match(\"%S\")) and text or nil\
     ds:saveSetting(\"summary\", summary)\
     ds:flush()\
+    -- A parked reader of this book would write its old summary back.\
+    require(\"lib/bookshelf_reader_park\").adoptSummary(book.filepath)\
 end\
 \
 -- _editBookReview(book, on_saved): the dialog that writes the reader's own\
@@ -14596,6 +15246,8 @@ function BookshelfWidget:_setBookRating(book, new_rating, opts)\
     summary.rating = new_rating  -- nil clears it\
     ds:saveSetting(\"summary\", summary)\
     ds:flush()\
+    -- A parked reader of this book would write its old summary back.\
+    require(\"lib/bookshelf_reader_park\").adoptSummary(book.filepath)\
     -- Update the in-memory book record so the immediate rebuild reflects\
     -- the new value without waiting for a fresh BIM read.\
     book.rating = new_rating\
@@ -26335,14 +26987,20 @@ return RuleCollections\
 -- CoverBrowser's display mode. Under the rows the sheet toggles the flat view\
 -- (Library) and the grouping of series books. The Authors / Series / Tags\
 -- tabs keep a view and a sort of their own for their list (see\
--- sui_tab_views), and, listed as a list, their own items per page.\
+-- sui_tab_views), and, listed as a list, their own items per page. The\
+-- Collections tab sets the view and the rows per page of the collections list\
+-- (see sui_collection_views) and opens its arrangement.\
 --\
--- It also registers the \"number of books\" collate in FileChooser.collates:\
--- metadata folders (Authors/Series/Tags) are sorted by the number of books\
--- they hold; everything else falls back to the name.\
+-- It also registers two collates in FileChooser.collates: \"number of books\",\
+-- which sorts metadata folders (Authors/Series/Tags) by the number of books\
+-- they hold, everything else by name; and \"recently opened\", which sorts books\
+-- by when KOReader last opened them (its history) and metadata folders by\
+-- their most recently opened book (`recent_time`), the rest after them by name.\
 --\
---   SortSheet.install() / SortSheet.uninstall()  — register / remove the collate\
---   SortSheet.show(fm, mode)                     — show the sheet for a browse mode\
+--   SortSheet.install() / SortSheet.uninstall()  — register / remove the collates\
+--   SortSheet.RECENT_ID                          — id of the \"recently opened\" collate\
+--   SortSheet.recentTimes()                      — { [path] = time } of the books in the history\
+--   SortSheet.show(fm, mode)                     — show the sheet for a browse mode or SortSheet.COLLECTIONS\
 --   SortSheet.sortsFacetFolders(id)              — whether a collate orders metadata folders\
 --   SortSheet.viewOptions(fm, mode)              — { { id, text }, … } views a tab offers\
 --   SortSheet.getView / setView(fm, mode, id)    — current view of a tab and its change\
@@ -26359,10 +27017,19 @@ local TabViews    = require(\"features/library/sui_tab_views\")\
 \
 local M = {}\
 \
-local COUNT_ID = \"sui_count\"\
+local COUNT_ID  = \"sui_count\"\
+local RECENT_ID = \"sui_recent\"\
+M.RECENT_ID = RECENT_ID\
+\
+local function _collectionViews() return require(\"features/library/sui_collection_views\") end\
+local function _collectionRows() return require(\"features/library/sui_collection_rows\") end\
+\
+-- Tab id of the collections list.\
+local COLLECTIONS = _collectionViews().MODE\
+M.COLLECTIONS = COLLECTIONS\
 \
 -- Collates that sort the metadata folders of the Authors/Series/Tags tabs.\
-local FACET_COLLATES = { \"strcoll\", \"natural\", COUNT_ID }\
+local FACET_COLLATES = { \"strcoll\", \"natural\", COUNT_ID, RECENT_ID }\
 \
 local COUNT_COLLATE = {\
     text              = _(\"number of books\"),\
@@ -26381,16 +27048,57 @@ local COUNT_COLLATE = {\
     end,\
 }\
 \
-function M.install()\
-    local FileChooser = require(\"ui/widget/filechooser\")\
-    FileChooser.collates[COUNT_ID] = COUNT_COLLATE\
+local function _history()\
+    local ok, ReadHistory = pcall(require, \"readhistory\")\
+    return ok and ReadHistory or nil\
 end\
 \
--- A saved \"sui_count\" left behind falls back to the name in getCollate().\
+-- Time each book of KOReader's history was last opened, by path.\
+function M.recentTimes()\
+    local times = {}\
+    local ReadHistory = _history()\
+    for _i, entry in ipairs(ReadHistory and ReadHistory.hist or {}) do\
+        times[entry.file] = times[entry.file] or entry.time\
+    end\
+    return times\
+end\
+\
+local RECENT_COLLATE = {\
+    text              = _(\"recently opened\"),\
+    menu_order        = 35,\
+    can_collate_mixed = true,\
+    init_sort_func    = function()\
+        local times = M.recentTimes()\
+        return function(a, b)\
+            local ta, tb = a.recent_time or times[a.path], b.recent_time or times[b.path]\
+            if ta ~= tb then\
+                if not ta then return false end\
+                if not tb then return true end\
+                return ta > tb\
+            end\
+            return ffiUtil.strcoll(a.text, b.text)\
+        end\
+    end,\
+    -- The date the history shows; nothing for a book never opened.\
+    mandatory_func    = function(item)\
+        local ReadHistory = _history()\
+        local index = ReadHistory and ReadHistory:getIndexByFile(item.path)\
+        return index and ReadHistory.hist[index].mandatory or \"\"\
+    end,\
+}\
+\
+local OWN_COLLATES = { [COUNT_ID] = COUNT_COLLATE, [RECENT_ID] = RECENT_COLLATE }\
+\
+function M.install()\
+    local FileChooser = require(\"ui/widget/filechooser\")\
+    for id, collate in pairs(OWN_COLLATES) do FileChooser.collates[id] = collate end\
+end\
+\
+-- A saved collate of these left behind falls back to the name in getCollate().\
 function M.uninstall()\
     local FileChooser = require(\"ui/widget/filechooser\")\
-    if FileChooser.collates[COUNT_ID] == COUNT_COLLATE then\
-        FileChooser.collates[COUNT_ID] = nil\
+    for id, collate in pairs(OWN_COLLATES) do\
+        if FileChooser.collates[id] == collate then FileChooser.collates[id] = nil end\
     end\
 end\
 \
@@ -26403,17 +27111,13 @@ function M.sortsFacetFolders(id)\
     return false\
 end\
 \
--- Most buttons on one segments row; longer groups wrap onto further rows.\
-local ROW_MAX = 3\
-\
--- Groups of the file-browser collates, each with the short button label of\
--- its collates. The sheet title shows the full name of the current one.\
+-- Groups of the file-browser collates, each with the row label of its collates.\
 local function _libraryGroups()\
     return {\
         { title = _(\"Name\"), collates = {\
             { \"strcoll\", _(\"Alphabetical\") }, { \"natural\", _(\"Natural\") } } },\
         { title = _(\"Date\"), collates = {\
-            { \"access\", _(\"Last read\") }, { \"date\", _(\"Modified\") } } },\
+            { \"access\", _(\"Last read\") }, { RECENT_ID, _(\"Recent\") }, { \"date\", _(\"Modified\") } } },\
         { title = _(\"Progress\"), collates = {\
             { \"percent_unopened_first\", _(\"Unopened first\") },\
             { \"percent_unopened_last\",  _(\"Unopened last\") },\
@@ -26429,7 +27133,8 @@ end\
 -- The collates of a metadata tab, as one untitled group.\
 local function _facetGroups()\
     return { { collates = {\
-        { \"strcoll\", _(\"Alphabetical\") }, { \"natural\", _(\"Natural\") }, { COUNT_ID, _(\"Book count\") } } } }\
+        { \"strcoll\", _(\"Alphabetical\") }, { \"natural\", _(\"Natural\") }, { COUNT_ID, _(\"Book count\") },\
+        { RECENT_ID, _(\"Recent\") } } } }\
 end\
 \
 -- Groups offered for `mode`, keeping only the collates that exist. Collates\
@@ -26493,6 +27198,8 @@ function M.setView(fm, mode, id)\
         local cb = fm.coverbrowser\
         if not cb then return end\
         cb:setDisplayMode(id ~= CLASSIC and id or nil)\
+    elseif mode == COLLECTIONS then\
+        _collectionViews().setView(id)\
     else\
         TabViews.setView(mode, id)\
         _refresh(fm, mode)\
@@ -26507,14 +27214,26 @@ local function _viewLabel(fm, mode)\
     return \"\"\
 end\
 \
--- Portrait items per page of a metadata tab listed as a list.\
+-- Portrait items per page of a metadata tab listed as a list, or of the\
+-- collections list.\
 function M.getPerPage(_fm, mode)\
+    if mode == COLLECTIONS then return _collectionRows().getPerPage() end\
     return TabViews.getPerPage(mode)\
 end\
 \
 function M.setPerPage(fm, mode, n)\
+    if mode == COLLECTIONS then return _collectionRows().setPerPage(n) end\
     TabViews.setPerPage(mode, n)\
     _refresh(fm, mode)\
+end\
+\
+-- Range and default of getPerPage for `mode`.\
+local function _perPageRange(mode)\
+    if mode == COLLECTIONS then\
+        local CollectionRows = _collectionRows()\
+        return CollectionRows.PER_PAGE_MIN, CollectionRows.PER_PAGE_MAX, CollectionRows.PER_PAGE_DEFAULT\
+    end\
+    return TabViews.PER_PAGE_MIN, TabViews.PER_PAGE_MAX, TabViews.defaultPerPage(mode)\
 end\
 \
 -- ---------------------------------------------------------------------------\
@@ -26610,10 +27329,18 @@ function M.setReverse(fm, mode, on)\
     end\
 end\
 \
+-- The label of the current collate on the sort page, and its direction.\
 local function _sortLabel(fm, mode)\
     local fc = fm.file_chooser\
-    local collate = fc.collates[M.getSort(fm, mode)] or fc.collates.strcoll\
-    return collate.text\
+    local id = M.getSort(fm, mode)\
+    local label = (fc.collates[id] or fc.collates.strcoll).text\
+    for _i, group in ipairs(M.sortGroups(fc, mode)) do\
+        for _j, c in ipairs(group.collates) do\
+            if c[1] == id then label = c[2] end\
+        end\
+    end\
+    if M.isReverse(fm, mode) then return T(_(\"%1, reversed\"), label) end\
+    return label\
 end\
 \
 -- ---------------------------------------------------------------------------\
@@ -26631,6 +27358,7 @@ function M.show(fm, mode)\
     local per_page_row = { text = _(\"Items per page\"), keep_open = true }\
     local grid_row     = { text = _(\"Items per page\"), keep_open = true }\
     local sort_row     = { text = _(\"Sort\"), chevron = true, keep_open = true }\
+    local arrange_row  = { text = _(\"Arrange collections\"), chevron = true }\
     local function refreshRows()\
         view_row.value = _viewLabel(fm, mode)\
         if mode ~= \"normal\" then\
@@ -26640,7 +27368,7 @@ function M.show(fm, mode)\
         elseif M.libraryLayout(fm) == \"list\" then\
             per_page_row.value = tostring(M.getLibraryPerPage(fm))\
         end\
-        sort_row.value = _sortLabel(fm, mode)\
+        if mode ~= COLLECTIONS then sort_row.value = _sortLabel(fm, mode) end\
     end\
 \
     -- Options of how the list is built, shown under the rows: the flat view\
@@ -26684,6 +27412,11 @@ function M.show(fm, mode)\
     -- per page of a list, nothing for the classic view.\
     function rootSections()\
         local rows = { view_row }\
+        if mode == COLLECTIONS then\
+            if _collectionViews().usesPerPage() then rows[#rows + 1] = per_page_row end\
+            rows[#rows + 1] = arrange_row\
+            return { ActionSheet.list(rows) }\
+        end\
         if mode ~= \"normal\" then\
             if TabViews.isListView(TabViews.getView(mode)) then rows[#rows + 1] = per_page_row end\
         elseif M.libraryLayout(fm) == \"mosaic\" then\
@@ -26698,57 +27431,61 @@ function M.show(fm, mode)\
         return sections\
     end\
 \
-    local function sortSections()\
-        local sections = {}\
+    -- The sort page: the collates as an index of their groups, and the\
+    -- direction (and, in the Library, the mixing of folders and files) in\
+    -- the footer, so it stays in view.\
+    local sortPage\
+    local function updateSortPage()\
+        local sections, footer = sortPage()\
+        win:update{ sections = sections, footer = footer }\
+    end\
+\
+    function sortPage()\
+        local groups = {}\
         local current = M.getSort(fm, mode)\
         for _i, group in ipairs(M.sortGroups(fc, mode)) do\
-            if group.title then\
-                sections[#sections + 1] = { type = \"note\", text = group.title }\
-            end\
-            local row\
-            for j, c in ipairs(group.collates) do\
-                if (j - 1) % ROW_MAX == 0 then\
-                    row = { type = \"segments\", items = {} }\
-                    sections[#sections + 1] = row\
-                end\
+            local items = {}\
+            for _j, c in ipairs(group.collates) do\
                 local id = c[1]\
-                row.items[#row.items + 1] = {\
+                items[#items + 1] = {\
                     text     = c[2],\
-                    selected = id == current,\
+                    checked  = id == current,\
                     callback = function()\
                         if id ~= current then M.setSort(fm, mode, id) end\
                         refreshRows()\
-                        win:update{ title = T(_(\"Sort by: %1\"), _sortLabel(fm, mode)), sections = sortSections() }\
+                        updateSortPage()\
                     end,\
                 }\
             end\
+            groups[#groups + 1] = { title = group.title, items = items }\
         end\
+        -- The tabs list their few collates on one row.\
+        local columns = mode == \"normal\" and 2 or 3\
 \
         local reverse = M.isReverse(fm, mode)\
-        local toggles = { {\
-            text     = _(\"Reverse sorting\"),\
-            toggle   = reverse,\
+        local footer = { {\
+            text     = _(\"Reverse\"),\
+            selected = reverse,\
             callback = function()\
                 M.setReverse(fm, mode, not reverse)\
-                win:update{ sections = sortSections() }\
+                refreshRows()\
+                updateSortPage()\
             end,\
         } }\
         if mode == \"normal\" then\
             local collate = fc:getCollate()\
             local mixed = G_reader_settings:isTrue(\"collate_mixed\")\
-            toggles[#toggles + 1] = {\
-                text     = _(\"Folders and files mixed\"),\
+            footer[#footer + 1] = {\
+                text     = _(\"Folders mixed\"),\
                 enabled  = collate.can_collate_mixed or false,\
-                toggle   = collate.can_collate_mixed and mixed or false,\
+                selected = collate.can_collate_mixed and mixed or false,\
                 callback = function()\
                     fm:onSetMixedSorting(not mixed)\
-                    win:update{ sections = sortSections() }\
+                    updateSortPage()\
                 end,\
             }\
         end\
-\
-        sections[#sections + 1] = ActionSheet.list(toggles)\
-        return sections\
+        return { { type = \"index\", columns = columns, groups = groups } }, footer\
     end\
 \
     view_row.callback = function()\
@@ -26789,15 +27526,23 @@ function M.show(fm, mode)\
             }\
             return\
         end\
+        local min, max, default = _perPageRange(mode)\
         spin{\
             title   = _(\"Items per page\"),\
             info    = _(\"Portrait list mode\"),\
             value   = M.getPerPage(fm, mode),\
-            min     = TabViews.PER_PAGE_MIN,\
-            max     = TabViews.PER_PAGE_MAX,\
-            default = TabViews.defaultPerPage(mode),\
+            min     = min,\
+            max     = max,\
+            default = default,\
             apply   = function(n) M.setPerPage(fm, mode, n) end,\
         }\
+    end\
+\
+    -- The manager's arrangement of its open list, shown as an Arrange window.\
+    arrange_row.callback = function()\
+        win:close()\
+        local manager = fm.collections\
+        if manager and manager.coll_list then manager:sortCollections() end\
     end\
 \
     grid_row.callback = function()\
@@ -26819,10 +27564,12 @@ function M.show(fm, mode)\
     end\
 \
     sort_row.callback = function()\
+        local sections, footer = sortPage()\
         win:showPage{\
-            title    = T(_(\"Sort by: %1\"), _sortLabel(fm, mode)),\
+            title    = _(\"Sort\"),\
             icon     = \"sort\",\
-            sections = sortSections(),\
+            sections = sections,\
+            footer   = footer,\
         }\
     end\
 \
@@ -27119,6 +27866,7 @@ return M\
 --   CollectionRows.infoText(marker, count)   -- \"★ · 12 books\", \"12 books\"\
 --   CollectionRows.isActive()                -- true while the Library list rows are SimpleUI's\
 --   CollectionRows.getPerPage() / setPerPage(n) -- portrait rows per page of the list; redraws an open list\
+--   CollectionRows.eachOpenList(fn)          -- fn(list) for every open collections list\
 --   CollectionRows.PER_PAGE_DEFAULT          -- portrait rows per page the list starts with\
 --   CollectionRows.perPage(menu)             -- rows per page, as the detailed list gets\
 --   CollectionRows.updateItems(menu, ...)    -- Menu.updateItems, then restyles the rows\
@@ -27150,15 +27898,24 @@ function M.getPerPage()\
     return M.PER_PAGE_DEFAULT\
 end\
 \
--- Redraws the collections list of every open file manager or reader that\
--- uses these rows.\
-local function _refreshOpen()\
+-- Calls fn(list) for the collections list of every open file manager or reader.\
+function M.eachOpenList(fn)\
     for _i, name in ipairs{ \"apps/filemanager/filemanager\", \"apps/reader/readerui\" } do\
         local app = package.loaded[name]\
         local manager = app and app.instance and app.instance.collections\
         local list = manager and manager.coll_list\
-        if list and rawget(list, \"updateItems\") == M.updateItems then list:updateItems(1) end\
+        if list then fn(list) end\
     end\
+end\
+\
+-- Redraws every open collections list laid out with rows of its own size:\
+-- these rows, or a detailed list view (see sui_collection_views).\
+local function _refreshOpen()\
+    M.eachOpenList(function(list)\
+        if rawget(list, \"updateItems\") == M.updateItems or list.display_mode_type == \"list\" then\
+            list:updateItems(1)\
+        end\
+    end)\
 end\
 \
 -- The default value is not stored.\
@@ -27252,6 +28009,7 @@ return M\
 --   FolderFan.getMode() / setMode(v)       -- \"fan\" (default) or \"single\"\
 --   FolderFan.geometry(row_w, row_h, o)    -- card size and offsets, or nil when the row is too short\
 --   FolderFan.width(g, n)                  -- width of a fan of n cards\
+--   FolderFan.coverBox(g)                  -- max_w, max_h a cover is fitted in\
 --   FolderFan.build(cards, g)              -- the fan widget; cards[1] is the front card\
 \
 local M = {}\
@@ -27307,16 +28065,26 @@ function M.width(g, n)\
     return g.card_w + (n - 1) * g.step + g.shadow\
 end\
 \
--- Framed card of one cover: `card.bb` (cover buffer of card.w × card.h;\
--- `card.shared` marks one that belongs to BookInfoManager and must outlive the\
--- widget) or the generated cover for `card.title`.\
+-- Box a cover is fitted in inside a card of geometry `g`.\
+function M.coverBox(g)\
+    return g.card_w - 2 * g.border, g.card_h - 2 * g.border\
+end\
+\
+-- Framed card of one cover: `card.image` (a cover widget already fitted in\
+-- coverBox), `card.bb` (cover buffer of card.w × card.h; `card.shared` marks\
+-- one that belongs to BookInfoManager and must outlive the widget), cached\
+-- under `card.key` once fitted, or the generated cover for `card.title`.\
 local function _card(card, g)\
     local FrameContainer = require(\"ui/widget/container/framecontainer\")\
-    local max_w, max_h = g.card_w - 2 * g.border, g.card_h - 2 * g.border\
+    local max_w, max_h = M.coverBox(g)\
     local inner, inner_w, inner_h\
-    if card.bb then\
-        inner = require(\"features/library/sui_cover_widgets\").fitCover(\
-            card.bb, card.w, card.h, max_w, max_h, g.uniform, not card.shared)\
+    if card.image or card.bb then\
+        inner = card.image\
+        if not inner then\
+            inner = require(\"features/library/sui_cover_widgets\").fitCover(\
+                card.bb, card.w, card.h, max_w, max_h, g.uniform, not card.shared)\
+            if card.key then require(\"features/library/sui_fan_cards\").store(card.key, inner) end\
+        end\
         local size = inner:getSize()\
         inner_w, inner_h = size.w, size.h\
     else\
@@ -27594,7 +28362,7 @@ local M = {}\
 \
 M.META_MODES = { \"author\", \"series\", \"tags\" }\
 M.VIEWS      = { \"mosaic_image\", \"mosaic_text\", \"list_image_meta\", \"list_only_meta\", \"list_image_filename\" }\
-M.SORTS      = { \"strcoll\", \"natural\", \"sui_count\" }\
+M.SORTS      = { \"strcoll\", \"natural\", \"sui_count\", \"sui_recent\" }\
 \
 local DEFAULT_VIEW = { author = \"list_only_meta\", series = \"list_image_meta\", tags = \"list_only_meta\" }\
 \
@@ -27667,8 +28435,10 @@ function M.cbMode(view)\
 end\
 \
 -- The tab (`author`/`series`/`tags`) whose top-level list `path` is. A list\
--- narrowed by an earlier filter is not a tab root.\
+-- narrowed by an earlier filter is not a tab root, nor a menu whose path is\
+-- not a folder (the collections list has `true`).\
 function M.rootMode(path)\
+    if type(path) ~= \"string\" then return nil end\
     local _base, state, dimension, level = require(\"features/library/sui_virtual_path\").parse(path)\
     if level ~= \"dim_list\" or not (state and #state.trail == 0) then return nil end\
     for _i, mode in ipairs(M.META_MODES) do\

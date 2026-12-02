@@ -4,6 +4,21 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-02 — Bookshelf 6.6.2 and SimpleUI performance changes
+
+Full-history merges advance Bookshelf from `b7be1dd02` to
+`017bb619db425e47c1c7b242c5bfe800258c98d9` and SimpleUI from
+`eee12b2b2` to `29f1cf251fe6cb010c78710c2be95be6487a4708`.
+The original fork anchors remain in sources.json.
+
+Bookshelf raises a buried shelf on an explicit open, retains recoverable parked
+shelves, restores series members when the folder source supplies the records,
+and aligns reading-time and page totals with KOReader. The Home screen adopts
+SimpleUI's incremental statistics and in-place module refresh while preserving
+OrbitUI's shared folder index, bounded newest-book ranking, per-module ink and
+dashboard card sizing. Six new runtime helpers use their canonical module names
+in the embedded registry to fit API-1 installers.
+
 ## 2026-11-29 — Bundled FingerTips 0.2.0
 
 Ported the [upstream menu switch](https://github.com/ironicsans/fingertips.koplugin/compare/v0.1.0...v0.2.0)

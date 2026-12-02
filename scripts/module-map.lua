@@ -2,6 +2,12 @@
 -- already at 2,000 files. Keep exact source in this existing registry, compiled
 -- lazily by the canonical loader. This explicit list also controls export-ignore.
 local embedded_names = {
+    "lib/bookshelf_finished_ledger",
+    "lib/bookshelf_pill_fit",
+    "lib/bookshelf_reading_time",
+    "features/library/sui_collection_views",
+    "features/library/sui_fan_cards",
+    "infra/sui_window_stack",
     "engines/sui_screen_gestures",
     "core/orbitui_folder_order", "core/orbitui_custom_metadata",
     "adapters/orbitui_ongoing_display",

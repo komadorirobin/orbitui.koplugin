@@ -20,6 +20,13 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
+## OrbitUI 1.6.0-beta.1
+
+Home's wallpaper text setting now reaches module captions and Quick Actions.
+Automatic selects black or white at the position of each label, including on
+mixed wallpapers. This preview integrates Bookshelf 6.6.2 and SimpleUI's
+December screen, library and statistics changes. [Import record](MERGE_LOG.md)
+
 ## OrbitUI 1.5.0
 
 The stable release includes the runtime from 1.5.0-beta.10. The Reading

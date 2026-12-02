@@ -97,3 +97,9 @@
 /core/orbitui_folder_order.lua export-ignore
 /core/orbitui_custom_metadata.lua export-ignore
 /components/simpleui/engines/sui_screen_gestures.lua export-ignore
+/components/bookshelf/lib/bookshelf_finished_ledger.lua export-ignore
+/components/bookshelf/lib/bookshelf_pill_fit.lua export-ignore
+/components/bookshelf/lib/bookshelf_reading_time.lua export-ignore
+/components/simpleui/features/library/sui_collection_views.lua export-ignore
+/components/simpleui/features/library/sui_fan_cards.lua export-ignore
+/components/simpleui/infra/sui_window_stack.lua export-ignore

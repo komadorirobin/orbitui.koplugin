@@ -16,7 +16,7 @@
       "upstream": "https://github.com/AndyHazz/bookshelf.koplugin.git",
       "path": "components/bookshelf",
       "upstream_branch": "master",
-      "upstream_commit": "b7be1dd02cf7a6dc2a18fbad999cc9b608d21d33",
+      "upstream_commit": "017bb619db425e47c1c7b242c5bfe800258c98d9",
       "tag": "v5.2.2.3",
       "commit": "2d46b259028ddbebc0159effe6171abb14520868",
       "license": "AGPL-3.0"
@@ -26,7 +26,7 @@
       "upstream": "https://github.com/doctorhetfield-cmd/simpleui.koplugin.git",
       "path": "components/simpleui",
       "upstream_branch": "main",
-      "upstream_commit": "eee12b2b2145a5a63d3668852f1a0978ee6c28ed",
+      "upstream_commit": "29f1cf251fe6cb010c78710c2be95be6487a4708",
       "tag": "2.7.2-beta.5",
       "commit": "a8bbbdb89dcce9a4b9d86cfa321c8cecce9b030f",
       "import_license": "MIT",
