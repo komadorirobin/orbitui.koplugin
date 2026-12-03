@@ -1,5 +1,19 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.2
+
+Published on 2026-12-03T13:56:40Z from **d9fc9d8c2**. The public ZIP
+matches the verified draft and local build. Its SHA-256 is
+`dd58961b70f2edb23fe44e6056d030fc611b8bfe9e26908bf577a630af7da9d8`.
+
+The preview updater installed the public ZIP from stable 1.5.0 and preview
+1.6.0-beta.1, then rolled back successfully. The stable channel offers 1.5.0.
+The Lua and LuaJIT checks passed on [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47120240845)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47120247616).
+All four CI archives matched the local build's 2,000 files and executable bits.
+The Swedish Tolino emulator reproduced the library navigation regression in
+beta.1 and verified the fix and revised cover fan in beta.2. [Test details](TESTING.md)
+
 ## OrbitUI 1.6.0-beta.1
 
 Published on 2026-12-02T22:04:44Z from **1abd022fe**. The public ZIP matches the
