@@ -100,23 +100,29 @@ H.test("plural parser handles arithmetic numeric truth and rejects executable or
     H.eq(assert(parse("n && 0"))(8), 0)
     for _, invalid in ipairs({ "n ? 1", "(n != 1", "n; os.execute('bad')", "unknown", "n +" }) do H.eq(parse(invalid), nil) end
 end)
-H.test("Dispatcher sinks the topmost live custom screen then restores it on success and failure", function()
+H.test("Dispatcher restores the same visible custom screen after a popup or error and leaves a parked screen below the library", function()
     local s = read("infra/sui_patches")
     local code = s:sub((assert(s:find("do\n    local ok, Dispatcher = pcall(require, \"dispatcher\")", 1, true))))
-    local fm, home, custom, popup = {}, {}, {}, {}
+    local fm, home, custom, popup = {}, { _id = "hs" }, { _id = "custom" }, {}
+    local visible = { hs = home, custom = custom }
     local stack = { { widget = fm }, { widget = home }, { widget = custom } }
-    local fail, calls = false, 0
+    local fail, park, calls = false, false, 0
     local dispatcher = { execute = function()
         calls = calls + 1; H.eq(stack[1].widget, custom)
         if fail then error("action failed") end
+        if park then visible.custom = nil; return end
         stack[#stack + 1] = { widget = popup }
     end }
     local hs = { visibleScreenIds = function() return { "hs", "custom" } end,
-        alive = function(id) return id == "hs" and home or custom end }
+        alive = function(id) return id == "hs" and home or custom end,
+        visible = function(id) return visible[id] end }
     run(code, { M = {}, UIManager = { _window_stack = stack }, liveHS = function() return hs end,
         _materializeLazyListing = noop, logger = { warn = noop }, require = function() return dispatcher end })
     dispatcher:execute({}); H.eq(stack[3].widget, custom); H.eq(stack[4].widget, popup)
     fail = true; dispatcher:execute({}); H.eq(stack[3].widget, custom); H.eq(calls, 2)
+    fail, park = false, true
+    table.remove(stack, 4)
+    dispatcher:execute({}); H.eq(stack[1].widget, custom); H.eq(stack[2].widget, fm)
 end)
 H.test("RGB capsule strokes stay clipped to buffer and blend colours rather than greys", function()
     local color = { getColorRGB32 = function(self) return self end, r = 180, g = 80, b = 20 }

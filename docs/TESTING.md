@@ -1,5 +1,18 @@
 # Verification and device acceptance
 
+## 1.6.0-beta.2 library navigation and cover fan
+
+On the Swedish Tolino Vision Color emulator, the **Go to Library** and
+**Toggle Homescreen / Library** dispatcher actions left the live FileManager
+above the parked Home screen. A custom quick action bound to **Go to Library**
+did the same through the dock's in-place action handler. Returning Home raised
+the original instance. A regression test also checks that a custom screen
+returns to its position beneath a popup and after a dispatch error.
+
+The cover fan rendered *Underjordisk* on one line and *Så mycket längtan på
+så liten yta* on two, with the italic author, reading progress and **Read on**
+button above the Silverfish footer. Physical Bigme verification is pending.
+
 ## 1.6.0-beta.1 integration
 
 The merged Home passed the mixed-wallpaper label test in the English Tolino
