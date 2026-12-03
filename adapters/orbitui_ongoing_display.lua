@@ -190,7 +190,7 @@ function M.draw(v, r, data, selected, selectBook)
     local spacious = width >= px(440) and h >= px(165)
     local title_size, author_size = spacious and 29 or 21, spacious and 18 or 14
     local progress_size, button_size = spacious and 17 or 14, spacious and 17 or 15
-    local title_h, author_h = v.line(title_size, true), v.line(author_size)
+    local title_h, author_h = v.line(title_size, true), v.line(author_size, false, fan)
     local progress_h, button_h = v.line(progress_size, true), px(spacious and 39 or 31)
     local minimum = title_h + progress_h + px(4) + button_h + 3 * gap
     if h < minimum then
@@ -204,7 +204,7 @@ function M.draw(v, r, data, selected, selectBook)
         return
     end
 
-    local gutter = px(spacious and 15 or 9)
+    local gutter = fan and gap or px(spacious and 15 or 9)
     local art, copy, companions
     local stacked = fan and h >= minimum + author_h + px(95) and h >= width * .65
     if stacked then
@@ -262,14 +262,17 @@ function M.draw(v, r, data, selected, selectBook)
     if v.textWidth(title, title_size, true) > copy.w and used + title_h <= copy.h then
         lines, used = 2, used + title_h
     end
-    local y = copy.y + floor((copy.h - used) / 2)
+    -- Give the book details and reading controls some breathing room after
+    -- fitting the actual text. Wrapped titles get priority over extra space.
+    local group_gap = fan and min(px(16), floor((copy.h - used) / 2)) or 0
+    local y = copy.y + floor((copy.h - used - group_gap) / 2)
     text(title, copy.x, y, copy.w, title_size, true, nil, lines, true, align)
     y = y + lines * title_h
     if author then
-        text(author, copy.x, y, copy.w, author_size, false, v.muted, 1, true, align)
+        text(author, copy.x, y, copy.w, author_size, false, fan and v.byline_ink or v.muted, 1, true, align, fan)
         y = y + author_h
     end
-    y = y + gap
+    y = y + gap + group_gap
     text(progress, copy.x, y, copy.w, progress_size, true, nil, 1, true, align)
     y = y + progress_h
     if eta then
@@ -277,7 +280,8 @@ function M.draw(v, r, data, selected, selectBook)
         y = y + v.line(author_size)
     end
     local track_w = min(copy.w, px(stacked and 175 or 285))
-    v.bar(copy.x + (stacked and floor((copy.w - track_w) / 2) or 0), y, track_w, book.data.percent, false, "hero")
+    local track_y = fan and y + floor(gap / 2) or y
+    v.bar(copy.x + (stacked and floor((copy.w - track_w) / 2) or 0), track_y, track_w, book.data.percent, false, "hero")
     y = y + px(4) + 2 * gap
     local bw = min(copy.w, px(spacious and 155 or 120))
     local button = rect(copy.x + (stacked and floor((copy.w - bw) / 2) or 0), y, bw, button_h)

@@ -305,11 +305,11 @@ function M.content(widget, p, ctx, data)
             font_family = fonts.FAMILY
         end
     end
-    local function textFace(size, bold)
+    local function textFace(size, bold, italic)
         -- Geometry is already in device pixels; Font:getFace scales by DPI.
         local dpi = Screen:scaleBySize(1000) / 1000
         local face, widget_bold = Style.getStyledFace(font_family, math.max(7, size * p.scale) / dpi,
-            bold == true and "bold" or "regular")
+            italic and "italic" or bold == true and "bold" or "regular")
         -- Pass through KOReader's lighter, synthesized bold on the regular face.
         return face, type(bold) == "string" and bold or widget_bold
     end
@@ -321,9 +321,9 @@ function M.content(widget, p, ctx, data)
         local glyph_h = face.ftsize:getHeightAndAscender()
         return lines * line_h + math.max(0, math.ceil(glyph_h - line_h))
     end
-    local function text(value, x, y, w, size, bold, color, lines, fit_height, alignment)
+    local function text(value, x, y, w, size, bold, color, lines, fit_height, alignment, italic)
         if w < 1 then return end
-        local face, is_bold = textFace(size, bold)
+        local face, is_bold = textFace(size, bold, italic)
         local args = { text = tostring(value or ""), face = face, bold = is_bold,
             fgcolor = color or ink, width = math.floor(w), max_width = math.floor(w) }
         if lines then
@@ -511,7 +511,8 @@ function M.content(widget, p, ctx, data)
             target, card_scope = group, "featured_books"
             Display.draw({
                 px = px, text = text, action = action, bar = bar, pad = p.pad, muted = muted, pet = pet,
-                line = function(size, bold) return textBlockHeight(textFace(size, bold), 1) end,
+                byline_ink = BB.COLOR_GRAY_6,
+                line = function(size, bold, italic) return textBlockHeight(textFace(size, bold, italic), 1) end,
                 textWidth = function(value, size, bold)
                     local face, weight = textFace(size, bold)
                     local probe = UI.makeColoredText{ text = value, face = face, bold = weight, width = p.w }

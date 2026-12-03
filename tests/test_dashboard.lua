@@ -237,7 +237,7 @@ end)
 
 for _, id in ipairs({ "ui/geometry", "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer",
     "ui/widget/overlapgroup", "ui/gesturerange" }) do package.loaded[id] = Widget end
-package.loaded["ffi/blitbuffer"] = { COLOR_BLACK = "black", COLOR_WHITE = "white", COLOR_DARK_GRAY = "#555",
+package.loaded["ffi/blitbuffer"] = { COLOR_BLACK = "black", COLOR_WHITE = "white", COLOR_DARK_GRAY = "#555", COLOR_GRAY_6 = "#666",
     COLOR_GRAY = "#aaa", COLOR_LIGHT_GRAY = "#ddd" }
 local Font = { FORCE_SYNTHETIZED_BOLD = "FORCE_SYNTHETIZED_BOLD" }
 package.loaded["ui/font"] = Font
@@ -772,6 +772,33 @@ H.test("focus and fan show the straight row's pet stats and open Silverfish from
         end
     end
     Silverfish.snapshot, Silverfish.spriteWidget, Silverfish.openPet = snapshot, sprite, open
+end)
+
+H.test("the cover fan groups the byline with one- and two-line titles above the reading controls", function()
+    local data = Dashboard.readData(ctx)
+    local book = { file = "/current", data = { authors = "Karl Ove Knausgård", percent = .74 } }
+    data.layout, data.config.ongoing_style = "cover_row", "fan"
+    data.current, data.featured, data.time_left = book, { book }, nil
+    for lines, title in ipairs({ "Underjordisk", "The Book of Disquiet by Fernando Pessoa" }) do
+        book.data.title = title
+        local view = View.build(1264, 1400, ctx, data)
+        local labels = {}
+        for _, group in ipairs(view[1]) do
+            for _, child in ipairs(group) do
+                if child.text then labels[child.text] = child end
+            end
+        end
+        local heading, author, progress = labels[title], labels[book.data.authors], labels["74% read"]
+        H.eq(heading.max_lines, lines)
+        H.eq(author.face.variant, "italic")
+        H.eq(author.fgcolor, "#666")
+        H.eq(author.overlap_offset[1], heading.overlap_offset[1])
+        H.eq(progress.overlap_offset[1], heading.overlap_offset[1])
+        local byline_gap = author.overlap_offset[2] - heading.overlap_offset[2] - heading:getSize().h
+        local progress_gap = progress.overlap_offset[2] - author.overlap_offset[2] - author:getSize().h
+        assert(byline_gap >= 0 and progress_gap > byline_gap + math.floor(6 * view._plan.scale))
+        view:free()
+    end
 end)
 
 H.test("both card styles fit empty and populated dashboards without changing other card positions", function()
