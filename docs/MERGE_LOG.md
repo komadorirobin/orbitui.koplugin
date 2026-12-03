@@ -4,6 +4,20 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-03 — SimpleUI Home-to-library navigation
+
+The full-history merge `3bc00cc68` advances SimpleUI from `29f1cf251` to
+`699e9f13c6aae134b865f4fbdb843a2587c2e6ee`. Bookshelf still points to
+`017bb619db425e47c1c7b242c5bfe800258c98d9` on master.
+
+The dispatcher and the in-place quick action now check whether the same Home
+instance is still visible before restoring its position. This lets a gesture
+or quick action leave Home parked beneath the SimpleUI library. The clean merge
+keeps OrbitUI's lazy file listing and its separate Bookshelf navigation paths
+(C01, C02, C04). The README change describes existing per-tab library options.
+The [upstream report and fix](https://github.com/doctorhetfield-cmd/simpleui.koplugin/pull/693)
+trace the issue to SimpleUI's new parked Home behavior.
+
 ## 2026-12-02 — Bookshelf 6.6.2 and SimpleUI performance changes
 
 Full-history merges advance Bookshelf from `b7be1dd02` to

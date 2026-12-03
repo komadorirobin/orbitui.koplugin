@@ -20,6 +20,13 @@ device checklist linked below.
 If this summary conflicts with one of those sources, follow the specific source
 and correct this file in the same change.
 
+## OrbitUI 1.6.0-beta.2
+
+The cover fan groups the title and italic author above the reading controls.
+The spacing adapts to a two-line title. SimpleUI's library navigation fix keeps
+Home beneath the library when opening it via a gesture or quick action.
+[Import record](MERGE_LOG.md)
+
 ## OrbitUI 1.6.0-beta.1
 
 Home's wallpaper text setting now reaches module captions and Quick Actions.
