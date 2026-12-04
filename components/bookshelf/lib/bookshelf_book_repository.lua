@@ -1962,7 +1962,7 @@ end
 -- Host tag discovery supplies text-only cached BIM rows. Preserve the native
 -- custom/Calibre/BIM precedence without EPUB repair, enrichment or covers.
 function Repo.tagTextMeta(filepath, info)
-    info = Repo._withComicInfo(filepath, info)
+    if Repo.orbitui_comic_metadata then info = Repo.orbitui_comic_metadata(filepath, info) end
     local text = _resolveTextMeta(filepath, _calibreMetadataFor(filepath), info,
         _customPropsFor(filepath), true)
     text.filepath = filepath
