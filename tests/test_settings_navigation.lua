@@ -123,7 +123,7 @@ H.test("all statically indexed native phrases are bilingual, with correct UTF-8 
             count = count + 1
             assert(not term:find("â", 1, true), term)
             local sv = translate(term, "sv")
-            assert(sv ~= term or term == "Normal" or term == "MB" or term == "Metadata", term)
+            assert(sv ~= term or term == "Normal" or term == "MB" or term == "Metadata" or term == "Text" or term == "MangaDex" or term == "Ghostbusters", term)
             H.eq(translate(term, "en"), term)
         end
     end

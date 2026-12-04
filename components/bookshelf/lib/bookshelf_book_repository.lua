@@ -529,7 +529,11 @@ end
 -- Repo._withComicInfo(fp, info) -> info, or a copy of it with the comic's
 -- fields. A field, not a local: this file is at Lua's 200-local limit.
 function Repo._withComicInfo(fp, info)
-    if Repo.orbitui_comic_metadata then return Repo.orbitui_comic_metadata(fp, info) end
+    if Repo.orbitui_comic_metadata then
+        if not (type(fp) == "string" and fp:lower():match("%.cb[zr7t]$")) or (info and info.ignore_meta == "Y") then return info end
+        local merged = Repo.orbitui_comic_metadata(fp, info)
+        if merged ~= info then return merged end
+    end
     local ok, ci = pcall(function() return require("lib/bookshelf_published").comic(fp) end)
     if not (ok and type(ci) == "table") then return info end
     local out = {}

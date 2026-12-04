@@ -422,7 +422,7 @@ local nodes = {
     { "book_overview", "Book information page", "bookshelf", "navigation", "bokinfo bokinformation boksida luftig klassisk flikar airy classic tabs overview layout" },
     { "panel", "Book panel at the top", "bookshelf", "bookshelf", "toppanel hero bokinformation baksidestext tags interactive" },
     { "covers", "Covers & book information", "bookshelf", "bookshelf", "omslag upplösning resolution metadata indexering indexing" },
-    { "themes", "Themes, backgrounds & ornaments", "bookshelf", "theme", "tema färger colors bakgrund wallpaper plank hyllplan dekorationer" },
+    { "themes", "Themes, backgrounds & ornaments", "bookshelf", "theme", "tema färger colors bakgrund wallpaper plank hyllplan dekorationer Bakgrund bakom mapptext Folder overlay background" },
     { "preset", "Shelf preset", "bookshelf", "bookshelf", "classic klassisk minimal bokboxar series boxes kanzenban" },
     { "shelf_size", "Shelf size & top panel", "bookshelf", "bookshelf", "hyllstorlek rader kolumner rows columns layout hero storlek" },
     { "bookshelf_text", "Fonts & text size", "bookshelf", "bookshelf", "typsnitt teckenstorlek font size text" },
