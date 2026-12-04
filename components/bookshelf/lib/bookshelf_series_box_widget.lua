@@ -61,7 +61,8 @@ local function memberEntry(member, w, h, SpineShelf, titled)
     local look = SpineShelf.shownLook(member)
     return { book = member, item = member, w = w, h = h, look = look,
              w_dp = math.floor(w / (Screen:scaleBySize(100) / 100) + .5),
-             label = titled and (member.display_title or member.title or member.label) or "",
+             label = titled and SpineShelf.shownTitle(member.display_title or member.title or member.label,
+                 member.series_name or member.series) or "",
              author = member.author or (member.authors and member.authors[1]) or nil,
              series_num = member.series_num and tostring(member.series_num) or nil,
              face_out = false, favourite = false, no_top_edge = titled or nil }
@@ -96,8 +97,18 @@ local function finishedCount(books)
     local Repo = require("lib/bookshelf_book_repository")
     local SS = require("lib/bookshelf_spine_shelf")
     local done = 0
+    local Sources = require("lib/bookshelf_sources")
     for _, member in ipairs(books) do
-        local _p, status, known = SS.cachedProgress(member.filepath)
+        local status, known
+        -- A source's book not on the device (a manga chapter not downloaded)
+        -- says its own status: there is no sidecar or facts row to read, and
+        -- none must be written for a path that is not a file.
+        if Sources.isRemotePath(member.filepath) then
+            status, known = member.status, true
+        else
+            local _p
+            _p, status, known = SS.cachedProgress(member.filepath)
+        end
         if not known then
             local _pct
             _pct, status = Repo.readProgress(member.filepath)
@@ -107,6 +118,27 @@ local function finishedCount(books)
         if status == "finished" then done = done + 1 end
     end
     return done
+end
+
+-- boxCounts(book) -> finished, total for a box's label. A source's series
+-- that stands on only some of its books (MangaDex) gives its own counts.
+local function boxCounts(book)
+    if book.source_series and tonumber(book.book_count) then
+        return tonumber(book.finished_count) or finishedCount(book.books), tonumber(book.book_count)
+    end
+    return finishedCount(book.books), #book.books
+end
+
+-- The name's fitting and ink, for a box set laid flat, whose band carries
+-- the name as the slipcase's strip does (lib/bookshelf_flat_stack_widget).
+Box.fitName = fitName
+
+-- countText(book) -> the count printed on a box: "read / all", or nothing
+-- for a source's series whose count is not known yet (count_unknown: a
+-- MangaDex title not opened, whose volumes are not all known).
+function Box.countText(book)
+    if book.source_series and book.count_unknown then return "" end
+    return string.format(COUNT_FORMAT, boxCounts(book))
 end
 
 function Box:init()
@@ -157,8 +189,9 @@ local function scaled(src, w, h)
 end
 
 local function name_ink_for(night)
-    return night and BB.ColorRGB32(30,28,24,255) or BB.ColorRGB32(246,239,219,255)
+    return Boxes.nameInk(night)
 end
+Box.nameInk = name_ink_for
 -- The front is a plain board with the first cover on it as a sticker, inset
 -- from the front's edges and rounded, and the series name printed below.
 local STICKER_INSET_DP = 4
@@ -265,8 +298,7 @@ function Box:_initSlipcase()
     self.art_w = math.max(1, shape.w - 2 * self.inset)
     self.art_h = math.max(1, shape.front_h - 2 * self.inset - (shape.title_on_cover and 0 or shape.strip_h))
     local font = BFont.getUIFontFace() or "cfont"
-    self.count = TextWidget:new{ text = string.format(COUNT_FORMAT,
-        finishedCount(entry.book.books), #entry.book.books),
+    self.count = TextWidget:new{ text = Box.countText(entry.book),
         face = countFace(shape.label_size, font), padding = 0 }
     local more_text = shape.hidden_count and shape.hidden_count > 0 and ("+" .. shape.hidden_count)
     if more_text then
@@ -360,18 +392,39 @@ function Box:_initSlipcaseName(entry, shape, font)
     end
 end
 
-function Box:_paintSlipcase(bb, x, y)
-    local p = self.shape
-    local SpineShelf = require("lib/bookshelf_spine_shelf")
-    local night = require("lib/bookshelf_night_mode_sync").active()
-    local top = y + self.top
-    local B = p.border
+-- boxInks(self, night) -> board, ink, lit, base: the colours a box paints
+-- with. board and ink are Boxes.lookColors' (the series' own when it has
+-- them). lit(f) is a face lit f times the board, as the boards are shaded
+-- from the first cover's look; base(f) the same unclamped and before night
+-- inversion. With a custom board, both scale from it instead of the look.
+-- ink_on: the share of the board the name's surface is (Boxes.lookColors).
+local function boxInks(self, night, ink_on)
     local l = self.first_look or {r=60, g=60, b=60}
+    local sname = self.entry and self.entry.book and self.entry.book.series_name
+    local board, ink, cr, cg, cb = Boxes.lookColors(sname, l, night, ink_on)
+    local function base(f)
+        if cr then return cr*f, cg*f, cb*f end
+        return l.r*.45*f, l.g*.45*f, l.b*.45*f
+    end
+    -- A custom board too light to light further (a face above 255 would clamp
+    -- to the board itself) shades its faces darker instead, so they differ.
+    local darker = cr and math.max(cr, cg, cb) * 1.6 > 255
     local function lit(f)
-        local r, g, b = math.min(255, l.r*.45*f), math.min(255, l.g*.45*f), math.min(255, l.b*.45*f)
+        if darker and f > 1 then f = 1 / f end
+        local r, g, b = base(f)
+        r, g, b = math.min(255, r), math.min(255, g), math.min(255, b)
         if night then r, g, b = 255-r, 255-g, 255-b end
         return BB.ColorRGB32(math.floor(r+.5), math.floor(g+.5), math.floor(b+.5), 255)
     end
+    return board, ink, lit, base
+end
+
+function Box:_paintSlipcase(bb, x, y)
+    local p = self.shape
+    local night = require("lib/bookshelf_night_mode_sync").active()
+    local top = y + self.top
+    local B = p.border
+    local board, name_ink, lit = boxInks(self, night)
     local ix = x + p.wall
     local front_y = top + p.rise
     local wall_y = math.max(top, front_y - p.wall_top)
@@ -406,7 +459,6 @@ function Box:_paintSlipcase(bb, x, y)
     -- The side walls' tops, running back from the rim as far as the books'
     -- page tops do, then hidden behind the books: the box is shorter than
     -- what it holds. Lit like the lid, since they face up.
-    local board = SpineShelf.boardColor(l, night)
     local rim = math.max(1, math.floor(B/2))
     -- The back corners rounded off, the outer one of each wall, as the
     -- spine-out box's lid is.
@@ -464,6 +516,9 @@ function Box:_paintSlipcase(bb, x, y)
     local g = math.max(2, Screen:scaleBySize(3))
     local nw = math.max(0, math.min(SW - 2 * R, cs.w + 2 * g))
     local nh = math.max(0, math.min(SH - 2 * R, cs.h + g))
+    -- No count to print (not known yet): no notch either.
+    local no_count = self.count.text == ""
+    if no_count then nw, nh = 0, 0 end
     if self.preserve_cover_aspect then
         R = math.min(R, math.floor(math.min(SW, SH) / 2))
         nw, nh = 0, 0
@@ -495,7 +550,7 @@ function Box:_paintSlipcase(bb, x, y)
         local custom_stamp = self.custom_path and require("lib/bookshelf_derived_cache").stamp(self.custom_path)
         local cacheable = not custom or custom_stamp ~= nil
         local skey = table.concat({ tostring((custom and self.custom_path) or (first and first.filepath)),
-            tostring(first and first.cover_sizetag), SW, FH, iw, ih, c, boost,
+            tostring(first and first.cover_sizetag), SW, FH, iw, ih, nw, nh, c, boost,
             tostring(self.preserve_cover_aspect),
             tostring(custom_stamp),
             tostring(bb:getType()), night and "n" or "d" }, "|")
@@ -547,7 +602,7 @@ function Box:_paintSlipcase(bb, x, y)
     if tmp then tmp:free() end
     if p.title_on_cover and self.paintStickerTitle then
         self:paintStickerTitle(bb, {x=sx, y=sy, w=SW, h=SH, border=E,
-            radius=R, notch_h=math.max(nh, lnh)}, board, name_ink_for(night))
+            radius=R, notch_h=math.max(nh, lnh)}, board, name_ink)
     end
     -- Row by row: board outside the sticker's outline, the edge between it
     -- and the outline drawn E inside it, the cover within that.
@@ -578,9 +633,9 @@ function Box:_paintSlipcase(bb, x, y)
         end
     end
     -- Keep the count on the board, outside an aspect-preserved cover.
-    do
+    if not no_count then
         local nx, ny = sx + SW - nw, sy
-        self.count.fgcolor = name_ink_for(night)
+        self.count.fgcolor = name_ink
         if self.preserve_cover_aspect then
             if p.count_in_heads and cs.w <= self.art_w and cs.h + 2 <= p.rise then
                 local cx, cy = x + I + self.art_w - cs.w, front_y - cs.h - 1
@@ -589,7 +644,7 @@ function Box:_paintSlipcase(bb, x, y)
                 if self.more and self.more:getSize().w + cs.w + g <= self.art_w then
                     local mx, ms = x + I, self.more:getSize()
                     bb:paintRectRGB32(mx - 1, cy - 1, ms.w + 2, cs.h + 2, board)
-                    self.more.fgcolor = name_ink_for(night)
+                    self.more.fgcolor = name_ink
                     self.more:paintTo(bb, mx, cy)
                 end
             elseif cs.w <= self.art_w and cs.h <= self.count_band_h then
@@ -605,7 +660,6 @@ function Box:_paintSlipcase(bb, x, y)
         end
     end
     local stripy = front_y + p.front_h - p.strip_h
-    local name_ink = name_ink_for(night)
     local lines = (p.strip_h == 0 or p.title_on_cover) and {} or self.name_lines or { self.name }
     local total = 0
     for _, ln in ipairs(lines) do total = total + ln:getSize().h end
@@ -721,8 +775,7 @@ function Box:_initSpines()
     pcall(function()
         scale = require("lib/bookshelf_settings_store").read("stack_label_font_scale", 100) or 100
     end)
-    self.count = TextWidget:new{ text = string.format(COUNT_FORMAT,
-        finishedCount(entry.book.books), #entry.book.books),
+    self.count = TextWidget:new{ text = Box.countText(entry.book),
         face = countFace(math.max(8, math.floor(14 * scale / 100 + 0.5)), font), padding = 0 }
     if shape.strip_h > 0 then
         self.name = fitName(shape.display_title or entry.book.series_name or "", shape.label_size,
@@ -784,13 +837,8 @@ function Box:_paintSpines(bb, x, y)
     local night = require("lib/bookshelf_night_mode_sync").active()
     local top = y + self.top
     local B = p.border
-    local l = self.first_look or {r=60, g=60, b=60}
-    local board = SpineShelf.boardColor(l, night)
-    local function lit(f)
-        local r, g, b = math.min(255, l.r*.45*f), math.min(255, l.g*.45*f), math.min(255, l.b*.45*f)
-        if night then r, g, b = 255-r, 255-g, 255-b end
-        return BB.ColorRGB32(math.floor(r+.5), math.floor(g+.5), math.floor(b+.5), 255)
-    end
+    -- The name sits on the strip, lit(.7): its Auto ink judges by that.
+    local board, name_ink, lit, base = boxInks(self, night, .7)
     local ch = math.max(2, Screen:scaleBySize(1))
     local front_y = top + p.lid
     -- Lid: the top face, a touch lighter than the boards (it faces the
@@ -857,14 +905,14 @@ function Box:_paintSpines(bb, x, y)
         local stripy = iy + p.inner_h
         bb:paintRectRGB32(x + B, stripy, p.w - 2*B, p.strip_h, lit(.7))
         local sz = self.name:getSize()
-        self.name.fgcolor = name_ink_for(night)
+        self.name.fgcolor = name_ink
         self.name:paintTo(bb, x + math.max(B + p.pad, math.floor((p.w - sz.w)/2)),
             stripy + math.floor((p.strip_h - sz.h)/2))
     end
     -- The count, printed on the lid at its bottom-right corner: no badge
     -- behind it, the glyphs painted through their own mask a shade lighter
     -- than the lid, squashed as the lid foreshortens it.
-    pcall(function()
+    if self.count.text ~= "" then pcall(function()
         local cs = self.count:getSize()
         local sq_h = math.max(1, math.floor(cs.h * COUNT_SQUASH + 0.5))
         local m = BB.new(cs.w, cs.h, BB.TYPE_BB8)
@@ -877,16 +925,45 @@ function Box:_paintSpines(bb, x, y)
         local sq = m:scale(cs.w, sq_h)
         m:free()
         local function t(c)
-            local lid = math.min(255, c * .45 * 1.25)
+            local lid = math.min(255, c)
             return math.floor(lid + (255 - lid) * COUNT_TINT + 0.5)
         end
-        local r, g, b = t(l.r), t(l.g), t(l.b)
-        if night then r, g, b = 255 - r, 255 - g, 255 - b end
+        -- A series with its own text colour (Box colors) prints the count
+        -- in it, faded into the lid as the default white is (COUNT_TINT of
+        -- the colour over the lid); otherwise a shade lighter than the lid.
+        local count_ink
+        local sname = self.entry and self.entry.book and self.entry.book.series_name
+        local _bg, fg = nil, nil
+        if type(sname) == "string" and sname ~= "" then
+            _bg, fg = require("lib/bookshelf_box_looks").colors(sname)
+        end
+        if fg ~= nil then
+            local lr, lg, lb = base(1.25)
+            lr, lg, lb = math.min(255, lr), math.min(255, lg), math.min(255, lb)
+            if night then lr, lg, lb = 255 - lr, 255 - lg, 255 - lb end
+            -- name_ink is as shown (night already applied), so is the lid now.
+            local function mix(lid, ink)
+                return math.floor(lid + (ink - lid) * COUNT_TINT + 0.5)
+            end
+            count_ink = BB.ColorRGB32(mix(lr, name_ink.r), mix(lg, name_ink.g), mix(lb, name_ink.b), 255)
+        else
+            local lr, lg, lb = base(1.25)
+            local r, g, b = t(lr), t(lg), t(lb)
+            if night then r, g, b = 255 - r, 255 - g, 255 - b end
+            count_ink = BB.ColorRGB32(r, g, b, 255)
+        end
         local cx = x + math.max(0, p.w - cs.w - B - p.pad)
         local cy = math.max(top + 1, front_y - sq_h - math.max(1, Screen:scaleBySize(2)))
-        bb:colorblitFrom(sq, cx, cy, 0, 0, cs.w, sq_h, BB.ColorRGB32(r, g, b, 255))
+        -- colorblitFrom takes only the ink's grey; a colour screen takes
+        -- the colour itself (a custom text colour on the lid).
+        local t = bb:getType()
+        if bb.colorblitFromRGB32 and (t == BB.TYPE_BBRGB32 or t == BB.TYPE_BBRGB24) then
+            bb:colorblitFromRGB32(sq, cx, cy, 0, 0, cs.w, sq_h, count_ink)
+        else
+            bb:colorblitFrom(sq, cx, cy, 0, 0, cs.w, sq_h, count_ink)
+        end
         sq:free()
-    end)
+    end) end
 end
 
 function Box:onTap()
@@ -905,11 +982,40 @@ function Box:onHold()
     return false
 end
 
+-- Box.markOrigin(shape, top) -> x, y of the downloaded tick on a box's
+-- front, from the box's own top-left (x 0, y top): inside the frame of a
+-- spine-out box, inside the walls of a slipcase, a few pixels in.
+function Box.markOrigin(shape, top)
+    local inset = math.max(1, Screen:scaleBySize(3))
+    if shape.style == "spines" then
+        return (shape.border or 0) + inset, top + (shape.lid or 0) + (shape.border or 0) + inset
+    end
+    return (shape.wall or 0) + inset, top + (shape.rise or 0) + inset
+end
+
+-- A box of a title with something of it on the device (a MangaDex title
+-- with chapters downloaded) wears the covers' downloaded tick on its front.
+function Box:_paintDownloaded(bb, x, y)
+    if not require("lib/bookshelf_downloaded_mark").wanted(self.book) then return end
+    local SpineWidget = require("lib/bookshelf_spine_widget")
+    local p = self.shape
+    local glyph_h = math.floor(math.max(Screen:scaleBySize(9), math.floor((p.w or 0) * 0.132)) * 0.70)
+    if glyph_h < 4 or glyph_h > (p.w or 0) * 0.4 then return end
+    -- Built once for the box's life, as its count and name are.
+    if not self._dl_mark then self._dl_mark = SpineWidget.downloadedTickWidget(glyph_h, 1) end
+    local mx, my = Box.markOrigin(p, self.top or 0)
+    self._dl_mark:paintTo(bb, x + mx, y + my)
+end
+
 function Box:paintTo(bb, x, y)
     self._has_cover_picture = nil
     self.dimen.x, self.dimen.y = x, y
-    if self.shape.style == "spines" then return self:_paintSpines(bb, x, y) end
-    return self:_paintSlipcase(bb, x, y)
+    if self.shape.style == "spines" then
+        self:_paintSpines(bb, x, y)
+    else
+        self:_paintSlipcase(bb, x, y)
+    end
+    self:_paintDownloaded(bb, x, y)
 end
 
 return Box

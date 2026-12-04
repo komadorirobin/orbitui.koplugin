@@ -253,6 +253,8 @@ function SeriesStack:init()
                 is_selected      = self.is_selected,
                 is_bulk_selected = self.is_bulk_selected,
                 suppress_badges  = true,
+                -- A source's title with something of it downloaded.
+                mark_downloaded  = SpineWidget.wantsDownloadedMark(self.series) or nil,
             }
         else
             -- Empty group: SpineWidget's fallback path with the group name

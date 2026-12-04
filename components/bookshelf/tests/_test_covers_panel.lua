@@ -54,7 +54,7 @@ local function panelMenu(store)
     local self = setmetatable({ _scrimStrength = function() return 0.85 end,
                                 _scrimLabel = function() return "Heavy" end,
                                 _panelColorItems = function()
-                                    return { { text = "Panel color" }, { text = "Panel text", separator = true } }
+                                    return { { text = "Panel colors", separator = true } }
                                 end,
                                 _markDirty = function() seen.dirty = seen.dirty + 1 end },
                               { __index = env.Settings })
@@ -66,12 +66,14 @@ t.test("four panel rows retain the independent OrbitUI transparency override", f
     local rows = panelMenu(store)
     eq(#rows, 4)
     eq(rows[1].text_func(), "Panel colors and shading: Heavy")
+    -- The five levels, set apart, then Panel colors (the Colors menu's own
+    -- row, maintainer 2026-10-24).
     local levels = rows[1].sub_item_table_func()
-    eq(#levels, 7, "the submenu must retain shading and both colour controls")
+    eq(#levels, 6, "not the five levels and the colour row")
     for i = 1, 5 do eq(levels[i].radio, true, "a level is not a radio button") end
     eq(levels[5].separator, true, "the levels aren't set apart from the colours")
-    eq(levels[6].text, "Panel color"); eq(levels[7].text, "Panel text")
-    eq(levels[7].separator, nil, "a separator under the last row")
+    eq(levels[6].text, "Panel colors")
+    eq(levels[6].separator, nil, "a separator under the last row")
     eq(rows[2].text, "Transparent book titles and page indicator")
     eq(rows[3].text, "Blur wallpaper behind panels", "the blur row moved")
     eq(rows[4].text, "Panel behind Covers shelves")
