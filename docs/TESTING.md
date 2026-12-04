@@ -1,5 +1,20 @@
 # Verification and device acceptance
 
+## December 4 upstream merge
+
+The full host suite passed under Lua and LuaJIT. Each run covered 672
+Bookshelf suites, with six requiring native KOReader libraries. All six
+then passed on the Tolino Vision Color emulator (213 database checks).
+The translation check passed for all 44 catalogs.
+
+The Tolino emulator ran the packaged changes through `f8d4ad472` on
+KOReader 2026.07.1. All three library actions left Home below the library
+and returned to the same Home instance. Insights, Streaks and Finished Books
+opened. On Android 16 with the official arm64 KOReader 2026.07.1 APK, two
+runs of six Home-to-Bookshelf opens completed with wallpaper and reading
+goals active. Issue #5 did not reproduce. Physical reader behavior and
+authenticated MangaDex sync remain unverified.
+
 ## 1.6.0-beta.2 library navigation and cover fan
 
 On the Swedish Tolino Vision Color emulator, the **Go to Library** and

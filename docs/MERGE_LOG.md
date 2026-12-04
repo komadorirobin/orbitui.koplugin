@@ -28,6 +28,8 @@ entry points. The four legacy stats-window calls delegate to the new windows.
 The historical source of series boxes is documented in [Bookshelf PR 508](https://github.com/AndyHazz/bookshelf.koplugin/pull/508).
 The new standalone ComicInfo reader follows a request to read the metadata
 independently in [Bookshelf issue 482](https://github.com/AndyHazz/bookshelf.koplugin/issues/482).
+The [verification record](TESTING.md#december-4-upstream-merge) covers the host
+suites, native databases, Tolino navigation and Android issue #5.
 
 ## 2026-12-03 — SimpleUI Home-to-library navigation
 

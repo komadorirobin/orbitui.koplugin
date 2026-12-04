@@ -29,6 +29,19 @@ local function widget(profile, chip)
     return w
 end
 
+H.test("automatic manga bindings respect shelf and series overrides", function()
+    local store = package.loaded["lib/bookshelf_settings_store"]
+    store.nilOrTrue = function(key) return saved[key] ~= false end
+    local book = { series_name = "Saga", reads_rtl = true }
+    H.eq(M.resolve(book, {}, {}), "paperback")
+    H.eq(M.resolve(book, {}, {binding_shelf = "hardcover"}), "hardcover")
+    H.eq(M.resolve(book, {}, {binding_series = {Saga = "kanzenban"}}), "kanzenban")
+    saved.manga_detect = false
+    H.eq(M.resolve(book, {}, {}), "hardcover")
+    H.eq(M.resolve({}, {binding_hint = "paperback"}, {}), "paperback")
+    saved.manga_detect = nil
+end)
+
 H.test("bindings are opt-in; no initial settings or metadata migration", function()
     H.eq(M.shelf("authors"), "hardcover"); H.eq(M.series("Saga"), nil)
     H.eq(M.resolve({}, {}, {}), "hardcover")
