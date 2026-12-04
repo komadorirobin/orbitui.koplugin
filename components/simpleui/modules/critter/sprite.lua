@@ -1,4 +1,4 @@
--- sprite.lua — Simple UI
+-- sui_sprite.lua — Simple UI
 -- Image widget of the Critter module.
 --
 -- A PNG whose longest side is at most PIXEL_ART_MAX is pixel art: it is

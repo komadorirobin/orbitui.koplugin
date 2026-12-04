@@ -1,9 +1,7 @@
--- module_recent.lua — Simple UI
+-- sui_module_recent.lua — Simple UI
 -- "Cover row" module for Recent Books, built on top of
 -- GridRenderer.makeModule (engines/sui_book_grid.lua). Not instantiable.
---
--- Split from module_book_rows.lua (which held Recent Books + New Books + TBR
--- in a single file) — see moduleregistry.lua for the require_mod.
+-- Registered in sui_moduleregistry.lua.
 
 local _ = require("infra/sui_i18n").translate
 

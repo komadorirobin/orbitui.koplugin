@@ -1,8 +1,8 @@
--- assets.lua — Simple UI
+-- sui_assets.lua — Simple UI
 -- The critters and decorations available to the Critter module.
 --
 -- A critter is a folder holding one image per mood — neutral.png (required)
--- and any of the moods listed in phrases.lua; .svg works too — or a single
+-- and any of the moods listed in sui_phrases.lua; .svg works too — or a single
 -- loose .png/.svg file, used for every mood. A mood without an image shows
 -- neutral. The images of a critter should share one canvas size, so the
 -- critter keeps its scale from mood to mood.

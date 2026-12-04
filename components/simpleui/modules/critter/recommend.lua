@@ -1,4 +1,4 @@
--- recommend.lua — Simple UI
+-- sui_recommend.lua — Simple UI
 -- Book the Critter suggests in the conversation: one of the library that the
 -- user has not opened yet. The pick is pure (Recommend.pick); nextBook reads the
 -- library and the sidecars, so it is only called when the user asks for a book,

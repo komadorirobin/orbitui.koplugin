@@ -187,7 +187,7 @@ local BUILTIN_PRESETS = {
         settings = {
             simpleui_hs_clock_scale = 100,
             simpleui_hide_label_clock = false,
-            -- module_quote.lua's SETTING_SOURCE/SETTING_ALIGN constants
+            -- sui_module_quote.lua's SETTING_SOURCE/SETTING_ALIGN constants
             -- already carry a "simpleui_" prefix of their own, on top of
             -- the pfx ("simpleui_hs_") every setter/getter concatenates in
             -- front of them — unlike module_clock's bare "clock_align"

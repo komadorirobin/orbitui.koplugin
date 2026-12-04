@@ -1,4 +1,4 @@
--- module_books_shared.lua — Simple UI
+-- sui_module_books_shared.lua — Simple UI
 -- Helpers shared by the Currently Reading and Recent Books modules:
 -- cover loading, book data, progress bar, prefetch.
 -- Not a module — no id or build(). Pure shared utilities.
@@ -181,7 +181,7 @@ end
 -- while the cover shadow is disabled. Place it at the slot's top-left corner.
 local function buildShadow(w, h)
     local inset = SUIStyle.coverShadowOffset(SUIStyle.SHADOW_MODULES)
-    return getCoverWidgets().buildShadow(w - inset, h - inset, inset)
+    return require("engines/sui_cover_shadow").buildWidget(w - inset, h - inset, inset)
 end
 
 -- buildOverlapShadow(x, y, w, h) → shadow widget for the cover slot of w × h at
@@ -274,7 +274,7 @@ end
 -- fixed 3:2 shape and needs to be filled edge-to-edge with no distortion
 -- (crop-to-fill, not stretch). Currently: CoverDeck's near/far "peek"
 -- slots, deliberately narrower-than-3:2 slivers meant to look like a book
--- partly hidden behind the centre cover — see module_coverdeck.lua's
+-- partly hidden behind the centre cover — see sui_module_coverdeck.lua's
 -- side_w/h and far_w/h. Do NOT use this for anything that's actually 3:2;
 -- use SH.getBookCover for that (shared, session-max-sized cache — see its
 -- comment above for why that's both cheaper and correct there).
@@ -624,8 +624,7 @@ end
 -- stats). Matched case-insensitively on the basename only — used ONLY as a
 -- last resort, after doc_pages/BookInfoManager, so a real rendered/stable
 -- count always wins. Inert (nil) for filenames without the token.
--- Shared with features/library/sui_foldercovers.lua (single source of truth,
--- was previously duplicated there).
+-- Shared with features/library/sui_foldercovers.lua.
 function SH.pageCountFromFilename(filepath)
     if type(filepath) ~= "string" then return nil end
     local base = filepath:match("([^/]+)$") or filepath
@@ -823,14 +822,14 @@ Config.onBookInfoChanged(SH.invalidateSeriesCache)
 -- Use Config.cover_extraction_pending (the single source of truth) instead.
 
 -- ---------------------------------------------------------------------------
--- Stale-data cache — mirrors module_stats_provider.lua's _cache/getStale()
+-- Stale-data cache — mirrors sui_stats_provider.lua's _cache/getStale()
 -- pattern. Holds the last successful SH.prefetchBooks() result so callers
 -- on the hot reader-return path (onCloseDocument, ScreenWidget:onShow)
 -- can render currently/coverdeck/recent with last-known-good data via
 -- SH.getStaleBooks() — a plain table reference, zero ReadHistory walk, zero
 -- lfs.attributes, zero sidecar cache lookups, zero new work of any kind.
 -- The authoritative SH.prefetchBooks() call on the deferred ~50ms tick (see
--- _refresh() in sui_homescreen.lua) always still runs and overwrites this
+-- _refresh() in engines/sui_screen_engine.lua) always still runs and overwrites this
 -- cache with fresh data; getStaleBooks() is purely a synchronous-path
 -- optimisation, never a substitute for it.
 --
@@ -941,7 +940,7 @@ end
 -- ---------------------------------------------------------------------------
 -- Hidden history books
 -- Books hidden from every list of the reading history, KOReader's History
--- included (see patchHiddenHistory in infra/sui_patches.lua). The history file
+-- included (see patchHiddenHistory in features/library/sui_history_patches.lua). The history file
 -- itself is left untouched. Stored as { [file] = true }, keyed by the history
 -- entry's file; a book stays hidden until it is shown again.
 -- ---------------------------------------------------------------------------
@@ -1102,7 +1101,7 @@ end
 -- SH.getStaleBooks() — instant, zero-cost return of the last successful
 -- SH.prefetchBooks() result. See the _last_books_state comment above the
 -- cache declaration for the full rationale; this mirrors
--- module_stats_provider.lua's SP.getStale() exactly, with one addition:
+-- sui_stats_provider.lua's SP.getStale() exactly, with one addition:
 -- a single lazy disk read on cold start (see _loadStaleBooksFromDisk above)
 -- so a freshly launched KOReader process can also benefit from the previous
 -- run's last-known books, not just reader-returns within the same run.

@@ -1,4 +1,4 @@
--- module_tab_grid.lua — Simple UI
+-- sui_module_tab_grid.lua — Simple UI
 -- Module: Tabbed Grid (dynamic instances).
 --
 -- A book grid with a tab bar in the place of the section label. Each tab binds

@@ -1,4 +1,4 @@
--- module_quick_actions.lua — Simple UI
+-- sui_module_quick_actions.lua — Simple UI
 -- Module: Quick Actions Row (dynamic instances).
 -- Exposes M.instanciable = true and M.makeInstance(id) for the registry.
 
@@ -83,9 +83,8 @@ end
 -- collapse to the same on-screen size once a full row stopped fitting,
 -- silently turning the Scale setting into a no-op. Anchoring the baseline
 -- instead means Scale = 100% guarantees a full row fits, while Scale > 100%
--- still visibly grows icons from there (even if that means a fully-populated
--- row no longer fits — that's now an intentional result of the user raising
--- Scale, not something happening by default).
+-- still visibly grows icons from there, even if a fully-populated row then
+-- no longer fits.
 local _fit_baseline_cache = {}
 local function _getFitBaseline(inner_w)
     if not inner_w or inner_w <= 0 then return _naiveBaseDims() end
@@ -162,15 +161,6 @@ end
 local function _maxItems(inst_id, pfx)
     local grid = _readGrid(inst_id, pfx)
     return grid and grid.cols * grid.rows or MAX_QA_ITEMS
-end
-
--- ---------------------------------------------------------------------------
--- Action entry resolution and QA validity cache
--- Delegated to sui_quickactions (single source of truth).
--- ---------------------------------------------------------------------------
-
-local function invalidateCustomQACache()
-    QA.invalidateCustomQACache()
 end
 
 -- ---------------------------------------------------------------------------
@@ -385,10 +375,8 @@ local function makeInstance(inst_id)
         local available = {}
         -- QA.allIds() — NOT QA.iterBuiltin() — so externally registered
         -- actions (e.g. a Custom Screen's "open_custom_screen:<id>" QA, see
-        -- infra/sui_custom_screens.lua) show up here too. iterBuiltin() only
-        -- covers the fixed built-in descriptor list, which is why Custom
-        -- Screens used to be pickable from the Quick Settings bar (built via
-        -- QA.allIds()) but not from this Quick Actions Row module.
+        -- infra/sui_custom_screens.lua) show up here too, as in the Quick
+        -- Settings bar. iterBuiltin() only covers the fixed built-in list.
         for _, id in ipairs(QA.allIds()) do
             if actionAvailable(id) then
                 available[#available + 1] = {
@@ -674,7 +662,5 @@ M.FRAME_SZ             = _BASE_FRAME_SZ
 -- Quick Actions Row widget instead of duplicating the icon/label logic.
 M.buildQAWidget = buildQAWidget
 M.getQADims     = _getQADims
-
-M.invalidateCustomQACache = QA.invalidateCustomQACache
 
 return M

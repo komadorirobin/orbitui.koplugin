@@ -1,8 +1,8 @@
--- game_lines.lua — Simple UI
--- What the Critter says while it plays (games.lua) and when it reads a quote
--- (talk.lua). A set of lines holds `base` and, where the attitude changes, the
--- mood tiers of dialog.lua that override it; every line is a function so it is
--- translated when it is shown. Same voice and length rules as dialog.lua.
+-- sui_game_lines.lua — Simple UI
+-- What the Critter says while it plays (sui_games.lua) and when it reads a quote
+-- (sui_talk.lua). A set of lines holds `base` and, where the attitude changes, the
+-- mood tiers of sui_dialog.lua that override it; every line is a function so it is
+-- translated when it is shown. Same voice and length rules as sui_dialog.lua.
 
 local _ = require("infra/sui_i18n").translate
 

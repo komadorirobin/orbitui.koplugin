@@ -1,4 +1,4 @@
--- panel_row.lua — Simple UI
+-- sui_panel_row.lua — Simple UI
 -- The Tiny Critter row of the Quick Settings panel: the module of the Home
 -- Screen, built for the width of the panel. The critter, its decorations, its
 -- bubble and what it says are the settings of Settings > Tiny Critter; only

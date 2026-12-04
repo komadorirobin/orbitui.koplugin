@@ -1,4 +1,4 @@
--- module_new_books.lua — Simple UI
+-- sui_module_new_books.lua — Simple UI
 -- "Cover row" module for New Books — recently added to the library
 -- (by file date), built on top of GridRenderer.makeModule
 -- (engines/sui_book_grid.lua). Not instantiable.

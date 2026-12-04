@@ -1,4 +1,4 @@
--- module_heatmap.lua — Simple UI
+-- sui_module_heatmap.lua — Simple UI
 -- Homescreen card for the reading heatmap: the calendar grid (one cell per
 -- day, last N weeks), the time-of-day grid (one cell per weekday x
 -- hour-of-day) or the hours-of-day bars (reading per hour, all weekdays
@@ -8,7 +8,6 @@
 -- which shows both grids together and lets the user page back through
 -- earlier blocks.
 
-local Blitbuffer      = require("ffi/blitbuffer")
 local CenterContainer  = require("ui/widget/container/centercontainer")
 local Device           = require("device")
 local Font             = require("ui/font")
@@ -30,7 +29,6 @@ local HD          = require("engines/sui_heatmap_data")
 local HW          = require("engines/sui_heatmap_widgets")
 local Charts      = require("engines/sui_stats_charts")
 local Chrome      = require("features/sui_module_chrome")
-local PAD         = UI.PAD
 
 local SETTING_WEEKS          = "heatmap_weeks"
 local DEFAULT_WEEKS          = 24
@@ -89,7 +87,7 @@ local function setShowLegend(pfx, show)
 end
 
 -- Shared geometry, used by both build() (which additionally reads the DB)
--- and getHeight() (which must not — see moduleregistry.lua's contract:
+-- and getHeight() (which must not — see sui_moduleregistry.lua's contract:
 -- getHeight(ctx) gets no width of its own and no chance to touch ctx.db_conn
 -- outside the normal build() pass). num_cols only depends on `weeks` and
 -- today's date, so it's cheap to compute without querying anything by
@@ -104,7 +102,7 @@ end
 -- the full column width; the CenterContainer around the whole card body
 -- already centers it, same as an under-filled book-grid row would.
 --
--- The pixel bases below (cell floor / legend / gaps / font) are deliberately
+-- The pixel bases below (cell floor / legend / gaps) are deliberately
 -- small, so the module's default footprint stays compact on e-ink screens.
 local function computeLayout(w, ctx)
     local pfx    = (ctx and ctx.pfx) or "simpleui_hs_"
@@ -112,7 +110,7 @@ local function computeLayout(w, ctx)
     local lf     = (ctx and ctx.landscape_factor) or (UI.isLandscape() and UI.getLandscapeFactor() or 1)
     -- RAW (not multiplied by lf) on purpose: `w` here (ctx.col_w) is
     -- already landscape-narrowed, so folding lf into the cell scale too
-    -- would shrink the grid twice. Same reasoning module_currently.lua
+    -- would shrink the grid twice. Same reasoning sui_module_currently.lua
     -- applies to its own thumb_scale calculation.
     --
     -- Capped at 100%: num_cols is fixed (up to 60 for the calendar grid),
@@ -123,13 +121,6 @@ local function computeLayout(w, ctx)
     -- applies regardless of which one set it.
     local raw_scale = math.min(1.0, Config.getModuleScaleRaw("heatmap", pfx))
     local scale     = raw_scale * lf
-
-    -- Layout font: only used to size the weekday-label column and, from
-    -- that, the grid's own cell size (below) — kept at its original tiny,
-    -- scale-linked size so the calendar cells stay the size they've
-    -- always been, independent of the display font's size (next).
-    local layout_fs    = math.max(6, math.floor(6 * scale))
-    local layout_fonts = { small = Font:getFace(SUIStyle.FACE_REGULAR, layout_fs) }
 
     -- Display font: what the weekday/month labels and the legend text
     -- actually render in. Matches the full-screen popup's own caption
@@ -150,13 +141,12 @@ local function computeLayout(w, ctx)
 
     local gap        = Screen:scaleBySize(2)
     -- Size the weekday column with the same face used to paint it (display
-    -- fonts). Using the tiny layout face here made cells overflow avail_w
-    -- once the wider display labels were drawn.
+    -- fonts), so the labels never push the cells past avail_w.
     local wd_label_w = HW.getWeekdayLabelWidth(display_fonts)
     local grid_w     = w - wd_label_w - gap
-    -- Half of the original 8px target floor; the hard 2px (half of the
-    -- original 4px) underneath it is a legibility backstop, not a
-    -- "default size" — it only bites at the very bottom of the Scale range.
+    -- Scaled 4px target floor; the hard 2px underneath it is a legibility
+    -- backstop, not a "default size" — it only bites at the very bottom of
+    -- the Scale range.
     local min_cell      = math.max(Screen:scaleBySize(2), math.floor(Screen:scaleBySize(4) * scale))
     local autofit_cell  = math.max(1, math.floor((grid_w - (num_cols - 1) * gap) / num_cols))
     -- Never exceed autofit: a min_cell larger than the fitted size would
@@ -169,7 +159,7 @@ local function computeLayout(w, ctx)
     local label_h = sample:getSize().h
     sample:free()
 
-    -- Legend cell size now matches the popup's own default (see
+    -- Legend cell size matches the popup's own default (see
     -- sui_heatmap_widgets.lua's HW.buildLegend), not a scale-linked size.
     -- Only sized in when the legend is actually shown (see
     -- SETTING_SHOW_LEGEND) — hidden, it contributes neither height nor gap.
@@ -182,7 +172,7 @@ local function computeLayout(w, ctx)
         local legend_sample = TextWidget:new{ text = _("Less"), face = display_fonts.small }
         legend_h = math.max(legend_cell, legend_sample:getSize().h)
         legend_sample:free()
-        -- Half of the original 8px gap above the legend.
+        -- Gap above the legend.
         gap_v = math.floor(Screen:scaleBySize(4) * scale)
     end
 

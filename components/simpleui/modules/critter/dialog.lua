@@ -1,22 +1,22 @@
--- dialog.lua — Simple UI
+-- sui_dialog.lua — Simple UI
 -- Conversation catalogue of the Critter module and the rules that pick an
 -- exchange.
 --
 -- An exchange is { id, when(f, tier), opener(f), options }: the critter opens
 -- with a line and the user answers with one of the options. An option is
 --   { id, text(f), when?(f, tier), delta, reply }
---   delta   effect of the answer on the critter's mood (mood.lua)
---   accept  true when the answer accepts the challenge on offer (talk.lua)
---   recommend  true when the answer asks for a book suggestion (talk.lua); its
+--   delta   effect of the answer on the critter's mood (sui_mood.lua)
+--   accept  true when the answer accepts the challenge on offer (sui_talk.lua)
+--   recommend  true when the answer asks for a book suggestion (sui_talk.lua); its
 --           reply is then what the critter says when it finds none
---   play    true when the answer starts a game (talk.lua); it has no reply
---   quote   true when the answer asks for a quote (talk.lua); it has no reply
+--   play    true when the answer starts a game (sui_talk.lua); it has no reply
+--   quote   true when the answer asks for a quote (sui_talk.lua); it has no reply
 --   reply   { mood, text(f), sub?(f), by_tier? }: what the critter says back,
 --           shown as a phrase of the bubble. `by_tier[tier]` replaces the
 --           fields it sets for a critter in that mood tier (`sub = false`
 --           drops the second line).
--- `f` are the facts about the moment (see phrases.lua) and `tier` is the mood
--- tier (see mood.lua).
+-- `f` are the facts about the moment (see sui_phrases.lua) and `tier` is the mood
+-- tier (see sui_mood.lua).
 --
 -- Voice: a tiny critter living on the shelf, dry and warm, never sarcastic with
 -- the user. Its humour comes from its size and home (bookmark as a blanket, the
@@ -509,7 +509,7 @@ Dialog.EXCHANGES = {
             } },
       } },
 
-    -- Books this year. "What should I read next?" suggests a book (talk.lua).
+    -- Books this year. "What should I read next?" suggests a book (sui_talk.lua).
     { id = "goal_watching",
       when   = function(f) return f.books_year ~= nil and f.books_year >= 1 and f.goal > 0 end,
       opener = function(f)
@@ -666,7 +666,7 @@ Dialog.EXCHANGES = {
       } },
 
     -- Book suggestion: "Yes, pick one" has the conversation suggest an unopened
-    -- book (talk.lua); its reply is what the critter says when there is none.
+    -- book (sui_talk.lua); its reply is what the critter says when there is none.
     { id = "read_next",
       when   = function() return true end,
       opener = function() return _("Want me to pick your next book?") end,
@@ -680,7 +680,7 @@ Dialog.EXCHANGES = {
       } },
 
     -- Games and quotes: "Let's play" opens the choice of games and "Yes, please"
-    -- reads a quote (talk.lua).
+    -- reads a quote (sui_talk.lua).
     { id = "play",
       when   = function() return true end,
       opener = function() return _("Want to play something?") end,
@@ -702,8 +702,8 @@ Dialog.EXCHANGES = {
             reply = NOT_NOW_REPLY },
       } },
 
-    -- Challenges (challenge.lua): the opener is the offer or the progress, ready
-    -- as text in `f.challenge`. Accepting an offer is handled by talk.lua.
+    -- Challenges (sui_challenge.lua): the opener is the offer or the progress, ready
+    -- as text in `f.challenge`. Accepting an offer is handled by sui_talk.lua.
     { id = "challenge_offer",
       when   = function(f) return f.challenge ~= nil and f.challenge.offer ~= nil end,
       opener = function(f) return f.challenge.text end,

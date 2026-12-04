@@ -84,8 +84,8 @@ end
 local function _notifyChanged()
     local SP = package.loaded["modules/module_stats_provider"]
     if SP then SP.invalidate() end
-    local HS = package.loaded["screens/sui_homescreen"]
-    if HS then HS.refresh(false) end
+    local SE = package.loaded["engines/sui_screen_engine"]
+    if SE then SE.refresh(false) end
 end
 
 function Goals.label(id)

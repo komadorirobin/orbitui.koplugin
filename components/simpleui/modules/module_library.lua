@@ -1,4 +1,4 @@
--- module_library.lua — Simple UI
+-- sui_module_library.lua — Simple UI
 -- Module: Flat Library — same "cover row/grid with progress" presentation
 -- as Recent/New Books/TBR/Featured Collection (built on top of
 -- GridRenderer.makeModule, engines/sui_book_grid.lua), but the file list
@@ -189,7 +189,7 @@ end
 
 -- ---------------------------------------------------------------------------
 -- getFileList — home_dir resolution via LibraryScan.resolveHomeDir(),
--- shared with module_new_books.lua and module_stats_provider.lua.
+-- shared with sui_module_new_books.lua and sui_stats_provider.lua.
 -- ---------------------------------------------------------------------------
 local function getFileList(ctx)
     local pfx  = (ctx and ctx.pfx) or ""

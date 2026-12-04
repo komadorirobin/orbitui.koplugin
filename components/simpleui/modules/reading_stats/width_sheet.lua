@@ -1,4 +1,4 @@
--- width_sheet.lua — Simple UI (Reading Stats)
+-- sui_width_sheet.lua — Simple UI (Reading Stats)
 -- Action sheet that edits a card of a stat grid: how many columns it spans, by
 -- name (Small, Medium, Large and Full row), its place along the grid and whether
 -- it is highlighted. A

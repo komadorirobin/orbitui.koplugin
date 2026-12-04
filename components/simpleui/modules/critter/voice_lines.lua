@@ -1,6 +1,6 @@
--- voice_lines.lua — Simple UI
+-- sui_voice_lines.lua — Simple UI
 -- Lines each bundled critter says in its own voice for the reactions of
--- reaction_lines.lua; they are dealt along with the general lines.
+-- sui_reaction_lines.lua; they are dealt along with the general lines.
 -- A line is { critter, kind, group, id, mood, text(data), sub?(data) }.
 
 local _ = require("infra/sui_i18n").translate

@@ -1,4 +1,4 @@
--- catalog.lua — Simple UI (Reading Stats)
+-- sui_catalog.lua — Simple UI (Reading Stats)
 -- Pure catalog of the Reading Stats module: no UI, no strings, no settings.
 --
 --   Catalog.GROUPS                     ordered { { key=, ids= }, ... }

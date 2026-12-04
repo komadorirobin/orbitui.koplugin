@@ -1,4 +1,4 @@
--- module_clock.lua — Simple UI
+-- sui_module_clock.lua — Simple UI
 -- Clock module with ordered, show/hide items (clock, date, battery).
 -- Supports "digital", "word" and "analogue" clock styles.
 
@@ -1048,7 +1048,7 @@ function M.build(w, ctx)
     -- are written here (inside build) because build() is called from within
     -- the module loop in _buildContent(), at which point the body index is
     -- not yet known to the screen. The screen sets _clock_body_idx
-    -- immediately after build() returns (see sui_homescreen.lua).
+    -- immediately after build() returns (see engines/sui_screen_engine.lua).
     if ctx._screen_widget then
         ctx._screen_widget._clock_pfx      = ctx.pfx
         ctx._screen_widget._clock_inner_w  = w

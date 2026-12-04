@@ -1,4 +1,4 @@
--- module_currently.lua — Simple UI
+-- sui_module_currently.lua — Simple UI
 -- Currently Reading module: cover beside the title, author, series, description,
 -- progress bar and a statistics line.
 
@@ -908,12 +908,9 @@ function M.build(w, ctx)
             -- Grow (or shrink) the cover so its height matches the text
             -- column's height, preserving the cover's aspect ratio, then apply
             -- the "Cover size" (raw_thumb_scale) setting as a multiplier ON TOP of
-            -- that dynamic height. This makes the Cover size stepper still do
-            -- something useful while Dynamic Cover Size is on: instead of being
-            -- ignored (thumb_scale used to only affect D.COVER_W/H, which this
-            -- branch overwrote entirely), each step grows/shrinks the cover
-            -- relative to whatever size the dynamic layout would otherwise pick
-            -- at that moment. cover_gap is untouched — only the cover's own box
+            -- that dynamic height, so each Cover size step grows/shrinks the
+            -- cover relative to whatever size the dynamic layout would
+            -- otherwise pick at that moment. cover_gap is untouched — only the cover's own box
             -- changes size.
             --
             -- IMPORTANT (landscape): meta_h is the measured height of the text
@@ -1077,17 +1074,14 @@ function M.build(w, ctx)
         return true
     end
 
-    -- Two long-press zones, mirroring module_coverdeck.lua's onHoldDeck
+    -- Two long-press zones, mirroring sui_module_coverdeck.lua's onHoldDeck
     -- centre-cover-vs-side-cover split (cover-region vs text-region here,
     -- since there's a single cover rather than a carousel to split
     -- against): holding the COVER respects "Long press on cover" →
-    -- Config.getCoverHoldMode as before; holding the title/author/stats
-    -- text column always falls through to the module wrapper's
-    -- HoldMod/HoldModRelease (settings screen), same as holding a side
-    -- cover in coverdeck does today. Registered any time book_dialog mode
-    -- is on for this module — previously onHoldBook consumed the ENTIRE
-    -- tappable unconditionally, so a hold on the text column also opened
-    -- the book dialog instead of settings.
+    -- Config.getCoverHoldMode; holding the title/author/stats text column
+    -- always falls through to the module wrapper's HoldMod/HoldModRelease
+    -- (settings screen), same as holding a side cover in coverdeck.
+    -- Registered any time book_dialog mode is on for this module.
     if Config.getCoverHoldMode("currently", ctx.pfx) == "book_dialog" then
         tappable.ges_events.HoldBook = {
             GestureRange:new{ ges = "hold", range = function() return tappable.dimen end },

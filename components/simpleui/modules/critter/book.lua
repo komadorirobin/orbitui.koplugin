@@ -1,4 +1,4 @@
--- book.lua — Simple UI
+-- sui_book.lua — Simple UI
 -- The book the Critter module talks about: the one read last, when it is
 -- started and not finished.
 

@@ -1,4 +1,4 @@
--- module_critter.lua — Simple UI
+-- sui_module_critter.lua — Simple UI
 -- Homescreen module with a pixel-art critter and a speech bubble that says
 -- something about the moment: a greeting for the time of day, the reading
 -- streak, books finished this year, goals... Tapping the critter (or pressing
@@ -31,7 +31,7 @@
 -- the row.
 --
 -- The critter, its bubble style, the topics and the reactions are the same on every
--- screen (settings.lua, set in Settings > Tiny Critter, menu.lua), and so is the
+-- screen (sui_settings.lua, set in Settings > Tiny Critter, sui_menu.lua), and so is the
 -- name the user may tell it; some phrases use it.
 --
 -- Every critter shows the same phrase and mood, on every screen: the one picked
@@ -40,28 +40,28 @@
 --
 -- The module has a fixed height. The phrase is kept while the facts it was
 -- picked for stay the same, so rebuilding the screen (rotation, a menu, a page
--- turn) neither changes it nor uses up the phrase decks of phrases.lua.
+-- turn) neither changes it nor uses up the phrase decks of sui_phrases.lua.
 --
 -- Files of the module live in modules/critter/:
---   phrases.lua  catalogue of phrases and the rules that pick one
---   assets.lua   critters and decorations (bundled and the user's)
---   sprite.lua   critter and decoration image
---   bubble.lua   speech bubble, pixel or smooth
---   pixel_shapes.lua  geometry of the pixel-art bubble, glyphs and panel placement
---   mood.lua     the critter's mood: score, tiers and how it changes
---   dialog.lua   catalogue of conversation exchanges and the rules that pick one
---   reactions.lua       what happened and waits to be commented on
---   reaction_lines.lua  what the critter says about it
---   settings.lua  settings shared by every screen
---   menu.lua     the Tiny Critter menu of the settings
---   talk.lua     conversation: what is asked, what a choice does
---   talk_window.lua  window that shows the conversation
---   challenge.lua  daily reading challenges the critter proposes and checks
---   book.lua     the book read last, for the phrases
---   recommend.lua  unopened book the critter suggests
---   state.lua    copy and comparison of the stored state tables
---   voice_phrases.lua, voice_lines.lua  phrases and reaction lines of single critters
---   panel_row.lua  the critter row of the Quick Settings panel
+--   sui_phrases.lua  catalogue of phrases and the rules that pick one
+--   sui_assets.lua   critters and decorations (bundled and the user's)
+--   sui_sprite.lua   critter and decoration image
+--   sui_bubble.lua   speech bubble, pixel or smooth
+--   sui_pixel_shapes.lua  geometry of the pixel-art bubble, glyphs and panel placement
+--   sui_mood.lua     the critter's mood: score, tiers and how it changes
+--   sui_dialog.lua   catalogue of conversation exchanges and the rules that pick one
+--   sui_reactions.lua       what happened and waits to be commented on
+--   sui_reaction_lines.lua  what the critter says about it
+--   sui_settings.lua  settings shared by every screen
+--   sui_menu.lua     the Tiny Critter menu of the settings
+--   sui_talk.lua     conversation: what is asked, what a choice does
+--   sui_talk_window.lua  window that shows the conversation
+--   sui_challenge.lua  daily reading challenges the critter proposes and checks
+--   sui_book.lua     the book read last, for the phrases
+--   sui_recommend.lua  unopened book the critter suggests
+--   sui_state.lua    copy and comparison of the stored state tables
+--   sui_voice_phrases.lua, sui_voice_lines.lua  phrases and reaction lines of single critters
+--   sui_panel_row.lua  the critter row of the Quick Settings panel
 
 local Device          = require("device")
 local Geom            = require("ui/geometry")
@@ -103,7 +103,7 @@ local Talk        = require("modules/critter/talk")
 local Screen = Device.screen
 
 -- Settings, under the screen prefix. Which critter it is, its bubble style and
--- how it behaves are the same on every screen: see settings.lua.
+-- how it behaves are the same on every screen: see sui_settings.lua.
 local KEY_SIDE   = "critter_side"      -- "left" | "right"
 local KEY_ALIGN  = "critter_align"     -- "left" | "center" | "right"
 
@@ -231,7 +231,7 @@ local function critterId(settings)
     return critter and critter.id
 end
 
--- Facts about the moment, as phrases.lua describes them.
+-- Facts about the moment, as sui_phrases.lua describes them.
 local function collectFacts(ctx)
     local stats = ctx.stats or {}
     local now = os.date("*t")
@@ -399,7 +399,7 @@ end
 -- Containers that place the group in the row, by alignment.
 local ALIGN_CONTAINERS = { left = LeftContainer, center = CenterContainer, right = RightContainer }
 
--- Vertical placement of a decoration in the row, by its anchor (assets.lua).
+-- Vertical placement of a decoration in the row, by its anchor (sui_assets.lua).
 local ANCHOR_CONTAINERS = { floor = BottomContainer, wall = CenterContainer, ceiling = TopContainer }
 
 -- Decoration `entry` as a cell of the row height, placed by its anchor:

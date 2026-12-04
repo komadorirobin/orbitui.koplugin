@@ -1,4 +1,4 @@
--- sui_heatmap_data.lua — Simple UI
+-- sui_stats_heatmap.lua — Simple UI
 -- Reading-heatmap data layer: daily seconds (from the stats ledger,
 -- infra/sui_stats_ledger) and weekday x hour-of-day seconds (one aggregate
 -- over page_stat_data), plus the day arithmetic needed to slice that data into
@@ -19,8 +19,7 @@ local HD = {}
 -- ---------------------------------------------------------------------------
 -- Runs `sql`, calling row_fn(row) for every returned row. Uses shared_conn
 -- when given (the homescreen's own ctx.db_conn — no new connection opened);
--- otherwise opens and closes a short-lived one via Config.openStatsDB(),
--- same as the standalone stats windows in screens/sui_stats_windows.lua.
+-- otherwise opens and closes a short-lived one via Config.openStatsDB().
 -- Returns true/false plus the pcall error (for Config.isFatalDbError) on
 -- failure.
 local function runQuery(shared_conn, sql, row_fn)

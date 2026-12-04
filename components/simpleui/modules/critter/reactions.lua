@@ -1,4 +1,4 @@
--- reactions.lua — Simple UI
+-- sui_reactions.lua — Simple UI
 -- Reactions of the Critter module: things that happened (a book finished, a
 -- reading session, a return after days away, a new month or year, a special
 -- date, a low battery, the charger plugged in), kept as one reaction that waits

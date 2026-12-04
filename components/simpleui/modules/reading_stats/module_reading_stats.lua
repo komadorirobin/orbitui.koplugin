@@ -1,4 +1,4 @@
--- module_reading_stats.lua — Simple UI
+-- sui_module_reading_stats.lua — Simple UI
 -- Reading Stats module: grid of stat cards (today, averages, totals, streak).
 -- Instanciable: the base id "reading_stats" is the first instance, further
 -- ones are "reading_stats_<hex>" (see modules/moduleregistry.lua).
@@ -79,7 +79,7 @@ local RS_MAX_ROWS  = 3
 
 -- ---------------------------------------------------------------------------
 -- Card text size, as a percentage of the card's own width (mirrors
--- module_clock.lua / module_coverdeck.lua's convention: 100% scale = sized
+-- sui_module_clock.lua / sui_module_coverdeck.lua's convention: 100% scale = sized
 -- to what's actually available, not a fixed physical/point constant).
 --
 -- Value/label text follows the card's real width: narrower when the grid has
@@ -1232,7 +1232,7 @@ local function build(id, w, ctx)
 
     -- Compute all scaled dims once for this render pass.
     --
-    -- Two scale bases, same split as module_clock.lua's build(): `scale`
+    -- Two scale bases, same split as sui_module_clock.lua's build(): `scale`
     -- (module scale × lf) drives fixed-pixel dimensions (card height, gaps,
     -- separators). `raw_scale` (module scale only) drives card text size,
     -- since that's derived from item_w, which is already narrowed for

@@ -1,4 +1,4 @@
--- pixel_shapes.lua — Simple UI
+-- sui_pixel_shapes.lua — Simple UI
 -- Pixel-art geometry of the Critter module: the speech box with stepped
 -- corners, its staircase tail, small glyphs and the placement of a panel under
 -- (or above) a box. Everything is a list of rectangles { x, y, w, h } in pixels,

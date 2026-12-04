@@ -1,4 +1,4 @@
--- talk_window.lua — Simple UI
+-- sui_talk_window.lua — Simple UI
 -- The conversation window of the Critter module: a bubble with the critter's
 -- opening line, which takes the place of the module's bubble, and under it
 -- (above it when there is no room below) a separate panel with the answers to
@@ -6,7 +6,7 @@
 --
 -- The window is a popup over the screen, anchored to the rectangle of the
 -- module's bubble, and draws in the bubble's style: stepped blocks of one `unit`
--- (pixel_shapes.lua) or anti-aliased rounded boxes (smooth). A tap on an answer
+-- (sui_pixel_shapes.lua) or anti-aliased rounded boxes (smooth). A tap on an answer
 -- picks it; a tap outside, the Back key, a suspend and a change of the screen
 -- size close it. Without a touch screen the Up and Down keys move an inverted
 -- bar with an arrow over the answers and Press picks the one it is on; with a

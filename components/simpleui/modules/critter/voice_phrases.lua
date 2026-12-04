@@ -1,6 +1,6 @@
--- voice_phrases.lua — Simple UI
+-- sui_voice_phrases.lua — Simple UI
 -- Phrases each bundled critter says in its own voice besides the general ones
--- of phrases.lua, in the same categories and with the same fields.
+-- of sui_phrases.lua, in the same categories and with the same fields.
 -- A phrase is { id, critter, cat, mood, when(f), text(f), sub?(f) }.
 -- Each critter lists its variants per situation; a situation with several
 -- variants gives the critter a deck to rotate through.
@@ -9,7 +9,7 @@
 -- Champion, with a pet dinosaur, Mongo; Tulu a small, polite elder horror;
 -- Frankie a cheerful stitched-together creature; Vlad a theatrical vampire;
 -- Sholmes a detective who deduces everything; Argos a devoted dog; Hazel a
--- warm, slightly chaotic witch. Same length rules as dialog.lua.
+-- warm, slightly chaotic witch. Same length rules as sui_dialog.lua.
 
 local _  = require("infra/sui_i18n").translate
 local N_ = require("infra/sui_i18n").ngettext
@@ -19,7 +19,7 @@ local Voices = {}
 local function atLeast(value, n) return value ~= nil and value >= n end
 
 -- Situations: the category of their phrases and when they apply, from the
--- facts of phrases.lua.
+-- facts of sui_phrases.lua.
 local SITUATIONS = {
     greet_morning   = { cat = "greeting", when = function(f) return f.period == "morning" end },
     greet_afternoon = { cat = "greeting", when = function(f) return f.period == "afternoon" end },

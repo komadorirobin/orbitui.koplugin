@@ -1,4 +1,4 @@
--- settings.lua — Simple UI
+-- sui_settings.lua — Simple UI
 -- Settings of the critter that are the same on every screen: which critter it
 -- is, the look of its bubble and how it behaves. What depends on where it is
 -- shown (side, alignment, scale, decorations, text) stays under the screen prefix.

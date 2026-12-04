@@ -1,4 +1,4 @@
--- module_spacer.lua — Simple UI
+-- sui_module_spacer.lua — Simple UI
 -- Module: Spacer Row (dynamic instances).
 -- Blank space block to give extra spacing between modules.
 -- Exposes M.instanciable = true and M.makeInstance(id) for the registry.

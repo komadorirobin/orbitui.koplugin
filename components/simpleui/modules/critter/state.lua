@@ -1,6 +1,6 @@
--- state.lua — Simple UI
--- Shallow copy and comparison of the plain state tables kept by mood.lua,
--- reactions.lua and challenge.lua.
+-- sui_state.lua — Simple UI
+-- Shallow copy and comparison of the plain state tables kept by sui_mood.lua,
+-- sui_reactions.lua and sui_challenge.lua.
 
 local State = {}
 

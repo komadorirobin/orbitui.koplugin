@@ -44,6 +44,8 @@ Every module takes **1/3, 1/2, 2/3 or the full width** of a row. Consecutive mod
 
 A screen can have **several pages** that you swipe between. In the layout editor you can add pages, move modules between pages, and reorder modules inside a page. Incomplete rows are flagged so you can close them. The editor shows each module's width, and for full-width modules a short summary of what it displays.
 
+The gestures you set up in KOReader for the file browser (corner taps, edge swipes, multiswipes, …) work the same on the Home Screen and on Custom Screens, as do the gestures that other plugins add to the file browser.
+
 Tap a page's eye icon to **hide** it: it leaves the screen but keeps its modules and their settings, so you can show it again later without rebuilding it. At least one page always stays visible.
 
 ## Custom Screens
@@ -60,5 +62,6 @@ Build extra Home-Screen-like pages of your own, each with an independent module 
 - **Wallpaper** — a background image for the Home Screen, with auto-rotate, stretch and Night Mode inversion options.
 - **Presets** — save and load full Home Screen configurations (layout, scales, wallpaper) to switch between looks.
 - **Start with Home Screen** — open the Home Screen first every time KOReader starts (**Home Screen → Behaviour**).
+- **Fast tab switching** — the Home Screen stays alive while you use other tabs, so returning to it is instant and keeps its page. **Fast Book Closing** (**Home Screen → Behaviour → Books**, off by default) also keeps it alive while a book is open, which uses more RAM while you read; after closing a book its stats update in place a moment later, without blocking touch.
 
 Back to the [README](../README.md).

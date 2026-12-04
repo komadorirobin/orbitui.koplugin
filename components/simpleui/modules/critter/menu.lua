@@ -1,6 +1,6 @@
--- menu.lua — Simple UI
+-- sui_menu.lua — Simple UI
 -- Settings > Tiny Critter: the settings of the critter that are the same on
--- every screen (see settings.lua).
+-- every screen (see sui_settings.lua).
 
 local T           = require("ffi/util").template
 local util        = require("util")

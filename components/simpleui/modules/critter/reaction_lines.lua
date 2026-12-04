@@ -1,19 +1,19 @@
--- reaction_lines.lua — Simple UI
--- What the critter says about the things reactions.lua keeps: the catalogue of
+-- sui_reaction_lines.lua — Simple UI
+-- What the critter says about the things sui_reactions.lua keeps: the catalogue of
 -- lines of each kind of reaction and the rules that pick one.
 --
 -- A line is { id, kind, group, when(data), mood, text(data), sub?(data), by_tier? }:
 --   kind, group  the reaction it is for, and which of the groups of that kind
 --                (the bounds of the group are in `when`, so one group at a time
 --                fits the data of a reaction)
---   data         what reactions.lua records with the reaction
---   mood         critter state shown with the line (see phrases.lua)
---   by_tier      lines of the critter in another mood tier (see mood.lua):
+--   data         what sui_reactions.lua records with the reaction
+--   mood         critter state shown with the line (see sui_phrases.lua)
+--   by_tier      lines of the critter in another mood tier (see sui_mood.lua):
 --                `by_tier[tier]` replaces the fields it sets (`sub = false`
 --                drops the second line)
 -- A line deals from its own shuffle deck per kind and group, so nothing repeats
 -- before the whole group has been seen.
--- A line with a `critter` is only for that critter (see voice_lines.lua).
+-- A line with a `critter` is only for that critter (see sui_voice_lines.lua).
 
 local DateNames = require("infra/sui_datenames")
 local Deck      = require("infra/sui_deck")

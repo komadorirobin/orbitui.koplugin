@@ -47,7 +47,7 @@ end
 
 --- Opens the heatmap popup. Reads fresh data on open and on every period
 --- change — no ties to any homescreen ctx, so it always opens its own
---- short-lived DB connection (see sui_heatmap_data.lua).
+--- short-lived DB connection (see sui_stats_heatmap.lua).
 --- opts: { on_back = function }
 function M.show(opts)
     opts = opts or {}

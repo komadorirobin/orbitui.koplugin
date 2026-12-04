@@ -1,4 +1,4 @@
--- bubble.lua — Simple UI
+-- sui_bubble.lua — Simple UI
 -- Speech bubble of the Critter module: a rounded box of fixed size holding a
 -- bold main line (at most two lines) and a smaller secondary line (at most two),
 -- with a triangular tail pointing at the critter. The size does not depend on
@@ -7,7 +7,7 @@
 --
 -- The bubble paints its own surface, so its ink does not depend on the module
 -- background. In the "smooth" style the outline, the corners and the tail are
--- anti-aliased; in the "pixel" style (see pixel_shapes.lua) they are stepped
+-- anti-aliased; in the "pixel" style (see sui_pixel_shapes.lua) they are stepped
 -- blocks of one `unit`, painted as plain rectangles. A bubble too small for its
 -- unit is built smooth. The pixel style also casts a one-unit shadow of ink to
 -- the bottom, on the side away from the critter, inside the size it is given.

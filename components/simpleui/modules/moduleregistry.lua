@@ -1,4 +1,4 @@
--- moduleregistry.lua — Simple UI
+-- sui_moduleregistry.lua — Simple UI
 -- Static registry of the modules shared between pages.
 --
 -- DESIGN (optimized for slow devices)
@@ -12,7 +12,7 @@
 -- ④ Zero business logic here: each module declares its own
 --    metadata, enabled_key and defaults.
 --
--- CONTRACT FOR EACH MODULE (module_*.lua)
+-- CONTRACT FOR EACH MODULE (sui_module_*.lua)
 --
 --   M.id             string   stable unique id, e.g. "clock", "collections"
 --   M.name           string   readable name for menus / Arrange
@@ -133,6 +133,8 @@
 -- a module is enabled, so disabled lazy modules stay unloaded.
 --
 -- ADDING AN EXTERNAL MODULE (third-party plugin):
+--   -- "modules/moduleregistry" is the stable public path (a shim that returns
+--   -- this same table); external plugins should keep requiring it.
 --   local ok, Registry = pcall(require, "modules/moduleregistry")
 --   if ok and Registry then
 --       Registry.register(MyModule)           -- already-loaded table
@@ -376,7 +378,7 @@ end
 --
 -- Reads "simpleui_layout" (pages[*].modules) when present, falling back to
 -- the flat "simpleui_hs_module_order" otherwise — mirroring the same
--- sources sui_homescreen.lua uses to render the layout — then repeats the
+-- sources the screen engine uses to render the layout — then repeats the
 -- same read for every registered Custom Screen's own layout_key. A module
 -- instance placed only on a Custom Screen (e.g. a Quick Actions Row) must
 -- show up here or it gets silently pruned on the next _load().

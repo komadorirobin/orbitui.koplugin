@@ -1,4 +1,4 @@
--- mood.lua — Simple UI
+-- sui_mood.lua — Simple UI
 -- Mood of the Critter module: a score that rises when the user reads and talks
 -- to the critter and falls after days without reading. The model is pure; only
 -- Mood.read / Mood.write / Mood.update touch the settings.

@@ -1,4 +1,4 @@
--- module_feat_coll.lua — Simple UI
+-- sui_module_feat_coll.lua — Simple UI
 -- Module: Featured Collection (dynamic instances).
 --
 -- Same presentation as TBR/Recent/New Books (horizontal row
@@ -6,7 +6,7 @@
 -- is linked to ANY collection that exists in ReadCollection, chosen
 -- by the user — not just "To Be Read".
 --
--- Difference from module_collections.lua: that one is a grid with up to 5
+-- Difference from sui_module_collections.lua: that one is a grid with up to 5
 -- different collections at once (1 cover per collection). This module is
 -- the opposite: 1 collection, several covers — and, like Quick Actions Row,
 -- you can have N instances on your homescreen (one per collection you want
@@ -118,8 +118,7 @@ local function makeInstance(inst_id)
         -- GridRenderer.applyBadges) — same defaults as Flat Library: all
         -- three off, user-editable, nothing pre-enabled.
         badges = { pages = "off", series = "off", new = "off" },
-        -- No toggles spec previously = default off, user-editable. Same
-        -- intent expressed directly now (see GridRenderer.getProgressStyle).
+        -- Default off, user-editable (see GridRenderer.getProgressStyle).
         progress_style = { default = "none" },
 
         -- Opt-in grid (up to 3 rows x 4-6 columns, configurable in "Rows"/
@@ -130,7 +129,7 @@ local function makeInstance(inst_id)
         default_cols  = MAX_ITEMS,
     }
 
-    -- "Not configured yet" notice, just like module_collections.lua when
+    -- "Not configured yet" notice, just like sui_module_collections.lua when
     -- no collection is selected: without this, a Featured Collection that still has
     -- no collection chosen reserves the space (getHeight doesn't depend on the
     -- list) but paints nothing — a blank area with no explanation.

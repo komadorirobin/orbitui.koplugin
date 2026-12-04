@@ -1,10 +1,10 @@
--- talk.lua — Simple UI
+-- sui_talk.lua — Simple UI
 -- The conversation of the Critter module: the critter opens with a line and the
 -- user picks one of a few answers, or asks for another phrase. Choosing an
--- answer moves the critter's mood (mood.lua) and hands its reply back to the
+-- answer moves the critter's mood (sui_mood.lua) and hands its reply back to the
 -- module, which shows it in the bubble. Some answers lead on to a second window:
--- a book suggestion, a game (games.lua) or a quote. The window that shows the exchange is
--- talk_window.lua.
+-- a book suggestion, a game (sui_games.lua) or a quote. The window that shows the exchange is
+-- sui_talk_window.lua.
 
 local Dialog     = require("modules/critter/dialog")
 local GameLines  = require("modules/critter/game_lines")
@@ -194,7 +194,7 @@ local function readQuote(opts, skip)
 end
 
 --- Opens the conversation and returns its window.
---   opts.facts         facts about the moment (see phrases.lua)
+--   opts.facts         facts about the moment (see sui_phrases.lua)
 --   opts.on_reply      function(reply): the critter answered; reply = { text, sub, mood }
 --   opts.on_other      function(): the user asked for another phrase
 --   opts.anchor        Geom of the module's bubble, which the conversation takes over

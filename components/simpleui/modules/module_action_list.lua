@@ -1,4 +1,4 @@
--- module_action_list.lua — Simple UI
+-- sui_module_action_list.lua — Simple UI
 -- Module: Action List (single module).
 -- Presents the quick actions as a vertical list of tappable rows,
 -- with an icon on the left and text on the right (app-launcher style).
@@ -212,7 +212,7 @@ local function getALPool()
     -- QA.allIds() — NOT QA.iterBuiltin() — so externally registered actions
     -- (e.g. a Custom Screen's "open_custom_screen:<id>" QA, see
     -- infra/sui_custom_screens.lua) are selectable here too. Same fix as
-    -- module_quick_actions.lua's getQAPool().
+    -- sui_module_quick_actions.lua's getQAPool().
     for _, id in ipairs(QA.allIds()) do
         if actionAvailable(id) then
             available[#available + 1] = {
@@ -420,7 +420,5 @@ function M.getMenuItems(ctx_menu)
         },
     }, ctx_menu)
 end
-
-M.invalidateCustomQACache = QA.invalidateCustomQACache
 
 return M

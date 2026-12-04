@@ -1,4 +1,4 @@
--- phrases.lua — Simple UI
+-- sui_phrases.lua — Simple UI
 -- Phrase catalogue of the Critter module and the rules that pick one.
 --
 -- A phrase is { id, cat, mood, when(f), text(f), sub(f) }:
@@ -18,7 +18,7 @@
 -- Phrases are grouped in categories. A category is chosen by weight, then
 -- a phrase of it is dealt from its own shuffle deck, so nothing repeats
 -- before the whole category has been seen. The phrases of a critter of its own
--- (voice_phrases.lua) are dealt in two ways: before the category is chosen, at
+-- (sui_voice_phrases.lua) are dealt in two ways: before the category is chosen, at
 -- random from all the ones that fit, and within a category, where each counts
 -- as one general phrase.
 --
@@ -36,7 +36,7 @@ local N_     = require("infra/sui_i18n").ngettext
 
 local Phrases = {}
 
--- Moods of the critter: the image shown with a phrase (see assets.lua).
+-- Moods of the critter: the image shown with a phrase (see sui_assets.lua).
 Phrases.MOODS = {
     "neutral", "happy", "party", "sleepy",
     "cheer", "love", "sad", "surprised", "curious", "grumpy", "shy", "playful",
@@ -191,7 +191,7 @@ local BUILTIN = {
           return string.format(N_("%d of %d book.", "%d of %d books.", f.goal), f.books_year, f.goal)
       end },
 
-    -- The book read last (f.book, see book.lua).
+    -- The book read last (f.book, see sui_book.lua).
     { id = "book_start", cat = "reading", mood = "curious",
       when = function(f) return f.book ~= nil and f.book.percent < 10 and f.book.days < 3 end,
       text = function(f) return string.format(_("%s is just getting started."), f.book.title) end,

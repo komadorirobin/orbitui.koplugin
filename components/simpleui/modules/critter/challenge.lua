@@ -1,4 +1,4 @@
--- challenge.lua — Simple UI
+-- sui_challenge.lua — Simple UI
 -- Daily challenges of the Critter module: a small reading goal the critter
 -- proposes in the conversation and checks when the statistics arrive. The rules
 -- are pure; only Challenge.read / write touch the settings.
@@ -16,7 +16,7 @@
 --   done         the goal was met
 --   credited     the mood and the reaction for meeting it were given
 -- `stats` is { today_secs?, today_pages?, streak?, daily_goal_secs? }, the
--- homonymous facts of the module (phrases.lua). Every function returns a new
+-- homonymous facts of the module (sui_phrases.lua). Every function returns a new
 -- table and leaves its argument alone.
 
 local Mood        = require("modules/critter/mood")

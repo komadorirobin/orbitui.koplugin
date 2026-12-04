@@ -1,4 +1,4 @@
--- module_collections.lua — Simple UI
+-- sui_module_collections.lua — Simple UI
 -- Module: Collections.
 --
 -- A grid with one cell per collection: representative cover, book count and

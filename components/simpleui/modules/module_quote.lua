@@ -1,14 +1,14 @@
--- module_quote.lua — Simple UI
+-- sui_module_quote.lua — Simple UI
 
 -- Quote of the Day module. Five source modes:
 
---   "quotes"       — random quote from quotes.lua (default)
+--   "quotes"       — random quote from sui_quotes.lua (default)
 
 --   "highlights"   — random highlight from the user's books
 
---   "mixed"        — random pick between quotes.lua and highlights
+--   "mixed"        — random pick between sui_quotes.lua and highlights
 
---   "custom"       — random quote from a user-supplied .lua file in the plugin's modules/custom_quotes/ folder
+--   "custom"       — random quote from a user-supplied .lua file in koreader/settings/simpleui/sui_quotes/
 
 --   "custom_mixed" — random pick between the selected custom file and highlights
 
@@ -190,11 +190,12 @@ local function loadQuotes()
 
     -- Use require so KOReader resolves the path correctly via its module loader.
 
-    -- package.loaded is cleared to force a fresh load if quotes.lua was updated.
+    -- package.loaded is cleared to force a fresh load if sui_quotes.lua was updated.
 
-    package.loaded["quotes"] = nil
+    local QUOTES_MOD = "modules/quotes"
+    package.loaded[QUOTES_MOD] = nil
 
-    local ok, data = pcall(require, "modules/quotes")
+    local ok, data = pcall(require, QUOTES_MOD)
 
     if ok and type(data) == "table" and #data > 0 then
 
@@ -357,7 +358,7 @@ local function _loadDeck(n)
 
     local raw   = SUISettings:readSetting(_DECK_KEY)
 
-    -- Invalidate if quote count changed (user edited quotes.lua)
+    -- Invalidate if quote count changed (user edited sui_quotes.lua)
 
     if type(count) ~= "number" or count ~= n
 
@@ -956,7 +957,7 @@ local function buildFromCustomQuote(inner_w, fonts, vspan_gap, pfx, text_alpha, 
 
         return UI.makeTextBox({
 
-            text    = _("No custom quotes found. Add a .lua file to the plugin's sui_quotes/ folder and select it in Settings."),
+            text    = _("No custom quotes found. Add a .lua file to koreader/settings/simpleui/sui_quotes and select it in Settings."),
 
             face    = fonts.quote_face,
 
@@ -1091,7 +1092,7 @@ end
 
 
 -- Same as buildFromMixed, but pairs the user's highlights with the selected
--- custom quotes file instead of the built-in quotes.lua pool.
+-- custom quotes file instead of the built-in sui_quotes.lua pool.
 local function buildFromCustomMixed(inner_w, fonts, vspan_gap, pfx, text_alpha, clr_quote, clr_attr, alignment)
 
     local has_highlights = #getPool() > 0
@@ -1293,7 +1294,7 @@ end
 local function onTapQuote(self)
     if not self._open then return end
     -- When "Ask before opening file" is enabled, open_fn (openBook in
-    -- sui_homescreen) already shows a ConfirmBox — skip ours to avoid
+    -- engines/sui_screen_engine.lua) already asks for confirmation — skip ours to avoid
     -- two confirmation dialogs in a row.
     if G_reader_settings:isTrue("file_ask_to_open") then
         self._open(self._fp, self._pos0, self._page)
@@ -1448,7 +1449,7 @@ function M.getMenuItems(ctx_menu)
             refresh    = refresh,
         })
         items[#items + 1] = {
-            text    = _lc("Place .lua files in the plugin's sui_quotes/ folder"),
+            text    = _lc("Place .lua files in koreader/settings/simpleui/sui_quotes"),
             enabled = false,
         }
         return items

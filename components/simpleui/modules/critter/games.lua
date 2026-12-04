@@ -1,4 +1,4 @@
--- games.lua — Simple UI
+-- sui_games.lua — Simple UI
 -- Rules of the small games the Critter plays in the conversation: rock, paper,
 -- scissors, heads or tails and "who said it?", and the pick of the quotes it
 -- reads. Everything here is pure: `rand(n)` gives an integer from 1 to n
