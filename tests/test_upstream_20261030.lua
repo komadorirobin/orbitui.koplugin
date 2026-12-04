@@ -32,7 +32,7 @@ H.test("all reviewed embedded sources are valid Lua and retain the path-map API"
     local n = 0; for _, path in pairs(map) do H.eq(type(path), "string"); n = n + 1 end
     H.eq(map["lib/bookshelf_hardcover_activity"], "components/bookshelf/lib/bookshelf_hardcover_activity.lua")
     assert(embedded["engines/sui_screen_gestures"])
-    H.eq(n, 465)
+    H.eq(n, 499)
 end)
 H.test("Critter defaults copy only and per-screen picks topics and decorations survive", function()
     local data = { simpleui_hs_critter_pick = "hazel", custom_critter_pick = "suey",
@@ -180,7 +180,7 @@ H.test("grid quick actions stay opt-in and capacity follows its own screen", fun
         readClampedInt = function(k, lo, hi, d) return math.max(lo, math.min(hi, data[k] or d)) end }
     local source = read("modules/module_quick_actions")
     local code = part(source, "local MAX_QA_ITEMS =", "-- Smallest gap") ..
-        part(source, "-- Grid of an instance", "-- ---------------------------------------------------------------------------\n-- Action entry") .. "\nreturn _maxItems"
+        part(source, "-- Grid of an instance", "local function buildQAWidget") .. "\nreturn _maxItems"
     local capacity = run(code, { Config = cfg, SUISettings = SUISettings })
     H.eq(capacity("qa_1", "home_"), 6)
     data.home_qa_1_layout = "grid"; data.home_qa_1_grid_cols = 7; data.home_qa_1_grid_rows = 4
@@ -278,14 +278,13 @@ H.test("long action-sheet messages scroll within half of the native page height"
 end)
 H.test("page-turn totals and weekly bars reuse the same ledger snapshot", function()
     local code = part(read("modules/module_stats_provider"), "local function timeSeriesFromLedger", "-- Query 2")
-    local fetch = run(code .. "\nreturn timeSeriesFromLedger")
+    local fetch = run(code .. "\nreturn SP.periodTotals", { SP = {} })
     local monday = { day="2026-10-26", secs=50, pages=1, turns=5 }
     local friday = { day="2026-10-30", secs=40, pages=2, turns=3 }
     local snap = { list={ monday, friday }, entry=function(_, day)
         if day == friday.day then return friday elseif day == monday.day then return monday end
     end }
-    local stats = fetch(snap, friday.day, monday.day, "2026-10-24", "2026-10-01", "2026",
-        {monday.day, "2026-10-27", "2026-10-28", "2026-10-29", friday.day})
+    local stats = fetch(snap, {year=2026, month=10, day=30, wday=6})
     H.eq(stats.today_pages, 2); H.eq(stats.total_turns, 8); H.eq(stats.today_turns, 3)
     H.eq(stats.week_series.start, monday.day)
     H.eq(table.concat(stats.week_series.secs, ","), "50,0,0,0,40,0,0")

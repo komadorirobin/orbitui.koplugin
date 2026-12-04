@@ -4,6 +4,31 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-04 — Bookshelf 6.7.0 and SimpleUI statistics
+
+Reviewed both tracked branches from the public beta.2 source. The unsquashed
+imports are Bookshelf master `017bb619d..d0fed448c` and SimpleUI main
+`699e9f13c..0572dd048`. Bookshelf adds optional MangaDex shelves and chapter
+downloads, metadata-driven right-to-left manga covers, per-series box looks,
+flat stacks on manually arranged shelves and an e-ink anti-ghosting mode.
+
+OrbitUI retains its per-profile bindings and series captions. Explicit shelf
+and series choices take priority over automatic manga bindings. MangaDex's
+five micromodules remain discoverable as files. New library helpers and
+statistics windows use the existing lazy source registry for API-1 packages.
+
+SimpleUI's statistics windows now share the reading ledger. The hosted
+finished-book ledger still handles checksum collisions and retries incomplete
+reads. The light controls accept a long press to reach either endpoint.
+The host retains its existing navigation hook owner, Home/engine identity and
+module paths. The standalone hook split and old-file deletion migration are
+deferred because the dock, reader return and installed modules use those
+entry points. The four legacy stats-window calls delegate to the new windows.
+
+The historical source of series boxes is documented in [Bookshelf PR 508](https://github.com/AndyHazz/bookshelf.koplugin/pull/508).
+The new standalone ComicInfo reader follows a request to read the metadata
+independently in [Bookshelf issue 482](https://github.com/AndyHazz/bookshelf.koplugin/issues/482).
+
 ## 2026-12-03 — SimpleUI Home-to-library navigation
 
 The full-history merge `3bc00cc68` advances SimpleUI from `29f1cf251` to

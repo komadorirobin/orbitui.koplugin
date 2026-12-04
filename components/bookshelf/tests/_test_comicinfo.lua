@@ -195,14 +195,17 @@ local function grab(pattern, what)
     return s
 end
 local chunk = grab("\n(local function splitAuthors%(s, fp%)\n.-\nend)\n", "splitAuthors") .. "\n"
+    .. grab("\n(local function _filenameAuthorPrefix%(filepath%)\n.-\nend)\n", "filenameAuthorPrefix") .. "\n"
+    .. grab("\n(local function authorsFromInfo%(filepath, info%)\n.-\nend)\n", "authorsFromInfo") .. "\n"
     .. grab("\n(local function _cpText%(cp, key%)\n.-\nend)\n", "_cpText") .. "\n"
     .. grab("\n(function Repo%._withComicInfo%(fp, info%)\n.-\nend)\n", "_withComicInfo") .. "\n"
-    .. grab("\n(local function _resolveTextMeta%(filepath, cb, info, cp%)\n.-\nend)\n", "_resolveTextMeta")
+    .. grab("\n(local function _resolveTextMeta%(filepath, cb, info, cp, cached_only%)\n.-\nend)\n", "_resolveTextMeta")
     .. "\nreturn Repo, _resolveTextMeta"
 local comics = {}
 local env = setmetatable({
     Repo = {},
     _isFb2 = function() return false end,
+    seriesFromInfoOrEpub = function(_, name, number) return name, number end,
     require = function(m)
         if m == "lib/bookshelf_published" then return { comic = function(fp) return comics[fp] end } end
         return require(m)
@@ -258,7 +261,7 @@ end)
 
 t.test("wiring: both record builders take the comic's fields; the shelf rebuilds", function()
     assert(src:find("info = Repo._withComicInfo(filepath, info)", 1, true), "buildBookMeta")
-    assert(src:find("info = Repo._withComicInfo(fp, info or {})", 1, true), "light records")
+    assert(src:find("info = Repo._withComicInfo(fp, info)", 1, true), "light records")
     local w = io.open("lib/bookshelf_widget.lua"):read("*a")
     assert(w:find('require("lib/bookshelf_published").on_comic = self._on_comic_found', 1, true))
     assert(w:find("comicInfoReady(fps)", 1, true))

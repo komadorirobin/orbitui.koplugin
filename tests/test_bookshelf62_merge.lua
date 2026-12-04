@@ -20,7 +20,7 @@ local function menuFixture()
     local state = { native = 0, dirty = 0, shelf = true }
     local TM = { onCloseWidget = function(_, ...) state.native = state.native + 1; return ... end }
     state.original = TM.onCloseWidget
-    local deps = { UIManager = { setDirty = function() state.dirty = state.dirty + 1 end },
+    local deps = { Ghost = { refresh = function(mode) return mode end }, UIManager = { setDirty = function() state.dirty = state.dirty + 1 end },
         GZ = { shelfBelow = function() return state.shelf end },
         Screen = { scaleBySize = function(_, n) return n end,
             getWidth = function() return 100 end, getHeight = function() return 100 end } }

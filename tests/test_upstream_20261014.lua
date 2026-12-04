@@ -157,6 +157,10 @@ local function statsFixture()
         ["engines/sui_library_scan"] = { resolveHomeDir = function() return "/" end,
             getFileList = function() return { "/a", "/b" } end },
     }
+    f.deps["infra/stats/sui_stats_finished"] = run(read(root .. "infra/stats/sui_stats_finished.lua"), {
+        require = function(name) return assert(f.deps[name], name) end,
+        package = { loaded = f.deps },
+    })
     f.sp = run(read(root .. "modules/module_stats_provider.lua"), {
         require = function(name) return assert(f.deps[name], name) end,
         package = { loaded = f.deps },

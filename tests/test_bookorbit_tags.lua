@@ -285,7 +285,7 @@ H.test("actual native Tags builder retains author/collection/genre/folder sectio
     if setfenv then build = setfenv(assert(loadstring(code)), env)()
     else build = assert(load(code, "native Tags factory", "t", env))() end
     local native_pills = { { cat = "author", label = "Author" }, { cat = "folder", label = "Folder" } }
-    local bw = { _isRemoteRecord = function() return false end,
+    local bw = { _sourceFileDetail = function() end, _isRemoteRecord = function() return false end,
         _descriptionArgs = function() return { html_body = "Book" } end,
         _bookReview = function() return nil end,
         _buildPillSpecs = function() return native_pills end,

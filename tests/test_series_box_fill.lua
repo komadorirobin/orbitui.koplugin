@@ -3,6 +3,7 @@ local H = require("tests/helpers")
 local Adapter = require("adapters/orbitui_series_boxes")
 local Boxes = require("lib/bookshelf_series_boxes")
 local Layout = require("lib/bookshelf_spine_layout")
+package.loaded["lib/bookshelf_settings_store"] = {read = function() end}
 local dpi, facts, markers, queries = 1, {}, {}, 0
 local Screen = {scaleBySize = function(_, n) return math.floor(n * dpi + .5) end}
 package.loaded.device = {screen = Screen}

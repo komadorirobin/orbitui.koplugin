@@ -5,6 +5,13 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## December 4 upstream integration
+
+Development after 1.6.0-beta.2 includes Bookshelf 6.7.0 and SimpleUI through
+`0572dd048`. MangaDex is an optional shelf source. SimpleUI's new statistics
+windows share the ledger and keep the hosted module APIs. See the December 4
+merge record for navigation, bindings, caption placement and packaging decisions.
+
 ## Authority and reading order
 
 1. `AGENTS.md` contains mandatory safety and release rules.

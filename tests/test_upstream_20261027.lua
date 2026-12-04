@@ -109,6 +109,7 @@ local function providerFixture()
         os = { remove = function() error("must not remove cache/WAL/SHM") end,
             rename = function() error("must not move cache files") end },
         require = function(name)
+            if name == "infra/sui_hook_state" then return dofile(root .. "/components/simpleui/infra/sui_hook_state.lua") end
             if name == "bookinfomanager" then return bim end
             if name == "document/documentregistry" then return { getProvider = function() end } end
             if name == "logger" then return { warn = function() warned = warned + 1 end } end

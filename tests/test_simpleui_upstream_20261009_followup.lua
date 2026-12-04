@@ -155,6 +155,7 @@ H.test("placeholder teardown restores its owned upvalue without clobbering later
         end
     end }
     run(section(read("features/library/sui_foldercovers.lua"), "local function _nativeUpdate", "function M.install()"), {
+        HookState = dofile("components/simpleui/infra/sui_hook_state.lua"), MOSAIC_STATE = "_simpleui_fc_mosaic",
         M = M, _getMosaicMenuItemAndPatch = function() return item, patch end,
         _placeholderClass = function() return replacement end,
     })

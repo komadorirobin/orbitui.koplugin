@@ -23,68 +23,57 @@ local function activityFixture()
         rows = { { "01", "10", 0 }, { 5, 7, 0 } }, complete = true,
         books = { { date_finished = "2026-01-02" }, { date_finished = "2026-10-04", count = 3 },
             { date_finished = "2026-10-05", exclude_from_goals = true } } }
-    local SP = { getFinishedBooks = function() return state.books, state.complete end,
-        parseStamp = function(stamp) return tonumber(stamp:sub(1, 4)), tonumber(stamp:sub(6, 7)) end,
-        invalidateStatusCounts = noop }
-    run(activity_code .. invalidation_code, { SP = SP, logger = { warn = noop },
-        rownum = function(v) return tonumber(v) or 0 end,
+    local Finished = { getFinishedBooks = function() return state.books, state.complete end,
+        requestReconcile = noop,
+        parseStamp = function(stamp) return tonumber(stamp:sub(1, 4)), tonumber(stamp:sub(6, 7)) end }
+    local SP = { invalidateStatusCounts = noop }
+    local ledger = {}
+    local snap = { monthTotals = function(_, year)
+        state.queries[#state.queries + 1] = year
+        local months = {}
+        for m = 1, 12 do months[m] = { pages = 0 } end
+        for i, m in ipairs(state.rows[1]) do
+            if tonumber(m) > 0 then months[tonumber(m)].pages = state.rows[2][i] end
+        end
+        return months
+    end }
+    ledger.get = function() if not state.fail then return snap end end
+    run(activity_code .. invalidation_code, { SP = SP, Finished = Finished,
+        require = function(name) H.eq(name, "infra/sui_stats_ledger"); return ledger end,
         package = { loaded = {} }, dropChartData = noop, dropChartHistory = noop,
-        os = { time = os.time, date = function(fmt)
+        os = { date = function(fmt)
             if fmt == "*t" then return { year = state.year, month = state.month } end
             return state.day
         end } })
-    local conn = { exec = function(_, sql)
-        state.queries[#state.queries + 1] = sql
-        if state.fail then error("database is locked") end
-        if state.missing then return nil end
-        return state.rows
-    end }
-    return SP, conn, state
+    return SP, snap, state
 end
-H.test("monthly activity counts pages and non-excluded dated books without extra cache reads", function()
-    local SP, conn, s = activityFixture()
+H.test("monthly activity shares ledger pages and retries unavailable snapshots", function()
+    local SP, snap, s = activityFixture()
     H.eq(SP.getYearActivity(nil), nil)
-    local value = assert(SP.getYearActivity(conn, 2026))
+    s.fail = true; H.eq(SP.getYearActivity({}, 2026), nil)
+    s.fail = false
+    local value = assert(SP.getYearActivity(snap, 2026))
     H.eq(value.total_pages, 12); H.eq(value.total_books, 4)
     H.eq(value.books[1], 1); H.eq(value.books[10], 3); H.eq(value.month, 10)
-    H.eq(SP.getYearActivity(conn, 2026), value); H.eq(#s.queries, 1)
+    H.eq(SP.getYearActivity(snap, 2026), value); H.eq(#s.queries, 1)
 end)
-H.test("busy and missing monthly queries retry rather than cache zero years", function()
-    local SP, conn, s = activityFixture()
-    s.fail = true; H.eq(SP.getYearActivity(conn, 2026), nil)
-    s.fail = false; s.missing = true; H.eq(SP.getYearActivity(conn, 2026), nil)
-    s.missing = false; s.rows = { { 1 }, { 5 } }; H.eq(SP.getYearActivity(conn, 2026), nil)
-    s.rows = { { 0 }, { 0 } }; s.books = {}
-    local value = assert(SP.getYearActivity(conn, 2026))
-    H.eq(value.total_pages, 0); H.eq(value.total_books, 0); H.eq(#s.queries, 4)
-end)
-H.test("incomplete finished ledger remains retryable without installing partial chart totals", function()
-    local SP, conn, s = activityFixture()
-    s.complete = false; H.eq(SP.getYearActivity(conn, 2026), nil)
-    s.complete = true; H.eq(SP.getYearActivity(conn, 2026).total_books, 4)
-end)
-H.test("partial invalidation keeps closed months but full invalidation rereads all months", function()
-    local SP, conn, s = activityFixture()
-    SP.getYearActivity(conn, 2026)
-    s.rows = { { 10, 0 }, { 9, 0 } }; SP.invalidateTimeSeries()
-    H.eq(SP.getYearActivity(conn, 2026).total_pages, 14)
-    assert(s.queries[2]:find(tostring(os.time{ year = 2026, month = 10, day = 1, hour = 0 }), 1, true))
-    s.rows = { { 1, 10, 0 }, { 8, 9, 0 } }; SP.invalidate()
-    H.eq(SP.getYearActivity(conn, 2026).total_pages, 17)
-    assert(s.queries[3]:find(tostring(os.time{ year = 2026, month = 1, day = 1, hour = 0 }), 1, true))
-    s.books = {}; SP.invalidateBooks(); H.eq(SP.getYearActivity(conn, 2026).total_books, 0)
-end)
-H.test("future-year cache stays queryable after the calendar rolls into that year", function()
-    local SP, conn, s = activityFixture()
-    s.rows = { { 0 }, { 0 } }; s.books = {}; SP.getYearActivity(conn, 2027)
+H.test("incomplete finished ledger remains retryable and invalidation refreshes the year", function()
+    local SP, snap, s = activityFixture()
+    s.complete = false; H.eq(SP.getYearActivity(snap, 2026), nil)
+    s.complete = true; H.eq(SP.getYearActivity(snap, 2026).total_books, 4)
+    s.rows = { { 1, 10 }, { 8, 9 } }; SP.invalidateTimeSeries()
+    H.eq(SP.getYearActivity(snap, 2026).total_pages, 17)
+    s.books = {}; SP.invalidateBooks(); H.eq(SP.getYearActivity(snap, 2026).total_books, 0)
+    s.rows = { {}, {} }; SP.invalidate()
+    H.eq(SP.getYearActivity(snap, 2027).total_pages, 0)
     s.year, s.month, s.day = 2027, 1, "2027-01-01"
-    s.rows = { { 1, 0 }, { 6, 0 } }
-    H.eq(SP.getYearActivity(conn, 2027).total_pages, 6); H.eq(#s.queries, 2)
+    s.rows = { { 1 }, { 6 } }
+    H.eq(SP.getYearActivity(snap, 2027).total_pages, 6)
 end)
 H.test("Insights retries unavailable activity in the same window and caches successful years", function()
     local attempts = 0
-    local get = run(part(read("screens/sui_stats_windows"), "local function _riGetActivity(year)", "-- Years the books")
-        .. "return _riGetActivity", { _ri_activity = {}, _withStatsDb = function(_, fn) return fn({}) end,
+    local get = run(part(read("screens/insights/sui_insights_data"), "local function _riGetActivity(year)", "-- Years the books")
+        .. "return _riGetActivity", { _ri_activity = {}, _getLedger = function() return {} end,
             require = function() return { getYearActivity = function()
                 attempts = attempts + 1; if attempts > 1 then return { total_pages = 9 } end
             end } end })

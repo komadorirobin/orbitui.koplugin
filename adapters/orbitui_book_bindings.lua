@@ -61,7 +61,11 @@ function M.resolve(book, source, opts)
         or (source and not (source.kind == "folder" and source._series_box) and source.series_name)
         or opts.binding_series_name
     local value = name and tableOrEmpty(opts.binding_series)[name]
-    return normalize(value) or normalize(opts.binding_shelf) or "hardcover"
+    local explicit = normalize(value) or normalize(opts.binding_shelf)
+    if explicit then return explicit end
+    local hint = normalize(book.binding_hint) or normalize(source and source.binding_hint)
+    if hint then return hint end
+    return require("lib/bookshelf_manga").rtl(book) and "paperback" or "hardcover"
 end
 
 function M.geometry(style, base, limits)
@@ -132,7 +136,7 @@ function M.widget(widget)
     if plan then
         widget._spinePlanBase = function(self, ...)
             local opts = plan(self, ...)
-            opts.binding_shelf = M.shelf(shelfId(self))
+            opts.binding_shelf = normalize(choices("shelves")[shelfId(self)])
             opts.binding_series = copy(choices("series"))
             local path = self._drilldown_path or {}
             local tip = path[#path]

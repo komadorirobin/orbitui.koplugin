@@ -55,7 +55,7 @@ local function layoutFixture(initial, key, prefix)
     local service = compile(layout_code .. "\nreturn LayoutService", {
         SettingsWindow = {}, SUISettings = store, Registry = registry,
         require = function(name) H.eq(name, "infra/sui_config"); return config end,
-        package = { loaded = { ["screens/sui_homescreen"] = {
+        package = { loaded = { ["engines/sui_screen_engine"] = { setCfgCache = function() end,
             visible = function() return true end, refresh = function() refreshes[#refreshes + 1] = "hs" end,
             refreshScreen = function(id) refreshes[#refreshes + 1] = id end,
         } } },

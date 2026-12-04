@@ -35,7 +35,7 @@ local function geometry(pct, aspect, row_h, width, dpi, face_out)
         { SpineShelf = SS, SpineLayout = Layout, Screen = Screen })()
     local h = Layout.spineHeight(row_h, aspect)
     local env = { h = h, aspect = aspect, height_aspect = aspect, shape_pages = 300,
-        text_k = 1, budget = row_h, bk = {},
+        text_k = 1, budget = row_h, bk = {}, f = {},
         BookBinding = { resolve = function() return "hardcover" end },
         face_out = face_out ~= false, SpineLayout = Layout, SpineShelf = SS,
         Screen = Screen, auto_thick = Layout.autoThickness(row_h / dpi),

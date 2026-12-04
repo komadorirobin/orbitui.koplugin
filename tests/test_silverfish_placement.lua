@@ -173,6 +173,8 @@ local function native(fresh, reuse)
     package.loaded["infra/sui_bento"] = {}
     package.loaded["infra/sui_i18n"] = { translate=function(s) return s end }
     package.loaded["screens/sui_homescreen"] = { visible=function() return true end, _instance={}, refresh=function() refreshes=refreshes+1 end }
+    package.loaded["engines/sui_screen_engine"] = package.loaded["screens/sui_homescreen"]
+    package.loaded["engines/sui_screen_engine"].setCfgCache = function() end
     native_registry = H.componentModule(root, "modules/moduleregistry")
     package.loaded["modules/moduleregistry"] = native_registry
     Adapter.registry(native_registry)

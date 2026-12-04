@@ -1,3 +1,4 @@
+package.preload["lib/bookshelf_anti_ghost"] = function() return dofile("components/bookshelf/lib/bookshelf_anti_ghost.lua") end
 package.path = "./?.lua;./components/simpleui/?.lua;" .. package.path
 local H = require("tests/helpers")
 unpack = unpack or table.unpack -- KOReader's LuaJIT global under desktop Lua

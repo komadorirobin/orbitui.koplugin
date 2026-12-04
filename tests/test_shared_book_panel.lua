@@ -53,6 +53,7 @@ local function native(name, args)
 end
 Widget._fileDialogPluginRows = native("_fileDialogPluginRows", "file")
 Widget._showBookDetail = native("_showBookDetail", "book, opts")
+Widget._sourceFileDetail = function() end
 Widget._isRemoteRecord = function() return false end
 Widget._buildPillSpecs = function() return {} end
 Widget._descriptionArgs = function() return { html_body = "<p>Book</p>" } end

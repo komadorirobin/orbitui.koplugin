@@ -45,6 +45,7 @@ local Widget = Integration.wrap("lib/bookshelf_widget", {
     _spineFaceRecent = widgetMethod("_spineFaceRecent"),
     _spinePlanBase = widgetMethod("_spinePlanBase"),
     _spineSameSize = function() return nil end,
+    _spineInSeries = function() return false end,
     _seriesBoxStyle = function() return nil end,
     _layoutPrimitives = function() return {} end,
     _rowGap = function() return 12 end,

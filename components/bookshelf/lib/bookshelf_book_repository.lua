@@ -529,6 +529,7 @@ end
 -- Repo._withComicInfo(fp, info) -> info, or a copy of it with the comic's
 -- fields. A field, not a local: this file is at Lua's 200-local limit.
 function Repo._withComicInfo(fp, info)
+    if Repo.orbitui_comic_metadata then return Repo.orbitui_comic_metadata(fp, info) end
     local ok, ci = pcall(function() return require("lib/bookshelf_published").comic(fp) end)
     if not (ok and type(ci) == "table") then return info end
     local out = {}
@@ -1682,7 +1683,7 @@ function Repo.buildBookMeta(filepath, opts)
     if not info then
         info = _bimGetBookInfo(bim, filepath, want_cover) or {}
     end
-    if Repo.orbitui_comic_metadata then info = Repo.orbitui_comic_metadata(filepath, info) end
+    info = Repo._withComicInfo(filepath, info)
     -- Sticky-record cache. BIM's getBookInfo SELECT has a "WHERE
     -- in_progress=0" guard, so a row that's mid-extraction returns
     -- nil. Without this fallback, every cover-only re-extraction
@@ -1716,8 +1717,6 @@ function Repo.buildBookMeta(filepath, opts)
     -- fields Calibre doesn't track: cover_bb (binary), has_cover,
     -- page_count. Where Calibre has no entry for a book (non-Calibre
     -- libraries, or new books not yet imported), we fall back to BIM.
-    -- A comic's own ComicInfo.xml over what KOReader read of it (issue 482).
-    info = Repo._withComicInfo(filepath, info)
     local cb = _calibreMetadataFor(filepath)
     -- One read of the book's custom metadata, shared by the text resolution
     -- and the genre source below (the genre path used to make this read on
@@ -1959,7 +1958,7 @@ end
 -- Host tag discovery supplies text-only cached BIM rows. Preserve the native
 -- custom/Calibre/BIM precedence without EPUB repair, enrichment or covers.
 function Repo.tagTextMeta(filepath, info)
-    if Repo.orbitui_comic_metadata then info = Repo.orbitui_comic_metadata(filepath, info) end
+    info = Repo._withComicInfo(filepath, info)
     local text = _resolveTextMeta(filepath, _calibreMetadataFor(filepath), info,
         _customPropsFor(filepath), true)
     text.filepath = filepath
@@ -1968,7 +1967,7 @@ end
 
 local function _buildLightMetaFromInfo(fp, info)
     info = info or {}
-    if Repo.orbitui_comic_metadata then info = Repo.orbitui_comic_metadata(fp, info) end
+    info = Repo._withComicInfo(fp, info)
     local cb = _calibreMetadataFor(fp)
     local cp = _customPropsFor(fp)
 

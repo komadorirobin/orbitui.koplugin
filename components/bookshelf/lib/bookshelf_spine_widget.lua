@@ -2248,7 +2248,7 @@ function SpineWidget:_renderShadowedCard(inner)
                 -- maintainer, PW5), beside a reading or finished mark when
                 -- one is there rather than on it.
                 if self.favorite_top_right then
-                    x_offset = x_offset + face_lead
+                    x_offset = series_left and (x_offset + face_lead) or (card_w - x_offset - glyph_w - shadow_d)
                 end
                 -- Zero-chrome wrapper purely so the painted rect gets
                 -- stamped (the halo/shadow group's synthetic dimen carries

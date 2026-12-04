@@ -89,7 +89,7 @@ H.test("malformed persisted day rows are discarded and rebuilt from the database
     H.eq(type(stored.days[1][5]), "number")
 end)
 
-local windows=read("components/simpleui/screens/sui_stats_windows.lua")
+local windows=read("components/simpleui/screens/insights/sui_insights_data.lua")
 local function method(name)
     return assert(windows:match("(local function " .. name .. "%b().-)\nend\n")) .. "\nend\n"
 end

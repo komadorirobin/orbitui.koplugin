@@ -1,3 +1,4 @@
+package.preload["lib/bookshelf_anti_ghost"] = function() return dofile("components/bookshelf/lib/bookshelf_anti_ghost.lua") end
 -- Real settings adapter AND complete native LibraryModal, with only KOReader's
 -- widget/font/display boundary stubbed. Geometry is not native text rendering.
 local root = os.getenv("ORBITUI_TEST_ROOT") or "."

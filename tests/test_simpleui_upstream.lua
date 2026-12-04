@@ -187,7 +187,7 @@ H.test("the freeze dialog refreshes live stats only after a successful spend", f
     package.loaded["engines/sui_screen_engine"] = {
         refreshAllLiveStats = function() stats = stats + 1 end,
     }
-    local source = read("screens/sui_stats_windows.lua")
+    local source = read("screens/insights/sui_streak_window.lua")
     local body = assert(source:match("(local function useFreeze%(%).-)\n        end"))
     local use = compile(body .. "\nend\nreturn useFreeze", {
         SUIStreak = { spendFreezeForYesterday = function() return success end },

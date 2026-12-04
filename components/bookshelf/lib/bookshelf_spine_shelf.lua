@@ -6182,6 +6182,9 @@ function SpineShelf.rowWidget(opts)
                 end
             end
             local box_title = e.series_box and e.series_box.shelf_title
+            if own_box and e.series_box.style == "flat" and not e.series_box.display_title then
+                box_title = it.label or it.series_name or it.name
+            end
             -- A same-named folder is already represented by the box.
             if e.series_box and label == e.series_box.display_title and (box_title or not it.shelf_subshelf) then
                 label = nil
