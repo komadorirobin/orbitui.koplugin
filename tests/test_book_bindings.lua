@@ -321,6 +321,28 @@ H.test("kanzenban grows twelve percent with room; page-derived spine thickness s
     end
 end)
 
+H.test("face-out Kanzenban books use the shelf's default aspect until cover dimensions are known", function()
+    local default_aspect = require("lib/bookshelf_spine_layout").DEFAULT_ASPECT
+    local books = {{filepath="unmeasured.epub", has_cover=false, page_count=200}}
+    local function plan(aspect, width)
+        look.aspect = aspect
+        Shelf.dropPlanCache()
+        return Shelf.plan(books, {content_w=width, row_h=300, n_rows=2,
+            face_out="all", binding_shelf="kanzenban"}).entries[1]
+    end
+    for _, width in ipairs({90, 800}) do
+        local expected = plan(default_aspect, width)
+        local entry = plan(nil, width)
+        H.eq(entry.w, expected.w)
+        H.eq(entry.face_h, expected.face_h)
+        H.eq(entry.h, expected.h)
+        H.eq(look.aspect, nil)
+        assert(entry.w > 0 and entry.w <= width)
+    end
+    look.aspect = default_aspect
+    Shelf.dropPlanCache()
+end)
+
 H.test("kanzenban cover sizing respects row limits and aspect across DPI and cover settings", function()
     local books={{filepath="sized.cbz",has_cover=false,page_count=200}}
     for _,scale in ipairs({1,1.5,2,3}) do

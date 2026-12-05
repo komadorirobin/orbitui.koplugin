@@ -73,11 +73,14 @@ function M.geometry(style, base, limits)
     local max_h = math.max(1, math.floor(limits.max_h))
     base.h = math.min(math.floor(base.h * 1.12 + 0.5), max_h)
     if base.face_h then
+        local layout = require("lib/bookshelf_spine_layout")
+        local aspect = tonumber(base.aspect)
+        if not aspect or aspect <= 0 then aspect = layout.DEFAULT_ASPECT end
         -- Grow the cover in both dimensions, not the page-derived thickness.
         base.depth = math.min(base.depth or 0, math.max(0, max_h - 1))
         base.face_h = math.max(1, math.min(math.floor(base.face_h * 1.12 + 0.5),
-            max_h - base.depth, math.floor(math.max(1, limits.max_w) * base.aspect)))
-        base.w = require("lib/bookshelf_spine_layout").faceOutWidth(base.face_h, base.aspect)
+            max_h - base.depth, math.floor(math.max(1, limits.max_w) * aspect)))
+        base.w = layout.faceOutWidth(base.face_h, aspect)
         base.h = math.max(base.h, base.face_h + base.depth)
     end
 end
