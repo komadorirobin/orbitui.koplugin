@@ -5,6 +5,13 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## OrbitUI 1.6.0-beta.4
+
+The Hardcover settings, dialogs and reading goal cards follow KOReader’s
+language. English is the source language and Swedish comes from SimpleUI’s
+catalogue. The dashboard shares the localized annual goal title and keeps
+custom names from Hardcover. [Issue #6 verification](TESTING.md#december-5--hardcover-language-selection-issue-6)
+
 ## OrbitUI 1.6.0-beta.3
 
 Bookshelf can open a face-out Kanzenban book while its cover dimensions are
