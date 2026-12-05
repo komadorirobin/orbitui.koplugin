@@ -31,7 +31,7 @@ local function plugin()
     local ok, p = pcall(require("core/orbitui_context").plugin, "bookorbit")
     return ok and p or nil
 end
-function M.account(feature)
+function M.connectedPlugin(feature)
     if not integration().bookOrbitEnabled(feature or "rows") then return nil, "disabled" end
     local p = plugin()
     local s = p and p.settings
@@ -39,6 +39,12 @@ function M.account(feature)
             or type(s.server_url) ~= "string" or s.server_url == ""
             or type(s.username) ~= "string" or s.username == ""
             or type(s.userkey) ~= "string" or s.userkey == "" then return nil, "unavailable" end
+    return p
+end
+function M.account(feature)
+    local p, err = M.connectedPlugin(feature)
+    if not p then return nil, err end
+    local s = p.settings
     return require("ffi/sha2").sha256(s.server_url:gsub("/+$", "") .. "\n" .. s.username .. "\n" .. s.userkey), nil, p
 end
 local function key(source) return source.section .. ":" .. string.format("%.0f", source.id) end

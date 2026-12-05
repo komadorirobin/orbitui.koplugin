@@ -831,6 +831,7 @@ function M.content(widget, p, ctx, data)
         local key = tile[4]
         box(r, nil, nil, key)
         local label = heading(key, _(tile[1]))
+        if data.stat_sources and data.stat_sources[key] == "local" then label = label .. " · KOReader" end
         local opens_log = key == "streak"
         local has_override = data.config and data.config.tap_actions and data.config.tap_actions[key] ~= nil
         if opens_log and not has_override then

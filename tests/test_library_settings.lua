@@ -264,6 +264,66 @@ H.test("labels are Swedish only in Swedish and otherwise have English fallbacks"
     H.eq(translate("Library sections"), "Library sections")
 end)
 
+H.test("registered sources pick, cancel and edit independent profile shelves", function()
+    local sources = require("lib/bookshelf_sources")
+    local choose, edit_choice
+    local available = true
+    local spec = { available = function() return available end, label = function() return "BookOrbit" end,
+        fetch = function() return {} end,
+        pick = function(draft, done)
+            choose = function(mode, accepted)
+                draft.source.mode, draft.source.collection_id = mode, 42
+                done(accepted)
+            end
+        end,
+        shelf_name = function(source) return "BookOrbit · " .. source.mode end,
+        editor_rows = function()
+            return {{ { text = function(draft) return "List: " .. draft.source.mode end, callback = function(draft, done)
+                edit_choice = function(mode, accepted)
+                    draft.source.mode = mode
+                    draft.filter = { selected = mode }
+                    done(accepted)
+                end
+            end } }}
+        end }
+    assert(sources.register("bookorbit", spec))
+    assert(sources.register("hidden_test", { label = function() return "Hidden test" end, list = function() return {} end,
+        available = function() return true end, picker = false }))
+    local name = "library"
+    local function menu() return Settings.addShelf(name).item_table end
+    local function chip(i) return P.get(name).chips[i] end
+    local n = #P.get(name).chips
+    local function count() return #P.get(name).chips end
+    local before = #shown
+    local rows = menu()
+    for _, row in ipairs(rows) do assert(row.text ~= "Hidden test") end
+    assert(find(rows, "Folder")); assert(find(rows, "Recently added"))
+    find(rows, "BookOrbit").callback(); choose("series", false); choose("series")
+    H.eq(#shown, before); H.eq(count(), n)
+    find(menu(), "BookOrbit").callback(); choose("series")
+    H.eq(shown[#shown].input, "BookOrbit · series")
+    submit("My series")
+    find(menu(), "BookOrbit").callback(); choose("queue"); submit("Queue")
+    H.eq(count(), n + 2); assert(chip(n+1).key ~= chip(n+2).key)
+    H.eq(chip(n+1).source.collection_id, 42); H.eq(#P.get(name).roots, 1)
+    local id = chip(n+1).key
+    local function editor() return Settings.shelfItems(name, id) end
+    find(editor(), "List: series").callback(); edit_choice("authors", false)
+    edit_choice("duplicate confirmation")
+    H.eq(chip(n+1).source.mode, "series"); H.eq(chip(n+1).filter, nil)
+    find(editor(), "List: series").callback(); edit_choice("authors")
+    assert(find(editor(), "List: authors")); H.eq(chip(n+1).label, "My series")
+    H.eq(chip(n+1).filter.selected, "authors"); H.eq(chip(n+2).source.mode, "queue")
+    find(editor(), "List: authors").callback()
+    find(menu(), "BookOrbit").callback(); choose("genres")
+    available = false
+    submit("Removed provider"); H.eq(count(), n + 2)
+    edit_choice("stale"); H.eq(chip(n+1).source.mode, "authors")
+    for _, row in ipairs(menu()) do assert(row.text ~= "BookOrbit") end
+    sources.unregister("bookorbit"); sources.unregister("hidden_test")
+    assert(find(editor(), "Rename"))
+end)
+
 H.test("the real menu host repaints the numbered list, position and controls without closing or Back", function()
     package.loaded["lib/bookshelf_i18n"] = { gettext = require("core/orbitui_i18n") }
     package.loaded.device = { screen = { getWidth = function() return 1080 end,

@@ -358,6 +358,12 @@ function M.readGoal(ctx, config, reading_log)
     end
 end
 
+local function cardStats(config, ctx)
+    local stats = ctx.stats or {}
+    if not config or not config.stat_sources or not next(config.stat_sources) then return stats end
+    return require("adapters/orbitui_bookorbit_stats").resolve(config.stat_sources, stats)
+end
+
 function M.readData(ctx)
     local preview = ctx._screen_widget and ctx._screen_widget._orbitui_dashboard_preview
     local config = preview and preview.config or M.readConfig(ctx.pfx)
@@ -390,6 +396,7 @@ function M.readData(ctx)
         if show_ongoing and i <= ongoing_limit then ongoing[#ongoing + 1] = book end
         if featured and i <= featured_limit then featured[#featured + 1] = book end
     end
+    local stats, stat_sources = cardStats(config, ctx)
     return {
         current = current, ongoing = ongoing, featured = featured,
         time_left = (cover_layout or featured) and current and require("adapters/orbitui_silverfish").timeLeft(ctx, current.file, current.data) or nil,
@@ -397,7 +404,7 @@ function M.readData(ctx)
         config = config, layout = layout, preview = preview,
         source_labels = { want = visible("want") and Sources.label(config.sources.want) or nil,
             new = visible("new") and Sources.label(config.sources.new) or nil },
-        stats = ctx.stats or {}, goal = goal, hardcover = hc_enabled,
+        stats = stats, stat_sources = stat_sources, goal = goal, hardcover = hc_enabled,
         dark = store():readSetting((ctx.pfx or "simpleui_hs_") .. "orbitui_dashboard_dark") ~= false,
         colour = M.colourMode(ctx.pfx),
         headings = M.readHeadings(ctx.pfx),
@@ -502,7 +509,7 @@ function M.updateStats(widget, ctx, stats_only)
     -- context, but recompute values that use the newly fetched statistics.
     local data = {}
     for key, value in pairs(previous) do data[key] = value end
-    data.stats = ctx.stats or {}
+    data.stats, data.stat_sources = cardStats(data.config, ctx)
     if data.goal and not data.hardcover then data.goal = localGoal(ctx) end
     if (Model.isCoverLayout(data.layout) or data.featured) and data.current then
         data.time_left = require("adapters/orbitui_silverfish").timeLeft(ctx, data.current.file, data.current.data)

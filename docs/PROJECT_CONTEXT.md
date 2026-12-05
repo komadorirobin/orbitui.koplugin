@@ -5,6 +5,14 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Since 1.6.0-beta.4
+
+The Reading dashboard can use the installed BookOrbit plugin’s account-bound
+dashboard cache for streaks, reading time today and the current calendar week.
+Each card defaults to KOReader. The BookOrbit dashboard provides daily minutes
+and has no daily page count. Library profiles now discover shelf sources through
+Bookshelf’s registry and use each provider’s picker and shelf editor callbacks.
+
 ## OrbitUI 1.6.0-beta.4
 
 The Hardcover settings, dialogs and reading goal cards follow KOReader’s

@@ -666,6 +666,24 @@ function M.items(refresh, pfx, ctx_menu)
                 rows[#rows + 1] = { text_func = function()
                     return _("Book source") .. ": " .. Sources.label(dashboard().readConfig(pfx).sources[key])
                 end, sub_item_table_func = function() return M.sourceItems(key, refresh, pfx) end }
+            elseif key == "streak" or key == "week" or key == "reading_today" or key == "pages_today" then
+                local help = key == "pages_today" and _("BookOrbit does not provide daily page counts. This card uses KOReader.")
+                    or _("Open the BookOrbit dashboard to sync. If statistics for today are unavailable, this card uses KOReader.")
+                rows[#rows + 1] = { text = _("Statistics source"), help_text = help, sub_item_table_func = function()
+                    local function option(source, name)
+                        return { text = name, radio = true, keep_menu_open = true, help_text = help,
+                            checked_func = function() return dashboard().readConfig(pfx).stat_sources[key] == source end,
+                            callback = function()
+                                dashboard().editConfig(pfx, function(c) c.stat_sources[key] = source end, refresh)
+                            end }
+                    end
+                    local remote = option("bookorbit", "BookOrbit")
+                    if key == "pages_today" then
+                        remote = { text = _("BookOrbit (daily page counts unavailable)"), help_text = help,
+                            enabled_func = function() return false end }
+                    end
+                    return { option(nil, _("KOReader (this device)")), remote }
+                end }
             elseif key == "goal" then
                 rows[#rows + 1] = { text = _("Goal source"), sub_item_table_func = function()
                     local options = {}

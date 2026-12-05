@@ -321,39 +321,71 @@ function M.tagChip(opts)
     return host
 end
 
-local function addShelf(key, kind, path, default_label)
-    input(_("Shelf name"), kind == "folder" and path:match("([^/]+)$") or _(default_label), function(label)
+local function nameShelf(key, draft, default_label, still_available)
+    input(_("Shelf name"), default_label, function(label)
+        if still_available and not still_available() then return end
         edit(key, function(section)
             local n = tonumber(section.next_shelf_id) or 1
-            local used = {}
-            for _, chip in ipairs(section.chips) do used[chip.key] = true end
-            while used["shelf_" .. n] do n = n + 1 end
+            while indexOf(section.chips, "shelf_" .. n) do n = n + 1 end
             section.next_shelf_id = n + 1
-            section.chips[#section.chips + 1] = {
-                key = "shelf_" .. n, label = label, source = { kind = kind, id = path },
-            }
-            if path then
-                local covered = false
-                for _, root in ipairs(section.roots) do covered = covered or Model.contains(path, root) end
-                if not covered then section.roots[#section.roots + 1] = path end
-            end
+            local chip = Model.copy(draft)
+            chip.key, chip.label = "shelf_" .. n, label
+            section.chips[#section.chips + 1] = chip
+            local path = chip.source.kind == "folder" and chip.source.id
+            if path and not covered(section, path) then section.roots[#section.roots + 1] = path end
         end)
     end)
+end
+
+local function registeredShelf(key, sources, kind)
+    local spec = sources.get(kind)
+    local function available() return spec and sources.get(kind) == spec and sources.isAvailable(kind) end
+    if not available() then return end
+    local draft = { source = { kind = kind } }
+    local finished = false
+    local function picked(accepted)
+        if finished then return end
+        finished = true
+        if accepted == false or not available() or not profiles().get(key, true) then return end
+        if type(draft.source) ~= "table" then return end
+        draft.source.kind = kind
+        if not draft.sort_priority and type(spec.sort_default) == "table" then
+            draft.sort_priority = Model.copy(spec.sort_default)
+        end
+        if spec.new_shelf and not sources.call(spec, "new_shelf", draft) then return end
+        if type(draft.source) ~= "table" or draft.source.kind ~= kind then return end
+        local _, label = sources.call(spec, "shelf_name", draft.source)
+        if type(label) ~= "string" or not label:match("%S") then label = sources.label(kind) or kind end
+        if type(draft.label) == "string" and draft.label:match("%S") then label = draft.label end
+        nameShelf(key, Model.copy(draft), label, available)
+    end
+    if spec.pick then sources.call(spec, "pick", draft, picked) else picked() end
 end
 
 function M.addShelf(key)
     local section = profiles().get(key, true)
     if not section then return end
+    local sources = require("lib/bookshelf_sources")
     local rows = { { text = _("Folder"), callback = function()
-        folder(section.roots[1], function(path) addShelf(key, "folder", path) end)
+        folder(section.roots[1], function(path)
+            nameShelf(key, { source = { kind = "folder", id = path } }, path:match("([^/]+)$") or path)
+        end)
     end } }
-    for _i, source in ipairs({ { "latest", "Recently added" }, { "authors", "Authors" },
-        { "series", "Series" }, { "recent", "Recent" }, { "favorites", "Favorites" },
-        { "next", "Next unread in series" }, { "bookorbit_want", "BookOrbit Want to Read" } }) do
-        local kind, label = source[1], source[2]
-        rows[#rows + 1] = { text = _(label), callback = function() addShelf(key, kind, nil, label) end }
+    for _i, kind in ipairs({ "latest", "authors", "series", "recent", "favorites", "next", "bookorbit_want" }) do
+        if not sources.get(kind) then
+            local label = _(sourceLabels[kind])
+            rows[#rows + 1] = { text = label, callback = function()
+                nameShelf(key, { source = { kind = kind } }, label)
+            end }
+        end
     end
-    menu(_("Add shelf"), rows)
+    for _, kind in ipairs(sources.pickerIds()) do
+        if kind ~= "folder" then
+            rows[#rows + 1] = { text = sources.label(kind) or kind,
+                callback = function() registeredShelf(key, sources, kind) end }
+        end
+    end
+    return menu(_("Add shelf"), rows)
 end
 
 function M.shelfItems(key, id)
@@ -367,13 +399,49 @@ function M.shelfItems(key, id)
             if target then fn(target, current) end
         end)
     end
+    local sources = require("lib/bookshelf_sources")
+    local kind = chip.source.kind
     local rows = {
         require("adapters/orbitui_settings").scopeRow("shelf", section.label .. " / " .. chip.label),
         { text = _("Rename"), callback = function()
             input(_("Shelf name"), chip.label, function(text) update(function(c) c.label = text end) end)
         end },
-        info(_("Source") .. ": " .. _(sourceLabels[chip.source.kind] or chip.source.kind)),
+        info(_("Source") .. ": " .. (sources.label(kind) or _(sourceLabels[kind] or kind))),
     }
+    if sources.isAvailable(kind) then
+        local draft = Model.copy(chip)
+        local spec = sources.get(kind)
+        for row_index, group in ipairs(sources.editorRows(kind, draft) or {}) do
+            for column, button in ipairs(group) do
+                rows[#rows + 1] = { text = sources.buttonText(button, draft), callback = function()
+                    local function current()
+                        return p.chip(p.get(key, true), id) == chip and sources.get(kind) == spec
+                            and sources.isAvailable(kind)
+                    end
+                    if not current() then return end
+                    -- The picker can outlive this menu. Only its confirmation may write to the profile.
+                    local working = Model.copy(chip)
+                    local options = sources.editorRows(kind, working)
+                    local choice = options and options[row_index] and options[row_index][column]
+                    if not choice then return end
+                    local finished = false
+                    local function done(accepted)
+                        if finished then return end
+                        finished = true
+                        if accepted == false or not current() or type(working.source) ~= "table"
+                                or working.source.kind ~= kind then return end
+                        if type(working.label) ~= "string" or not working.label:match("%S") then return end
+                        edit(key, function(section)
+                            local replacement = Model.copy(working)
+                            replacement.key = id
+                            section.chips[indexOf(section.chips, id)] = replacement
+                        end)
+                    end
+                    sources.call(choice, "callback", working, done)
+                end }
+            end
+        end
+    end
     if chip.source.kind == "folder" then
         rows[#rows + 1] = { text = _("Folder") .. ": " .. chip.source.id, callback = function()
             folder(chip.source.id, function(path) shelfFolder(key, id, chip.source.id, path) end)

@@ -1,5 +1,18 @@
 # Verification and device acceptance
 
+## December 5 — dashboard statistics and registered shelf sources (issues #7 and #8)
+
+The Tolino Vision Color emulator loaded the OrbitUI package with BookOrbit
+2.5.0 and OrbitShelf 2.2.16. An isolated profile used a fixture in BookOrbit’s
+dashboard cache. With networking turned off, KOReader displayed the saved
+streak and reading time, kept the device’s page count, and fell back to the local
+streak on sign-out. The saved source choices and values survived a restart.
+
+OrbitShelf’s own picker opened from **Add shelf**. Cancelling preserved the
+shelf count. Two named shelves selected Series and Queue independently. Changing
+the first to Authors from its settings preserved both names and the second
+shelf’s list, including after restarting KOReader.
+
 ## December 5 — Hardcover language selection (issue #6)
 
 The Tolino Vision Color emulator loaded the packaged `1d767afdc` in two fresh

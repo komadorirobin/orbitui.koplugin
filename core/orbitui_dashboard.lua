@@ -15,7 +15,7 @@ function M.cardLayout(w, h, unit)
 end
 
 -- Use local calendar days. Noon and rounded day differences also cover DST.
-local function dateNoon(iso)
+function M.dateNoon(iso)
     if type(iso) ~= "string" then return end
     local y, m, d = iso:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
     if not y then return end
@@ -32,7 +32,7 @@ function M.goalPace(goal, today)
         local year = today:sub(1, 4)
         first, last = year .. "-01-01", year .. "-12-31"
     end
-    local start, finish, now = dateNoon(first), dateNoon(last), dateNoon(today)
+    local start, finish, now = M.dateNoon(first), M.dateNoon(last), M.dateNoon(today)
     if not start or not finish or not now or now < start or now > finish then return end
     local function daysThrough(t) return math.floor(os.difftime(t, start) / 86400 + .5) + 1 end
     local expected = math.floor(target * daysThrough(now) / daysThrough(finish))
@@ -282,7 +282,7 @@ end
 
 function M.config(raw, legacy)
     local result = { version = 1, order = copy(M.block_order), stats_order = copy(M.stat_order),
-        hidden = {}, modules = {}, tap_actions = {}, sources = {
+        hidden = {}, modules = {}, tap_actions = {}, stat_sources = {}, sources = {
             want = legacy and { kind = "bookorbit" } or { kind = "native", id = "tbr" },
             new = { kind = "native", id = "new_books" },
         }, goal = "auto", cover_row_count = 4, cover_row_caption = "percent" }
@@ -328,6 +328,11 @@ function M.config(raw, legacy)
     if next(slots) or raw.version == 4 then result.version = 4 end
     result.order = ordered(raw.order, defaults)
     result.stats_order = ordered(raw.stats_order, M.stat_order)
+    if type(raw.stat_sources) == "table" then
+        for _, key in ipairs(M.stat_order) do
+            if key ~= "pages_today" and raw.stat_sources[key] == "bookorbit" then result.stat_sources[key] = "bookorbit" end
+        end
+    end
     if type(raw.tap_actions) == "table" then
         local function keep(id)
             local action = raw.tap_actions[id]

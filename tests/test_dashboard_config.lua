@@ -327,8 +327,9 @@ H.test("the staircase editor hides classic heading controls without changing the
     local reading_today = staircase_items[4]
     assert(not reading_today.text_func():find("(Off)", 1, true))
     local choices = reading_today.sub_item_table_func()
-    H.eq(#choices, 2)
-    H.eq(choices[2].text, "When tapped")
+    H.eq(#choices, 3)
+    H.eq(choices[2].text, "Statistics source")
+    H.eq(choices[3].text, "When tapped")
     H.eq(saved[key(custom)], classic)
     Dashboard.setLayout(custom, "classic", function() end)
     local restored = Config.items(function() end, custom)
@@ -370,5 +371,52 @@ H.test("colour label help and choices switch Swedish English without changing sa
     H.eq(item.sub_item_table_func()[3].text, "Tonade kort")
     G_reader_settings.readSetting = function() return "en" end
     H.eq(item.text_func(), "Card colours: Off")
+end)
+H.test("stat sources persist independently across screens, language changes and statistics-only redraws", function()
+    local pfx = "simpleui_test_stats_"
+    Dashboard.setLayout(pfx, "classic", function() end)
+    local function options(title)
+        for _, row in ipairs(Config.items(function() end, pfx)) do
+            if row.text_func and row.text_func() == title then
+                for _, item in ipairs(row.sub_item_table_func()) do
+                    if item.text == "Statistics source" or item.text == "Statistikkälla" then
+                        return item.sub_item_table_func()
+                    end
+                end
+            end
+        end
+        error("Missing statistics source for " .. title)
+    end
+    local streak = options("Reading streak")
+    H.eq(streak[1].checked_func(), true)
+    streak[2].callback()
+    H.eq(streak[2].checked_func(), true)
+    H.eq(options("This week")[1].checked_func(), true)
+    H.eq(options("Reading today")[1].checked_func(), true)
+    H.eq(options("Pages today")[2].enabled_func(), false)
+    H.eq(Dashboard.readConfig(home).stat_sources.streak, nil)
+    G_reader_settings.readSetting = function() return "sv" end
+    H.eq(options("Lässvit")[1].text, "KOReader (den här enheten)")
+    H.eq(options("Lässvit")[2].checked_func(), true)
+    G_reader_settings.readSetting = function() return "en" end
+
+    local original = package.loaded["adapters/orbitui_bookorbit_rows"]
+    local plugin = { settings = { server_url = "server", username = "reader", catalog_account_identity = "server|reader|true",
+        catalog_dashboard_cache = { username = "reader", readingYear = { startDate = os.date("%Y-%m-%d"), minutes = { 0 } },
+            readingStreak = { currentStreak = 32 } } } }
+    package.loaded["adapters/orbitui_bookorbit_rows"] = { connectedPlugin = function() return plugin end }
+    local ctx = { pfx = pfx, stats = { streak = 2, week_secs = 100 } }
+    local data = Dashboard.readData(ctx)
+    H.eq(data.stats.streak, 32); H.eq(ctx.stats.streak, 2); H.eq(data.stats.week_secs, 100)
+    local widget = { _dashboard_data = data, _dashboard_ctx = ctx, replaceContent = function(self, _, next_data)
+        self._dashboard_data = next_data
+    end }
+    plugin = nil
+    Dashboard.updateStats(widget, ctx, true)
+    H.eq(widget._dashboard_data.stat_sources.streak, "local")
+    H.eq(widget._dashboard_data.stats.streak, 2)
+    streak[1].callback()
+    H.eq(Dashboard.readData(ctx).stats, ctx.stats)
+    package.loaded["adapters/orbitui_bookorbit_rows"] = original
 end)
 H.finish()
