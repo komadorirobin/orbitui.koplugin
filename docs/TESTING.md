@@ -1,5 +1,19 @@
 # Verification and device acceptance
 
+## December 5 — issue #5 on Android
+
+On an Android 16 arm64 emulator running the reporter's KOReader nightly
+(`v2026.07.2-362-g98d22cc`), the public OrbitUI beta.2 raised the reported
+`aspect` error at line 75 when the shelf planner sized a face-out Kanzenban
+book. A plain text book without cover dimensions was sufficient to reproduce it.
+
+With `ceeb2798e`, that book fit a 128-pixel slot. In a shelf of 50 coverless
+books, the Home quick action opened Bookshelf, turning the page advanced from
+book 1 to 13, and selecting a book on the new page showed its preview. The full
+host suite passed, including a regression for both narrow and wide slots.
+The Bigme HiBreak Dual and the Android unresponsive notices during updates
+remain unverified. [Reporter’s log](https://github.com/komadorirobin/orbitui.koplugin/issues/5#issuecomment-7432002962)
+
 ## December 4 upstream merge
 
 The full host suite passed under Lua and LuaJIT. Each run covered 672
