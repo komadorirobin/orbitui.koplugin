@@ -5,12 +5,16 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## December 4 upstream integration
+## OrbitUI 1.6.0-beta.3
 
-Development after 1.6.0-beta.2 includes Bookshelf 6.7.0 and SimpleUI through
-`0572dd048`. MangaDex is an optional shelf source. SimpleUI's new statistics
-windows share the ledger and keep the hosted module APIs. See the December 4
-merge record for navigation, bindings, caption placement and packaging decisions.
+Bookshelf can open a face-out Kanzenban book while its cover dimensions are
+unknown. The Android emulator reproduced the crash in beta.2 on the reporter's
+KOReader nightly and verified the fix. [Issue #5 verification](TESTING.md#december-5--issue-5-on-android)
+
+Bookshelf 6.7.0 adds optional MangaDex shelves and per-series box styles.
+SimpleUI through `0572dd048` brings a shared ledger to the statistics windows.
+The [December 4 merge record](MERGE_LOG.md#2026-12-04--bookshelf-670-and-simpleui-statistics)
+covers navigation, binding precedence and packaging.
 
 ## Authority and reading order
 
