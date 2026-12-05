@@ -5,7 +5,7 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Since 1.6.0-beta.4
+## OrbitUI 1.6.0-beta.5
 
 The Reading dashboard can use the installed BookOrbit plugin’s account-bound
 dashboard cache for streaks, reading time today and the current calendar week.
