@@ -1,5 +1,23 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.5
+
+Published on 2026-12-05T16:49:50Z from **bfe2ca342**. The public ZIP and
+checksum match the verified draft. ZIP SHA-256 is
+`4a07f28456209b6df3beff01be6f69f644d75c260f9e54227a363334d5ffb961`.
+
+The preview updater installed the public ZIP from stable 1.5.0 and preview
+1.6.0-beta.4. Both installations passed the restart and rollback checks.
+The stable channel offers 1.5.0. All four CI archives from
+[main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47543797683)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47543801188)
+matched the local build’s 2,000 files and executable bits.
+
+The Tolino Vision Color emulator verified the release with BookOrbit 2.5.0
+and OrbitShelf 2.2.16. Cached reading statistics and the two independently
+configured shelves survived a restart. Signing out restored the local figures.
+[Dashboard and shelf tests](TESTING.md#december-5--dashboard-statistics-and-registered-shelf-sources-issues-7-and-8)
+
 ## OrbitUI 1.6.0-beta.4
 
 Published on 2026-12-05T10:18:05Z from **c60f5e2d1**. The public ZIP and
