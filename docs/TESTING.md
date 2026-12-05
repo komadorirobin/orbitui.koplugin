@@ -1,5 +1,16 @@
 # Verification and device acceptance
 
+## December 5 — Hardcover language selection (issue #6)
+
+The Tolino Vision Color emulator loaded the packaged `1d767afdc` in two fresh
+KOReader profiles, one English and one Swedish. Both rendered the Hardcover
+settings menu, opened the API key and refresh interval dialogs, and switched
+between the card and row layouts. The same cached goal showed “1 of 2 books”
+in English and “1 av 2 böcker” in Swedish. The dashboard used the localized
+annual goal title, and a custom title kept its original spelling in both
+profiles. Host regression tests also cover page counts, pace, and completion.
+Physical Kindle Paperwhite verification remains open.
+
 ## December 5 — issue #5 on Android
 
 On an Android 16 arm64 emulator running the reporter's KOReader nightly
