@@ -1693,6 +1693,8 @@ msgstr ""
 #: screens/sui_menu.lua:4393
 #: screens/sui_stats_windows.lua:648
 #: screens/sui_stats_windows.lua:809
+#: modules/module_hardcover.lua:853
+#: modules/module_hardcover.lua:930
 msgid "Cancel"
 msgstr ""
 
@@ -1896,6 +1898,7 @@ msgstr ""
 
 #: features/sui_accent_picker.lua:101
 #: screens/sui_menu.lua:3525
+#: modules/module_image.lua:360
 msgid "Clear"
 msgstr ""
 
@@ -6233,6 +6236,7 @@ msgstr ""
 #: features/dialogs/sui_dialogs.lua:425
 #: features/sui_quickactions.lua:2172
 #: infra/sui_compat_check.lua:133
+#: modules/module_hardcover.lua:934
 msgid "OK"
 msgstr ""
 
@@ -7443,6 +7447,7 @@ msgid "Replaces the \"Closing book…\" notice above with the cover for that clo
 msgstr ""
 
 #: features/sui_patch_compat.lua:61
+#: features/sui_patch_compat.lua:40
 msgid "Replaces the folder covers"
 msgstr ""
 
@@ -7636,6 +7641,7 @@ msgid "Rounded Square"
 msgstr ""
 
 #: modules/module_quick_actions.lua:587
+#: modules/module_hardcover.lua:789
 msgid "Row"
 msgstr ""
 
@@ -7695,6 +7701,7 @@ msgstr ""
 #: screens/sui_menu.lua:4062
 #: screens/sui_settings_window.lua:359
 #: screens/sui_stats_windows.lua:541
+#: modules/module_hardcover.lua:857
 msgid "Save"
 msgstr ""
 
@@ -7747,6 +7754,8 @@ msgstr ""
 #: modules/reading_stats/module_reading_stats.lua:1586
 #: modules/reading_stats/module_reading_stats.lua:1588
 #: screens/sui_menu.lua:2475
+#: modules/module_hardcover.lua:804
+#: modules/module_hardcover.lua:806
 msgid "Scale"
 msgstr ""
 
@@ -7800,6 +7809,7 @@ msgstr ""
 #: modules/module_quote.lua:1394
 #: modules/module_reading_goals.lua:1166
 #: modules/reading_stats/module_reading_stats.lua:1589
+#: modules/module_hardcover.lua:807
 msgid "Scale for this module.\n100% is the default size."
 msgstr ""
 
@@ -8882,6 +8892,8 @@ msgid "Text"
 msgstr ""
 
 #: features/library/sui_label_options.lua:116
+#: modules/module_hardcover.lua:818
+#: modules/module_hardcover.lua:821
 msgid "Text Size"
 msgstr ""
 
@@ -9483,6 +9495,7 @@ msgstr ""
 #: features/sui_cover_elements.lua:65
 #: features/sui_cover_elements.lua:96
 #: modules/module_heatmap.lua:388
+#: modules/module_hardcover.lua:776
 msgid "Type"
 msgstr ""
 
@@ -9912,6 +9925,8 @@ msgstr ""
 
 #: features/dialogs/sui_bento_sheet.lua:209
 #: modules/reading_stats/width_sheet.lua:298
+#: modules/module_image.lua:374
+#: modules/module_image.lua:375
 msgid "Width"
 msgstr ""
 
@@ -10692,6 +10707,7 @@ msgstr[1] ""
 #: modules/module_reading_goals.lua:766
 #: screens/insights/sui_insights_charts.lua:253
 #: screens/sui_stats_windows.lua:849
+#: modules/module_hardcover.lua:414
 msgid "%d book"
 msgid_plural "%d books"
 msgstr[0] ""
@@ -10983,6 +10999,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: screens/insights/sui_insights_charts.lua:255
+#: modules/module_hardcover.lua:412
 msgid "%d page"
 msgid_plural "%d pages"
 msgstr[0] ""
@@ -11194,24 +11211,12 @@ msgid ""
 "%s → %s"
 msgstr ""
 
-#: modules/module_hardcover.lua:849
-msgid "API-nyckel: (ej angiven)"
-msgstr ""
-
-#: modules/module_hardcover.lua:851
-msgid "API-nyckel: ****"
-msgstr ""
-
 #: main.lua:1088
 msgid "Add to BookOrbit Want to Read"
 msgstr ""
 
 #: main.lua:1058
 msgid "Added to BookOrbit Want to Read."
-msgstr ""
-
-#: modules/module_hardcover.lua:864 modules/module_hardcover.lua:941
-msgid "Avbryt"
 msgstr ""
 
 #: screens/sui_menu.lua:4562
@@ -11300,12 +11305,8 @@ msgstr ""
 msgid "Branch name"
 msgstr ""
 
-#: modules/module_hardcover.lua:790
+#: modules/module_hardcover.lua:779
 msgid "Card"
-msgstr ""
-
-#: modules/module_image.lua:360
-msgid "Clear"
 msgstr ""
 
 #: features/sui_quickactions.lua:998
@@ -11374,34 +11375,12 @@ msgstr ""
 msgid "Folder not found."
 msgstr ""
 
-#: modules/module_hardcover.lua:77 modules/module_hardcover.lua:686
-#: modules/module_hardcover.lua:783
+#: modules/module_hardcover.lua:80
+#: modules/module_hardcover.lua:499
+#: modules/module_hardcover.lua:577
+#: modules/module_hardcover.lua:675
+#: modules/module_hardcover.lua:772
 msgid "Hardcover"
-msgstr ""
-
-#: modules/module_hardcover.lua:859
-msgid "Hardcover API-nyckel"
-msgstr ""
-
-#: modules/module_hardcover.lua:727
-msgid "Hardcover: ange API-nyckel i modulinställningarna."
-msgstr ""
-
-#: modules/module_hardcover.lua:743 modules/module_hardcover.lua:904
-msgid "Hardcover: hämtar data…"
-msgstr ""
-
-#: modules/module_hardcover.lua:916
-msgid "Hardcover: kunde inte hämta data."
-msgstr ""
-
-#: modules/module_hardcover.lua:706
-msgid ""
-"Hardcover: kunde inte hämta data. Kontrollera API-nyckeln och nätverket."
-msgstr ""
-
-#: modules/module_hardcover.lua:911
-msgid "Hardcover: uppdaterad!"
 msgstr ""
 
 #: modules/module_image.lua:366 modules/module_image.lua:367
@@ -11497,10 +11476,6 @@ msgstr ""
 msgid "Rotation"
 msgstr ""
 
-#: modules/module_hardcover.lua:800
-msgid "Row"
-msgstr ""
-
 #: infra/sui_config.lua:1875
 msgid "Section Label Size"
 msgstr ""
@@ -11529,14 +11504,10 @@ msgid ""
 "Commit: %s"
 msgstr ""
 
-#: modules/module_hardcover.lua:833
+#: modules/module_hardcover.lua:822
 msgid ""
 "Size of the text inside the Hardcover widget.\n"
 "100% is the default size."
-msgstr ""
-
-#: modules/module_hardcover.lua:868
-msgid "Spara"
 msgstr ""
 
 #: screens/sui_menu.lua:4542 screens/sui_menu.lua:4560
@@ -11558,7 +11529,7 @@ msgid ""
 "You have %s."
 msgstr ""
 
-#: modules/module_hardcover.lua:830
+#: modules/module_hardcover.lua:819
 msgid "Text Size — %d%%"
 msgstr ""
 
@@ -11599,18 +11570,6 @@ msgstr ""
 msgid "Updating BookOrbit…"
 msgstr ""
 
-#: modules/module_hardcover.lua:891
-msgid "Uppdatera nu"
-msgstr ""
-
-#: modules/module_hardcover.lua:936
-msgid "Uppdateringsintervall (minuter)"
-msgstr ""
-
-#: modules/module_hardcover.lua:929
-msgid "Uppdateringsintervall: %d min"
-msgstr ""
-
 #: modules/module_image.lua:352
 msgid "Use current library folder"
 msgstr ""
@@ -11625,24 +11584,12 @@ msgid ""
 "book is located instead of the Library home folder."
 msgstr ""
 
-#: modules/module_image.lua:374 modules/module_image.lua:375
-msgid "Width"
-msgstr ""
-
 #: modules/module_image.lua:376
 msgid "Width of the image area."
 msgstr ""
 
-#: modules/module_hardcover.lua:860
-msgid "hardcover.app → Inställningar → Utvecklare"
-msgstr ""
-
 #: infra/sui_updater.lua:817
 msgid "unknown error"
-msgstr ""
-
-#: features/sui_patch_compat.lua:40
-msgid "Replaces the folder covers"
 msgstr ""
 
 #: modules/module_app_launcher.lua
@@ -11735,4 +11682,85 @@ msgid "Opening %s…"
 msgstr ""
 
 msgid "Could not open %s. The app may be unavailable."
+msgstr ""
+
+#: modules/module_hardcover.lua:526
+msgid "%d / %s"
+msgstr ""
+
+#: modules/module_hardcover.lua:576
+msgid "%d of %s"
+msgstr ""
+
+#: modules/module_hardcover.lua:406
+msgid "%s Reading Goal"
+msgstr ""
+
+#: modules/module_hardcover.lua:456
+msgid "%s ahead of schedule."
+msgstr ""
+
+#: modules/module_hardcover.lua:453
+msgid "%s behind schedule."
+msgstr ""
+
+#: modules/module_hardcover.lua:838
+msgid "API key: (not set)"
+msgstr ""
+
+#: modules/module_hardcover.lua:840
+msgid "API key: ****%s"
+msgstr ""
+
+#: modules/module_hardcover.lua:438
+msgid "Ended – %s left"
+msgstr ""
+
+#: modules/module_hardcover.lua:848
+msgid "Hardcover API key"
+msgstr ""
+
+#: modules/module_hardcover.lua:905
+msgid "Hardcover: could not fetch data."
+msgstr ""
+
+#: modules/module_hardcover.lua:695
+msgid "Hardcover: could not fetch data. Check your API key and network connection."
+msgstr ""
+
+#: modules/module_hardcover.lua:705
+msgid "Hardcover: enter your API key in the module settings."
+msgstr ""
+
+#: modules/module_hardcover.lua:721
+#: modules/module_hardcover.lua:893
+msgid "Hardcover: fetching data…"
+msgstr ""
+
+#: modules/module_hardcover.lua:900
+msgid "Hardcover: updated!"
+msgstr ""
+
+#: modules/module_hardcover.lua:458
+msgid "On track."
+msgstr ""
+
+#: modules/module_hardcover.lua:925
+msgid "Refresh interval (minutes)"
+msgstr ""
+
+#: modules/module_hardcover.lua:918
+msgid "Refresh interval: %d min"
+msgstr ""
+
+#: modules/module_hardcover.lua:880
+msgid "Refresh now"
+msgstr ""
+
+#: modules/module_hardcover.lua:849
+msgid "hardcover.app → Settings → Developer"
+msgstr ""
+
+#: modules/module_hardcover.lua:431
+msgid "🎉 Goal achieved!"
 msgstr ""

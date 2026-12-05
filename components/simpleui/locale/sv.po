@@ -9042,13 +9042,13 @@ msgid ""
 "%s → %s"
 msgstr ""
 
-#: modules/module_hardcover.lua:849
-msgid "API-nyckel: (ej angiven)"
+#: modules/module_hardcover.lua:838
+msgid "API key: (not set)"
 msgstr "API-nyckel: (ej angiven)"
 
-#: modules/module_hardcover.lua:851
-msgid "API-nyckel: ****"
-msgstr "API-nyckel: ****"
+#: modules/module_hardcover.lua:840
+msgid "API key: ****%s"
+msgstr "API-nyckel: ****%s"
 
 #: main.lua:1088
 msgid "Add to BookOrbit Want to Read"
@@ -9057,10 +9057,6 @@ msgstr "Lägg till i BookOrbit Vill läsa"
 #: main.lua:1058
 msgid "Added to BookOrbit Want to Read."
 msgstr "Tillagd i BookOrbit Vill läsa."
-
-#: modules/module_hardcover.lua:864 modules/module_hardcover.lua:941
-msgid "Avbryt"
-msgstr ""
 
 #: screens/sui_menu.lua:4562
 msgid "Beta branch"
@@ -9226,29 +9222,62 @@ msgstr "Mappen hittades inte."
 msgid "Hardcover"
 msgstr "Hardcover"
 
-#: modules/module_hardcover.lua:859
-msgid "Hardcover API-nyckel"
+#: modules/module_hardcover.lua:406
+msgid "%s Reading Goal"
+msgstr "Läsmål för %s"
+
+#: modules/module_hardcover.lua:576
+msgid "%d of %s"
+msgstr "%d av %s"
+
+#: modules/module_hardcover.lua:526
+msgid "%d / %s"
+msgstr "%d / %s"
+
+#: modules/module_hardcover.lua:431
+msgid "🎉 Goal achieved!"
+msgstr "🎉 Mål uppnått!"
+
+#: modules/module_hardcover.lua:438
+msgid "Ended – %s left"
+msgstr "Avslutad – %s kvar"
+
+#: modules/module_hardcover.lua:456
+msgid "%s ahead of schedule."
+msgstr "%s före schemat."
+
+#: modules/module_hardcover.lua:453
+msgid "%s behind schedule."
+msgstr "%s efter schemat."
+
+#: modules/module_hardcover.lua:458
+msgid "On track."
+msgstr "I fas."
+
+#: modules/module_hardcover.lua:848
+msgid "Hardcover API key"
 msgstr "Hardcover API-nyckel"
 
-#: modules/module_hardcover.lua:727
-msgid "Hardcover: ange API-nyckel i modulinställningarna."
+#: modules/module_hardcover.lua:705
+msgid "Hardcover: enter your API key in the module settings."
 msgstr "Hardcover: ange API-nyckel i modulinställningarna."
 
-#: modules/module_hardcover.lua:743 modules/module_hardcover.lua:904
-msgid "Hardcover: hämtar data…"
+#: modules/module_hardcover.lua:721
+#: modules/module_hardcover.lua:893
+msgid "Hardcover: fetching data…"
 msgstr "Hardcover: hämtar data…"
 
-#: modules/module_hardcover.lua:916
-msgid "Hardcover: kunde inte hämta data."
-msgstr ""
+#: modules/module_hardcover.lua:905
+msgid "Hardcover: could not fetch data."
+msgstr "Hardcover: kunde inte hämta data."
 
-#: modules/module_hardcover.lua:706
-msgid "Hardcover: kunde inte hämta data. Kontrollera API-nyckeln och nätverket."
+#: modules/module_hardcover.lua:695
+msgid "Hardcover: could not fetch data. Check your API key and network connection."
 msgstr "Hardcover: kunde inte hämta data. Kontrollera API-nyckeln och nätverket."
 
-#: modules/module_hardcover.lua:911
-msgid "Hardcover: uppdaterad!"
-msgstr ""
+#: modules/module_hardcover.lua:900
+msgid "Hardcover: updated!"
+msgstr "Hardcover: uppdaterad!"
 
 #: modules/module_image.lua:366 modules/module_image.lua:367
 msgid "Height"
@@ -9371,10 +9400,6 @@ msgstr ""
 "Storleken på texten i Hardcover-widgeten.\n"
 "100% är standardstorleken."
 
-#: modules/module_hardcover.lua:868
-msgid "Spara"
-msgstr ""
-
 #: screens/sui_menu.lua:4542 screens/sui_menu.lua:4560
 #: screens/sui_menu.lua:4615
 msgid "Stable release"
@@ -9435,16 +9460,16 @@ msgstr ""
 msgid "Updating BookOrbit…"
 msgstr "Uppdaterar BookOrbit…"
 
-#: modules/module_hardcover.lua:891
-msgid "Uppdatera nu"
+#: modules/module_hardcover.lua:880
+msgid "Refresh now"
 msgstr "Uppdatera nu"
 
-#: modules/module_hardcover.lua:936
-msgid "Uppdateringsintervall (minuter)"
+#: modules/module_hardcover.lua:925
+msgid "Refresh interval (minutes)"
 msgstr "Uppdateringsintervall (minuter)"
 
-#: modules/module_hardcover.lua:929
-msgid "Uppdateringsintervall: %d min"
+#: modules/module_hardcover.lua:918
+msgid "Refresh interval: %d min"
 msgstr "Uppdateringsintervall: %d min"
 
 #: modules/module_image.lua:352
@@ -9463,8 +9488,8 @@ msgstr "När en bok stängs från startsidan, gå tillbaka till mappen där boke
 msgid "Width of the image area."
 msgstr "Bredd på bildytan."
 
-#: modules/module_hardcover.lua:860
-msgid "hardcover.app → Inställningar → Utvecklare"
+#: modules/module_hardcover.lua:849
+msgid "hardcover.app → Settings → Developer"
 msgstr "hardcover.app → Inställningar → Utvecklare"
 
 #: infra/sui_updater.lua:817

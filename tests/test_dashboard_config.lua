@@ -27,6 +27,7 @@ package.loaded["integrations/sui_bookorbit_want"] = { getCachedFiles = function(
 end }
 package.loaded["modules/module_hardcover"] = {
     _getCached = function() goal_reads = goal_reads + 1; return { goal = 100, progress = 4 } end,
+    getGoalTitle = function(goal) return goal.description end,
     ensureFresh = function() goal_reads = goal_reads + 1 end,
 }
 package.loaded["infra/sui_goals"] = { get = function() return 50 end }

@@ -90,6 +90,7 @@ package.loaded["infra/sui_goals"] = { get = function() return 100 end }
 package.loaded["infra/sui_text"] = { formatAuthors = function(s) return s end }
 local cached_goal = { progress = 201, goal = 300, metric = "book", description = "2026 goal" }
 package.loaded["modules/module_hardcover"] = { _getCached = function() return cached_goal end,
+    getGoalTitle = function(goal) return goal.description end,
     ensureFresh = function() fresh = fresh + 1 end }
 local want_files = { "/first", "/second", "/third", "/fourth" }
 package.loaded["integrations/sui_bookorbit_want"] = { getCachedFiles = function() return want_files end }

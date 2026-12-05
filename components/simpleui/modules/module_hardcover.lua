@@ -10,7 +10,10 @@
 --   simpleui_hc_cache_time    — Unix timestamp of last successful fetch
 --   simpleui_hc_cache_ttl     — cache TTL in minutes (default 60)
 
-local _        = require("gettext")
+local I18n     = require("infra/sui_i18n")
+local _        = I18n.translate
+local N_       = I18n.ngettext
+local DateNames = require("infra/sui_datenames")
 local logger   = require("logger")
 local Screen   = require("device").screen
 local Blitbuffer      = require("ffi/blitbuffer")
@@ -372,11 +375,6 @@ end
 -- Date formatting helpers
 -- ---------------------------------------------------------------------------
 
-local _SV_MONTHS = {
-    "jan.", "feb.", "mars", "apr.", "maj", "jun.",
-    "jul.", "aug.", "sep.", "okt.", "nov.", "dec."
-}
-
 local function _parseYMD(s)
     if not s then return nil end
     local y, m, d = s:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
@@ -387,7 +385,7 @@ end
 local function _fmtDate(date_str)
     local y, m, d = _parseYMD(date_str)
     if not y then return date_str or "" end
-    return string.format("%d %s %d", d, _SV_MONTHS[m] or "?", y)
+    return string.format("%d %s %d", d, DateNames.monthShort()[m] or "?", y)
 end
 
 -- Returns a Unix timestamp for the start of the given date (local noon,
@@ -399,17 +397,21 @@ local function _dateTs(date_str)
 end
 
 -- ---------------------------------------------------------------------------
--- Goal title (translates "YYYY Reading Goal" → "Läsmål för YYYY")
+-- Localise the default annual goal title and keep user-written descriptions.
 -- ---------------------------------------------------------------------------
 
 local function _goalTitle(goal)
-    if not goal then return "Hardcover" end
-    local desc = goal.description or ""
+    local desc = goal and goal.description or ""
     local year = desc:match("^(%d%d%d%d) Reading Goal$")
-    if year then return string.format("Läsmål för %s", year) end
-    year = desc:match("^Läsmål för (%d%d%d%d)$")
-    if year then return desc end
-    return desc ~= "" and desc or "Hardcover"
+    if year then return string.format(_("%s Reading Goal"), year) end
+    return desc ~= "" and desc or nil
+end
+
+local function _goalCount(goal, n)
+    if (goal.metric or "book"):lower() == "page" then
+        return string.format(N_("%d page", "%d pages", n), n)
+    end
+    return string.format(N_("%d book", "%d books", n), n)
 end
 
 -- ---------------------------------------------------------------------------
@@ -422,27 +424,18 @@ local function _statusText(goal)
     local target   = goal.goal    or 0
     if target <= 0 then return nil, false end
 
-    local metric = (goal.metric or "book"):lower()
     local today  = os.date("%Y-%m-%d")
-
-    local function _unit(n)
-        if metric == "page" then
-            return n == 1 and "sida" or "sidor"
-        else
-            return n == 1 and "bok" or "böcker"
-        end
-    end
 
     -- Completed
     if progress >= target then
-        return "🎉 Mål uppnått!", false
+        return _("🎉 Goal achieved!"), false
     end
 
     local end_date = goal.end_date or ""
     -- Goal has passed
     if today > end_date then
         local left = target - progress
-        return string.format("Avslutad – %d %s kvar", left, _unit(left)), true
+        return string.format(_("Ended – %s left"), _goalCount(goal, left)), true
     end
 
     -- Compute fraction of goal period elapsed
@@ -457,12 +450,12 @@ local function _statusText(goal)
 
         if delta < -1 then
             local behind = -delta
-            return string.format("%d %s efter schemat.", behind, _unit(behind)), true
+            return string.format(_("%s behind schedule."), _goalCount(goal, behind)), true
         elseif delta > 1 then
             local ahead = delta
-            return string.format("%d %s före schemat.", ahead, _unit(ahead)), false
+            return string.format(_("%s ahead of schedule."), _goalCount(goal, ahead)), false
         else
-            return "I fas.", false
+            return _("On track."), false
         end
     end
 
@@ -488,7 +481,7 @@ end
 
 -- ---------------------------------------------------------------------------
 -- Build the row widget (compact single-line layout)
--- Title · mini-bar · X% · X av Y böcker [· status]
+-- Title · mini-bar · X% · X of Y books [· status]
 -- ---------------------------------------------------------------------------
 
 local function _buildRow(w, goal)
@@ -503,9 +496,7 @@ local function _buildRow(w, goal)
     local target   = math.max(1, goal.goal or 1)
     local pct      = math.min(1.0, progress / target)
     local pct_str  = string.format("%d%%", math.floor(pct * 100))
-    local metric   = (goal.metric or "book"):lower()
-    local unit     = metric == "page" and "sidor" or "böcker"
-    local title    = _goalTitle(goal)
+    local title    = _goalTitle(goal) or _("Hardcover")
     local status, is_warn = _statusText(goal)
 
     -- Build parts: title, bar, pct, count, optional status
@@ -532,7 +523,7 @@ local function _buildRow(w, goal)
         max_width = title_max,
     }
 
-    local count_str = string.format("%d / %d %s", progress, goal.goal or 0, unit)
+    local count_str = string.format(_("%d / %s"), progress, _goalCount(goal, goal.goal or 0))
 
     local row = HorizontalGroup:new{ align = "center" }
     row[#row+1] = title_w
@@ -582,10 +573,8 @@ local function _buildCard(w, goal, ctx)
     local target   = math.max(1, goal.goal or 1)
     local pct      = math.min(1.0, progress / target)
     local pct_str  = string.format("%d%%", math.floor(pct * 100))
-    local metric   = (goal.metric or "book"):lower()
-    local unit     = metric == "page" and "sidor" or "böcker"
-    local prog_str = string.format("%d av %d %s", progress, goal.goal or 0, unit)
-    local title    = _goalTitle(goal)
+    local prog_str = string.format(_("%d of %s"), progress, _goalCount(goal, goal.goal or 0))
+    local title    = _goalTitle(goal) or _("Hardcover")
     local status, is_warn = _statusText(goal)
     local date_str = _fmtDate(goal.start_date) .. " – " .. _fmtDate(goal.end_date)
 
@@ -615,7 +604,7 @@ local function _buildCard(w, goal, ctx)
     rows[#rows + 1] = bar_row
     rows[#rows + 1] = VerticalSpan:new{ width = Screen:scaleBySize(5) }
 
-    -- ── Row 3: "X av Y böcker" ────────────────────────────────────────────
+    -- ── Row 3: "X of Y books" ────────────────────────────────────────────
     rows[#rows + 1] = UI.makeAlphaTextBox{
         text    = prog_str,
         face    = face_body,
@@ -703,7 +692,7 @@ function M.ensureFresh()
             local retry_delay_secs = math.max(300, (_getCacheTtlMin() - 5) * 60)
             G_reader_settings:saveSetting(SK.cache_time,
                 os.time() - (_getCacheTtlMin() * 60) + retry_delay_secs)
-            _last_error = _("Hardcover: kunde inte hämta data. Kontrollera API-nyckeln och nätverket.")
+            _last_error = _("Hardcover: could not fetch data. Check your API key and network connection.")
         end
         _refreshHomescreen()
     end)
@@ -713,7 +702,7 @@ local function build(w, ctx)
     local api_key = _getApiKey()
 
     if api_key == "" then
-        return _buildPlaceholder(w, _("Hardcover: ange API-nyckel i modulinställningarna."))
+        return _buildPlaceholder(w, _("Hardcover: enter your API key in the module settings."))
     end
 
     local cached = _getCached()
@@ -729,7 +718,7 @@ local function build(w, ctx)
     elseif _last_error then
         widget = _buildPlaceholder(w, _last_error)
     else
-        widget = _buildPlaceholder(w, _("Hardcover: hämtar data…"))
+        widget = _buildPlaceholder(w, _("Hardcover: fetching data…"))
     end
 
     -- Wrap with internal label if the user has it enabled.
@@ -846,9 +835,9 @@ function M.getMenuItems(ctx_menu)
         text_func = function()
             local k = _getApiKey()
             if k == "" then
-                return _lc("API-nyckel: (ej angiven)")
+                return _lc("API key: (not set)")
             else
-                return _lc("API-nyckel: ****") .. k:sub(-4)
+                return string.format(_lc("API key: ****%s"), k:sub(-4))
             end
         end,
         callback = function()
@@ -856,16 +845,16 @@ function M.getMenuItems(ctx_menu)
             local UIManager   = require("ui/uimanager")
             local dlg
             dlg = InputDialog:new{
-                title       = _lc("Hardcover API-nyckel"),
-                description = _lc("hardcover.app → Inställningar → Utvecklare"),
+                title       = _lc("Hardcover API key"),
+                description = _lc("hardcover.app → Settings → Developer"),
                 input       = _getApiKey(),
                 buttons = {{
                     {
-                        text     = _lc("Avbryt"),
+                        text     = _lc("Cancel"),
                         callback = function() UIManager:close(dlg) end,
                     },
                     {
-                        text             = _lc("Spara"),
+                        text             = _lc("Save"),
                         is_enter_default = true,
                         callback = function()
                             local raw = dlg:getInputText()
@@ -888,7 +877,7 @@ function M.getMenuItems(ctx_menu)
 
     -- ── Manual refresh ────────────────────────────────────────────────────
     items[#items + 1] = {
-        text     = _lc("Uppdatera nu"),
+        text     = _lc("Refresh now"),
         enabled_func = function() return _getApiKey() ~= "" end,
         callback = function()
             local api_key = _getApiKey()
@@ -901,19 +890,19 @@ function M.getMenuItems(ctx_menu)
             local UIManager  = require("ui/uimanager")
             local Notification = require("ui/widget/notification")
             UIManager:show(Notification:new{
-                text    = _("Hardcover: hämtar data…"),
+                text    = _("Hardcover: fetching data…"),
                 timeout = 3,
             })
             _fetchAsync(api_key, function(goal)
                 _fetch_pending = false
                 if goal then
                     UIManager:show(Notification:new{
-                        text    = _("Hardcover: uppdaterad!"),
+                        text    = _("Hardcover: updated!"),
                         timeout = 3,
                     })
                 else
                     UIManager:show(Notification:new{
-                        text    = _("Hardcover: kunde inte hämta data."),
+                        text    = _("Hardcover: could not fetch data."),
                         timeout = 5,
                     })
                 end
@@ -926,19 +915,19 @@ function M.getMenuItems(ctx_menu)
     -- ── Cache TTL ─────────────────────────────────────────────────────────
     items[#items + 1] = {
         text_func = function()
-            return string.format(_lc("Uppdateringsintervall: %d min"), _getCacheTtlMin())
+            return string.format(_lc("Refresh interval: %d min"), _getCacheTtlMin())
         end,
         callback = function()
             local InputDialog = require("ui/widget/inputdialog")
             local UIManager   = require("ui/uimanager")
             local dlg
             dlg = InputDialog:new{
-                title      = _lc("Uppdateringsintervall (minuter)"),
+                title      = _lc("Refresh interval (minutes)"),
                 input      = tostring(_getCacheTtlMin()),
                 input_type = "number",
                 buttons = {{
                     {
-                        text     = _lc("Avbryt"),
+                        text     = _lc("Cancel"),
                         callback = function() UIManager:close(dlg) end,
                     },
                     {
@@ -962,4 +951,5 @@ function M.getMenuItems(ctx_menu)
     return items
 end
 
+M.getGoalTitle = _goalTitle
 return M
