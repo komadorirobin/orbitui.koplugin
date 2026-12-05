@@ -1,5 +1,22 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.4
+
+Published on 2026-12-05T10:18:05Z from **c60f5e2d1**. The public ZIP and
+checksum match the verified draft. ZIP SHA-256 is
+`8cdcda89f4c57180c6a1829fe97b1f1b139cc713734468b42284fc7fda6f69a9`.
+
+The preview updater installed the public ZIP from stable 1.5.0 and preview
+1.6.0-beta.3. Both installations passed the restart and rollback checks.
+The stable channel offers 1.5.0. All four CI archives from
+[main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47508190676)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47508194393)
+matched the local build’s 2,000 files and executable bits.
+
+The Tolino Vision Color emulator opened the Hardcover settings and dialogs and
+rendered both goal layouts with English and Swedish profiles using the release
+ZIP. [Issue #6 verification](TESTING.md#december-5--hardcover-language-selection-issue-6)
+
 ## OrbitUI 1.6.0-beta.3
 
 Published on 2026-12-05T07:51:07Z from **648f75d19**. The public ZIP and
