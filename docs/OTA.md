@@ -1,5 +1,22 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.3
+
+Published on 2026-12-05T07:51:07Z from **648f75d19**. The public ZIP and
+checksum match the verified draft. ZIP SHA-256 is
+`1d0a63f3a788432e6a63caf94d9da3bd910fd21f5d378acb17f916cc4e6011b6`.
+
+The preview updater installed the public ZIP from stable 1.5.0 and preview
+1.6.0-beta.2. Both installations passed the restart and rollback checks.
+The stable channel offers 1.5.0. All four CI archives from
+[main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47495672994)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47495675956)
+matched the local build’s 2,000 files and executable bits.
+
+On the reporter’s KOReader Android nightly, the packaged beta opened Bookshelf
+via a Home quick action, paged through 50 coverless books and selected a book
+on the new page. [Issue #5 verification](TESTING.md#december-5--issue-5-on-android)
+
 ## OrbitUI 1.6.0-beta.2
 
 Published on 2026-12-03T13:56:40Z from **d9fc9d8c2**. The public ZIP
