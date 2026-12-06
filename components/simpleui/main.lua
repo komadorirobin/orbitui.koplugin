@@ -15,6 +15,7 @@ local _    = I18n.translate
 local Config       = require("infra/sui_config")
 local UI           = require("infra/sui_core")
 local Bottombar    = require("screens/sui_bottombar")
+local Router       = require("infra/sui_router")
 local Topbar       = require("screens/sui_topbar")
 local QSBar        = require("screens/sui_quicksettings_bar")
 local Patches      = require("infra/sui_patches")
@@ -1777,10 +1778,7 @@ function SimpleUIPlugin:onScreenResize()
             hs_inst._navbar_closing_intentionally = nil
             local tabs = Config.loadTabConfig()
             Bottombar.setActiveAndRefreshFM(self, "homescreen", tabs)
-            HS.show(
-                function(aid) self:_navigate(aid, self.ui, Config.loadTabConfig(), false) end,
-                self._goalTapCallback
-            )
+            HS.show(UI.makeQaTap(), UI.makeGoalTap())
             return
         end
 
@@ -1789,36 +1787,11 @@ function SimpleUIPlugin:onScreenResize()
     end)
 end
 function SimpleUIPlugin:onNetworkConnected()
-    if self._simpleui_suspended then return end
-    local RUI = package.loaded["apps/reader/readerui"]
-    -- If this event was fired by doWifiToggle itself, wifi_optimistic is already
-    -- set correctly and the bars are already rebuilt. Skip the reset so the
-    -- optimistic icon is preserved (on Kindle isWifiOn() may lag behind).
-    -- Still call _refreshCurrentView to rebuild homescreen QA icons.
-    if not Config.wifi_broadcast_self then
-        Config.wifi_optimistic = nil
-    end
-    if RUI and RUI.instance then
-        self:_rebuildAllNavbars()
-    else
-        local QA = package.loaded["features/sui_quickactions"] or require("features/sui_quickactions")
-        QA.refreshWifiIcon(self)
-    end
+    require("infra/sui_wifi").onNetworkEvent(self)
 end
 
 function SimpleUIPlugin:onNetworkDisconnected()
-    if self._simpleui_suspended then return end
-    local RUI = package.loaded["apps/reader/readerui"]
-    -- Same rationale as onNetworkConnected above.
-    if not Config.wifi_broadcast_self then
-        Config.wifi_optimistic = nil
-    end
-    if RUI and RUI.instance then
-        self:_rebuildAllNavbars()
-    else
-        local QA = package.loaded["features/sui_quickactions"] or require("features/sui_quickactions")
-        QA.refreshWifiIcon(self)
-    end
+    require("infra/sui_wifi").onNetworkEvent(self)
 end
 
 function SimpleUIPlugin:onSuspend()
@@ -1931,10 +1904,7 @@ function SimpleUIPlugin:_resumeScreens(reader_active)
             -- Reassigning it here ensures QA buttons work on the very first
             -- tap after wakeup, without requiring the user to navigate away
             -- and reopen the homescreen.
-            local plugin_ref = self
-            hs_live._on_qa_tap = function(aid)
-                plugin_ref:_navigate(aid, plugin_ref.ui, Config.loadTabConfig(), false)
-            end
+            hs_live._on_qa_tap = UI.makeQaTap()
             -- Use keep_cache=false so that stats modules always re-fetch from
             -- the DB on wakeup.  ScreenWidget:onResume already issued a
             -- stats-only _refresh, but this call (which fires slightly later in
@@ -2580,21 +2550,25 @@ function SimpleUIPlugin:_refreshTopbar()
 end
 
 -- ---------------------------------------------------------------------------
--- Bottombar delegation
+-- Router delegation
 -- ---------------------------------------------------------------------------
 
-function SimpleUIPlugin:_onTabTap(action_id, fm_self)
-    Bottombar.onTabTap(self, action_id, fm_self)
+function SimpleUIPlugin:_activateAction(action_id, fm_self, opts)
+    Router.activate(self, action_id, fm_self, opts)
 end
 
-function SimpleUIPlugin:_navigate(action_id, fm_self, tabs, force)
-    Bottombar.navigate(self, action_id, fm_self, tabs, force)
+function SimpleUIPlugin:_onTabTap(action_id, fm_self)
+    self:_activateAction(action_id, fm_self, { from_bar = true })
+end
+
+function SimpleUIPlugin:_navigate(action_id, fm_self, tabs, already_active)
+    Router.navigate(self, action_id, fm_self, tabs, already_active)
 end
 
 function SimpleUIPlugin:_refreshCurrentView()
     local tabs      = Config.loadTabConfig()
     local action_id = self.active_action or tabs[1] or "home"
-    self:_navigate(action_id, self.ui, tabs)
+    self:_navigate(action_id, self.ui, tabs, false)
 end
 
 function SimpleUIPlugin:_rebuildAllNavbars()
@@ -2610,8 +2584,7 @@ function SimpleUIPlugin:_restoreTabInFM(tabs, prev_action)
 end
 
 function SimpleUIPlugin:_doWifiToggle()
-    local QA = package.loaded["features/sui_quickactions"] or require("features/sui_quickactions")
-    QA.doWifiToggle(self)
+    require("infra/sui_wifi").toggle(self)
 end
 
 function SimpleUIPlugin:_doRotateScreen()

@@ -1,5 +1,6 @@
--- bottombar.lua — Simple UI
--- Bottom tab bar: dimensions, widget construction, touch zones, navigation, rebuild helpers.
+-- sui_bottombar.lua — Simple UI
+-- Bottom tab bar: dimensions, widget construction, touch zones, active-tab indicator, rebuild helpers.
+-- Action routing lives in infra/sui_router.lua.
 
 -- Widget classes — required lazily on first use so that require("screens/sui_bottombar")
 -- at plugin load time does not force all these modules off disk.
@@ -29,8 +30,6 @@ local BD = require("ui/bidi")
 local Config = require("infra/sui_config")
 local SUISettings = require("infra/sui_store")
 local Backdrop = require("infra/sui_backdrop")
-local Perf = require("infra/sui_perf")
-local WindowStack = require("infra/sui_window_stack")
 
 -- Lazy reference to sui_style — used by _safeIconFile() to validate icon paths
 -- before passing them to ImageWidget. Loaded on first use to avoid a circular
@@ -87,46 +86,6 @@ end
 -- the Browse by Authors/Series feature may not be in use.
 local function _BM()
     return package.loaded["features/library/sui_library_browse"] or require("features/library/sui_library_browse")
-end
-
--- Action-only tabs: these fire a dialog/toggle without becoming the active tab.
--- Used by onTabTap (early-return guard), setActiveAndRefreshFM (write guard),
--- and navigate() (active_action write guard).
---
--- This used to be a hand-maintained static table here, separate from
--- QA.isInPlace() ("single authority replacing _isInPlaceAction in bottombar").
--- That duplication had already drifted: night_mode and stats_calendar are
--- valid tab-bar entries (see Config.ALL_ACTIONS) with is_in_place = true in
--- their QA descriptors, but were missing from the static table — so placing
--- either on the bottom bar let it "stick" as the active tab on tap, even
--- though tapping it never navigates anywhere. Custom QAs with a
--- dispatcher_action or plugin_key (not just qa_folder groups) had the same
--- problem. Delegating to QA.isInPlace() closes both gaps for free and
--- removes the second list to keep in sync.
-local function _isActionOnly(action_id)
-    return _QA().isInPlace(action_id)
-end
-
--- Returns the tab ID that should receive the active indicator when
--- action_id is a browse action (browse_authors/browse_series/browse_tags).
--- Priority: (1) the action's own tab if it is in the tab bar, (2) the
--- "home" (Library) tab if it is in the tab bar, (3) action_id as-is.
--- For non-browse actions returns action_id unchanged so all existing call
--- sites are unaffected. Browse-ness is read from QA.getBrowseMode() (backed
--- by the `browsemeta_mode` field already on the browse_* descriptors)
--- instead of a separate hardcoded id list.
-local function _resolveActiveTab(action_id, tabs)
-    if not _QA().getBrowseMode(action_id) then return action_id end
-    -- Prefer the action's own tab if the user has placed it on the bar.
-    for _, tid in ipairs(tabs) do
-        if tid == action_id then return action_id end
-    end
-    -- Fall back to the Library tab.
-    for _, tid in ipairs(tabs) do
-        if tid == "home" then return "home" end
-    end
-    -- No suitable tab found — return as-is (bar will show no indicator).
-    return action_id
 end
 
 local M = {}
@@ -1136,7 +1095,7 @@ function M.registerTouchZones(plugin, fm_self)
                     logger.dbg("simpleui tz: navbar_pos_", pos, "fired action=", tostring(action_id),
                         "(tab_pos=", tab_pos, "rtl=", tostring(BD.mirroredUILayout()), ")")
                     if not action_id then return true end
-                    plugin:_onTabTap(action_id, fm_self)
+                    plugin:_activateAction(action_id, fm_self, { from_bar = true })
                     return true
                 end,
             }
@@ -1204,7 +1163,7 @@ function M.registerTouchZones(plugin, fm_self)
                     local tab_pos = BD.mirroredUILayout() and (cur_n - pos + 1) or pos
                     local action_id = tabs_snap[tab_pos]
                     if not action_id then return true end
-                    plugin:_onTabTap(action_id, fm_self)
+                    plugin:_activateAction(action_id, fm_self, { from_bar = true })
                     return true
                 end,
             }
@@ -1328,86 +1287,11 @@ function M.registerTouchZones(plugin, fm_self)
 end
 
 -- ---------------------------------------------------------------------------
--- Tab tap handler
--- ---------------------------------------------------------------------------
-
--- A screen that is parked or already closed: its zones, copied onto the file
--- manager, resolve to the live file manager.
-local function _resolveParkedTarget(fm_self)
-    if fm_self and (fm_self._parked or not WindowStack.indexOf(UIManager._window_stack, fm_self)) then
-        local FM = package.loaded["apps/filemanager/filemanager"]
-        return FM and FM.instance or fm_self
-    end
-    return fm_self
+-- Legacy entry points also use the shared router.
+function M.onTabTap(plugin, action_id, fm)
+    return require("infra/sui_router").activate(plugin, action_id, fm, { from_bar = true })
 end
 
-function M.onTabTap(plugin, action_id, fm_self)
-    plugin, fm_self = _UI().getLivePlugin(plugin), _resolveParkedTarget(fm_self)
-    Perf.begin("tab " .. action_id)
-    -- Action-only tabs: fire their action without changing the active tab.
-    -- Delegated entirely to QA.execute — no action-specific knowledge needed here.
-    if _isActionOnly(action_id) then
-        local UIManager = require("ui/uimanager")
-        UIManager:scheduleIn(0, function()
-            _QA().execute(action_id, { plugin = plugin, fm = fm_self })
-        end)
-        return
-    end
-
-    -- Load tabs once — navigate reuses this table instead of reloading.
-    local tabs = Config.loadTabConfig()
-
-    -- Track whether this tab was already active before the tap.
-    local already_active = (plugin.active_action == action_id)
-
-    if already_active and action_id == "homescreen" then
-        local home = package.loaded["screens/sui_homescreen"]
-        local widget = home and home._instance
-        if widget and widget._current_page == 1 and not widget._parked and not widget._suspended
-                and not widget._refresh_scheduled and not widget._force_full_repaint_once
-                and UIManager.getTopmostVisibleWidget and UIManager:getTopmostVisibleWidget() == widget then
-            return
-        end
-    end
-
-    -- For browse actions (authors/series/tags), the indicator tab may differ
-    -- from the action_id itself (own tab if present, else Library).
-    local indicator_tab = _resolveActiveTab(action_id, tabs)
-    plugin.active_action = indicator_tab
-    -- Skip the eager indicator update when the homescreen is open: navigate()
-    -- closes the HS and updates the FM bar itself.
-    -- Also skip for "homescreen": UIManager.show calls setActiveAndRefreshFM
-    -- when the HS widget is shown, covering the bar update at that point.
-    -- Also skip when already_active: the indicator is already correct.
-    -- Also skip when fm_self is an injected widget (Collections, History, etc.):
-    -- navigate() closes it and then updates the real FM, so painting the bar
-    -- on the about-to-close widget is wasted work.
-    local hs_open = (function()
-        local HS = package.loaded["screens/sui_homescreen"]
-        return HS and HS.visible("hs") ~= nil
-    end)()
-    local injected_open = fm_self ~= plugin.ui and fm_self._navbar_injected
-    if fm_self._navbar_container and action_id ~= "homescreen" and not hs_open
-            and not already_active and not injected_open then
-        M.showActiveTab(fm_self, indicator_tab, tabs)
-    end
-    -- When the homescreen is open, update its bar immediately so the active
-    -- indicator reflects the new tab before navigate() closes the HS.
-    -- Without this, the indicator only updates after the HS closes (via the
-    -- FM replaceBar in navigate()), which means it never visually updates on
-    -- the HS bar — noticeable when navpager is disabled.
-    if hs_open and action_id ~= "homescreen" and not already_active then
-        local HS = package.loaded["screens/sui_homescreen"]
-        local hs_inst = HS and HS.visible("hs")
-        if hs_inst and hs_inst._navbar_container then
-            M.showActiveTab(hs_inst, indicator_tab, tabs)
-        end
-    end
-    pcall(function() plugin:_updateFMHomeIcon() end)
-    plugin:_navigate(action_id, fm_self, tabs, already_active)
-end
-
--- ---------------------------------------------------------------------------
 -- Navigation
 -- ---------------------------------------------------------------------------
 
@@ -1415,7 +1299,7 @@ local function setActiveAndRefreshFM(plugin, action_id, tabs)
     -- Never mark an action-only tab (bookmark_browser, wifi, etc.) as the
     -- active navigation tab — doing so would light up its indicator even
     -- though the user never "navigated" to it.
-    if not _isActionOnly(action_id) then
+    if not _QA().isInPlace(action_id) then
         plugin.active_action = action_id
     end
     local fm = plugin.ui
@@ -1428,346 +1312,14 @@ end
 M.setActiveAndRefreshFM = setActiveAndRefreshFM
 
 -- ---------------------------------------------------------------------------
--- _isInPlaceAction: fully delegated to QA.isInPlace — single authority.
--- ---------------------------------------------------------------------------
-local function _isInPlaceAction(action_id)
-    return _QA().isInPlace(action_id)
+function M.navigate(...)
+    return require("infra/sui_router").navigate(...)
 end
 
--- ---------------------------------------------------------------------------
--- showBookmarkBrowserSourceDialog
--- Shared helper: shows the source-selection ButtonDialog for the bookmark
--- browser. Used by both _executeInPlace (HS open, dialog floats on top) and
--- navigate (HS closed, normal open). Extracted to avoid duplication.
--- `bb_ui`  — the widget context to pass to BookmarkBrowser:show().
--- ---------------------------------------------------------------------------
-function M.showBookmarkBrowserSourceDialog(bb_ui)
-    local ok_bb, BookmarkBrowser = pcall(require, "ui/widget/bookmarkbrowser")
-    if not ok_bb then
-        showUnavailable(_("Bookmark browser not available."))
-        return
-    end
-    -- Remember whether the HS was open at call time.
-
-    local FM = package.loaded["apps/filemanager/filemanager"]
-    local plugin = FM and FM.instance and FM.instance._simpleui_plugin
-    local prev_action = plugin and plugin.active_action
-    if plugin then
-        M.setTempTabActive(plugin, "bookmark_browser", true, prev_action)
-    end
-
-    -- HS lifecycle managed here:
-    --   • Cancel  → HS stays open, repaint to clear any dirty region.
-    --   • Source chosen → BB opens on top of the HS (no intermediate close).
-    --     When the BB closes, the HS is closed intentionally so the user
-    --     returns to the bare FM (no _doShowHS re-open loop).
-    --
-    -- The InfoMessage “Fetching bookmarks…” is marked _navbar_closing_intentionally
-    -- so its close does not trigger patchUIManagerClose's "Start with HS" logic.
-    local HS = package.loaded["screens/sui_homescreen"]
-    local hs_was_open = HS and HS._instance ~= nil
-    local home_dir = G_reader_settings:readSetting("home_dir")
-    local source_dialog
-    local function open_with_source(fetch_fn, subfolders)
-        UIManager:close(source_dialog)
-        -- Do NOT close the HS here — the BB opens directly on top of it,
-        -- avoiding the FM flash that occurred in earlier versions when the
-        -- HS was torn down before the nextTick ran.
-        local info_msg = require("ui/widget/infomessage"):new{
-            text    = _("Fetching bookmarks…"),
-            timeout = 0.1,
-            _navbar_closing_intentionally = true,
-        }
-        UIManager:show(info_msg)
-        UIManager:nextTick(function()
-            local books = {}
-            if type(fetch_fn) == "function" then
-                fetch_fn(books)
-            else
-                local util             = require("util")
-                local DocumentRegistry = require("document/documentregistry")
-                util.findFiles(fetch_fn, function(file)
-                    books[file] = DocumentRegistry:hasProvider(file) or nil
-                end, subfolders)
-            end
-            BookmarkBrowser:show(books, bb_ui)
-            -- After BookmarkBrowser:show() its Menu widget is on the stack
-            -- on top of the HS. Intercept onCloseWidget so that when the
-            -- user dismisses the BB, the HS is closed intentionally (no
-            -- _doShowHS loop) and the user returns to the bare FM.
-            if hs_was_open then
-                local UI_mod = require("infra/sui_core")
-                local stack  = UI_mod.getWindowStack()
-                for i = #stack, 1, -1 do
-                    local w = stack[i] and stack[i].widget
-                    if w and w.covers_fullscreen and w.name ~= "homescreen" then
-                        local orig_cw = w.onCloseWidget
-                        w.onCloseWidget = function(self_w)
-                            local hs_inst2 = HS and HS._instance
-                            if hs_inst2 then
-                                hs_inst2._navbar_closing_intentionally = true
-                                UIManager:close(hs_inst2)
-                            end
-                            if plugin then
-                                M.setTempTabActive(plugin, "bookmark_browser", false, prev_action)
-                            end
-                            self_w._navbar_closing_intentionally = true
-                            self_w.onCloseWidget = orig_cw
-                            if orig_cw then return orig_cw(self_w) end
-                        end
-                        break
-                    end
-                end
-            end
-        end)
-    end
-    local ButtonDialog = require("ui/widget/buttondialog")
-    source_dialog = ButtonDialog:new{
-        title           = _("Bookmark browser"),
-        title_align     = "center",
-        width_factor    = 0.8,
-        buttons = {
-            {{ text = _("History"), callback = function()
-                open_with_source(function(books)
-                    for _, v in ipairs(require("readhistory").hist) do
-                        books[v.file] = v.select_enabled or nil
-                    end
-                end)
-            end }},
-            {{ text = _("Collections"), callback = function()
-                open_with_source(function(books)
-                    local rc = require("readcollection")
-                    if rc.coll then
-                        for _, coll in pairs(rc.coll) do
-                            for file in pairs(coll) do books[file] = true end
-                        end
-                    end
-                end)
-            end }},
-            {{ text = _("Home folder"), enabled = home_dir ~= nil,
-               callback = function() open_with_source(home_dir, false) end }},
-            {{ text = _("Home folder + subfolders"), enabled = home_dir ~= nil,
-               callback = function() open_with_source(home_dir, true) end }},
-            {{ text = _("Cancel"), callback = function()
-                if plugin then
-                    M.setTempTabActive(plugin, "bookmark_browser", false, prev_action)
-                end
-                UIManager:close(source_dialog)
-                -- Repaint the HS to clear any dirty region left by the dialog.
-                if hs_was_open then
-                    local hs_inst = HS and HS._instance
-                    if hs_inst then
-                        UIManager:setDirty(hs_inst, "full")
-                    end
-                end
-            end }},
-        },
-    }
-    UIManager:show(source_dialog)
+function M.showBookmarkBrowserSourceDialog(ui)
+    return _QA().showBookmarkBrowserSourceDialog(ui)
 end
 
--- ---------------------------------------------------------------------------
--- _executeInPlace: runs an in-place action while keeping the HS open.
--- The HS is temporarily moved to the bottom of the window stack so that
--- Dispatcher:sendEvent and broadcastEvent reach FM plugins correctly.
--- After execution the HS is restored to the top and repainted.
--- ---------------------------------------------------------------------------
-local function _executeInPlace(action_id, plugin, fm)
-    local HS      = package.loaded["screens/sui_homescreen"]
-    local hs_inst = HS and HS.visible("hs")
-    local UI_mod  = require("infra/sui_core")
-    local stack   = UI_mod.getWindowStack()
-    local hs_idx  = nil
-
-    -- Async in-place actions (bookmark_browser, power, random_document, and
-    -- QA groups) open widgets that outlive this function call. Skip the HS
-    -- sink/restore for those — their dialogs float on top of the HS
-    -- naturally. All other synchronous in-place actions (wifi, frontlight,
-    -- stats, dispatcher, plugin) need the sink so FM plugins receive events.
-    -- Fully delegated to QA.isAsyncInPlace — single authority, same pattern
-    -- as _isInPlaceAction above (no hand-maintained id list to drift here).
-    local needs_stack_sink = not _QA().isAsyncInPlace(action_id)
-
-    if needs_stack_sink and hs_inst then
-        hs_idx = WindowStack.indexOf(stack, hs_inst)
-        if hs_idx and hs_idx > 1 then
-            -- The action may act on the file list.
-            require("infra/sui_patches").materializeLazyListing()
-            WindowStack.moveTo(stack, hs_inst, 1)
-        end
-    end
-
-    -- Fully delegated to QA.execute — no action-specific knowledge here.
-    _QA().execute(action_id, { plugin = plugin, fm = fm, show_unavailable = showUnavailable })
-
-    -- The action may have parked the HS below the FM; restore only while it
-    -- is still the visible screen.
-    if needs_stack_sink and hs_inst and hs_idx and hs_idx > 1
-            and HS.visible("hs") == hs_inst then
-        WindowStack.moveTo(stack, hs_inst, hs_idx)
-    end
-    UIManager:setDirty(hs_inst or fm, "ui")
-end
-
-function M.navigate(plugin, action_id, fm_self, tabs, force)
-    -- Do not navigate or reopen screens while KOReader is quitting.
-    if UIManager._simpleui_exiting or UIManager._exit_code ~= nil then return end
-    plugin, fm_self = _UI().getLivePlugin(plugin), _resolveParkedTarget(fm_self)
-
-    -- When the HS tab is tapped from inside the reader, route through
-    -- closeReaderToHomescreen so onClose(false) suppresses the reader's
-    -- internal "full" refresh — same flash-free path as the gesture handler.
-    -- via_gesture=false: a tab tap is not a gesture, so "gesture_only" notice
-    -- mode must not fire for this path.
-    if action_id == "homescreen" then
-        local RUI = package.loaded["apps/reader/readerui"]
-        if RUI and RUI.instance then
-            local ok_p, Patches = pcall(require, "infra/sui_patches")
-            if ok_p and Patches then
-                Patches.closeReaderToHomescreen(plugin, false)
-                return
-            end
-        end
-    end
-
-    local fm = plugin.ui
-    -- "force" doubles as the already_active flag passed from onTabTap.
-    local already_active = force
-
-    -- tabs may not be loaded yet when navigate() is called directly (e.g.
-    -- from on_qa_tap in the homescreen). Load them now if needed so that
-    -- _resolveActiveTab has the real tab config to work with.
-    tabs = tabs or Config.loadTabConfig()
-
-    -- Resolve the indicator tab for browse actions (authors/series/tags):
-    -- use the action's own tab if it is on the bar, otherwise Library.
-    local indicator_tab = _resolveActiveTab(action_id, tabs)
-    if not _isActionOnly(action_id) then
-        plugin.active_action = indicator_tab
-    end
-
-    -- Detect if a screen — the built-in Homescreen OR a Custom Screen — is
-    -- currently open (fm_self is the FM but that screen is on top — the tap
-    -- came through its injected bottombar). Generic via UI.getOpenScreen()
-    -- (infra/sui_core.lua — single authority also used by
-    -- _showBookmarkBrowserSourceDialog in sui_quickactions.lua), so an open
-    -- Custom Screen is matched too and FM-opening actions (Library, Authors,
-    -- Series, ...) do not run unseen beneath it.
-    local UI_core = require("infra/sui_core")
-    local open_id, hs_inst = UI_core.getOpenScreen()
-    local hs_open   = hs_inst ~= nil
-
-    logger.dbg("simpleui navigate: action=", action_id, "hs_open=", hs_open, "screen_id=", open_id)
-
-    -- In-place actions (toggle nightmode, frontlight, wifi, dispatcher, etc.)
-    -- must NOT close the open screen. Execute them directly and return.
-    if hs_open and _isInPlaceAction(action_id) then
-        _executeInPlace(action_id, plugin, fm)
-        return
-    end
-
-    if hs_open then
-        -- The built-in Homescreen stays alive under the FM (parked) so the
-        -- next visit raises it without rebuilding; Custom Screens, and a
-        -- Homescreen over an open reader, are closed.
-        local RUI0 = package.loaded["apps/reader/readerui"]
-        local park_tab = open_id == "hs" and not (RUI0 and RUI0.instance)
-        if park_tab and already_active and action_id == "homescreen" then
-            hs_inst:_setPage(1)
-            return
-        end
-        local parked = false
-        if park_tab then
-            parked = require("engines/sui_screen_engine").park(hs_inst, "tab", fm)
-            if parked then
-                local ok_p, Patches = pcall(require, "infra/sui_patches")
-                if ok_p and Patches then Patches.listExposedFileManager() end
-                UIManager:setDirty(fm)
-                Perf.mark("fm exposed")
-            end
-        end
-        if not parked then
-            -- Close the open screen first: the FM is invisible underneath so
-            -- navigating it before the close would repaint it while covered.
-            -- Reset to page 1 before closing so onCloseWidget keeps it.
-            if already_active and action_id == "homescreen" and open_id == "hs" then
-                hs_inst._current_page = 1
-            end
-            hs_inst._navbar_closing_intentionally = true
-            pcall(function() UIManager:close(hs_inst) end)
-            hs_inst._navbar_closing_intentionally = nil
-        end
-
-        -- Reader still under the homescreen: leave it before any FM action
-        -- so closing the screen does not simply reveal the open book.
-        local RUI = package.loaded["apps/reader/readerui"]
-        if RUI and RUI.instance and action_id ~= "homescreen" then
-            local ok_p, Patches = pcall(require, "infra/sui_patches")
-            if ok_p and Patches and Patches.closeReaderToLibrary then
-                Patches.closeReaderToLibrary(plugin)
-                if action_id == "home" then return end
-                UIManager:scheduleIn(0.05, function()
-                    local FM2 = package.loaded["apps/filemanager/filemanager"]
-                    local live_fm = FM2 and FM2.instance
-                    if not live_fm then return end
-                    local live_plugin = live_fm._simpleui_plugin or plugin
-                    live_plugin:_navigate(action_id, live_fm, tabs, false)
-                end)
-                return
-            end
-        end
-
-        -- Update the FM bar. indicator_tab was resolved at the top of navigate()
-        -- and already stored in plugin.active_action.
-        if fm._navbar_container then
-            M.showActiveTab(fm, indicator_tab, tabs)
-        end
-        -- For other actions, fall through with fm_self = fm.
-        fm_self = fm
-    end
-
-    -- Close any open sub-window before navigating (non-HS case).
-    if fm_self ~= fm then
-        fm_self._navbar_closing_intentionally = true
-        -- Tell the FM's onCloseAllMenus handler that this close is driven by a
-        -- tab-navigation: it must skip its own replaceBar/setDirty because
-        -- navigate() will rebuild the bar immediately afterwards.
-        -- Without this flag, onCloseAllMenus fires a redundant buildBarWidget +
-        -- setDirty, causing a double (sometimes triple) bar rebuild per tap.
-        fm._navbar_tab_nav_in_progress = true
-        -- Suppress the widget's close_callback for the duration of the
-        -- programmatic close. KOReader's booklist/coll_list menus carry a
-        -- close_callback that calls UIManager:close(self) again — executing it
-        -- here would cause a second close() on the same widget, producing
-        -- duplicate log entries and a redundant restore pass.
-        local saved_cb = fm_self.close_callback
-        fm_self.close_callback = nil
-        pcall(function()
-            if fm_self.onCloseAllMenus then fm_self:onCloseAllMenus()
-            elseif fm_self.onClose     then fm_self:onClose() end
-        end)
-        fm_self.close_callback = saved_cb
-        fm_self._navbar_closing_intentionally = nil
-        fm._navbar_tab_nav_in_progress = nil
-    end
-
-    if fm_self ~= fm and fm._navbar_container then
-        M.showActiveTab(fm, _resolveActiveTab(action_id, tabs), tabs)
-    end
-
-    -- Fully delegated to QA.execute.
-    -- ctx carries everything the descriptor closures need:
-    --   plugin, fm, show_unavailable, already_active.
-    -- The homescreen descriptor handles its own page-restore logic internally.
-    _QA().execute(action_id, {
-        plugin         = plugin,
-        fm             = fm,
-        show_unavailable = showUnavailable,
-        already_active = already_active,
-    })
-end
-
--- ---------------------------------------------------------------------------
 -- Bar rebuild helpers
 -- ---------------------------------------------------------------------------
 
@@ -1829,12 +1381,8 @@ function M.setTempTabActive(plugin, action_id, active, prev_action)
     updateWidget(plugin.ui)
     for _i, entry in ipairs(stack) do
         local ok, err = pcall(updateWidget, entry.widget)
-        if not ok then logger.warn("simpleui: setPowerTabActive updateWidget failed:", tostring(err)) end
+        if not ok then logger.warn("simpleui: setTempTabActive updateWidget failed:", tostring(err)) end
     end
-end
-
-function M.setPowerTabActive(plugin, active, prev_action)
-    M.setTempTabActive(plugin, "power", active, prev_action)
 end
 
 -- Gives a menu the height `h` and lays its items out again. Menu sizes its
@@ -1963,7 +1511,7 @@ end
 -- the real bar is hidden/disabled) via a single gesture — same idea as the
 -- "Simple UI: Recent" gesture/window (QA.showRecentWindow), but for the tab
 -- row itself. Tapping a tab closes the floating window and replays the exact
--- same tap handling the real bar uses (plugin:_onTabTap → M.onTabTap), so
+-- same tap handling the real bar uses (plugin:_activateAction → Router.activate), so
 -- navigation/indicator/active-tab bookkeeping stays perfectly in sync with
 -- the real bar.
 
@@ -1997,51 +1545,6 @@ end
 -- (so the floating reproduction would be entirely redundant on top of it).
 function M.isBarInjectedOnCurrentScreen()
     return M.getInjectedBarWidget() ~= nil
-end
-
--- Replays a floating-bar tab tap. Mirrors what registerTouchZones' real touch
--- zone handler does (plugin:_onTabTap → Bottombar.onTabTap), with one added
--- case that the real bar never has to deal with: this gesture can fire from
--- inside the Reader, where there is no FileManager instance at all (fm_self
--- would be nil, which onTabTap/navigate are not written to tolerate — they
--- index into it unconditionally). "homescreen" already resolves this itself
--- (Bottombar.navigate special-cases it via Patches.closeReaderToHomescreen
--- before touching fm_self), and in-place tabs (frontlight, wifi, power,
--- night mode, stats, settings, bookmark browser, recent, random document, an
--- in-place custom QA…) are fine to fire directly without leaving the book —
--- same as the Quick Settings Bar already does inside the Reader. Every other
--- (navigation) tab only makes sense in the FileManager, so for those we first
--- leave the Reader via the same Patches.closeReaderToLibrary the dedicated
--- "Simple UI: Go to Library" gesture uses, then replay the tap on the
--- freshly-opened FM.
-local function _dispatchFloatingBarTap(action_id, plugin, resolved_fm)
-    local RUI       = package.loaded["apps/reader/readerui"]
-    local in_reader = RUI and RUI.instance ~= nil
-
-    if in_reader and action_id ~= "homescreen" and not _QA().isInPlace(action_id) then
-        local ok_p, Patches = pcall(require, "infra/sui_patches")
-        if ok_p and Patches and Patches.closeReaderToLibrary then
-            Patches.closeReaderToLibrary(plugin)
-        end
-        if action_id == "home" then
-            -- closeReaderToLibrary() already lands on the library/home dir —
-            -- nothing further to replay.
-            return
-        end
-        -- closeReaderToLibrary() finishes its own FM setup (home dir,
-        -- navbar rebuild) on a scheduleIn(0) of its own; give it one extra
-        -- beat before replaying the tap so file_chooser reliably exists.
-        UIManager:scheduleIn(0.05, function()
-            local FM      = package.loaded["apps/filemanager/filemanager"]
-            local live_fm = FM and FM.instance
-            if not live_fm then return end
-            local live_plugin = live_fm._simpleui_plugin or plugin
-            live_plugin:_onTabTap(action_id, live_fm)
-        end)
-        return
-    end
-
-    plugin:_onTabTap(action_id, resolved_fm)
 end
 
 -- Builds the tab row shown inside the floating window: identical cells to
@@ -2078,7 +1581,9 @@ local function _buildFloatingBarRootScreen(ctx, plugin, resolved_fm)
                     -- close finishes before the target screen potentially
                     -- rebuilds/repaints underneath it.
                     UIManager:nextTick(function()
-                        _dispatchFloatingBarTap(action_id, plugin, resolved_fm)
+                        -- Same entry as the real bar: the router handles in-place
+                        -- actions and leaving the reader.
+                        plugin:_activateAction(action_id, resolved_fm, { from_bar = true })
                     end)
                 end,
             }, dimen)
@@ -2105,7 +1610,7 @@ function M.showFloatingBarWindow(fm)
 
     local SUIWindow = require("engines/sui_window")
     local plugin    = _QA().resolveSimpleUIPlugin(fm)
-    -- Must never be nil: onTabTap/navigate index into fm_self unconditionally
+    -- Must never be nil: Router.activate/navigate index into fm_self unconditionally
     -- (e.g. `fm_self ~= plugin.ui and fm_self._navbar_injected`) before ever
     -- reaching the "homescreen"/in-place branches that would otherwise make
     -- a nil fm_self harmless. Falling back to plugin.ui (the ReaderUI
