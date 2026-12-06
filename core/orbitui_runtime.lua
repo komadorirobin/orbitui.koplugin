@@ -42,10 +42,10 @@ function M.install(root, module_map)
                 return require("adapters/orbitui_updates").component(replacements[name], root)
             end
         end
-        if name == "lib/bookshelf_paths" or name == "lib/bookshelf_storage_move" then
+        if name == "lib/bookshelf_storage_move" then
             return function()
                 local storage = require("adapters/orbitui_bookshelf_storage")
-                return name == "lib/bookshelf_paths" and storage.paths or storage.migration
+                return storage.migration
             end
         end
         if name == "infra/sui_compat_check" then
@@ -75,6 +75,13 @@ function M.install(root, module_map)
             fn, err = loadfile(root .. "/" .. path)
         end
         if not fn then error(err) end
+        if name == "lib/bookshelf_paths" then
+            return function()
+                local paths = require("adapters/orbitui_bookshelf_storage").paths
+                paths.hideFromGallery = fn().hideFromGallery
+                return paths
+            end
+        end
         if name == "lib/bookshelf_settings_store" then
             return function()
                 return require("adapters/orbitui_bookshelf_storage").wrapStore(fn())
