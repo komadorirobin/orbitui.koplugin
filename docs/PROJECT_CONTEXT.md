@@ -5,7 +5,7 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased
+## OrbitUI 1.6.0-beta.6
 
 Bookshelf 6.8 and the shared SimpleUI quick-action router are integrated.
 See the [December 6 merge record](MERGE_LOG.md#2026-12-06--bookshelf-68-and-simpleui-quick-actions).
