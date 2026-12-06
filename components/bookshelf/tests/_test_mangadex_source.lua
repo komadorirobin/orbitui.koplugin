@@ -99,6 +99,21 @@ local Store = require("lib/bookshelf_mangadex_store")
 local Src = require("lib/bookshelf_mangadex_source")
 local Sources = require("lib/bookshelf_sources")
 local Boxes = require("lib/bookshelf_series_boxes")
+-- sameShelf(a, b) is true when two prepare() results stand the same: the
+-- same records in the same places, and boxes of the same books.
+local function sameShelf(a, b)
+    if #a ~= #b then return false, #a .. " items, then " .. #b end
+    for i = 1, #a do
+        local x, y = a[i], b[i]
+        if Boxes.isBox(x) ~= Boxes.isBox(y) then return false, "item " .. i .. " boxed in one only" end
+        local xs, ys = Boxes.isBox(x) and x.books or { x }, Boxes.isBox(y) and y.books or { y }
+        if #xs ~= #ys then return false, "item " .. i .. " holds " .. #xs .. ", then " .. #ys end
+        for j = 1, #xs do
+            if xs[j].filepath ~= ys[j].filepath then return false, "item " .. i .. " differs" end
+        end
+    end
+    return true
+end
 Jobs._inline = true
 Store._write_now = true
 -- Without SQLite (this runs under plain Lua) the store keeps its download
@@ -142,6 +157,7 @@ end
 local REAL_API = Net.api
 local function reset()
     Net.api = REAL_API
+    settings.mangadex_embed_cover = nil
     calls, fetched, notes, reports, zipped, fail_with = {}, {}, {}, 0, nil, nil
     custom_meta, custom_writes = {}, 0
     for k in pairs(custom_covers) do custom_covers[k] = nil end
@@ -300,6 +316,10 @@ t.test("Spines: the whole level probes each title's first chapters, then titles 
     local out = Boxes.prepare(stamped)
     assert(Boxes.isBox(out[1]), "the title stands as a box set")
     assert(out[1].source_nav, "the box keeps its way back to the source")
+    -- On the shelf itself a paged source's books are boxed (box_paged, issue
+    -- 640): a list of titles stands the same, each title its own box.
+    local same, why = sameShelf(Boxes.prepare(stamped, nil, { box_paged = true }), out)
+    assert(same, "box_paged changed the shelf: " .. tostring(why))
 end)
 
 t.test("a title with nothing to read leaves the shelf (and says so when opened)", function()
@@ -588,6 +608,20 @@ t.test("two titles of the same name never overwrite each other's chapters", func
     assert(p1 ~= p2, "different files: " .. p1)
 end)
 
+t.test("two titles of one book with the same name stay apart on the shelf (issue 640)", function()
+    -- As titleOrOnlyBook stands them: each its own title's one book, both
+    -- named "Love Letter". box_paged boxes a paged source's books on the
+    -- shelf, but MangaDex's are its own series already (own_series).
+    local function one(id, m)
+        return { filepath = "mangadex://chapter/" .. id, title = "Love Letter Ch. 1",
+                 series_name = "Love Letter", series = "Love Letter", md_manga = m,
+                 md_chapter = id, source_kind = "mangadex" }
+    end
+    local out = Boxes.prepare({ one("aaa", "A"), one("bbb", "B") }, nil, { box_paged = true })
+    eq(#out, 2, "two different titles boxed together by name")
+    assert(not Boxes.isBox(out[1]) and not Boxes.isBox(out[2]))
+end)
+
 t.test("a title with one chapter stays a title, not a lone chapter", function()
     reset()
     Src.fetch(POPULAR, nil, 0, 12)
@@ -608,6 +642,10 @@ t.test("a title with one chapter stays a title, not a lone chapter", function()
     local recs = Src.fetch(POPULAR, nil, 0, 100000)
     local stamped = Sources.fetch("mangadex", POPULAR, nil, 0, 100000)
     local out = Boxes.prepare(stamped)
+    -- The same with box_paged (the shelf's top level, issue 640): the
+    -- titles' one books have different names, so none are boxed together.
+    local same, why = sameShelf(Boxes.prepare(stamped, nil, { box_paged = true }), out)
+    assert(same, "box_paged changed the shelf: " .. tostring(why))
     -- A title of one book now stands as that book (maintainer, PW5), and it
     -- carries the title's name: never a bare "Extra" or "Chapter 5".
     for _i, it in ipairs(out) do
@@ -853,6 +891,8 @@ end)
 -- read on MangaDex as the reader gets past them.
 t.test("volumes: one book, one CBZ, a table of contents, chapters read by page", function()
     reset()
+    -- Pages counted from 1: the cover page put first is tested on its own.
+    settings.mangadex_embed_cover = false
     local Account = require("lib/bookshelf_mangadex_account")
     Src.fetch(POPULAR, nil, 0, 12)
     local id = "32d76d19-8a05-4db0-9fc2-e0b0648fe9d0"
@@ -990,6 +1030,34 @@ end)
 
 -- Lists opened inside a shelf ("More like this", an author), "New for you",
 -- and a title marked Completed counting as read.
+-- A list opened inside the Downloaded shelf (a title's Related, More like
+-- this, an author): a title opened from it shows what it has, not only its
+-- downloads (KLC: "Nothing downloaded yet" for a related title).
+t.test("a title opened from a list keeps the list, whatever shelf it was on", function()
+    reset()
+    local DOWNLOADED = { kind = "mangadex", list = "downloaded" }
+    local drill = { label = "More like Solo Leveling",
+                    list_source = { kind = "mangadex", list = "similar", tags = { "391b0423-d847-456f-aff0-8b0cfc03066b" },
+                                    not_id = "x" } }
+    Src.fetch(DOWNLOADED, drill, 0, 12)
+    local recs = Src.fetch(DOWNLOADED, drill, 0, 12)
+    assert(#recs > 0, "the list is empty")
+    local title
+    for _i, r in ipairs(recs) do if r.drill and r.drill.manga then title = r break end end
+    assert(title, "no title to open")
+    eq(title.drill.list_source, drill.list_source, "the title does not know the list it came from")
+    Src.fetch(DOWNLOADED, title.drill, 0, 50)
+    local inside = Src.fetch(DOWNLOADED, title.drill, 0, 50)
+    assert(#inside > 0, "the title shows nothing")
+    local t1, t2 = Src.empty(DOWNLOADED, title.drill)
+    assert(t1 ~= "Nothing downloaded yet", "read as the Downloaded shelf's")
+    -- The list's own memo is left as it was.
+    local again = Src.fetch({ kind = "mangadex", list = "similar", tags = drill.list_source.tags, not_id = "x" }, nil, 0, 12)
+    for _i, r in ipairs(again) do
+        if r.drill then eq(r.drill.list_source, nil, "the list's own records were changed") end
+    end
+end)
+
 t.test("list drill-downs, new for you, completed reads through", function()
     reset()
     local id = "32d76d19-8a05-4db0-9fc2-e0b0648fe9d0"
@@ -1691,6 +1759,57 @@ t.test("a volume tile never wears another volume's cover", function()
             if v ~= "1" then assert(not u:find(file, 1, true), "fetched volume " .. v .. "'s cover") end
         end
     end
+end)
+
+-- Kobo, The Eminence in Shadow: Shadow Side Story: opened on the Downloaded
+-- shelf after a restart, Vol. 1 and Vol. 2 both wore the title's cover
+-- (another volume's art), while each file, and so the top panel, had its
+-- own. The shelf read the chapter list only from memory, which holds it once
+-- the title was opened.
+t.test("the Downloaded shelf gives each book its own volume's cover after a restart", function()
+    reset()
+    Src.fetch(POPULAR, nil, 0, 12)
+    local id = MANGA
+    local restore = withFeed(id, { { "1", "1" }, { "1", "2" }, { "2", "3" }, { "2", "4" }, { "3", "5" } })
+    Src.fetch(POPULAR, { manga = id }, 0, 500)
+    local c = Store.chaptersOf(id)
+    local v1 = Store.coverIfHeld(id, c.volume_covers["1"])
+    local v2 = Store.coverIfHeld(id, c.volume_covers["2"])
+    local v3 = Store.coverIfHeld(id, c.volume_covers["3"])
+    assert(v1 and v2 and v3 and v1 ~= v2 and v2 ~= v3, "the volume covers held")
+    assert(v1 ~= Store.coverIfHeld(id, Store.manga[id].cover_file), "the title's cover is another")
+    settings.mangadex_volumes = nil
+    assert(Src.downloadVolume(id, "1", {}))
+    assert(Src.downloadVolume(id, "2", {}))
+    settings.mangadex_volumes = false
+    local ch5
+    for _i, ch in ipairs(c.chapters) do if ch.chapter == "5" then ch5 = ch end end
+    assert(Src.download(ch5.id, id, {}))
+    settings.mangadex_volumes = nil
+    restore()
+    local p1, p2 = Store.volumeDownload(id, "1").path, Store.volumeDownload(id, "2").path
+    local p5 = Store.download(ch5.id).path
+    assert(p5 ~= p1 and p5 ~= p2, "a chapter file of its own")
+    eq(custom_covers[p1], v1)
+    eq(custom_covers[p2], v2)
+    eq(custom_covers[p5], v3)
+    -- Restarted, offline, the title not opened since.
+    Store.flush(); Store._reset(); Src._reset()
+    Src._setOnline(false)
+    calls = {}
+    local DL = { kind = "mangadex", list = "downloaded" }
+    local function coverOf(recs, path)
+        for _i, r in ipairs(recs) do if r.filepath == path then return r.cover_image_path end end
+    end
+    local inside = Src.fetch(DL, { manga = id, downloaded = true }, 0, 20)
+    eq(coverOf(inside, p1), v1)
+    eq(coverOf(inside, p2), v2)
+    eq(coverOf(inside, p5), v3)
+    local box = Src.fetch(DL, nil, 0, 20)[1]
+    eq(coverOf(box.books, p1), v1)
+    eq(coverOf(box.books, p2), v2)
+    eq(coverOf(box.books, p5), v3)
+    eq(#calls, 0)
 end)
 
 -- The top panel said just "Volume 22": a remote book's title carries the
@@ -3365,6 +3484,118 @@ t.test("Download and open: a tap asks; in the background, the book does not open
     package.loaded["ui/widget/progressbardialog"].show = saved_bar_show
     Src.downloadBook, Src.whenOnline, Src.toBackground = real_dl, real_online, real_bg
     assert(ok, err)
+end)
+
+-- Cover in the downloaded file: the cover put first in a download, so it
+-- outlives Reset book data (which takes the custom cover with it).
+t.test("embedCoverUrl: the full-size cover, on until turned off", function()
+    reset()
+    Src.fetch(POPULAR, nil, 0, 12)
+    local m = Store.manga[MANGA]
+    settings.mangadex_embed_cover = false
+    eq(Src.embedCoverUrl(m, nil), nil, "turned off")
+    settings.mangadex_embed_cover = nil
+    local url = Src.embedCoverUrl(m, nil)
+    assert(url, "on by default")
+    assert(url and url:find("/covers/" .. MANGA .. "/", 1, true), tostring(url))
+    assert(not url:find("%.512%.jpg$") and not url:find("%.256%.jpg$"), "the original, not a thumbnail: " .. url)
+    settings.mangadex_embed_cover = nil
+end)
+
+local function workerArgs(extra)
+    local a = { manga = { id = "m-embed", title = "Embed" }, dir = TMP .. "/embed",
+                file_name = "Embed.cbz", data_saver = true }
+    for k, v in pairs(extra or {}) do a[k] = v end
+    return a
+end
+
+t.test("a chapter never gets the cover page, the setting on or not", function()
+    reset()
+    settings.mangadex_embed_cover = true
+    Src.fetch(POPULAR, nil, 0, 12)
+    local src = io.open("lib/bookshelf_mangadex_source.lua"):read("*a")
+    local body = src:match("\nfunction M%.download%(chapter_id, manga_id, opts%)\n(.-)\nend\n")
+    assert(body and not body:find("cover_url", 1, true), "a chapter download asks for the cover")
+    Work.download(workerArgs{ chapter = { id = "c-plain", pages = 3 } })
+    assert(not zipped.files[1].name:find("cover", 1, true), zipped.files[1].name)
+    settings.mangadex_embed_cover = nil
+end)
+
+t.test("a volume opens on its cover, and its chapters' pages start after it", function()
+    reset()
+    local res = assert(Work.download_volume(workerArgs{ volume = "1", title = "Volume 1",
+        chapters = { { id = "v1", chapter = "1", pages = 2 }, { id = "v2", chapter = "2", pages = 2 } },
+        cover_url = "https://uploads.mangadex.org/covers/m-embed/vol1.png" }))
+    eq(zipped.files[1].name, "000_cover.png")
+    eq(res.ranges[1].start, 2, "the first chapter starts after the cover")
+    eq(res.ranges[2].start, res.ranges[1].last + 1)
+    eq(res.ranges[2].last, #zipped.files)
+    eq(res.pages, #zipped.files)
+end)
+
+t.test("a cover that will not come down leaves the volume as it was", function()
+    reset()
+    local real = Net.fetchFile
+    Net.fetchFile = function(url, path, o)
+        if url:find("/covers/", 1, true) then return false, { err = "x" } end
+        return real(url, path, o)
+    end
+    local res = Work.download_volume(workerArgs{ volume = "9", title = "Volume 9",
+        file_name = "Embed 9.cbz", chapters = { { id = "v9", chapter = "9", pages = 2 } },
+        cover_url = "https://uploads.mangadex.org/covers/m-embed/vol9.png" })
+    Net.fetchFile = real
+    assert(res and res.path, "the download failed for its cover")
+    assert(not zipped.files[1].name:find("cover", 1, true))
+    eq(res.ranges[1].start, 1)
+end)
+
+-- Issue 642: a sign-in whose token MangaDex's API refused showed "Signed
+-- in". The sign-in dialog, driven as a reader would, says MangaDex's
+-- reason for a refusal, and "check your details" only when the details
+-- were refused. The worker's answer is stood in for (its own tests are in
+-- _test_mangadex_token_refused).
+t.test("sign-in dialog: a refused token says MangaDex's reason, not 'check your details'", function()
+    local function signInWith(err)
+        reset()
+        local Account = require("lib/bookshelf_mangadex_account")
+        local real_details, real_signed, real_notify, real_login, real_dlg =
+            Account.details, Account.signedIn, Src.notify, Work.login, package.loaded["ui/widget/multiinputdialog"]
+        local shown = {}
+        local ok, e = pcall(function()
+            package.loaded["ui/widget/multiinputdialog"] = { new = function(_s, o)
+                o.getFields = function() return { "personal-client-x", "secret", "name", "pw" } end
+                o.onShowKeyboard = function()
+                    for _i, row in ipairs(o.buttons) do
+                        for _j, b in ipairs(row) do if b.text == "Sign in" then b.callback() end end
+                    end
+                end
+                return o
+            end }
+            Account.details = function() return { client_id = "personal-client-x" } end
+            Account.signedIn = function() return false end
+            Src.notify = function(text) shown[#shown + 1] = text end
+            Work.login = function() return nil, err end
+            package.loaded["lib/bookshelf_mangadex_ui"] = nil
+            local UI = require("lib/bookshelf_mangadex_ui")
+            local pressed = false
+            for _i, it in ipairs(UI.menuItems()) do
+                if it.text_func and it.text_func() == "Sign in…" then it.callback(); pressed = true end
+            end
+            assert(pressed, "no Sign in… item")
+        end)
+        Account.details, Account.signedIn, Src.notify, Work.login = real_details, real_signed, real_notify, real_login
+        package.loaded["ui/widget/multiinputdialog"] = real_dlg
+        package.loaded["lib/bookshelf_mangadex_ui"] = nil
+        assert(ok, e)
+        return shown
+    end
+    local shown = signInWith("refused: Invalid token sub format")
+    eq(#shown, 1, "said nothing, or more than once")
+    eq(shown[1], "MangaDex accepted those details, but its API then refused the sign-in (Invalid token sub format). Try again later.")
+    eq(signInWith("refused: HTTP 401")[1],
+        "MangaDex accepted those details, but its API then refused the sign-in (HTTP 401). Try again later.")
+    eq(signInWith("auth")[1], "MangaDex did not accept those details. Check your username, password, client id and secret.")
+    eq(signInWith("offline")[1], "Could not reach MangaDex. Check the Wi-Fi connection.")
 end)
 
 t.done()

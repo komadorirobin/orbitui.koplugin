@@ -108,6 +108,71 @@ H.test("boxes flatten to a single drillable item with unchanged item indices", f
     H.eq(#flat[1].book.books,80); H.eq(Boxes.displayCount(items[1]),1)
 end)
 
+-- ── A paged source's books (issue 640) ──────────────────────────────────────
+-- A fetch-mode source (a library server's, MangaDex) stamps every record with its
+-- kind. Its books are boxed on the shelf itself (box_paged) and left in the
+-- source's order inside one of its folders, where every record carries the
+-- folder's series. Records come through Sources.fetch, as on a shelf.
+local Sources=require("lib/bookshelf_sources")
+local demo_records={}
+assert(Sources.register("demo640",{api=1,label=function() return "Demo" end,
+    available=function() return true end,remote_prefix="demo640://",
+    fetch=function() return demo_records,#demo_records end}))
+local function fetched(records)
+    demo_records=records
+    return assert(Sources.fetch("demo640",{kind="demo640"},nil,0,100))
+end
+local function dbook(n, series, remote)
+    local fp=remote and ("demo640://book/"..n) or ("/demo/"..n..".cbz")
+    return {filepath=fp,title="Book "..n,series_name=series,series_index=n}
+end
+local function dfolder(id, title)
+    return {is_folder=true,series=true,id=id,title=title}
+end
+
+H.test("a paged source's books are boxed at the top level", function()
+    local recs=fetched({dbook(1,"Harry Potter"),dbook(9),dbook(2,"Harry Potter"),dbook(3,"Harry Potter")})
+    H.eq(recs[1].source_kind,"demo640")
+    local out=Boxes.prepare(recs,nil,{box_paged=true})
+    H.eq(#out,2); assert(Boxes.isBox(out[1]),"the series was not boxed")
+    H.eq(#out[1].books,3); H.eq(out[1].series_name,"Harry Potter"); H.eq(out[2],recs[2])
+end)
+
+H.test("without box_paged a paged source's books keep the source's order", function()
+    -- A title's level, as MangaDex gives it: every record, on the device or
+    -- not, carries the title's series. Boxed, the level was one box of itself.
+    local recs=fetched({dbook(1,"T"),dbook(2,"T",true),dbook(3,"T",true),dbook(4,"T")})
+    local out=Boxes.prepare(recs)
+    H.eq(#out,4)
+    for i=1,4 do H.eq(out[i],recs[i]) end
+end)
+
+H.test("box_paged reaches the books of a folder that is not a series", function()
+    -- A source's Authors level: a folder carrying its books (issue 588).
+    local recs=fetched({{is_folder=true,id="jkr",title="J.K. Rowling",
+        books={dbook(1,"Harry Potter"),dbook(2,"Harry Potter"),dbook(9)}}})
+    H.eq(#Boxes.prepare(recs,nil,{box_paged=true})[1]._series_display_books,2)
+    H.eq(#Boxes.prepare(recs)[1]._series_display_books,3)
+end)
+
+H.test("same-named series folders without books stay two folders", function()
+    -- Two titles both called "Oneshot", not probed yet. Boxed together, the
+    -- box opened the first one only and the second could not be reached.
+    local recs=fetched({dfolder("a","Oneshot"),dfolder("b","Oneshot")})
+    H.eq(recs[1].series_name,"Oneshot"); assert(recs[1].source_nav)
+    local out=Boxes.prepare(recs,nil,{box_paged=true})
+    H.eq(#out,2); H.eq(out[1],recs[1]); H.eq(out[2],recs[2])
+end)
+
+H.test("a series folder stays out of the box of its series' loose books", function()
+    local recs=fetched({dfolder("s","Saga"),dbook(1,"Saga"),dbook(2,"Saga")})
+    local out=Boxes.prepare(recs,nil,{box_paged=true})
+    H.eq(#out,2); H.eq(out[1],recs[1])
+    assert(Boxes.isBox(out[2]),"the loose books were not boxed"); H.eq(#out[2].books,2)
+    for _,m in ipairs(out[2].books) do assert(not m.source_nav,"the folder went into the box") end
+end)
+Sources.unregister("demo640")
+
 -- ── The slipcase: geometry, widget, row ───────────────────────────────────
 -- Stubs for what the box reaches for. The spine layout is the real one (pure
 -- maths); the spine shelf answers only the four things a box asks of it, and
@@ -982,6 +1047,117 @@ H.test("a box whose count is unknown prints none", function()
         "2" .. HAIR .. "/" .. HAIR .. "7")
     H.eq(BoxWidget.countText({ source_series = true, count_unknown = true, finished_count = 0,
         books = { {}, {} } }), "")
+end)
+
+-- Issue 639: a box whose books are all read fades as a finished book does,
+-- on the spine shelves' Fade finished books switch (no setting of its own).
+-- Read means what the printed count says: n / n.
+local function readAll(box, n)
+    for k in pairs(finished) do finished[k]=nil end
+    for i=1,(n or #box.books) do finished[box.books[i].filepath]=true end
+end
+local function fadeSwitch(covers, spines)
+    settings.finished_fade_enabled, settings.finished_fade_spines = covers, spines
+end
+
+H.test("a box fades when every book in it is read, on Fade finished books for spine shelves (639)", function()
+    local box=Boxes.box(members(3,"Fade"),"Fade")
+    local g=Boxes.geometry(box,BASE,SLIP)
+    local function faded() return BoxWidget:new{entry={book=box,series_box=g},width=g.w,height=300}._faded end
+    readAll(box)
+    fadeSwitch(nil,nil)
+    H.eq(faded(),false,"faded with the switch never touched (off by default)")
+    fadeSwitch(true,nil)
+    H.eq(faded(),true,"an untouched spine switch follows the covers one")
+    fadeSwitch(true,false)
+    H.eq(faded(),false,"faded with the spine switch off")
+    fadeSwitch(nil,true)
+    H.eq(faded(),true,"the spine switch alone fades it")
+    local w=BoxWidget:new{entry={book=box,series_box=g},width=g.w,height=300}
+    H.eq(w.count.text,"3\xE2\x80\x8A/\xE2\x80\x8A3","the count is the one the fade read")
+    readAll(box,2)
+    H.eq(faded(),false,"faded with a book unread")
+    -- A source's series with no count printed never fades, read or not.
+    readAll(box)
+    box.source_series, box.count_unknown = true, true
+    w=BoxWidget:new{entry={book=box,series_box=g},width=g.w,height=300}
+    H.eq(w._faded,false,"a series with no count printed faded")
+    H.eq(w.count.text,"")
+    box.source_series, box.count_unknown = nil, nil
+    -- A source's own counts, as printed.
+    H.eq(BoxWidget.allRead({source_series=true,book_count=7,finished_count=7,books={}}),true)
+    H.eq(BoxWidget.allRead({source_series=true,book_count=7,finished_count=6,books={}}),false)
+    H.eq(BoxWidget.allRead({source_series=true,count_unknown=true,book_count=2,finished_count=2,books={}}),false)
+    -- Nothing in it is nothing read.
+    H.eq(BoxWidget.allRead({books={}}),false,"an empty box counts as read")
+    fadeSwitch(nil,nil); readAll(box,0)
+end)
+
+H.test("a faded box copies what is behind it before it paints and mixes it back after (639)", function()
+    local SeeThrough=require("lib/bookshelf_see_through")
+    local take,put=SeeThrough.take,SeeThrough.put
+    local had_cp=package.loaded["lib/bookshelf_cover_progress"]
+    local had_dl=package.loaded["lib/bookshelf_downloaded_mark"]
+    -- The real one loads KOReader's UI; the box asks it only for the strength.
+    package.loaded["lib/bookshelf_cover_progress"]=had_cp or {FADE_STRENGTH=0.6}
+    -- The downloaded tick, so its place in the order shows.
+    package.loaded["lib/bookshelf_downloaded_mark"]={wanted=function() return true end}
+    W.downloadedTickWidget=function()
+        local t={}
+        function t:paintTo(bb,x,y) bb:paintRect(x,y,1,1,"tick") end
+        return t
+    end
+    local calls
+    SeeThrough.take=function(bb,x,y,w,h)
+        calls[#calls+1]={op="take",at=#bb.rects,x=x,y=y,w=w,h=h}
+        return {keep=true}
+    end
+    SeeThrough.put=function(keep,bb,strength)
+        calls[#calls+1]={op="put",at=#bb.rects,keep=keep,strength=strength}
+        return true
+    end
+    local ok,err=pcall(function()
+        fadeSwitch(nil,true)
+        for _,style in ipairs({
+            {name="Cover",opts={content_w=2000}},
+            {name="Plain",opts={content_w=2000,series_box_plain=true}},
+            {name="Spines",opts={series_box_style="spines",content_w=900}},
+        }) do
+            local box=Boxes.box(members(4,"Fade"),"Fade")
+            local g=Boxes.geometry(box,BASE,style.opts)
+            readAll(box)
+            local w=BoxWidget:new{entry={book=box,series_box=g},width=g.w,height=320}
+            H.eq(w._faded,true,style.name)
+            calls={}; painted_slots={}
+            local bb=surface(20,10,g.w,320)
+            w:paintTo(bb,20,10)
+            H.eq(#calls,2,style.name..": one copy and one mix")
+            local c,m=calls[1],calls[2]
+            H.eq(c.op,"take",style.name); H.eq(m.op,"put",style.name)
+            H.eq(c.at,0,style.name..": copied after the box began painting")
+            H.eq(c.x,20,style.name); H.eq(c.y,10+320-g.h,style.name)
+            H.eq(c.w,g.w,style.name); H.eq(c.h,g.h,style.name)
+            assert(m.at>0,style.name..": mixed back before the box painted")
+            H.eq(m.keep.keep,true,style.name..": mixed back something it did not copy")
+            H.eq(m.strength,0.6,style.name)
+            H.eq(m.at,#bb.rects-1,style.name..": the box painted after the mix")
+            H.eq(bb.rects[#bb.rects].what,"tick",style.name..": the tick is not last, over the fade")
+            -- One book unread: solid, nothing copied.
+            readAll(box,3)
+            w=BoxWidget:new{entry={book=box,series_box=g},width=g.w,height=320}
+            H.eq(w._faded,false,style.name)
+            calls={}; painted_slots={}
+            w:paintTo(surface(20,10,g.w,320),20,10)
+            H.eq(#calls,0,style.name..": a box with a book unread was faded")
+        end
+    end)
+    SeeThrough.take,SeeThrough.put=take,put
+    package.loaded["lib/bookshelf_cover_progress"]=had_cp
+    package.loaded["lib/bookshelf_downloaded_mark"]=had_dl
+    W.downloadedTickWidget=nil
+    fadeSwitch(nil,nil)
+    for k in pairs(finished) do finished[k]=nil end
+    assert(ok,err)
 end)
 
 H.finish()
