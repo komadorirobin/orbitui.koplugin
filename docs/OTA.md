@@ -1,5 +1,23 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.6
+
+Published on 2026-12-06T21:07:43Z from **20d870d7b**. The public ZIP and
+checksum match the verified draft. ZIP SHA-256 is
+`153ad58a8c38e3fdbf7a101d5f2336fb8b75cd800ae1b91aafe74026d65a152d`.
+
+The preview updater installed the public ZIP over stable 1.5.0 and preview
+1.6.0-beta.5. Both passed restart and rollback. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47701349553)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/47701375268)
+matched all 1,999 packaged files and their executable bits.
+
+On the Tolino Vision Color emulator, the packaged dashboard retained its
+offline BookOrbit statistics preferences after restarting KOReader. Signing
+out restored local figures. All 213 checks in the six native database suites
+passed. Earlier [HiBreak tests](TESTING.md#december-6--bookorbit-file-download-on-the-bigme)
+covered BookOrbit file downloads and both new dashboard cards.
+
 ## OrbitUI 1.6.0-beta.5
 
 Published on 2026-12-05T16:49:50Z from **bfe2ca342**. The public ZIP and
