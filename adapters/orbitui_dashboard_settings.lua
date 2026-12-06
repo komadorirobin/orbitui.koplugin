@@ -687,7 +687,8 @@ function M.items(refresh, pfx, ctx_menu)
             elseif key == "goal" then
                 rows[#rows + 1] = { text = _("Goal source"), sub_item_table_func = function()
                     local options = {}
-                    for _i, entry in ipairs({ { "auto", "Automatic" }, { "local", "Local reading goal" }, { "hardcover", "Hardcover" } }) do
+                    for _i, entry in ipairs({ { "auto", "Automatic" }, { "local", "Local reading goal" },
+                            { "hardcover", "Hardcover" }, { "bookorbit", "BookOrbit" } }) do
                         local id = entry[1]
                         options[#options + 1] = { text = _(entry[2]), checked_func = function()
                             return dashboard().readConfig(pfx).goal == id

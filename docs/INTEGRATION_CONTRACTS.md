@@ -2245,7 +2245,7 @@ Reuse native recent-book filtering/metadata, the New Books source, the cached
 BookOrbit Want to Read list and StatsProvider. Ongoing rows omit the hero,
 duplicates, unread, abandoned and finished entries. Use the configured
 Hardcover goal when that module is enabled, otherwise the local annual goal;
-an unavailable remote goal must not be silently replaced with unrelated local
+an unavailable Hardcover goal must not be silently replaced with unrelated local
 numbers. The dashboard participates in the existing Want to Read auto-refresh
 gate, respecting its opt-out, without introducing a sync writer, network paint
 work or a remote-download action. It does not import the future BookOrbit UI.
@@ -2267,8 +2267,12 @@ sources fail closed; unsupported schemas are not overwritten. Only the changed
 source resets its pager; reordering preserves independent pagination. Hidden
 cards do not load their book/goal providers. Extend the existing BookOrbit
 auto-refresh gate only for visible BookOrbit-backed rows, without overriding
-other modules or the global opt-out. Goal source may explicitly select local or
-Hardcover while the automatic mode retains existing behavior.
+other modules or the global opt-out. Goal source may explicitly select Local,
+Hardcover or BookOrbit. Automatic keeps the Hardcover/local rule above.
+BookOrbit reads the installed plugin's account- and server-bound dashboard
+cache. A positive target and nonnegative completed count for the current year
+remain valid offline across restarts. An unavailable or invalid BookOrbit goal
+falls back to Local and the reading log identifies the effective source.
 
 October 28 user-approved card colours are scoped independently under each
 screen prefix's orbitui_dashboard_colour key. Off is the default; Accents and

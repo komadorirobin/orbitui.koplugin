@@ -359,7 +359,10 @@ function M.content(widget, p, ctx, data)
         local palette = colours(card)
         return require("adapters/orbitui_reading_log").open{
             tab = tab, accent = palette and palette.accent,
-            get_goal = function() return data.goal or require("adapters/orbitui_dashboard").readGoal(ctx, data.config, true) end,
+            get_goal = function()
+                if data.goal and not (data.config and data.config.goal == "bookorbit") then return data.goal end
+                return require("adapters/orbitui_dashboard").readGoal(ctx, data.config, true)
+            end,
         }
     end
     local function bookHold(fp, module, card, fan)

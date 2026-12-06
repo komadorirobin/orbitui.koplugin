@@ -28,7 +28,7 @@ function M.goalPace(goal, today)
     if not target or not value or target <= 0 or value < 0 or value >= target then return end
     today = today or os.date("%Y-%m-%d")
     local first, last = goal.start_date, goal.end_date
-    if goal.source == "KOReader" then
+    if goal.source == "KOReader" or goal.source == "BookOrbit" then
         local year = today:sub(1, 4)
         first, last = year .. "-01-01", year .. "-12-31"
     end
@@ -350,7 +350,7 @@ function M.config(raw, legacy)
                 or { kind = "unavailable" }
         end
     end
-    if raw.goal == "local" or raw.goal == "hardcover" then result.goal = raw.goal end
+    if raw.goal == "local" or raw.goal == "hardcover" or raw.goal == "bookorbit" then result.goal = raw.goal end
     if raw.ongoing_style == "focus" or raw.ongoing_style == "fan" then result.ongoing_style = raw.ongoing_style end
     local count = raw.cover_row_count
     if type(count) == "number" and count >= 1 and count <= M.cover_row_max and count == math.floor(count) then

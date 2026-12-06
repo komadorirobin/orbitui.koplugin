@@ -25087,6 +25087,16 @@ local function count(n)\
     if type(n) == \"number\" and n >= 0 and n < math.huge and n == math.floor(n) then return n end\
 end\
 \
+function M.annualGoal()\
+    local body = dashboard()\
+    local goal = body and body.readingGoal\
+    if type(goal) ~= \"table\" or goal.year ~= tonumber(os.date(\"%Y\")) then return end\
+    local target, value = count(goal.goalBooks), count(goal.completedBooks)\
+    if target and target > 0 and value then\
+        return { value = value, target = target, metric = \"book\", source = \"BookOrbit\", module = Model.id }\
+    end\
+end\
+\
 local function week(minutes, index, noon)\
     local day = os.date(\"*t\", noon)\
     local weekday = (day.wday - 2) % 7 + 1\

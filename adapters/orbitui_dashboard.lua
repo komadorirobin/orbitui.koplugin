@@ -103,6 +103,14 @@ local function hardcoverGoal(config, pfx)
         and store():readSetting((pfx or "simpleui_hs_") .. "hardcover") == true
 end
 
+local function needsLocalGoal(config, pfx)
+    if not Model.nativeVisible(config, "goal") then return false end
+    if config.goal == "bookorbit" then
+        return not require("adapters/orbitui_bookorbit_stats").annualGoal()
+    end
+    return not hardcoverGoal(config, pfx)
+end
+
 -- Use the registry's existing per-screen demand API. A hidden card must not
 -- keep statistics/the finished-books ledger alive. Native Recent rows also
 -- consume ctx.recent_fps, even when hero/ongoing are hidden; retain the old
@@ -127,12 +135,12 @@ M.needs = {
         for _, id in ipairs(Model.stat_order) do
             if Model.nativeVisible(config, id) then return true end
         end
-        return Model.nativeVisible(config, "goal") and not hardcoverGoal(config, pfx)
+        return needsLocalGoal(config, pfx)
     end,
     books = function(pfx)
         local config = demandConfig(pfx)
         return Sources.moduleNeed(config, pfx, "books")
-            or Model.nativeVisible(config, "goal") and not hardcoverGoal(config, pfx)
+            or needsLocalGoal(config, pfx)
     end,
 }
 for _, kind in ipairs({ "status", "records", "year", "charts", "current_book_stats" }) do
@@ -335,9 +343,15 @@ function M.wrapChrome(chrome)
     end
 end
 
-local function localGoal(ctx, reading_log)
-    local year_count = (ctx.stats or {}).books_year
-    if year_count == nil and reading_log then
+local function annualGoal(ctx, config, reading_log)
+    local bookorbit = config.goal == "bookorbit"
+    if bookorbit then
+        local cached = require("adapters/orbitui_bookorbit_stats").annualGoal()
+        if cached then return cached end
+    end
+    local stats = ctx.stats or {}
+    local year_count = stats.books_year
+    if reading_log and (year_count == nil or bookorbit and stats._has_books == false) then
         local Stats = require("modules/module_stats_provider")
         year_count = Stats.countFinished(Stats.getFinishedBooks(tonumber(os.date("%Y"))))
     end
@@ -346,7 +360,7 @@ local function localGoal(ctx, reading_log)
 end
 
 function M.readGoal(ctx, config, reading_log)
-    if not hardcoverGoal(config, ctx.pfx) then return localGoal(ctx, reading_log) end
+    if not hardcoverGoal(config, ctx.pfx) then return annualGoal(ctx, config, reading_log) end
     local HC = require("modules/module_hardcover")
     local cached = HC._getCached()
     if not reading_log then HC.ensureFresh() end
@@ -510,7 +524,7 @@ function M.updateStats(widget, ctx, stats_only)
     local data = {}
     for key, value in pairs(previous) do data[key] = value end
     data.stats, data.stat_sources = cardStats(data.config, ctx)
-    if data.goal and not data.hardcover then data.goal = localGoal(ctx) end
+    if data.goal and not data.hardcover then data.goal = annualGoal(ctx, data.config) end
     if (Model.isCoverLayout(data.layout) or data.featured) and data.current then
         data.time_left = require("adapters/orbitui_silverfish").timeLeft(ctx, data.current.file, data.current.data)
     end

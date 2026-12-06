@@ -5,6 +5,12 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Unreleased
+
+The Reading dashboard's annual goal can use BookOrbit's saved target and
+completed-book count. The choice works offline across restarts for the
+current account, server and calendar year. Local supplies the fallback.
+
 ## OrbitUI 1.6.0-beta.5
 
 The Reading dashboard can use the installed BookOrbit plugin’s account-bound

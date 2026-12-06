@@ -419,4 +419,69 @@ H.test("stat sources persist independently across screens, language changes and 
     H.eq(Dashboard.readData(ctx).stats, ctx.stats)
     package.loaded["adapters/orbitui_bookorbit_rows"] = original
 end)
+H.test("BookOrbit annual goals survive offline and stats-only redraws and fall back to the local source", function()
+    local pfx = "goal_test_"
+    local year = tonumber(os.date("%Y"))
+    local s = { server_url = "https://books/api/v1", username = "reader", userkey = "fixture",
+        catalog_account_identity = "https://books/api/v1|reader|true" }
+    local plugin = { settings = s, newClient = function() error("goal reads must stay offline") end }
+    local loader = package.loaded.pluginloader
+    package.loaded.pluginloader = { getPluginInstance = function(_, name) if name == "bookorbit" then return plugin end end }
+    local cached = { username = s.username, readingYear = { startDate = "2001-01-01", minutes = { 7 } },
+        readingGoal = { goalBooks = 24, completedBooks = 8, year = year } }
+    s.catalog_dashboard_cache = cached
+    local config = Model.config()
+    for _, card in ipairs(Model.heading_cards) do config.hidden[card.key] = card.key ~= "goal" or nil end
+    saved[key(pfx)] = config
+    local options
+    for _, card in ipairs(Config.items(nil, pfx)) do
+        if card.text_func and card.text_func() == "Reading goal" then
+            for _, row in ipairs(card.sub_item_table_func()) do
+                if row.text == "Goal source" then options = row.sub_item_table_func() end
+            end
+        end
+    end
+    H.eq(options[4].text, "BookOrbit"); options[4].callback()
+    H.eq(options[4].checked_func(), true)
+    local ctx = { pfx = pfx, stats = { books_year = 3 } }
+    local widget = { _dashboard_ctx = ctx, _dashboard_data = Dashboard.readData(ctx),
+        replaceContent = function(self, _, data) self._dashboard_data = data end }
+    local before_hc = goal_reads
+    local function expect(source, value, target)
+        Dashboard.updateStats(widget, ctx, true)
+        local goal = widget._dashboard_data.goal
+        H.eq(goal.source, source); H.eq(goal.value, value); H.eq(goal.target, target)
+        H.eq(goal.metric, "book"); H.eq(goal_reads, before_hc)
+        H.eq(Dashboard.needs.books(pfx), source == "KOReader")
+        H.eq(Dashboard.needs.stats(pfx), source == "KOReader")
+    end
+    expect("BookOrbit", 8, 24)
+    cached.readingGoal.completedBooks = 0; expect("BookOrbit", 0, 24)
+    cached.readingGoal.completedBooks = 27; expect("BookOrbit", 27, 24)
+    cached.readingGoal.year = year - 1; expect("KOReader", 3, 50)
+    cached.readingGoal.year = year + 1; expect("KOReader", 3, 50)
+    cached.readingGoal.year = year
+    for _, invalid in ipairs({ 0, -1, 2.5, "24", false }) do
+        cached.readingGoal.goalBooks = invalid; expect("KOReader", 3, 50)
+    end
+    cached.readingGoal.goalBooks = 24
+    cached.readingGoal.completedBooks = nil; expect("KOReader", 3, 50)
+    cached.readingGoal.completedBooks = 8
+    local goal = cached.readingGoal
+    cached.readingGoal = nil; expect("KOReader", 3, 50)
+    cached.readingGoal = goal
+    s.catalog_dashboard_cache = nil; expect("KOReader", 3, 50)
+    s.catalog_dashboard_cache = cached
+    s.userkey = nil; expect("KOReader", 3, 50)
+    s.userkey = "fixture"
+    s.username = "other"; expect("KOReader", 3, 50)
+    s.username = "reader"
+    s.server_url = "https://other/api/v1"; expect("KOReader", 3, 50)
+    s.server_url = "https://books/api/v1"
+    saved.simpleui_orbitui_bookorbit_enabled = false; expect("KOReader", 3, 50)
+    saved.simpleui_orbitui_bookorbit_enabled = nil; expect("BookOrbit", 8, 24)
+    H.eq(Model.goalPaceCaption(widget._dashboard_data.goal, "2026-03-01"),
+        Model.goalPaceCaption({ source = "KOReader", value = 8, target = 24 }, "2026-03-01"))
+    package.loaded.pluginloader = loader
+end)
 H.finish()

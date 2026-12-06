@@ -1,5 +1,16 @@
 # Verification and device acceptance
 
+## December 6 — BookOrbit annual reading goal (issue #9)
+
+The BookOrbit KOReader catalog API returned a current-year goal from an
+existing account. Only the year, target and completed count were copied into
+an isolated Tolino Vision Color emulator profile. With networking disabled,
+the packaged dashboard showed the same counts after selecting BookOrbit, on
+a statistics-only redraw and after restarting KOReader. Tapping the card
+opened the reading log with the same counts and the source label “BookOrbit”.
+With a simulated previous-year goal or a signed-out plugin, the card and log
+showed the local counts and the log identified “KOReader”.
+
 ## December 5 — dashboard statistics and registered shelf sources (issues #7 and #8)
 
 The Tolino Vision Color emulator loaded the OrbitUI package with BookOrbit
