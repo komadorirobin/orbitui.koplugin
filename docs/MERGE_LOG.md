@@ -17,6 +17,7 @@ The single quick-action router reuses the hosted hooks for leaving ReaderUI
 and exposing the file manager. The two KOReader close-refresh hooks share
 the file manager and reader lifetimes. Android creates gallery exclusion
 markers locally since the existing installer rejects dotfiles inside a ZIP.
+On flat-layout installations this includes the three legacy image caches.
 The source registry supplies the new helpers to installed API-1 clients.
 The [device record](TESTING.md#december-6--upstream-integration) describes verification.
 

@@ -463,7 +463,8 @@ function Bookshelf:init()
     -- looks for settings.lua alone, so the file this adds beside it is not
     -- taken for a settings file.
     pcall(function()
-        require("lib/bookshelf_paths").hideFromGallery(self._orbitui_owned and self.path .. "/assets" or nil)
+        local paths = require("lib/bookshelf_paths")
+        paths.hideFromGallery(self._orbitui_owned and self.path .. "/assets" or nil, paths.galleryCacheDirs)
     end)
 
     -- Version marker, written every init. v5 is the FIRST build that

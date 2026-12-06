@@ -45,7 +45,8 @@ H.test("native Bookshelf settings, links, caches and SQLite companions stay at t
     fixture()
     for _, name in ipairs({ "settings.lua", "settings.lua.old", "hardcover_links.lua", "micromodule_data.lua",
         "book_facts.sqlite3-wal", "hardcover.sqlite3-shm", "ornaments/custom.png" }) do
-        H.eq(Storage.paths.settingsFile(name), dir .. "/bookshelf/" .. name)
+        H.eq(#Storage.paths.galleryCacheDirs(), 0)
+    H.eq(Storage.paths.settingsFile(name), dir .. "/bookshelf/" .. name)
     end
     for _, name in ipairs({ "opds.lua", "opds.sqlite3-wal", "scaled_covers/a.jpg", "covers/a.jpg", "updater" }) do
         H.eq(Storage.paths.cacheFile(name), "/reader/cache/bookshelf/" .. name)
@@ -90,6 +91,9 @@ H.test("a fresh install keeps the established OrbitUI layout and does not change
     files = { reader = globals }
     package.loaded["adapters/orbitui_bookshelf_storage"] = nil
     Storage = require("adapters/orbitui_bookshelf_storage")
+    H.eq(table.concat(Storage.paths.galleryCacheDirs(), "|"), table.concat({
+        dir .. "/bookshelf_covers", dir .. "/bookshelf_hardcover", "/reader/cache/bookshelf_covers",
+    }, "|"))
     H.eq(Storage.paths.settingsFile("settings.lua"), dir .. "/bookshelf.lua")
     files[dir .. "/bookshelf/settings.lua"] = {}
     H.eq(Storage.paths.settingsFile("settings.lua"), dir .. "/bookshelf.lua")

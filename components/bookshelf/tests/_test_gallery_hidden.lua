@@ -113,7 +113,7 @@ t.test("the plugin's init calls it", function()
     assert(init, "Bookshelf:init moved")
     -- Comments out, so a commented-out call does not count.
     init = init:gsub("%-%-[^\n]*", "")
-    assert(init:find('require("lib/bookshelf_paths").hideFromGallery(self._orbitui_owned and self.path .. "/assets" or nil)', 1, true),
+    assert(init:find('paths.hideFromGallery(self._orbitui_owned and self.path .. "/assets" or nil, paths.galleryCacheDirs)', 1, true),
         "Bookshelf:init does not hide the folders from the gallery")
 end)
 

@@ -53,6 +53,11 @@ M.paths = { preserveReaderSettings = true, preserveLegacyOrnamentDecks = true,
     preserveLegacyPosition = true, deferBytecodeCache = true }
 function M.paths.settingsDir() return ds():getSettingsDir() .. "/bookshelf" end
 function M.paths.cacheDir() return ds():getDataDir() .. "/cache/bookshelf" end
+-- Older installations keep their image caches outside the Bookshelf directories.
+function M.paths.galleryCacheDirs()
+    if useNativeLayout() then return {} end
+    return { M.paths.cacheFile("covers"), M.paths.cacheFile("hardcover"), M.paths.cacheFile("scaled_covers") }
+end
 function M.paths.settingsFile(name)
     if useNativeLayout() then return ensureParent(M.paths.settingsDir() .. "/" .. name) end
     return ensureParent(mapped(name, settings_names) or (M.paths.settingsDir() .. "/" .. name))

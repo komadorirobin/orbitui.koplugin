@@ -58,13 +58,17 @@ end
 -- Once a session: KOReader starts the plugin afresh for every book opened
 -- and closed.
 local _hidden = false
-function M.hideFromGallery(assets_dir)
+function M.hideFromGallery(assets_dir, extra_dirs)
     if _hidden then return end
     _hidden = true
     local ok_d, Device = pcall(require, "device")
     if not (ok_d and Device and Device.isAndroid and Device:isAndroid()) then return end
     -- Hosted OTA archives exclude dotfiles. Create the asset marker beside the art.
-    for _i, dir in ipairs({ M.cacheDir(), M.settingsDir(), assets_dir }) do
+    local dirs = { M.cacheDir(), M.settingsDir(), assets_dir }
+    if extra_dirs then
+        for _, dir in ipairs(extra_dirs()) do dirs[#dirs + 1] = dir end
+    end
+    for _, dir in ipairs(dirs) do
         ensure(dir)
         local path = dir .. "/.nomedia"
         local have = io.open(path, "r")
