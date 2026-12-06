@@ -11,9 +11,12 @@ opened over the shelf and closed back to it. Both configured library
 profiles opened. Starting in a disposable text book, the reader dock opened
 the requested Bookshelf profile and returned to Home on a separate pass.
 
-Startup created the Android gallery markers in the Bookshelf settings,
-cache and packaged assets directories. The runner queried Wi-Fi status
-over wireless ADB. It did not toggle the radio. Local test records exercised
+A second device run at `6a3560480` (package SHA-256
+`97a25b0cea6ef8371d248fb9bcc12d66105ca569ebb38b43c45d54913af8e662`)
+checked gallery markers in the settings, cache and asset directories and
+in all three image caches used by this reader's older storage layout.
+The runner queried Wi-Fi status over wireless ADB without toggling the radio.
+Local test records exercised
 series grouping at a paged source root, loose volumes inside a source,
 individual spine poses and completed, partial and unknown box counts.
 KOReader on this Android device did not advertise an e-ink update mode.
