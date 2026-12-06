@@ -696,7 +696,7 @@ do
     local st = r.fresh_state()
     r.start(cover_queue(1), 7, st)
     eq(#r.log.launched, 1)
-    r.answer_all("\0ratelimited")
+    r.answer_all("\0\0bookshelf:ratelimited")
     r.poll()
     eq(r.log.tried[1], nil, "refused and put back: not marked")
     eq(#r.log.launched, 2, "so it is launched again")
@@ -738,7 +738,7 @@ do
     }
     r.start(q, 7, st)
     eq(#r.log.launched, 1, "the second waits for the first")
-    r.answer_all("\0ratelimited")
+    r.answer_all("\0\0bookshelf:ratelimited")
     r.poll()
     eq(#r.log.launched, 2, "the refused one goes out again once its worker is back")
 end

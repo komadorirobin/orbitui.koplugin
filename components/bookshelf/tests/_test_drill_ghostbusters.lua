@@ -79,6 +79,7 @@ local function widget()
     local w = { chip = "home", _cursor = 3, _drilldown_path = {}, width = 600, height = 800 }
     for k, f in pairs(W) do w[k] = f end
     w.band = 0
+    w._profileSettingKey = function() return "fixture_chip" end
     w._clearDpadFocus = function() end
     w._syncPageFromCursor = function() end
     w._rebuild = function() end

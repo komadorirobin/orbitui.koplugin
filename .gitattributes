@@ -62,6 +62,12 @@
 /components/bookshelf/lib/bookshelf_slider.lua export-ignore
 /components/bookshelf/lib/bookshelf_image_contrast.lua export-ignore
 /components/bookshelf/lib/bookshelf_menu_close_refresh.lua export-ignore
+/components/bookshelf/lib/bookshelf_dialog_close_refresh.lua export-ignore
+/components/bookshelf/lib/bookshelf_plural.lua export-ignore
+/components/bookshelf/lib/bookshelf_shelf_poses.lua export-ignore
+/components/bookshelf/lib/bookshelf_paths.lua export-ignore
+/components/simpleui/infra/sui_router.lua export-ignore
+/components/simpleui/infra/sui_wifi.lua export-ignore
 /components/bookshelf/lib/bookshelf_pubdate.lua export-ignore
 /components/bookshelf/lib/bookshelf_published.lua export-ignore
 /components/bookshelf/lib/bookshelf_module_breaker.lua export-ignore

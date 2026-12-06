@@ -53,6 +53,7 @@ local function goHome(opts)
     function w:_rebuildRefreshBelowHero() log[#log + 1] = "band" end
     local env = {
         _live_widget = w,
+        Profiles = { matchFile = function() end },
         pcall = pcall, pairs = pairs, ipairs = ipairs, type = type, tostring = tostring,
         UIManager = { setDirty = function() log[#log + 1] = "setDirty" end },
         require = function(name)
@@ -68,6 +69,7 @@ local function goHome(opts)
     }
     local self = {
         ui = { document = opts.reading and { file = "/books/a.epub" } or nil },
+        _currentDocumentFile = function(self) return self.ui.document.file end,
         _isShowing = function() return true end,
         _safeShow = function()
             log[#log + 1] = "safeShow(fresh=" .. tostring(w._tree_fresh) .. ")"

@@ -259,6 +259,7 @@ H.test("Book details renders through native tab switching, zoom, resize and clos
         Space = { radius = { window = 0 } }, Size = { border = { window = 1 } },
         Blitbuffer = { COLOR_WHITE = 255 }, require = function(name)
             if name == "ui/widget/scrollhtmlwidget" then return scrollers end
+            if name == "lib/bookshelf_anti_ghost" then return require(name) end
             if name == "ui/widget/linewidget" then return primitives end
             error("optional native dependency absent: " .. name)
         end,

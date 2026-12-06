@@ -5,6 +5,8 @@ return function(owner, draft)
     local spec, applied, refreshes = nil, 0, 0
     local Editor = {
         _menu = function(o) spec = o; return {refresh=function() refreshes=refreshes+1 end} end,
+        _fromChosen = function() end,
+        _arrangeCard = function() end,
         _faceOutText = function() return "None" end,
         _capFirst = function(s) return s end,
     }

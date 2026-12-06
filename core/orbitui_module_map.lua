@@ -117,6 +117,7 @@ local map = {
     ["infra/sui_perf"] = "components/simpleui/infra/sui_perf.lua",
     ["infra/sui_progress_sync"] = "components/simpleui/infra/sui_progress_sync.lua",
     ["infra/sui_raster_cache"] = "components/simpleui/infra/sui_raster_cache.lua",
+    ["infra/sui_router"] = "components/simpleui/infra/sui_router.lua",
     ["infra/sui_screen_nav"] = "components/simpleui/infra/sui_screen_nav.lua",
     ["infra/sui_span_grid"] = "components/simpleui/infra/sui_span_grid.lua",
     ["infra/sui_stats_ledger"] = "components/simpleui/infra/sui_stats_ledger.lua",
@@ -126,6 +127,7 @@ local map = {
     ["infra/sui_text_fit"] = "components/simpleui/infra/sui_text_fit.lua",
     ["infra/sui_updater"] = "components/simpleui/infra/sui_updater.lua",
     ["infra/sui_virtual_paths"] = "components/simpleui/infra/sui_virtual_paths.lua",
+    ["infra/sui_wifi"] = "components/simpleui/infra/sui_wifi.lua",
     ["infra/sui_window_hooks"] = "components/simpleui/infra/sui_window_hooks.lua",
     ["infra/sui_window_stack"] = "components/simpleui/infra/sui_window_stack.lua",
     ["integrations/sui_bookorbit_want"] = "components/simpleui/integrations/sui_bookorbit_want.lua",
@@ -178,6 +180,7 @@ local map = {
     ["lib/bookshelf_curated"] = "components/bookshelf/lib/bookshelf_curated.lua",
     ["lib/bookshelf_curated_ui"] = "components/bookshelf/lib/bookshelf_curated_ui.lua",
     ["lib/bookshelf_derived_cache"] = "components/bookshelf/lib/bookshelf_derived_cache.lua",
+    ["lib/bookshelf_dialog_close_refresh"] = "components/bookshelf/lib/bookshelf_dialog_close_refresh.lua",
     ["lib/bookshelf_downloaded_mark"] = "components/bookshelf/lib/bookshelf_downloaded_mark.lua",
     ["lib/bookshelf_drill_rekey"] = "components/bookshelf/lib/bookshelf_drill_rekey.lua",
     ["lib/bookshelf_editor_page"] = "components/bookshelf/lib/bookshelf_editor_page.lua",
@@ -324,6 +327,7 @@ local map = {
     ["lib/bookshelf_plugin_button"] = "components/bookshelf/lib/bookshelf_plugin_button.lua",
     ["lib/bookshelf_plugin_formats"] = "components/bookshelf/lib/bookshelf_plugin_formats.lua",
     ["lib/bookshelf_plugin_scan"] = "components/bookshelf/lib/bookshelf_plugin_scan.lua",
+    ["lib/bookshelf_plural"] = "components/bookshelf/lib/bookshelf_plural.lua",
     ["lib/bookshelf_plural_guard"] = "components/bookshelf/lib/bookshelf_plural_guard.lua",
     ["lib/bookshelf_popup_kit"] = "components/bookshelf/lib/bookshelf_popup_kit.lua",
     ["lib/bookshelf_profiles"] = "components/bookshelf/lib/bookshelf_profiles.lua",
@@ -355,6 +359,7 @@ local map = {
     ["lib/bookshelf_settings_store"] = "components/bookshelf/lib/bookshelf_settings_store.lua",
     ["lib/bookshelf_shadow_assets"] = "components/bookshelf/lib/bookshelf_shadow_assets.lua",
     ["lib/bookshelf_shelf_modules"] = "components/bookshelf/lib/bookshelf_shelf_modules.lua",
+    ["lib/bookshelf_shelf_poses"] = "components/bookshelf/lib/bookshelf_shelf_poses.lua",
     ["lib/bookshelf_shelf_row"] = "components/bookshelf/lib/bookshelf_shelf_row.lua",
     ["lib/bookshelf_slice"] = "components/bookshelf/lib/bookshelf_slice.lua",
     ["lib/bookshelf_slider"] = "components/bookshelf/lib/bookshelf_slider.lua",
@@ -511,12 +516,15 @@ local embedded = {
 --   auto          shelf page turns flash as often as KOReader's own Full\
 --                 refresh rate does for book pages (what \"Use E-ink refresh\
 --                 rate for shelf pages\" did, issue 529)\
---   ghostbusters  every change that can leave a ghost flashes (a full GC16\
---                 refresh of its region): each page turn\
+--   ghostbusters  every change that can leave a ghost flashes (a full\
+--                 refresh of its region: GC16, or GCC16 on a colour panel,\
+--                 see colourFlash): each page turn\
 --                 and shelf switch (just the rows' region), expanding and\
---                 collapsing the shelf, closing a menu or a popup over it,\
---                 coming back from the screensaver, and the whole screen on a\
---                 change of theme\
+--                 collapsing the shelf, going into and out of a series,\
+--                 group, folder, search or sub-shelf (the shelf menu\
+--                 becoming the breadcrumb and back), closing a menu or a\
+--                 popup over it, coming back from the screensaver, and the\
+--                 whole screen on a change of theme\
 --\
 -- E-ink only: a flash means nothing elsewhere. The old on/off setting\
 -- (shelf_full_refresh) reads as auto when on, off when off.\
@@ -575,6 +583,39 @@ end\
 function M.refreshFull(quiet)\
     if M.busting() then return \"full\" end\
     return quiet or \"ui\"\
+end\
+\
+-- colourFlash() -> a full flash goes out as the panel's colour waveform\
+-- (GCC16) when it is marked dithered: a Kaleido panel with colour on, where\
+-- KOReader's mxcfb promotes a dithered full refresh and nowhere else. The\
+-- greyscale GC16 that carried a change left the old picture behind in the\
+-- coloured top panel (Kobo Libra Colour: the shelf menu's tabs under the\
+-- breadcrumb); GCC16 carrying the same change left none (maintainer, KLC).\
+function M.colourFlash()\
+    local ok, Device = pcall(require, \"device\")\
+    if not (ok and Device and Device.hasKaleidoWfm and Device:hasKaleidoWfm()) then return false end\
+    local S = Device.screen\
+    return (S and S.isColorEnabled and S:isColorEnabled()) and true or false\
+end\
+\
+-- dither(mode, d) -> the dither flag to send with a refresh in `mode`: true\
+-- for a full flash on a colour panel (colourFlash), whatever Performance\
+-- tweaks > Colour panel dithering says (off, it left every flash greyscale);\
+-- else d, the widget's own.\
+function M.dither(mode, d)\
+    if mode == \"full\" and M.colourFlash() then return true end\
+    return d\
+end\
+\
+-- dirty(widget, quiet, region, UIManager) -- THE refresh for a change that\
+-- can leave a ghost: refresh(quiet)'s mode for `region` (nil: the widget's),\
+-- as the colour flash on a colour panel (dither). UIManager: the caller's\
+-- own (a test hands a module its stand-in).\
+function M.dirty(widget, quiet, region, UIManager)\
+    UIManager = UIManager or require(\"ui/uimanager\")\
+    local mode = M.refresh(quiet)\
+    local own = type(widget) == \"table\" and widget.dithered or nil\
+    UIManager:setDirty(widget, mode, region, M.dither(mode, own))\
 end\
 \
 return M\
@@ -1977,7 +2018,9 @@ end\
 \
 -- _proxy(fp) -> the stand-in for one book of the stack in the row's\
 -- registry (rowWidget's slots_by_fp): no .entry, so the selection repaint\
--- takes its _setLifted path; dimen covers the turn.\
+-- takes its _setLifted path; dimen covers the turn. hitRect() -> the book as\
+-- drawn, for a tap (BookshelfWidget:_shelfBookAtPos): the turn's reach runs\
+-- over the spines either side, which a tap there must not take for this.\
 function Stack:_proxy(fp)\
     self._proxies = self._proxies or {}\
     local px = self._proxies[fp]\
@@ -1986,7 +2029,8 @@ function Stack:_proxy(fp)\
         local be = i and self:_stack().books[i]\
         local widget = self\
         px = { dimen = self._reach, book = be and be.book,\
-               _setLifted = function(_, on) return widget:_setSwung(fp, on) end }\
+               _setLifted = function(_, on) return widget:_setSwung(fp, on) end,\
+               hitRect = function() return widget:_lyingRect(fp) end }\
         -- A flat box drills in: none of its members opens from the pile,\
         -- so none is drawn out of it if opened some other way.\
         if not self._box then\
@@ -4617,7 +4661,9 @@ local function runTask(kind, args, write, transport, pace_file)\
         result, err = nil, tostring(result)\
     end\
     write(\"R\\t\" .. Serial.encode({ result = result, err = err,\
-                                   auth = type(args) == \"table\" and args._auth_update or nil }) .. \"\\n\")\
+                                   auth = type(args) == \"table\" and args._auth_update or nil,\
+                                   -- What MangaDex refused, for the log (work.lua's note).\
+                                   diag = type(args) == \"table\" and args._diag or nil }) .. \"\\n\")\
 end\
 M._runTask = runTask\
 \
@@ -4674,6 +4720,9 @@ local function finish(l, job, reply)\
         end\
     end\
     logDbg(l.name, job.kind, job.key, \"done in\", os.time() - (job.started or os.time()), \"s, err:\", tostring(reply.err))\
+    -- A signed-in call MangaDex refused: logged here, in the UI process, so\
+    -- it reaches crash.log whatever the child's output does (issue 642).\
+    if reply.diag then logWarn(job.kind, \"refused:\", tostring(reply.diag)) end\
     for _i, t in ipairs(job.tasks) do\
         if t.on_done then\
             local ok, e = pcall(t.on_done, reply.result, reply.err, reply)\
@@ -5587,18 +5636,22 @@ function M.retryAfter(headers, t)\
     return wait\
 end\
 \
--- api(url, opts) -> data, err, code\
+-- api(url, opts) -> data, err, code, detail\
 --   opts.token   Bearer token (api.mangadex.org only)\
 --   opts.method, opts.json (table body), opts.form (string body)\
 -- err is \"ratelimited\", \"auth\", \"offline\", \"not_found\", the API's own error\
 -- text, or \"http <code>\". A 429 waits out the window once and tries again,\
--- so a page of covers or a long feed survives a brief burst.\
+-- so a page of covers or a long feed survives a brief burst. detail is the\
+-- transport's error when offline, else MangaDex's X-Request-ID on a refusal\
+-- (what MangaDex asks for in a bug report).\
 function M.api(url, opts)\
     opts = opts or {}\
     local tries = 0\
     while true do\
         tries = tries + 1\
-        if banned() then return nil, \"forbidden\", 403 end\
+        -- Held off after an IP ban: nothing is sent, so there is no status\
+        -- (and nothing for a refusal note to report, work.lua).\
+        if banned() then return nil, \"forbidden\" end\
         if url:find(\"/at%-home/server/\") then paceAtHome() end\
         pace()\
         local headers = { [\"Accept\"] = \"application/json\" }\
@@ -5618,30 +5671,84 @@ function M.api(url, opts)\
             headers = headers, body = body,\
         }\
         if not code then return nil, \"offline\", nil, err end\
+        local rid = header(resp_headers, \"X-Request-ID\")\
         if code == 429 then\
             local wait = M.retryAfter(resp_headers)\
             M.holdOff(wait)\
-            if tries >= 2 or wait > 30 then return nil, \"ratelimited\", code end\
+            if tries >= 2 or wait > 30 then return nil, \"ratelimited\", code, rid end\
         else\
             local data = decode(text)\
             if code == 200 or code == 201 or code == 204 then\
                 if code == 204 then return {}, nil, code end\
-                if not data then return nil, \"bad_response\", code end\
+                if not data then return nil, \"bad_response\", code, rid end\
                 local why = require(\"lib/bookshelf_mangadex_api\").errorOf(data)\
-                if why then return nil, why, code end\
+                if why then return nil, why, code, rid end\
                 return data, nil, code\
             end\
             -- 401 is a sign-in MangaDex no longer takes. A 403 is not: it is\
             -- also what a temporary IP ban looks like, and treating that as\
             -- a bad sign-in would sign the reader out for nothing.\
-            if code == 401 and opts.token then return nil, \"auth\", code end\
+            if code == 401 and opts.token then return nil, \"auth\", code, rid end\
             if code == 403 and not (data and data.result == \"error\") then M.holdOff(M.BAN_HOLD_S) end\
-            if code == 401 or code == 403 then return nil, \"forbidden\", code end\
-            if code == 404 then return nil, \"not_found\", code end\
+            if code == 401 or code == 403 then return nil, \"forbidden\", code, rid end\
+            if code == 404 then return nil, \"not_found\", code, rid end\
             local why = data and require(\"lib/bookshelf_mangadex_api\").errorOf(data)\
-            return nil, why or (\"http \" .. code), code\
+            return nil, why or (\"http \" .. code), code, rid\
         end\
     end\
+end\
+\
+-- b64url(s) -> the bytes a JWT part encodes (base64url, no padding), or nil.\
+local B64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_\"\
+local B64_VAL\
+local function b64url(s)\
+    if not B64_VAL then\
+        B64_VAL = {}\
+        for i = 1, 64 do B64_VAL[B64:sub(i, i)] = i - 1 end\
+    end\
+    local out, bits, nbits = {}, 0, 0\
+    for i = 1, #s do\
+        local v = B64_VAL[s:sub(i, i)]\
+        if not v then return nil end\
+        bits, nbits = bits * 64 + v, nbits + 6\
+        if nbits >= 8 then\
+            nbits = nbits - 8\
+            local p = 2 ^ nbits\
+            out[#out + 1] = string.char(math.floor(bits / p) % 256)\
+            bits = bits % p\
+        end\
+    end\
+    return table.concat(out)\
+end\
+\
+local UUID = \"^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$\"\
+\
+-- tokenShape(tok) -> what an access token's claims look like, for a log line\
+-- a reader can share: is `sub` there and a UUID (MangaDex's user ids are),\
+-- and is `auth_time` there. Never a claim's value, the token or its\
+-- signature: a sub that is not a UUID is said only by its prefix (\"f:\" is a\
+-- federated Keycloak user). For comparison, a token MangaDex took on 6 Dec\
+-- 2026 read \"typ Bearer, sub uuid, auth_time missing\" (maintainer's PW5).\
+-- Issue 642: MangaDex refused its own token with \"Invalid token sub format\".\
+function M.tokenShape(tok)\
+    if type(tok) ~= \"string\" then return \"token: none\" end\
+    local part = tok:match(\"^[%w%-_]+%.([%w%-_]+)%.\")\
+    local raw = part and b64url(part)\
+    local claims = raw and decode(raw)\
+    if type(claims) ~= \"table\" then return \"token: unreadable\" end\
+    local sub, kind = claims.sub, nil\
+    if sub == nil then kind = \"missing\"\
+    elseif type(sub) ~= \"string\" then kind = \"not text\"\
+    elseif sub == \"\" then kind = \"empty\"\
+    elseif sub:match(UUID) then kind = \"uuid\"\
+    else\
+        local prefix = sub:match(\"^(%a%a?%a?:)\")\
+        kind = prefix and (\"other (\" .. prefix .. \")\") or \"other\"\
+    end\
+    local typ = type(claims.typ) == \"string\" and claims.typ:match(\"^%a+$\") and #claims.typ <= 12\
+                and (\"typ \" .. claims.typ .. \", \") or \"\"\
+    return \"token: \" .. typ .. \"sub \" .. kind .. \", auth_time \"\
+           .. (claims.auth_time ~= nil and \"present\" or \"missing\")\
 end\
 \
 -- token(fields) -> data, err. The sign-in server (auth.mangadex.org) takes a\
@@ -6140,10 +6247,37 @@ end\
 -- opened from.\
 local function listLevel(source, drill)\
     if type(drill) == \"table\" and type(drill.list_source) == \"table\" then\
+        -- A title opened from that list (stamped by viaList): the list's\
+        -- source, not the shelf's underneath. On the Downloaded shelf, the\
+        -- shelf's would show only the title's downloads (\"Nothing\
+        -- downloaded yet\" for a related title never fetched).\
+        if drill.manga then return drill.list_source, drill end\
         return drill.list_source, nil\
     end\
     return source, drill\
 end\
+\
+-- viaList(recs, list_source) -> recs whose drills carry the list they came\
+-- from, so a title opened from \"Related\", \"More like this\", an author or a\
+-- search is fetched as that list's, whatever shelf it was opened on. Copies:\
+-- the records are the list's memo.\
+local function viaList(recs, list_source)\
+    local out = {}\
+    for i, r in ipairs(recs) do\
+        if type(r) == \"table\" and type(r.drill) == \"table\" and r.drill.manga then\
+            local c, d = {}, {}\
+            for k, v in pairs(r) do c[k] = v end\
+            for k, v in pairs(r.drill) do d[k] = v end\
+            d.list_source = list_source\
+            c.drill = d\
+            out[i] = c\
+        else\
+            out[i] = r\
+        end\
+    end\
+    return out\
+end\
+M._viaList = viaList\
 M._listLevel = listLevel\
 \
 local _failed = {}   -- key -> time of the last failure\
@@ -6603,6 +6737,9 @@ function M.chapterRecord(ch, manga, cover, read)\
         description = manga and manga.description or nil,\
         md_chapter = ch.id, md_manga = manga and manga.id or ch.manga_id,\
         md_volume = ch.volume,\
+        -- A look set by hand keeps its key when the chapter downloads and\
+        -- its path becomes a file's (SpineShelf.poseKey).\
+        pose_key = M.PREFIX .. \"chapter/\" .. ch.id,\
     }\
     if cover then\
         rec.cover_image_path, rec.has_cover = cover, true\
@@ -6652,6 +6789,7 @@ function M.volumeRecord(manga, vol, cover, read)\
     local rec = {\
         binding_hint = M.BINDING,\
         filepath = dl and dl.path or (M.PREFIX .. \"volume/\" .. manga.id .. \"/\" .. vol.volume .. \"/book\"),\
+        pose_key = M.PREFIX .. \"volume/\" .. manga.id .. \"/\" .. vol.volume .. \"/book\",\
         title = label, display_title = label,\
         authors = authors, author = authors[1],\
         series_name = manga.title, series = manga.title,\
@@ -6920,7 +7058,12 @@ local function buildDownloaded(drill)\
     for _i, g in ipairs(groups) do\
         if ratingOk(g.manga) and (not (drill and drill.manga) or g.manga.id == drill.manga) then\
             local books = {}\
-            local c = Store.chapters[g.manga.id]\
+            -- The title's chapter list as kept on the device (read once a\
+            -- session), for each volume's own cover. Memory holds it only\
+            -- once the title was opened, so after a restart every volume\
+            -- wore the title's cover while its file, and so the top panel,\
+            -- showed its own.\
+            local c = Store.chaptersOf(g.manga.id)\
             for _j, v in ipairs(g.volumes or {}) do\
                 local rec = M.volumeRecord(g.manga, { volume = v.volume, chapters = v.chapters },\
                     M.volumeCover(g.manga, c, v.volume), nil)\
@@ -7126,6 +7269,9 @@ local function buildList(l, whole)\
 end\
 \
 function M.fetch(source, drill, offset, limit)\
+    -- A list of its own opened inside a shelf (openList): its titles keep it.\
+    local via = type(drill) == \"table\" and type(drill.list_source) == \"table\"\
+        and not drill.manga and drill.list_source or nil\
     source, drill = listLevel(source or {}, drill)\
     source = source or {}\
     offset, limit = offset or 0, limit or 20\
@@ -7134,7 +7280,10 @@ function M.fetch(source, drill, offset, limit)\
     if source.list == \"downloaded\" then return fetchDownloaded(drill, offset, limit) end\
     if drill and drill.manga then\
         if drill.downloaded then return fetchDownloaded(drill, offset, limit) end\
-        return fetchManga(source, drill, offset, limit)\
+        local recs, total = fetchManga(source, drill, offset, limit)\
+        -- A volume opened from a title opened from a list keeps the list too.\
+        if drill.list_source and type(recs) == \"table\" then recs = viaList(recs, drill.list_source) end\
+        return recs, total\
     end\
     local key = M.levelKey(source)\
     local l = Store.level(key)\
@@ -7188,7 +7337,9 @@ function M.fetch(source, drill, offset, limit)\
     -- view is told how many there are in all, so it offers further pages.\
     local total = (whole or l.complete) and #e.recs\
         or math.max(#e.recs, math.min(l.total or #e.recs, A.WINDOW) - e.hidden)\
-    return slice(e.recs, offset, limit), total\
+    local page = slice(e.recs, offset, limit)\
+    if via then page = viaList(page, via) end\
+    return page, total\
 end\
 \
 -- empty(source, drill) -> title, hint for an empty shelf level: why it is\
@@ -7486,6 +7637,24 @@ local function loadThen(manga_id, opts, retry)\
         end\
     end)\
     return true\
+end\
+\
+-- embedCoverUrl(manga, volume) -> the full-size cover a whole volume's\
+-- download puts first in its file (Settings > MangaDex > Cover in the\
+-- downloaded file, on by default): the volume's own, else the title's. nil\
+-- when the setting is off. On by default: of 41 volumes sampled from the\
+-- most followed titles, about one opened on its cover already (most open on\
+-- scanlation credits or a chapter title page), so the duplicate it can make\
+-- is rare, and comparing images could not tell those few apart. Volumes\
+-- only: a chapter opening on the volume's cover would be a page of noise in\
+-- front of every chapter. Set apart from the custom cover the shelf gives a\
+-- download (writeMetadata), which lives in the book's settings and goes\
+-- with Reset book data.\
+function M.embedCoverUrl(manga, volume)\
+    if M.setting(\"embed_cover\", true) == false or type(manga) ~= \"table\" then return nil end\
+    local c = Store.chaptersOf(manga.id)\
+    local file = volume and c and c.volume_covers and c.volume_covers[volume]\
+    return A.coverUrl(manga.id, file or manga.cover_file)\
 end\
 \
 -- download(chapter_id, manga_id, opts) -- queue a chapter's download. It\
@@ -7789,7 +7958,8 @@ function M.downloadVolume(manga_id, volume, opts)\
     local label = volumeLabel(volume)\
     queueDownload(key, \"download_volume\",\
         { chapters = vol.chapters, manga = manga, volume = volume, title = label,\
-          dir = dir, file_name = file_name, data_saver = M.setting(\"data_saver\", true) == true },\
+          dir = dir, file_name = file_name, data_saver = M.setting(\"data_saver\", true) == true,\
+          cover_url = M.embedCoverUrl(manga, volume) },\
         label, manga.title, #vol.chapters,\
         function(res)\
             Store.addVolume(manga, volume, res.path,\
@@ -12371,6 +12541,15 @@ local function showText(title, text, buttons)\
     end\
     -- No Close row: the title bar's X closes it (STYLE.md).\
     v = TextViewer:new{ title = title, text = text, buttons_table = rows, add_default_buttons = false }\
+    -- Closed, its area is redrawn as Anti-ghosting asks: a full refresh\
+    -- under Ghostbusters, where KOReader's own quiet one left the text's\
+    -- ghost on the shelf.\
+    function v:onCloseWidget()\
+        local frame = self.frame and self.frame.dimen\
+        UIManager():setDirty(nil, function()\
+            return require(\"lib/bookshelf_anti_ghost\").refresh(\"partial\"), frame\
+        end)\
+    end\
     UIManager():show(v)\
     return v\
 end\
@@ -12423,7 +12602,8 @@ local function deleteMany(ids, label)\
         or T(_(\"Delete %1 downloaded chapters of %2 from the device?\"), #ids, label)\
     confirm(q, _(\"Delete\"), function()\
         for _i, id in ipairs(ids) do Src.deleteDownload(id) end\
-        Src.notify(#ids == 1 and _(\"Deleted 1 chapter.\") or T(_(\"Deleted %1 chapters.\"), #ids))\
+        local N_ = require(\"lib/bookshelf_plural\").ngettext\
+        Src.notify(T(N_(\"Deleted %1 chapter.\", \"Deleted %1 chapters.\", #ids), #ids))\
     end)\
 end\
 \
@@ -12530,7 +12710,8 @@ function M.folderDialog(rec, ctx)\
         if label then add(T(_(\"On your MangaDex list: %1\"), label())) end\
         local new = rec.new_chapters or manga.new_chapters\
         if new and new > 0 then\
-            add(new == 1 and _(\"1 new chapter\") or T(_(\"%1 new chapters\"), new))\
+            local N_ = require(\"lib/bookshelf_plural\").ngettext\
+            add(T(N_(\"%1 new chapter\", \"%1 new chapters\", new), new))\
         end\
     end\
     local dl = downloadedOf(manga_id, volume)\
@@ -13478,8 +13659,13 @@ local function signIn(touchmenu)\
                                 Src.syncNow(true)\
                                 if touchmenu then touchmenu:updateItems() end\
                             else\
+                                -- The details were taken, the token they got\
+                                -- refused (issue 642): MangaDex's reason, not\
+                                -- \"check your details\".\
+                                local refused = type(err) == \"string\" and err:match(\"^refused: (.*)$\")\
                                 Src.notify(err == \"auth\"\
                                     and _(\"MangaDex did not accept those details. Check your username, password, client id and secret.\")\
+                                    or refused and T(_(\"MangaDex accepted those details, but its API then refused the sign-in (%1). Try again later.\"), refused)\
                                     or Src.errorText(err))\
                             end\
                         end,\
@@ -13679,15 +13865,25 @@ local function allItems()\
             end,\
         },\
         {\
+            text = _(\"Cover in the downloaded file\"),\
+            help_text = _(\"Puts the volume's cover in each whole volume you download as its first page, so the file keeps its cover: in other apps, and after Reset book data, which clears the cover Bookshelf gives it otherwise. A volume that already starts with its cover may show it twice. Applies to new downloads; single chapters are left as they are.\"),\
+            enabled_func = on,\
+            checked_func = function() return Src.setting(\"embed_cover\", true) ~= false end,\
+            keep_menu_open = true,\
+            callback = function()\
+                Src.saveSetting(\"embed_cover\", Src.setting(\"embed_cover\", true) == false)\
+            end,\
+        },\
+        {\
             text_func = function()\
                 local n = tonumber(Src.setting(\"ahead\", 0)) or 0\
                 if n == 0 then return _(\"Download ahead: off\") end\
                 if Src.volumeBooks() then\
-                    if n == 1 then return _(\"Download ahead: 1 volume\") end\
-                    return T(_(\"Download ahead: %1 volumes\"), n)\
+                    local N_ = require(\"lib/bookshelf_plural\").ngettext\
+                    return T(N_(\"Download ahead: %1 volume\", \"Download ahead: %1 volumes\", n), n)\
                 end\
-                if n == 1 then return _(\"Download ahead: 1 chapter\") end\
-                return T(_(\"Download ahead: %1 chapters\"), n)\
+                local N_ = require(\"lib/bookshelf_plural\").ngettext\
+                return T(N_(\"Download ahead: %1 chapter\", \"Download ahead: %1 chapters\", n), n)\
             end,\
             help_text = _(\"When you open a downloaded chapter or volume, however you open it, also download the next ones in the background, so they are ready without Wi-Fi.\"),\
             enabled_func = on,\
@@ -13864,6 +14060,25 @@ local function token(args)\
     return fresh.access\
 end\
 \
+-- Not worth a note: no answer, slow down, nothing there.\
+local PASSING = { offline = true, ratelimited = true, not_found = true }\
+\
+-- note(args, url, opts, why, code, rid) -- a signed-in call MangaDex refused,\
+-- kept for the UI process to log (jobs.lua: crash.log, where a reader can\
+-- find it and paste it): the endpoint with its ids masked, MangaDex's reason,\
+-- the HTTP status, its request id, and the token's shape (Net.tokenShape,\
+-- never the token). The first in a task. Issue 642: \"Invalid token sub\
+-- format\" on every shelf, and nothing in crash.log to say why.\
+local UUID_ANY = \"%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x\"\
+local function note(args, url, opts, why, code, rid)\
+    -- No status: nothing reached MangaDex (Net.api's hold after an IP ban).\
+    if args._diag or PASSING[why] or code == nil then return end\
+    local path = (url:match(\"^https://[^/]+(/[^?]*)\") or \"?\"):gsub(UUID_ANY, \":id\")\
+    local method = opts.method or ((opts.json or opts.form) and \"POST\" or \"GET\")\
+    args._diag = string.format(\"%s %s: %s, HTTP %s, request %s, %s\", method, path, tostring(why),\
+        tostring(code or \"?\"), tostring(rid or \"?\"), Net.tokenShape(opts.token))\
+end\
+\
 -- api(args, url, opts) -> data, err; signed in when args.auth is given. An\
 -- access token the server no longer takes is refreshed once.\
 local function api(args, url, opts)\
@@ -13872,14 +14087,15 @@ local function api(args, url, opts)\
     local tok, err = token(args)\
     if not tok then return nil, err end\
     opts.token = tok\
-    local data, why = Net.api(url, opts)\
+    local data, why, code, rid = Net.api(url, opts)\
     if why == \"auth\" and args.auth.refresh then\
         args.auth.access = nil\
         tok, err = token(args)\
         if not tok then return nil, err end\
         opts.token = tok\
-        data, why = Net.api(url, opts)\
+        data, why, code, rid = Net.api(url, opts)\
     end\
+    if not data then note(args, url, opts, why, code, rid) end\
     return data, why\
 end\
 \
@@ -13897,7 +14113,25 @@ function W.login(args)\
     }\
     if not data then return nil, err end\
     local auth = tokensFrom(data, args)\
-    local me = Net.api(A.API .. \"/user/me\", { token = auth.access })\
+    local me_url, me_opts = A.API .. \"/user/me\", { token = auth.access }\
+    local me, why, code, rid = Net.api(me_url, me_opts)\
+    if not me then\
+        note(args, me_url, me_opts, why, code, rid)\
+        -- A token MangaDex's own API refuses straight after its sign-in\
+        -- server gave it out (issue 642, \"Invalid token sub format\") is no\
+        -- sign-in: said now, with MangaDex's reason, rather than \"Signed in\"\
+        -- and every shelf failing after. Only a definite refusal: a 401, or\
+        -- MangaDex's own error on a 400 or 200. A 403 may be an IP ban, and\
+        -- a 5xx, no answer or a page that is not MangaDex's (a 400 with no\
+        -- reason, a 200 that is not JSON) passing trouble: those sign in as\
+        -- before, under the name typed.\
+        local said = type(why) == \"string\" and why ~= \"bad_response\" and not why:match(\"^http \")\
+        if code == 401 then\
+            return nil, \"refused: HTTP 401\"\
+        elseif (code == 400 or code == 200 or code == 201) and said then\
+            return nil, \"refused: \" .. why\
+        end\
+    end\
     local name = me and type(me.data) == \"table\" and type(me.data.attributes) == \"table\"\
         and A.str(me.data.attributes.username) or args.username\
     return { auth = auth, username = name }\
@@ -14430,6 +14664,23 @@ local function fileSize(path)\
     return sz\
 end\
 \
+-- fetchCover(args, work) -> { name, path } of the cover put first in the\
+-- file (args.cover_url), or nil: a cover that will not come down leaves the\
+-- book without it rather than failing the download. Named to sort before\
+-- every page (\"c001_001.jpg\"). Whole volumes only (embedCoverUrl).\
+local function fetchCover(args, work)\
+    if type(args.cover_url) ~= \"string\" then return nil end\
+    local ext = (args.cover_url:match(\"%.(%a+)$\") or \"jpg\"):lower()\
+    local name = \"000_cover.\" .. ext\
+    local path = work .. \"/\" .. name\
+    if not W.imageKind(path) then\
+        local got = Net.fetchFile(args.cover_url, path, { total_timeout = 30 })\
+        if not (got and W.imageKind(path)) then os.remove(path) return nil end\
+    end\
+    return { name = name, path = path }\
+end\
+W._fetchCover = fetchCover\
+\
 local function finishZip(args, files, info)\
     local dest = args.dir .. \"/\" .. args.file_name\
     local part = dest .. \".part\"\
@@ -14477,6 +14728,10 @@ function W.download_volume(args, progress)\
     for _i, ch in ipairs(chapters) do total = total + math.max(1, tonumber(ch.pages) or 1) end\
     local done_before = 0\
     local all, ranges, calls_total, groups, seen_g = {}, {}, 0, {}, {}\
+    -- The cover first, when asked for: every chapter's pages come after it,\
+    -- and its ranges (the table of contents, read marks) say so.\
+    local cover = fetchCover(args, work)\
+    if cover then all[1] = cover end\
     for k, ch in ipairs(chapters) do\
         local weight = math.max(1, tonumber(ch.pages) or 1)\
         local files, calls = fetchPages(ch, work, string.format(\"c%03d_\", k), args.data_saver, function(i, n)\
@@ -14579,6 +14834,833 @@ function SeriesBadge.template(format, book)\
 end\
 \
 return SeriesBadge\
+",
+    ["lib/bookshelf_dialog_close_refresh"] = "-- lib/bookshelf_dialog_close_refresh.lua\
+--\
+-- Anti-ghosting's Ghostbusters for KOReader's own dialogs over the shelf.\
+--\
+-- Bookshelf's own popups ask Anti-ghosting how to refresh as they close\
+-- (lib/bookshelf_anti_ghost), and KOReader's menu does through\
+-- lib/bookshelf_menu_close_refresh. The KOReader dialogs Bookshelf opens over\
+-- the shelf (a button dialog, a confirm box, an input or text viewer, a\
+-- spinner...) refresh their area quietly (\"ui\", \"partial\") or with\
+-- \"flashui\", which on the Kobo Libra Colour and many Kindles does not flash:\
+-- under Ghostbusters their text was left ghosted on the shelf (the MangaDex\
+-- title dialog, reported on a KLC).\
+--\
+-- install([deps]) wraps each class's onCloseWidget once. When the shelf is\
+-- the window right under the dialog and Ghostbusters is on, the dialog's\
+-- area (or the whole screen, for one with no frame of its own) gets a full\
+-- refresh after KOReader's own. Over a book or the file browser, or with\
+-- Ghostbusters off, nothing changes. Toasts (Notification) are left alone:\
+-- they come and go too often for a flash each.\
+--\
+-- UIManager:close sends CloseWidget while the dialog is still on the stack,\
+-- so the window under it is the one it sat on (GestureZones.shelfBelow).\
+\
+local M = {}\
+\
+-- The classes, by module. A subclass that inherits onCloseWidget (Multi-\
+-- InputDialog from InputDialog) is covered by its parent's wrapper; one\
+-- that defines its own is wrapped in its own right.\
+M.CLASSES = {\
+    \"ui/widget/buttondialog\", \"ui/widget/confirmbox\", \"ui/widget/inputdialog\",\
+    \"ui/widget/multiinputdialog\", \"ui/widget/textviewer\", \"ui/widget/infomessage\",\
+    \"ui/widget/spinwidget\", \"ui/widget/doublespinwidget\", \"ui/widget/datetimewidget\",\
+    \"ui/widget/sortwidget\", \"ui/widget/menu\", \"ui/widget/pathchooser\",\
+    \"ui/widget/imageviewer\", \"ui/widget/progressbardialog\",\
+}\
+\
+-- region(w) -> the dialog's frame on screen, or nil (the whole screen).\
+function M.region(w)\
+    for _i, k in ipairs({ \"movable\", \"frame\", \"dialog_frame\", \"spin_frame\",\
+                          \"widget_frame\", \"date_frame\" }) do\
+        local d = type(w[k]) == \"table\" and w[k].dimen\
+        if d and d.w and d.w > 0 and d.x then return d end\
+    end\
+    return nil\
+end\
+\
+-- The wrappers made, so a subclass that inherits one is not wrapped again\
+-- (one refresh per close).\
+local wrappers = setmetatable({}, { __mode = \"k\" })\
+\
+local owners = setmetatable({}, { __mode = \"k\" })\
+local release\
+\
+local function wrap(Class, deps, installed)\
+    if type(Class) ~= \"table\" or rawget(Class, \"_bookshelf_ghost_close\") then return end\
+    local orig = Class.onCloseWidget\
+    if orig and wrappers[orig] and rawget(Class, \"onCloseWidget\") == nil then return end\
+    local previous = rawget(Class, \"onCloseWidget\")\
+    local active = true\
+    local function wrapped(self, ...)\
+        local r\
+        if orig then r = orig(self, ...) end\
+        if not active then return r end\
+        local Ghost = deps.Ghost or require(\"lib/bookshelf_anti_ghost\")\
+        if not (Ghost.busting and Ghost.busting()) or self.toast then return r end\
+        local GZ = deps.GZ or require(\"lib/bookshelf_gesture_zones\")\
+        if not GZ.shelfBelow(self) then return r end\
+        local UIManager = deps.UIManager or require(\"ui/uimanager\")\
+        local region = M.region(self)\
+        -- The colour flash on a colour panel (AntiGhost.dither).\
+        local dither = Ghost.dither and Ghost.dither(\"full\") or nil\
+        UIManager:setDirty(nil, function() return \"full\", region, dither end)\
+        return r\
+    end\
+    wrappers[wrapped] = true\
+    Class.onCloseWidget = wrapped\
+    Class._bookshelf_ghost_close = wrapped\
+    installed[#installed + 1] = function()\
+        active = false\
+        if rawget(Class, \"onCloseWidget\") == wrapped then Class.onCloseWidget = previous end\
+        if rawget(Class, \"_bookshelf_ghost_close\") == wrapped then Class._bookshelf_ghost_close = nil end\
+        wrappers[wrapped] = nil\
+    end\
+end\
+\
+-- install([deps]) -- deps (tests): { UIManager, GZ, Ghost, classes = { Class, ... } }.\
+function M.install(deps)\
+    deps = deps or {}\
+    local installed = {}\
+    if deps.classes then\
+        for _, class in ipairs(deps.classes) do wrap(class, deps, installed) end\
+    else\
+        for _, mod in ipairs(M.CLASSES) do\
+            local ok, class = pcall(require, mod)\
+            if ok then wrap(class, deps, installed) end\
+        end\
+    end\
+    return function()\
+        for i = #installed, 1, -1 do installed[i]() end\
+    end\
+end\
+\
+function M.acquire(owner, deps)\
+    owners[owner] = true\
+    if not release then release = M.install(deps) end\
+end\
+\
+function M.release(owner)\
+    owners[owner] = nil\
+    if not next(owners) and release then\
+        release()\
+        release = nil\
+    end\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_plural"] = "-- lib/bookshelf_plural.lua\
+--\
+-- Plural forms for Bookshelf's own translations.\
+--\
+-- N_(singular, plural, n) -> the string for n in the reader's language, the\
+-- way gettext's ngettext picks it: a language's .po says how many forms it\
+-- has and which one a number takes (\"Plural-Forms: nplurals=3; plural=...\").\
+-- Russian, Ukrainian and Slovak have a form for 2 to 4 that English has no\
+-- word for, so \"n == 1 and one or other\" read wrong there.\
+--\
+-- In code:   local N_ = require(\"lib/bookshelf_plural\").ngettext\
+--            T(N_(\"%1 book\", \"%1 books\", n), n)\
+-- The POT is made with --keyword=N_:1,2 so both strings reach it.\
+--\
+-- compile(expr) turns a Plural-Forms expression into a function of n. It\
+-- parses the C expression gettext uses (?:, ||, &&, comparisons, + - * / %,\
+-- !, parentheses, n and numbers) and never runs the text as code: a .po is\
+-- a file anyone can send in.\
+\
+local M = {}\
+\
+-- ── The expression ───────────────────────────────────────────────────────\
+\
+local function tokenize(s)\
+    local toks, i = {}, 1\
+    while i <= #s do\
+        local c = s:sub(i, i)\
+        if c:match(\"%s\") then\
+            i = i + 1\
+        elseif c:match(\"%d\") then\
+            local num = s:match(\"^%d+\", i)\
+            toks[#toks + 1] = { k = \"num\", v = tonumber(num) }\
+            i = i + #num\
+        elseif c == \"n\" then\
+            toks[#toks + 1] = { k = \"n\" }\
+            i = i + 1\
+        else\
+            local two = s:sub(i, i + 1)\
+            if two == \"&&\" or two == \"||\" or two == \"==\" or two == \"!=\" or two == \"<=\" or two == \">=\" then\
+                toks[#toks + 1] = { k = two }\
+                i = i + 2\
+            elseif c:match(\"[%?:%(%)<>%+%-%*/%%!]\") then\
+                toks[#toks + 1] = { k = c }\
+                i = i + 1\
+            else\
+                return nil\
+            end\
+        end\
+    end\
+    return toks\
+end\
+\
+local function truthy(v) return v ~= 0 end\
+local function bool(b) return b and 1 or 0 end\
+\
+-- Precedence climbing over the token list. Each parse function returns a\
+-- closure f(n) -> number.\
+local function parser(toks)\
+    local pos = 1\
+    local function peek() return toks[pos] and toks[pos].k end\
+    local function take(k)\
+        if peek() == k then pos = pos + 1 return true end\
+        return false\
+    end\
+    local ternary\
+\
+    local function primary()\
+        local t = toks[pos]\
+        if not t then error(\"end of expression\") end\
+        if t.k == \"num\" then pos = pos + 1; local v = t.v; return function() return v end end\
+        if t.k == \"n\" then pos = pos + 1; return function(n) return n end end\
+        if take(\"(\") then\
+            local e = ternary()\
+            if not take(\")\") then error(\"missing )\") end\
+            return e\
+        end\
+        if take(\"!\") then\
+            local e = primary()\
+            return function(n) return bool(not truthy(e(n))) end\
+        end\
+        if take(\"-\") then\
+            local e = primary()\
+            return function(n) return -e(n) end\
+        end\
+        error(\"unexpected \" .. t.k)\
+    end\
+\
+    local LEVELS = {\
+        { [\"*\"] = function(a, b) return a * b end,\
+          [\"/\"] = function(a, b) return b ~= 0 and math.floor(a / b) or 0 end,\
+          [\"%\"] = function(a, b) return b ~= 0 and math.fmod(a, b) or 0 end },\
+        { [\"+\"] = function(a, b) return a + b end, [\"-\"] = function(a, b) return a - b end },\
+        { [\"<\"] = function(a, b) return bool(a < b) end, [\"<=\"] = function(a, b) return bool(a <= b) end,\
+          [\">\"] = function(a, b) return bool(a > b) end, [\">=\"] = function(a, b) return bool(a >= b) end },\
+        { [\"==\"] = function(a, b) return bool(a == b) end, [\"!=\"] = function(a, b) return bool(a ~= b) end },\
+    }\
+    local function binary(level)\
+        if level == 0 then return primary() end\
+        local left = binary(level - 1)\
+        while true do\
+            local op = LEVELS[level][peek() or \"\"]\
+            if not op then return left end\
+            pos = pos + 1\
+            local l, r = left, binary(level - 1)\
+            left = function(n) return op(l(n), r(n)) end\
+        end\
+    end\
+    local function logicalAnd()\
+        local left = binary(#LEVELS)\
+        while take(\"&&\") do\
+            local l, r = left, binary(#LEVELS)\
+            left = function(n) return bool(truthy(l(n)) and truthy(r(n))) end\
+        end\
+        return left\
+    end\
+    local function logicalOr()\
+        local left = logicalAnd()\
+        while take(\"||\") do\
+            local l, r = left, logicalAnd()\
+            left = function(n) return bool(truthy(l(n)) or truthy(r(n))) end\
+        end\
+        return left\
+    end\
+    ternary = function()\
+        local cond = logicalOr()\
+        if take(\"?\") then\
+            local a = ternary()\
+            if not take(\":\") then error(\"missing :\") end\
+            local b = ternary()\
+            return function(n) if truthy(cond(n)) then return a(n) end return b(n) end\
+        end\
+        return cond\
+    end\
+    return function()\
+        local e = ternary()\
+        if pos <= #toks then error(\"trailing \" .. toks[pos].k) end\
+        return e\
+    end\
+end\
+\
+-- compile(expr) -> function(n) -> form index (0-based), or nil when the\
+-- expression can't be read.\
+function M.compile(expr)\
+    if type(expr) ~= \"string\" then return nil end\
+    local toks = tokenize(expr)\
+    if not toks or #toks == 0 then return nil end\
+    local ok, e = pcall(parser(toks))\
+    if not ok then return nil end\
+    return function(n)\
+        local ok2, v = pcall(e, tonumber(n) or 0)\
+        return ok2 and math.floor(tonumber(v) or 0) or 0\
+    end\
+end\
+\
+-- header(text) -> nplurals, expr from a .po header's Plural-Forms line.\
+function M.header(text)\
+    if type(text) ~= \"string\" then return nil end\
+    local line = text:match(\"Plural%-Forms:%s*([^\\n]*)\")\
+    if not line then return nil end\
+    local np = tonumber(line:match(\"nplurals%s*=%s*(%d+)\"))\
+    local expr = line:match(\"plural%s*=%s*(.-);?%s*$\")\
+    if expr then expr = expr:gsub(\";%s*$\", \"\") end\
+    return np, expr\
+end\
+\
+-- ── The lookup ───────────────────────────────────────────────────────────\
+\
+-- ngettext(singular, plural, n): through Bookshelf's translations when they\
+-- can answer, else English. A test that stands a gettext-only i18n in gets\
+-- English too.\
+function M.ngettext(singular, plural, n)\
+    local ok, I = pcall(require, \"lib/bookshelf_i18n\")\
+    if ok and type(I) == \"table\" and type(I.ngettext) == \"function\" then\
+        local ok2, s = pcall(I.ngettext, singular, plural, n)\
+        if ok2 and type(s) == \"string\" then return s end\
+    end\
+    return (tonumber(n) == 1) and singular or plural\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_shelf_poses"] = "-- lib/bookshelf_shelf_poses.lua\
+--\
+-- A hand-ordered shelf's hand-set looks: books the reader faced out, turned\
+-- spine out or laid flat from Arrange, kept on the shelf as\
+-- tab.spine_poses = { [filepath] = \"out\" | \"spine\" | \"flat\" }. On its own so\
+-- the Arrange code can read it without the spine planner.\
+\
+local M = {}\
+\
+-- posesOf(tab) -> { [filepath] = \"out\" | \"spine\" | \"flat\" } or nil: the books\
+-- on this shelf the reader set by hand from Arrange (tab.spine_poses), over\
+-- whatever the shelf's Face out reasons say. Lay flat and Face out are on\
+-- offer on every hand-ordered Spines shelf. Before, they were a \"Choose for\
+-- each book\" shelf's alone and kept inside that choice (spine_face_out.spine\
+-- and .flat): those are read too, under the map, so a shelf set up then is\
+-- unchanged.\
+function M.posesOf(tab)\
+    if type(tab) ~= \"table\" then return nil end\
+    local out, any = {}, false\
+    local v = tab.spine_face_out\
+    if type(v) == \"table\" and v.chosen then\
+        for _i, k in ipairs({ \"spine\", \"flat\" }) do\
+            if type(v[k]) == \"table\" then\
+                for fp, on in pairs(v[k]) do\
+                    if on then out[fp] = k; any = true end\
+                end\
+            end\
+        end\
+    end\
+    if type(tab.spine_poses) == \"table\" then\
+        for fp, p in pairs(tab.spine_poses) do\
+            if p == \"out\" or p == \"spine\" or p == \"flat\" then out[fp] = p; any = true end\
+        end\
+    end\
+    return any and out or nil\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_paths"] = "-- lib/bookshelf_paths.lua\
+-- Where bookshelf keeps its files, in two folders (maintainer: \"back up that\
+-- folder to back up bookshelf\"):\
+--\
+--   settings/bookshelf/  the reader's own: preferences, micro-module data,\
+--                        Hardcover links and cache, page counts; and their\
+--                        content folders (wallpapers, ornaments, quotes,\
+--                        micro-modules). This is the folder to back up.\
+--   cache/bookshelf/     what rebuilds itself: cover caches, the OPDS feed\
+--                        cache, updater downloads, cached release notes.\
+--\
+-- Not ours, and left where they are: KOReader's own files (history,\
+-- collections, book sidecars, settings.reader.lua), other plugins' settings,\
+-- and the fonts KOReader needs in its fonts folder. The three status-line\
+-- settings that were in settings.reader.lua are now in our settings file\
+-- (lib/bookshelf_settings_store moves them).\
+--\
+-- The folders are made on first use; lib/bookshelf_storage_move brings files\
+-- over from the old flat layout.\
+local M = {}\
+\
+local function ds() return require(\"datastorage\") end\
+\
+function M.settingsDir() return ds():getSettingsDir() .. \"/bookshelf\" end\
+function M.cacheDir() return ds():getDataDir() .. \"/cache/bookshelf\" end\
+\
+local _made = {}\
+local function ensure(dir)\
+    if _made[dir] then return end\
+    local ok, fs = pcall(require, \"lib/bookshelf_fs\")\
+    if ok and fs and fs.ensureDir and fs.ensureDir(dir) then _made[dir] = true end\
+end\
+\
+-- settingsFile(name) / cacheFile(name) -> the path of `name` in that folder,\
+-- which is made if it is not there yet.\
+function M.settingsFile(name)\
+    local d = M.settingsDir(); ensure(d)\
+    return d .. \"/\" .. name\
+end\
+function M.cacheFile(name)\
+    local d = M.cacheDir(); ensure(d)\
+    return d .. \"/\" .. name\
+end\
+\
+-- hideFromGallery() -- on Android, a .nomedia in each of the two folders, so\
+-- the gallery and every app's photo picker leave out the images kept there\
+-- (covers, MangaDex pages, pack art). Both folders sit in shared storage, and\
+-- the MangaDex cover cache, a folder per title named by its id, filled the\
+-- picker on the maintainer's phone. Android hides a folder that holds a\
+-- .nomedia and everything under it, so one in each covers every subfolder\
+-- (the plugin's own pictures have one shipped in assets/). Only these two:\
+-- never KOReader's folders above them, nor the reader's books or MangaDex\
+-- downloads, where they may keep pictures they do want to see. One already\
+-- there is left alone. Android does not rescan for KOReader's own writes\
+-- (it has all-files access), so images it listed before go at its next full\
+-- scan: a restart, or its nightly upkeep while charging.\
+--\
+-- Once a session: KOReader starts the plugin afresh for every book opened\
+-- and closed.\
+local _hidden = false\
+function M.hideFromGallery(assets_dir)\
+    if _hidden then return end\
+    _hidden = true\
+    local ok_d, Device = pcall(require, \"device\")\
+    if not (ok_d and Device and Device.isAndroid and Device:isAndroid()) then return end\
+    -- Hosted OTA archives exclude dotfiles. Create the asset marker beside the art.\
+    for _i, dir in ipairs({ M.cacheDir(), M.settingsDir(), assets_dir }) do\
+        ensure(dir)\
+        local path = dir .. \"/.nomedia\"\
+        local have = io.open(path, \"r\")\
+        if have then\
+            have:close()\
+        else\
+            local f, err = io.open(path, \"w\")\
+            if f then\
+                f:close()\
+            else\
+                -- Said, so a phone where it did not take leaves a trace.\
+                local ok_l, logger = pcall(require, \"logger\")\
+                if ok_l and logger then\
+                    logger.warn(\"[bookshelf] could not hide from the gallery:\", path, tostring(err))\
+                end\
+            end\
+        end\
+    end\
+end\
+\
+return M\
+",
+    ["infra/sui_router"] = "-- sui_router.lua — Simple UI\
+-- Routes a quick-action trigger: in-place actions run without leaving the\
+-- screen, anything else navigates (leaving the open screen or reader first).\
+-- activate() is the entry point for user triggers; navigate() is the core,\
+-- also used for internal calls.\
+local logger      = require(\"logger\")\
+local UIManager   = require(\"ui/uimanager\")\
+local Config      = require(\"infra/sui_config\")\
+local Perf        = require(\"infra/sui_perf\")\
+local WindowStack = require(\"infra/sui_window_stack\")\
+local Bottombar   = require(\"screens/sui_bottombar\")\
+\
+-- Lazy references: loaded on first use to avoid circular requires at startup.\
+local function QA()\
+    return package.loaded[\"features/sui_quickactions\"] or require(\"features/sui_quickactions\")\
+end\
+local function UI()\
+    return package.loaded[\"infra/sui_core\"] or require(\"infra/sui_core\")\
+end\
+\
+local function _isInPlace(action_id)\
+    return QA().isInPlace(action_id)\
+end\
+\
+local function showUnavailable(msg)\
+    UI().Notify.toast(msg)\
+end\
+\
+local M = {}\
+\
+-- Returns the tab ID that should receive the active indicator when\
+-- action_id is a browse action (browse_authors/browse_series/browse_tags).\
+-- Priority: (1) the action's own tab if it is in the tab bar, (2) the\
+-- \"home\" (Library) tab if it is in the tab bar, (3) action_id as-is.\
+-- For non-browse actions returns action_id unchanged so all existing call\
+-- sites are unaffected. Browse-ness is read from QA.getBrowseMode() (backed\
+-- by the `browsemeta_mode` field already on the browse_* descriptors)\
+-- instead of a separate hardcoded id list.\
+local function _resolveActiveTab(action_id, tabs)\
+    if not QA().getBrowseMode(action_id) then return action_id end\
+    -- Prefer the action's own tab if the user has placed it on the bar.\
+    for _, tid in ipairs(tabs) do\
+        if tid == action_id then return action_id end\
+    end\
+    -- Fall back to the Library tab.\
+    for _, tid in ipairs(tabs) do\
+        if tid == \"home\" then return \"home\" end\
+    end\
+    -- No suitable tab found — return as-is (bar will show no indicator).\
+    return action_id\
+end\
+\
+-- A screen that is parked or already closed: its zones, copied onto the file\
+-- manager, resolve to the live file manager.\
+local function _resolveParkedTarget(fm_self)\
+    if fm_self and (fm_self._parked or not WindowStack.indexOf(UIManager._window_stack, fm_self)) then\
+        local FM = package.loaded[\"apps/filemanager/filemanager\"]\
+        return FM and FM.instance or fm_self\
+    end\
+    return fm_self\
+end\
+\
+function M.activate(plugin, action_id, fm_self, opts)\
+    plugin, fm_self = UI().getLivePlugin(plugin), _resolveParkedTarget(fm_self)\
+    Perf.begin(\"tab \" .. action_id)\
+    -- In-place actions run through navigate() without changing the active tab.\
+    if _isInPlace(action_id) then\
+        UIManager:scheduleIn(0, function()\
+            M.navigate(plugin, action_id, fm_self, nil, false)\
+        end)\
+        return\
+    end\
+\
+    -- Load tabs once — navigate reuses this table instead of reloading.\
+    local tabs = Config.loadTabConfig()\
+\
+    -- Track whether this tab was already active before the tap.\
+    local already_active = plugin.active_action == action_id\
+    -- Browse modes: the file chooser's current mode decides, not the active tab.\
+    if QA().getBrowseMode(action_id) then already_active = nil end\
+\
+    -- For browse actions (authors/series/tags), the indicator tab may differ\
+    -- from the action_id itself (own tab if present, else Library).\
+    local indicator_tab = _resolveActiveTab(action_id, tabs)\
+    plugin.active_action = indicator_tab\
+    -- Skip the eager indicator update when the homescreen is open: navigate()\
+    -- closes the HS and updates the FM bar itself.\
+    -- Also skip for \"homescreen\": UIManager.show calls setActiveAndRefreshFM\
+    -- when the HS widget is shown, covering the bar update at that point.\
+    -- Also skip when already_active: the indicator is already correct.\
+    -- Also skip when fm_self is an injected widget (Collections, History, etc.):\
+    -- navigate() closes it and then updates the real FM, so painting the bar\
+    -- on the about-to-close widget is wasted work.\
+    local hs_open = (function()\
+        local SE = package.loaded[\"engines/sui_screen_engine\"]\
+        return SE and SE.visible(\"hs\") ~= nil\
+    end)()\
+    local injected_open = fm_self ~= plugin.ui and fm_self._navbar_injected\
+    if fm_self._navbar_container and action_id ~= \"homescreen\" and not hs_open\
+            and not already_active and not injected_open then\
+        Bottombar.showActiveTab(fm_self, indicator_tab, tabs)\
+    end\
+    -- Bar taps get immediate feedback on the Home Screen bar before navigate()\
+    -- closes it; other sources skip the extra partial refresh.\
+    if opts and opts.from_bar and hs_open and action_id ~= \"homescreen\" and not already_active then\
+        local SE = package.loaded[\"engines/sui_screen_engine\"]\
+        local hs_inst = SE and SE.visible(\"hs\")\
+        if hs_inst and hs_inst._navbar_container then\
+            Bottombar.showActiveTab(hs_inst, indicator_tab, tabs)\
+        end\
+    end\
+    pcall(function() plugin:_updateFMHomeIcon() end)\
+    plugin:_navigate(action_id, fm_self, tabs, already_active)\
+end\
+\
+function M.navigate(plugin, action_id, fm_self, tabs, already_active)\
+    -- Do not navigate or reopen screens while KOReader is quitting.\
+    if UIManager._simpleui_exiting or UIManager._exit_code ~= nil then return end\
+    plugin, fm_self = UI().getLivePlugin(plugin), _resolveParkedTarget(fm_self)\
+\
+    -- In-place actions never change screen or active tab; Dispatcher actions\
+    -- get the screen sunk by the Dispatcher patch.\
+    if _isInPlace(action_id) then\
+        QA().execute(action_id, { plugin = plugin, fm = plugin.ui, show_unavailable = showUnavailable })\
+        return\
+    end\
+\
+    -- Leave an open reader first: the destination is reached from the library\
+    -- (or the Homescreen), and a screen over the reader is closed unless it\
+    -- is the Homescreen being requested.\
+    local RUI = package.loaded[\"apps/reader/readerui\"]\
+    if RUI and RUI.instance then\
+        local _, open_inst = UI().getOpenScreen()\
+        if open_inst and action_id ~= \"homescreen\" then\
+            open_inst._navbar_closing_intentionally = true\
+            pcall(function() UIManager:close(open_inst) end)\
+            open_inst._navbar_closing_intentionally = nil\
+        end\
+        require(\"infra/sui_patches\").leaveReaderFor(plugin, action_id)\
+        return\
+    end\
+\
+    local fm = plugin.ui\
+    -- tabs may not be loaded yet when navigate() is called directly (e.g.\
+    -- from on_qa_tap in the homescreen). Load them now if needed so that\
+    -- _resolveActiveTab has the real tab config to work with.\
+    tabs = tabs or Config.loadTabConfig()\
+\
+    -- Resolve the indicator tab for browse actions (authors/series/tags):\
+    -- use the action's own tab if it is on the bar, otherwise Library.\
+    local indicator_tab = _resolveActiveTab(action_id, tabs)\
+    plugin.active_action = indicator_tab\
+\
+    -- Detect if a screen — the built-in Homescreen OR a Custom Screen — is\
+    -- currently open (fm_self is the FM but that screen is on top — the tap\
+    -- came through its injected bottombar). Generic via UI.getOpenScreen()\
+    -- (infra/sui_core.lua — single authority also used by\
+    -- _showBookmarkBrowserSourceDialog in sui_quickactions.lua), so an open\
+    -- Custom Screen is matched too and FM-opening actions (Library, Authors,\
+    -- Series, ...) do not run unseen beneath it.\
+    local UI_core = require(\"infra/sui_core\")\
+    local open_id, hs_inst = UI_core.getOpenScreen()\
+    local hs_open   = hs_inst ~= nil\
+\
+    logger.dbg(\"simpleui navigate: action=\", action_id, \"hs_open=\", hs_open, \"screen_id=\", open_id)\
+\
+    if hs_open then\
+        -- The built-in Homescreen stays alive under the FM (parked) so the\
+        -- next visit raises it without rebuilding; Custom Screens are closed.\
+        local park_tab = open_id == \"hs\"\
+        if park_tab and already_active and action_id == \"homescreen\" then\
+            hs_inst:_setPage(1)\
+            return\
+        end\
+        local parked = false\
+        if park_tab then\
+            parked = require(\"engines/sui_screen_engine\").park(hs_inst, \"tab\", fm)\
+            if parked then\
+                local ok_ws, WindowSteps = pcall(require, \"infra/sui_patches\")\
+                if ok_ws and WindowSteps then WindowSteps.listExposedFileManager() end\
+                UIManager:setDirty(fm)\
+                Perf.mark(\"fm exposed\")\
+            end\
+        end\
+        if not parked then\
+            -- Close the open screen first: the FM is invisible underneath so\
+            -- navigating it before the close would repaint it while covered.\
+            -- Reset to page 1 before closing so onCloseWidget keeps it.\
+            if already_active and action_id == \"homescreen\" and open_id == \"hs\" then\
+                hs_inst._current_page = 1\
+            end\
+            hs_inst._navbar_closing_intentionally = true\
+            pcall(function() UIManager:close(hs_inst) end)\
+            hs_inst._navbar_closing_intentionally = nil\
+        end\
+\
+        -- Update the FM bar. indicator_tab was resolved at the top of navigate()\
+        -- and already stored in plugin.active_action.\
+        if fm._navbar_container then\
+            Bottombar.showActiveTab(fm, indicator_tab, tabs)\
+        end\
+        -- For other actions, fall through with fm_self = fm.\
+        fm_self = fm\
+    end\
+\
+    -- Close any open sub-window before navigating (non-HS case).\
+    if fm_self ~= fm then\
+        fm_self._navbar_closing_intentionally = true\
+        -- Tell the FM's onCloseAllMenus handler that this close is driven by a\
+        -- tab-navigation: it must skip its own replaceBar/setDirty because\
+        -- navigate() will rebuild the bar immediately afterwards.\
+        -- Without this flag, onCloseAllMenus fires a redundant buildBarWidget +\
+        -- setDirty, causing a double (sometimes triple) bar rebuild per tap.\
+        fm._navbar_tab_nav_in_progress = true\
+        -- Suppress the widget's close_callback for the duration of the\
+        -- programmatic close. KOReader's booklist/coll_list menus carry a\
+        -- close_callback that calls UIManager:close(self) again — executing it\
+        -- here would cause a second close() on the same widget, producing\
+        -- duplicate log entries and a redundant restore pass.\
+        local saved_cb = fm_self.close_callback\
+        fm_self.close_callback = nil\
+        pcall(function()\
+            if fm_self.onCloseAllMenus then fm_self:onCloseAllMenus()\
+            elseif fm_self.onClose     then fm_self:onClose() end\
+        end)\
+        fm_self.close_callback = saved_cb\
+        fm_self._navbar_closing_intentionally = nil\
+        fm._navbar_tab_nav_in_progress = nil\
+    end\
+\
+    if fm_self ~= fm and fm._navbar_container then\
+        Bottombar.showActiveTab(fm, _resolveActiveTab(action_id, tabs), tabs)\
+    end\
+\
+    -- Fully delegated to QA.execute.\
+    -- ctx carries everything the descriptor closures need:\
+    --   plugin, fm, show_unavailable, already_active.\
+    -- The homescreen descriptor handles its own page-restore logic internally.\
+    QA().execute(action_id, {\
+        plugin         = plugin,\
+        fm             = fm,\
+        show_unavailable = showUnavailable,\
+        already_active = already_active,\
+    })\
+end\
+\
+return M\
+",
+    ["infra/sui_wifi"] = "-- sui_wifi.lua — Simple UI\
+-- Wi-Fi indicator state and the Wi-Fi quick action toggle. Single owner of\
+-- the optimistic state shown right after a toggle, before the device\
+-- reports the change.\
+local UIManager = require(\"ui/uimanager\")\
+local Device    = require(\"device\")\
+local logger    = require(\"logger\")\
+local _         = require(\"infra/sui_i18n\").translate\
+local UI        = require(\"infra/sui_core\")\
+local Memory    = require(\"infra/sui_memory\")\
+\
+local M = {}\
+\
+-- nil = report the real state; true/false = state shown after a toggle.\
+local _hint = nil\
+-- Counts network events, so a toggle knows when one already refreshed.\
+local _events = 0\
+local _available = nil\
+local _NetworkMgr = nil\
+\
+local function getNetworkMgr()\
+    if not _NetworkMgr then\
+        local ok, nm = pcall(require, \"ui/network/manager\")\
+        if ok and nm then _NetworkMgr = nm end\
+    end\
+    return _NetworkMgr\
+end\
+\
+function M.isAvailable()\
+    if _available == nil then\
+        local ok, v = pcall(function() return Device:hasWifiToggle() end)\
+        _available = ok and v == true\
+    end\
+    return _available\
+end\
+\
+function M.isOn()\
+    if _hint ~= nil then return _hint == true end\
+    if not M.isAvailable() then return false end\
+    local NetworkMgr = getNetworkMgr()\
+    if not NetworkMgr then return false end\
+    local ok, on = pcall(function() return NetworkMgr:isWifiOn() end)\
+    return ok and on == true\
+end\
+\
+-- Rebuilds every Wi-Fi indicator. After a toggle: bottom bars, the topbar\
+-- (when it shows Wi-Fi) and the live screens. After a network event: the\
+-- bottom bars only while the reader is open, otherwise also the live screens.\
+local function _refresh(plugin, from_toggle)\
+    if not plugin then return end\
+    local RUI = package.loaded[\"apps/reader/readerui\"]\
+    plugin:_rebuildAllNavbars()\
+    if from_toggle then\
+        local ok_tb, Topbar = pcall(require, \"screens/sui_topbar\")\
+        if ok_tb and Topbar then\
+            local cfg = require(\"infra/sui_config\").getTopbarConfig()\
+            if (cfg.side[\"wifi\"] or \"hidden\") ~= \"hidden\" then\
+                pcall(function() Topbar.refresh(plugin) end)\
+            end\
+        end\
+    elseif RUI and RUI.instance then\
+        return\
+    end\
+    -- Quick action icons are baked into ImageWidgets: rebuild whichever\
+    -- screen is live (Homescreen or a Custom Screen).\
+    local ScreenEngine = package.loaded[\"engines/sui_screen_engine\"]\
+    if ScreenEngine then\
+        pcall(function() ScreenEngine.refreshAllLiveImmediate(false) end)\
+    end\
+end\
+\
+-- Keeps the \"on\" hint only while KOReader's connectivity check runs; when it\
+-- ends without a network event (timeout), shows the real state.\
+local function _watch()\
+    if _hint == nil then return end\
+    local NetworkMgr = getNetworkMgr()\
+    if NetworkMgr and NetworkMgr.pending_connectivity_check == true then\
+        UIManager:scheduleIn(1, _watch)\
+        return\
+    end\
+    _hint = nil\
+    -- Nothing to redraw when the real state matches what was shown.\
+    if M.isOn() then return end\
+    -- The instance tapped may be gone by now (FM closed for a book).\
+    local plugin = UI.getLivePlugin()\
+    -- While suspended the screens are restored on resume.\
+    if plugin and plugin._simpleui_suspended then return end\
+    _refresh(plugin, false)\
+end\
+\
+local function _stopWatch()\
+    UIManager:unschedule(_watch)\
+end\
+\
+-- Toggles Wi-Fi and shows the expected state on every indicator at once.\
+function M.toggle(plugin)\
+    if not M.isAvailable() then\
+        UI.Notify.toast(_(\"WiFi not available on this device.\"), 2)\
+        return\
+    end\
+    local NetworkMgr = getNetworkMgr()\
+    if not NetworkMgr then\
+        UI.Notify.toast(_(\"Network manager unavailable.\"), 2)\
+        return\
+    end\
+    local ok_state, wifi_on = pcall(function() return NetworkMgr:isWifiOn() end)\
+    if not ok_state then wifi_on = false end\
+    _stopWatch()\
+    local events_before = _events\
+    -- Same calls as KOReader's own toggle: they send the network events and\
+    -- keep \"Restore Wi-Fi connection on resume\" in step.\
+    if wifi_on then\
+        _hint = false\
+        pcall(function() NetworkMgr:disableWifi(nil, true) end)\
+        UI.Notify.toast(_(\"Wi-Fi off\"), 1)\
+    else\
+        _hint = true\
+        local ok_on, result = pcall(function() return NetworkMgr:enableWifi(nil, true) end)\
+        if not ok_on then\
+            logger.warn(\"simpleui: Wi-Fi turn-on error:\", tostring(result))\
+        end\
+        if not ok_on or result == false then\
+            _hint = nil\
+        elseif NetworkMgr.pending_connectivity_check == true then\
+            UIManager:scheduleIn(1, _watch)\
+        else\
+            -- No attempt in flight (e.g. the network list was dismissed).\
+            _hint = nil\
+        end\
+    end\
+    -- An event during the call has already refreshed the indicators.\
+    if _events == events_before then _refresh(plugin, true) end\
+end\
+\
+-- Network event from KOReader: drop the hint and refresh the indicators\
+-- (while suspended the screens are restored on resume).\
+function M.onNetworkEvent(plugin)\
+    _stopWatch()\
+    _hint = nil\
+    _events = _events + 1\
+    if plugin and plugin._simpleui_suspended then return end\
+    _refresh(plugin, false)\
+end\
+\
+function M.reset()\
+    _stopWatch()\
+    _hint, _available, _NetworkMgr = nil, nil, nil\
+end\
+\
+Memory.onReset(M.reset)\
+\
+return M\
 ",
     ["infra/stats/sui_stats_finished"] = "-- sui_stats_finished.lua — Simple UI\
 -- Finished-books ledger: every \"books finished\" figure and list, the books\
@@ -25682,9 +26764,11 @@ return M\
 --             on_change(v), big, big_label: the label and the value, then\
 --             -  track  +  (-10 and +10 cards with big), with\
 --             the range's ends and Default ticked under it (bookshelf_slider)\
---   row       label, value, icon, callback, on, on_clear, half: a card reading\
---             \"label   value >\"; on (a setting made) turns it black and\
---             on_clear adds a cross beside it; half rows pair up two a line\
+--   row       label, value, icon, callback, on, on_clear, half, stack: a card\
+--             reading \"label   value >\"; on (a setting made) turns it black and\
+--             on_clear adds a cross beside it; half rows pair up two a line;\
+--             stack: always the label over the value, as the edit-shelf\
+--             page's cards read (a pair stacks together)\
 --   option    text, desc, icon, on, callback, links { {text, on, callback} },\
 --             half: a card with a title and a grey line saying what it does,\
 --             and small buttons at its right (Pick one >)\
@@ -26112,7 +27196,7 @@ function Ctx:row(b, w, stacked)\
     local h = self:cardH()\
     local enabled = b.enabled ~= false\
     local inner, ink, vt, fits = self:rowParts(b, w)\
-    if stacked == nil then stacked = not fits end\
+    if stacked == nil then stacked = (b.stack and true) or not fits end\
     local cross_w = h\
     if b.on and b.on_clear then w = w - cross_w - Space.px(6) end\
     local body\
@@ -26120,7 +27204,7 @@ function Ctx:row(b, w, stacked)\
         -- The icon beside the label on a line of their own, the value under\
         -- them across the card's whole width (maintainer).\
         body = VerticalGroup:new{ align = \"left\",\
-            Kit.iconHeading(b.icon, b.label, self.fs, ink),\
+            Kit.iconHeading(b.icon, b.label, self.fs, ink, inner),\
             VerticalSpan:new{ width = Space.px(4) },\
             self:text(vt, { bold = true, fgcolor = ink, max_width = inner }) }\
         h = body:getSize().h + 2 * Space.px(10)\
@@ -26292,7 +27376,9 @@ local function stack(ctx, blocks, spacing)\
                 local a_, b_ = run[j], run[j + 1]\
                 local s_ = false\
                 for _k, x in ipairs({ a_, b_ }) do\
-                    if x and x.type == \"row\" and not select(4, ctx:rowParts(x, half_w)) then s_ = true end\
+                    if x and x.type == \"row\" and (x.stack or not select(4, ctx:rowParts(x, half_w))) then\
+                        s_ = true\
+                    end\
                 end\
                 stacked[a_] = s_\
                 if b_ then stacked[b_] = s_ end\
@@ -26699,7 +27785,8 @@ function M.show(o)\
         return true\
     end\
     function dialog:onCloseWidget()\
-        UIManager:setDirty(nil, function() return \"ui\", frame.dimen end)\
+        -- Anti-ghosting: a full refresh under Ghostbusters.\
+        require(\"lib/bookshelf_anti_ghost\").dirty(nil, \"ui\", frame.dimen, UIManager)\
     end\
     UIManager:show(dialog)\
     return dialog\
@@ -27002,7 +28089,7 @@ end\
 function PageDialog:onCloseWidget()\
     local d = self.frame.dimen\
     -- Ghostbusters (Anti-ghosting): a flash of just where it was.\
-    UIManager:setDirty(nil, function() return require(\"lib/bookshelf_anti_ghost\").refresh(\"ui\"), d end)\
+    require(\"lib/bookshelf_anti_ghost\").dirty(nil, \"ui\", d, UIManager)\
 end\
 \
 function PageDialog.show(o)\
@@ -27732,11 +28819,12 @@ end\
 -- heading(text, font_size, fgcolor) -> a section heading: grey, bold, upper\
 -- case, a step smaller than the body, no line (the book popup's\
 -- _sectionHeadingBar). fgcolor: on a card, Kit.headInk's.\
-function Kit.heading(text, font_size, fgcolor)\
+function Kit.heading(text, font_size, fgcolor, max_width)\
     local BFont = require(\"lib/bookshelf_fonts\")\
     local face, bold = BFont:getFace(\"cfont\", math.max(10, (font_size or 20) - 4), { bold = true })\
     return TextWidget:new{ text = require(\"lib/bookshelf_text_segments\").upper(text),\
-        face = face, bold = bold, fgcolor = fgcolor or Blitbuffer.COLOR_DARK_GRAY }\
+        face = face, bold = bold, fgcolor = fgcolor or Blitbuffer.COLOR_DARK_GRAY,\
+        max_width = max_width }\
 end\
 \
 -- headInk(ink) -> a card's heading colour for the card's own ink: on a black\
@@ -27753,14 +28841,18 @@ end\
 -- iconHeading(glyph, text, font_size, ink) -> a card's heading with its\
 -- icon before it, on a line of their own, so the value under them has the\
 -- card's whole width (maintainer). glyph nil: the heading alone.\
-function Kit.iconHeading(glyph, text, font_size, ink)\
-    local head = Kit.heading(text, font_size, Kit.headInk(ink))\
-    if not glyph then return head end\
+-- max_width (optional): the heading and its icon fit in it, the heading cut\
+-- short with an ellipsis (a half card beside a cross, a long translation).\
+function Kit.iconHeading(glyph, text, font_size, ink, max_width)\
+    if not glyph then return Kit.heading(text, font_size, Kit.headInk(ink), max_width) end\
     local icon = TextWidget:new{ text = glyph,\
         face = require(\"ui/font\"):getFace(\"symbols\", math.max(10, (font_size or 20) - 2)),\
         fgcolor = ink or Blitbuffer.COLOR_BLACK }\
+    local gap = Space.px(8)\
+    local head = Kit.heading(text, font_size, Kit.headInk(ink),\
+        max_width and math.max(1, max_width - icon:getSize().w - gap) or nil)\
     return HorizontalGroup:new{ align = \"center\", icon,\
-        HorizontalSpan:new{ width = Space.px(8) }, head }\
+        HorizontalSpan:new{ width = gap }, head }\
 end\
 \
 -- hintText(text, font_size, width, align, o) -> grey secondary text: a hint\
@@ -28620,8 +29712,12 @@ function M.install(TouchMenu, deps)\
         -- may open a dialog that asks for no refresh of its own, during its\
         -- callback or on the next tick (other plugins' do), and only a\
         -- whole-screen refresh in this pass reaches it (572).\
-        -- Ghostbusters (Anti-ghosting): KOReader's own flash after all.\
-        UIManager:setDirty(nil, (deps.Ghost or require(\"lib/bookshelf_anti_ghost\")).refresh(\"ui\"))\
+        -- Ghostbusters (Anti-ghosting): KOReader's own flash after all, the\
+        -- colour one on a colour panel (the greyscale flash left the menu's\
+        -- tab bar ghosted on a Kobo Libra Colour).\
+        local Ghost = deps.Ghost or require(\"lib/bookshelf_anti_ghost\")\
+        local mode = Ghost.refresh(\"ui\")\
+        UIManager:setDirty(nil, mode, nil, Ghost.dither and Ghost.dither(mode) or nil)\
     end\
     TouchMenu.onCloseWidget = wrapped\
     return function()\
@@ -31024,7 +32120,9 @@ function UI.newShelf(label, after_id, view_mode)\
     tab.sort_priority = (ok and Editor and Editor.sourceSortDefaults and Editor.sourceSortDefaults(\"collection\"))\
         or { { key = \"collection_order\", reverse = false }, { key = \"last_opened\", reverse = true } }\
     tab.view_mode = (view_mode == \"covers\" or view_mode == \"list\") and view_mode or \"spines\"\
-    tab.spine_face_out = { chosen = true }\
+    -- Every book cover forward, as a display shelf stands; Arrange turns\
+    -- any one spine out or lays it flat.\
+    tab.spine_face_out = \"all\"\
     -- No dealt ornaments: a hand-ordered shelf is arranged by pinning\
     -- pieces where they belong (maintainer).\
     tab.ornament_frequency = 0\
@@ -32529,6 +33627,7 @@ return M\
 \
 local T = require(\"ffi/util\").template\
 local _ = require(\"lib/bookshelf_i18n\").gettext\
+local N_ = require(\"lib/bookshelf_plural\").ngettext\
 \
 local M = {}\
 \
@@ -32598,14 +33697,14 @@ function M.describe(rec)\
     local stats = {}\
     local pages = tonumber(rec.pages)\
     if pages and pages > 0 then\
-        stats[#stats + 1] = pages == 1 and _(\"1 page\") or T(_(\"%1 pages\"), count(pages))\
+        stats[#stats + 1] = T(N_(\"%1 page\", \"%1 pages\", pages), count(pages))\
     end\
     local n = tonumber(rec.edition_id and rec.users_count or rec.users_read_count)\
     if n and n > 0 then\
         if rec.edition_id then\
-            stats[#stats + 1] = n == 1 and _(\"1 reader\") or T(_(\"%1 readers\"), count(n))\
+            stats[#stats + 1] = T(N_(\"%1 reader\", \"%1 readers\", n), count(n))\
         else\
-            stats[#stats + 1] = n == 1 and _(\"1 read\") or T(_(\"%1 reads\"), count(n))\
+            stats[#stats + 1] = T(N_(\"%1 read\", \"%1 reads\", n), count(n))\
         end\
     end\
     return label, #parts > 0 and table.concat(parts, SEP) or nil,\
@@ -33976,7 +35075,8 @@ function BookshelfWidget:_buildBookMenuHeader(book, override_width, pill_specs, 
     local bm_link, bm_reserve = nil, 0\
     if bookmark_action then\
         local n = bookmark_action.count\
-        local bm_text = n == 1 and _(\"1 bookmark\") or T(_(\"%1 bookmarks\"), n)\
+        local N_ = require(\"lib/bookshelf_plural\").ngettext\
+        local bm_text = T(N_(\"%1 bookmark\", \"%1 bookmarks\", n), n)\
         local bm_face, bm_bold = BFont:getFace(\"cfont\", 16, { bold = true })\
         -- The chevron is a real glyph (U+E841 mdi-chevron-right) from the\
         -- symbols/nerdfont face -- NOT an ASCII \">\" -- so it's its own widget:\
@@ -35325,17 +36425,16 @@ function BookshelfWidget:_showFullDescription(book)\
     return self:_showBookDetail(book)\
 end\
 \
--- _showFullQuote(book, cut) -> true when it showed the highlight the top\
--- panel's %quote is showing, whole, with where it is and a way to it (issue\
--- 599: a quote too long for the panel had no way to be read). Only for one\
--- not shown whole: cut (the panel ran out of room) or shortened by the quote\
--- token itself. False otherwise, and with no highlight to show: the caller\
--- shows the book's details.\
-function BookshelfWidget:_showFullQuote(book, cut)\
+-- _showFullQuote(book) -> true when it showed the highlight the top panel's\
+-- %quote is showing, whole, with where it is and a way to it (issue 599: a\
+-- quote too long for the panel had no way to be read). Whether or not the\
+-- panel fitted it: which random highlight is on show must not decide what a\
+-- tap opens. False with no highlight to show: the caller shows the book's\
+-- details.\
+function BookshelfWidget:_showFullQuote(book)\
     if not (book and book.filepath) then return false end\
     local ok, q = pcall(function() return require(\"lib/bookshelf_quotes\").forBook(book.filepath) end)\
     if not (ok and type(q) == \"table\" and q.text and q.text ~= \"\") then return false end\
-    if not (cut or q.full) then return false end\
     local text = q.full or q.text\
     local where = {}\
     if q.chapter then where[#where + 1] = q.chapter end\
@@ -36691,11 +37790,13 @@ function BookshelfWidget:_buildReviewsHeader(tab, modal, avail_w, refreshReviews
     end\
     if data and tonumber(data.ratings_count) and tonumber(data.ratings_count) > 0 then\
         local n = tonumber(data.ratings_count)\
-        addStat(n == 1 and _(\"1 rating\") or string.format(_(\"%d ratings\"), n))\
+        local N_ = require(\"lib/bookshelf_plural\").ngettext\
+        addStat(string.format(N_(\"%d rating\", \"%d ratings\", n), n))\
     end\
     if data and tonumber(data.reviews_count) and tonumber(data.reviews_count) > 0 then\
         local n = tonumber(data.reviews_count)\
-        addStat(n == 1 and _(\"1 review\") or string.format(_(\"%d reviews\"), n))\
+        local N_ = require(\"lib/bookshelf_plural\").ngettext\
+        addStat(string.format(N_(\"%d review\", \"%d reviews\", n), n))\
     end\
 \
     -- Refresh chip: sized to the summary text's own line height so it reads as\
@@ -38981,6 +40082,57 @@ function BookshelfWidget:_curatedToPage(fp, dir)\
     return true\
 end\
 \
+-- runOf(item) -> the books a page item stands as a run of, or nil: a\
+-- group's books side by side on Spines (an author, a series, a MangaDex\
+-- title with series boxes off), as SpineShelf._flattenItems lays them out.\
+-- Not a box set's: the box stands whole.\
+local function runOf(item)\
+    if type(item) ~= \"table\" or item._series_box then return nil end\
+    local members = item._series_display_books or item.books\
+    if type(members) == \"table\" and #members > 0 then return members end\
+    return nil\
+end\
+\
+-- eachOnPage(self, n, fn) -> the first book on the page fn(book) answers\
+-- true for. On Spines, the books the page DRAWS (the plan's records,\
+-- _spine_page_books: each book of a run or of a stack), since a page can\
+-- start or end partway through a group's run, and a box set's books stand in\
+-- it, not on the shelf. Else (and before a Spines page is drawn) the page's\
+-- first n items (all when n is nil), a run's books one by one: runs are a\
+-- Spines shelf's, on Covers and in a list a group is one tile.\
+local function eachOnPage(self, n, fn)\
+    local spine = self._isSpineMode and self:_isSpineMode()\
+    local drawn = spine and self._spine_page_books\
+    if type(drawn) == \"table\" then\
+        for _i, b in ipairs(drawn) do\
+            if type(b) == \"table\" and fn(b) then return b end\
+        end\
+        return nil\
+    end\
+    local items = self._page_items or {}\
+    for i = 1, math.min(n or #items, #items) do\
+        local it = items[i]\
+        if type(it) == \"table\" then\
+            local run = spine and runOf(it)\
+            if run then\
+                for _j, b in ipairs(run) do\
+                    if type(b) == \"table\" and fn(b) then return b end\
+                end\
+            elseif fn(it) then\
+                return it\
+            end\
+        end\
+    end\
+    return nil\
+end\
+\
+-- _bookOnPage(fp) -> the record of the book with this path standing on the\
+-- page on screen (a book in a run too), or nil.\
+function BookshelfWidget:_bookOnPage(fp)\
+    if not fp then return nil end\
+    return eachOnPage(self, nil, function(b) return b.filepath == fp end)\
+end\
+\
 -- _curatedBookAt(pos) -> the path of the book drawn under a point on this\
 -- page, or nil.\
 function BookshelfWidget:_curatedBookAt(pos)\
@@ -38996,34 +40148,48 @@ function BookshelfWidget:_curatedBookAt(pos)\
         slack = ok and Device.screen and Device.screen.scaleBySize\
             and Device.screen:scaleBySize(8) or 8\
     end\
-    for _i, item in ipairs(self._page_items or {}) do\
-        local fp = type(item) == \"table\" and item.filepath\
-        if fp then\
-            local r = self:_shelfSlotRect(fp)\
-            if r and r.x then\
-                if list then\
-                    if pos.y >= r.y - slack and pos.y < r.y + r.h + slack then return fp end\
-                elseif pos:intersectWith(r) then\
-                    return fp\
-                end\
-            end\
-        end\
+    -- On Spines, by where the point falls in the rows: a book standing\
+    -- twice on a page (in two genres, under two authors) has two slots, and\
+    -- a slot looked up by path is always the first. Only a book the page\
+    -- stands as one (not one inside a box set).\
+    if not list and self._isSpineMode and self:_isSpineMode() and self._shelfBookAtPos then\
+        local fp = self:_shelfBookAtPos(pos)\
+        return (fp and self:_bookOnPage(fp)) and fp or nil\
     end\
-    return nil\
+    local hit = eachOnPage(self, nil, function(b)\
+        local r = b.filepath and self:_shelfSlotRect(b.filepath)\
+        if not (r and r.x) then return false end\
+        if list then return pos.y >= r.y - slack and pos.y < r.y + r.h + slack end\
+        return pos:intersectWith(r) and true or false\
+    end)\
+    return hit and hit.filepath or nil\
 end\
 \
 -- _shelfPieceAt(pos) -> the shelf module (a pinned ornament, say) drawn\
 -- under a point on this page, as the shelf's record has it, or nil. A spine\
 -- shelf notes each piece's cell as it draws it (_spine_module_cells, which\
--- can outlive a piece: only one still on the shelf's record counts).\
+-- can outlive a piece: only one still on the shelf's record counts, and only\
+-- a cell in the page on screen).\
 function BookshelfWidget:_shelfPieceAt(pos)\
     local cells = self._spine_module_cells\
     if not (pos and type(cells) == \"table\") then return nil end\
     local ok, SM = pcall(require, \"lib/bookshelf_shelf_modules\")\
     local mods = ok and SM and SM.list(TabModel().getById(self.chip)) or nil\
+    -- Only a cell drawn on the page on screen. A page built ahead (the next\
+    -- one, for a quick turn) notes its pieces' cells too, at the places they\
+    -- will take on the screen: a piece first on the next page was found\
+    -- under the first book on this one, and a tap on that book opened the\
+    -- piece (maintainer's Arrange tutorial).\
+    local shown = {}\
+    local function walk(node, depth)\
+        if type(node) ~= \"table\" or depth > 12 or shown[node] then return end\
+        shown[node] = true\
+        for i = 1, #node do walk(node[i], depth + 1) end\
+    end\
+    walk(self._inner_vgroup, 0)\
     for _i, m in ipairs(mods or {}) do\
         local cell = cells[m.id]\
-        local r = cell and cell.dimen\
+        local r = cell and shown[cell] and cell.dimen\
         if r and r.x and pos:intersectWith(r) then return m end\
     end\
     return nil\
@@ -39057,13 +40223,19 @@ function BookshelfWidget:_curatedTakeOff(fp)\
     if gone then\
         withMods(self, function(_mods, t)\
             local v = t.spine_face_out\
-            if type(v) ~= \"table\" then return false end\
             local dirty = false\
-            for _i, k in ipairs({ \"spine\", \"flat\" }) do\
-                if type(v[k]) == \"table\" and v[k][fp] then\
-                    v[k][fp] = nil\
-                    dirty = true\
+            if type(v) == \"table\" then\
+                for _i, k in ipairs({ \"spine\", \"flat\" }) do\
+                    if type(v[k]) == \"table\" and v[k][fp] then\
+                        v[k][fp] = nil\
+                        dirty = true\
+                    end\
                 end\
+            end\
+            if type(t.spine_poses) == \"table\" and t.spine_poses[fp] then\
+                t.spine_poses[fp] = nil\
+                if not next(t.spine_poses) then t.spine_poses = nil end\
+                dirty = true\
             end\
             return dirty\
         end)\
@@ -39072,16 +40244,15 @@ function BookshelfWidget:_curatedTakeOff(fp)\
 end\
 \
 -- Face out or spine out, book by book: a spine shelf whose Face out is\
--- \"Choose for each book\" (spine_face_out = { chosen = true, spine = { [path]\
--- = true } }, read by SpineShelf.faceOutSpec). Every book faces out until it\
--- is turned.\
+-- \"Choose for each book\" (spine_face_out = { chosen = true, ... }, read by\
+-- SpineShelf.faceOutSpec). Every book faces out until it is turned.\
 local function faceChoice(tab)\
     local v = tab and tab.spine_face_out\
     if type(v) == \"table\" and v.chosen == true and not v.all then return v end\
     return nil\
 end\
 \
--- _curatedFaceChoice() -> is the choice on offer on this shelf, now?\
+-- _curatedFaceChoice() -> is this shelf set to Choose for each book, now?\
 function BookshelfWidget:_curatedFaceChoice()\
     local list, tab = self:_curatedList()\
     if not list then return false end\
@@ -39089,15 +40260,78 @@ function BookshelfWidget:_curatedFaceChoice()\
     return faceChoice(tab) ~= nil\
 end\
 \
--- _curatedPose(fp) -> \"out\" | \"spine\" | \"flat\", or nil when this shelf is not\
--- set to Choose for each book.\
+-- _poseShelf() -> the shelf on screen when its books' looks can be set by\
+-- hand (Face out, Lay flat): any shelf on Spines, at any level but inside a\
+-- box set, where every book stands cover forward. The looks are the\
+-- shelf's own (tab.spine_poses), whatever its source.\
+function BookshelfWidget:_poseShelf()\
+    if not (self._isSpineMode and self:_isSpineMode()) then return nil end\
+    if self._inBoxSet and self:_inBoxSet() then return nil end\
+    return TabModel().getById(self.chip)\
+end\
+\
+-- _curatedPoseOffered() -> are Face out and Lay flat on offer (_poseShelf).\
+function BookshelfWidget:_curatedPoseOffered()\
+    return self:_poseShelf() ~= nil\
+end\
+\
+-- _curatedReasonOut(fp, tab) -> would the shelf's own choice stand this\
+-- book face out, its hand-set look left aside? The planner's decision\
+-- (SpineShelf.faceOutPaths), over the shelf's whole run, since reasons like\
+-- first in series are decided along it.\
+function BookshelfWidget:_curatedReasonOut(fp, tab)\
+    local SS = require(\"lib/bookshelf_spine_shelf\")\
+    local face_out = SS.faceOutFor(tab)\
+    if type(face_out) == \"table\" and type(face_out.poses) == \"table\" then\
+        local c, poses = {}, {}\
+        local key = self:_poseKey(fp)\
+        for k, x in pairs(face_out) do c[k] = x end\
+        for k, x in pairs(face_out.poses) do if k ~= key then poses[k] = x end end\
+        c.poses = poses\
+        face_out = c\
+    end\
+    if type(face_out) == \"table\" and face_out.chosen then\
+        -- Choose for each book: out unless turned, and its turned sets are\
+        -- poses here, so with this book's left out it faces out.\
+        return true\
+    end\
+    local items = (self._spineCachedFetch and self:_spineCachedFetch(400)) or {}\
+    local opts = { face_out = face_out,\
+                   face_recent_set = self._spineFaceRecent and self:_spineFaceRecent(items) or nil }\
+    local ok, fps = pcall(SS.faceOutPaths, items, opts)\
+    if not (ok and type(fps) == \"table\") then return false end\
+    for _i, p in ipairs(fps) do if p == fp then return true end end\
+    return false\
+end\
+\
+-- _poseKey(fp) -> what this book's hand-set look is kept under\
+-- (SpineShelf.poseKey): the key its source gives it when its path changes\
+-- under it (a MangaDex chapter's, downloaded or not), else its path. From\
+-- its record on the page, else on the shelf (Arrange keeps a book picked up\
+-- across page turns).\
+function BookshelfWidget:_poseKey(fp)\
+    local b = self:_bookOnPage(fp)\
+    if not b and self._spineCachedFetch then\
+        for _i, it in ipairs(self:_spineCachedFetch(100000) or {}) do\
+            if type(it) == \"table\" then\
+                if it.filepath == fp then b = it end\
+                for _j, m in ipairs(runOf(it) or {}) do\
+                    if not b and type(m) == \"table\" and m.filepath == fp then b = m end\
+                end\
+                if b then break end\
+            end\
+        end\
+    end\
+    return (b and b.pose_key) or fp\
+end\
+\
+-- _curatedPose(fp) -> \"out\" | \"spine\" | \"flat\": how the book stands now,\
+-- by its hand-set look or else the shelf's reasons.\
 function BookshelfWidget:_curatedPose(fp)\
-    local _list, tab = self:_curatedList()\
-    local v = faceChoice(tab)\
-    if not v then return nil end\
-    if type(v.flat) == \"table\" and v.flat[fp] then return \"flat\" end\
-    if type(v.spine) == \"table\" and v.spine[fp] then return \"spine\" end\
-    return \"out\"\
+    local tab = self:_poseShelf()\
+    local p = (require(\"lib/bookshelf_shelf_poses\").posesOf(tab) or {})[self:_poseKey(fp)]\
+    if p then return p end\
+    return self:_curatedReasonOut(fp, tab) and \"out\" or \"spine\"\
 end\
 \
 -- _curatedFacesOut(fp) -> does this book stand cover forward?\
@@ -39105,23 +40339,40 @@ function BookshelfWidget:_curatedFacesOut(fp)\
     return self:_curatedPose(fp) == \"out\"\
 end\
 \
--- _curatedSetPose(fp, pose) -> true when the book was turned (and saved).\
--- spine and flat are exclusive; \"out\" is in neither.\
+-- _curatedSetPose(fp, pose) -> true when the book's look changed (and was\
+-- saved). pose: \"out\", \"spine\", \"flat\", or \"reason\" (back to whatever the\
+-- shelf's Face out says). Kept in tab.spine_poses, and only where it differs\
+-- from the reasons, so a book turned back is no exception. A Choose for each\
+-- book shelf's own sets (spine_face_out.spine / .flat, from before) move into\
+-- the map on the first change.\
 function BookshelfWidget:_curatedSetPose(fp, pose)\
-    if not fp or not self:_curatedList() then return false end\
-    if pose ~= \"out\" and pose ~= \"spine\" and pose ~= \"flat\" then return false end\
+    if not fp or not self:_poseShelf() then return false end\
+    if pose ~= \"out\" and pose ~= \"spine\" and pose ~= \"flat\" and pose ~= \"reason\" then return false end\
+    local was = self:_curatedPose(fp)\
+    local tab0 = self:_poseShelf()\
+    local reason_out = self:_curatedReasonOut(fp, tab0)\
+    local want = pose\
+    if pose == \"reason\" then want = reason_out and \"out\" or \"spine\" end\
+    if was == want then return false end\
     local changed = false\
     withMods(self, function(_mods, t)\
+        local poses = type(t.spine_poses) == \"table\" and t.spine_poses or {}\
         local v = faceChoice(t)\
-        if not v then return false end\
-        local spine = type(v.spine) == \"table\" and v.spine or {}\
-        local flat = type(v.flat) == \"table\" and v.flat or {}\
-        local was = flat[fp] and \"flat\" or (spine[fp] and \"spine\" or \"out\")\
-        if was == pose then return false end\
-        spine[fp] = (pose == \"spine\") and true or nil\
-        flat[fp] = (pose == \"flat\") and true or nil\
-        v.spine = spine\
-        v.flat = flat\
+        if v then\
+            -- Choose for each book (6.7.0) is All books now, its turned and\
+            -- flat books kept as looks of their own.\
+            for _i, k in ipairs({ \"spine\", \"flat\" }) do\
+                if type(v[k]) == \"table\" then\
+                    for p2, on in pairs(v[k]) do\
+                        if on and poses[p2] == nil then poses[p2] = k end\
+                    end\
+                end\
+            end\
+            t.spine_face_out = \"all\"\
+        end\
+        local default = reason_out and \"out\" or \"spine\"\
+        poses[self:_poseKey(fp)] = (want ~= default) and want or nil\
+        t.spine_poses = next(poses) and poses or nil\
         changed = true\
         return true\
     end)\
@@ -39131,6 +40382,26 @@ end\
 -- _curatedSetFaceOut(fp, on) -> true when the book was turned (and saved).\
 function BookshelfWidget:_curatedSetFaceOut(fp, on)\
     return self:_curatedSetPose(fp, on and \"out\" or \"spine\")\
+end\
+\
+-- pastStack(self, mods, at) -> `at`, or past the end of the stack of flat\
+-- books it falls in: a piece standing between two books of a stack would\
+-- split it in two (the module menu's steps pass a stack whole, SM.\
+-- stepPastStacks). A piece already standing in the stack has split it.\
+local function pastStack(self, mods, at)\
+    local flat = self._spineLiesFlatAt and self:_spineLiesFlatAt()\
+    if not flat then return at end\
+    local function split(a)\
+        for _i, m in ipairs(mods or {}) do\
+            if tonumber(m.after) == a then return false end\
+        end\
+        return flat(a) and flat(a + 1)\
+    end\
+    for _n = 1, 10000 do\
+        if not split(at) then break end\
+        at = at + 1\
+    end\
+    return at\
 end\
 \
 -- _curatedStandPiece(fp, entry) -> the new module: an ornament pinned to the\
@@ -39148,7 +40419,7 @@ function BookshelfWidget:_curatedStandPiece(fp, entry)\
         local k = 1\
         while used[\"sm_\" .. k] do k = k + 1 end\
         made = { id = \"sm_\" .. k, type = \"module\", module = \"ornament\",\
-                 ornament = entry.name, tap = entry.tap, after = at, w = 1 }\
+                 ornament = entry.name, tap = entry.tap, after = pastStack(self, mods, at), w = 1 }\
         -- First of the pieces after this book: touching it.\
         table.insert(mods, 1, made)\
         return true\
@@ -39158,6 +40429,105 @@ function BookshelfWidget:_curatedStandPiece(fp, entry)\
         reanchor(self, (shelfOrder(tab)))\
     end\
     return made\
+end\
+\
+-- _shelfPos(fp) -> the book's place in the spine shelf's whole list, pinned\
+-- pieces counted (the units of _cursor), and that list; nil when it is not\
+-- on the shelf. A book standing in a group's run is at the run's place (a\
+-- piece stands after the whole run). A book on two sub-shelves of a shelf\
+-- of shelves stands twice: the copy on the page on screen is the one meant.\
+function BookshelfWidget:_shelfPos(fp)\
+    if not (fp and self._spineCachedFetch) then return nil end\
+    local items = self:_spineCachedFetch(100000) or {}\
+    local cursor, shown = self._cursor or 1, self._spine_shown or 0\
+    local first\
+    local function holds(it)\
+        if it.filepath == fp then return true end\
+        for _j, b in ipairs(runOf(it) or {}) do\
+            if type(b) == \"table\" and b.filepath == fp then return true end\
+        end\
+        return false\
+    end\
+    for i, it in ipairs(items) do\
+        if type(it) == \"table\" and not it.shelf_module and holds(it) then\
+            if i >= cursor and i < cursor + shown then return i, items end\
+            first = first or i\
+        end\
+    end\
+    return first, items\
+end\
+\
+-- _shelfBookPlace(fp) -> the book's place among the things on this shelf's\
+-- top level that are not pinned pieces (its books and series boxes, in the\
+-- shelf's own order), or nil. A piece's `after` counts those, as a dealt\
+-- ornament pinned where it stands does.\
+function BookshelfWidget:_shelfBookPlace(fp)\
+    if not fp or (self._drilldown_path and #self._drilldown_path > 0) then return nil end\
+    local pos, items = self:_shelfPos(fp)\
+    if not pos then return nil end\
+    local n = 0\
+    for i = 1, pos do\
+        if type(items[i]) == \"table\" and not items[i].shelf_module then n = n + 1 end\
+    end\
+    return n\
+end\
+\
+-- _shelfStandPiece(fp, entry) -> the new module: an ornament pinned to the\
+-- right of this book on any shelf's top level. A hand-ordered shelf's own\
+-- (_curatedStandPiece) also notes the book it stands by, so it follows the\
+-- book about; on a sorted shelf it keeps its place among the books.\
+function BookshelfWidget:_shelfStandPiece(fp, entry)\
+    if not (entry and entry.name) then return nil end\
+    if self:_curatedPlace(fp) then return self:_curatedStandPiece(fp, entry) end\
+    local at = self:_shelfBookPlace(fp)\
+    if not at then return nil end\
+    local made\
+    withMods(self, function(mods, tab)\
+        mods = mods or {}\
+        tab.shelf_modules = mods\
+        local used = {}\
+        for _j, x in ipairs(mods) do used[x.id] = true end\
+        local k = 1\
+        while used[\"sm_\" .. k] do k = k + 1 end\
+        made = { id = \"sm_\" .. k, type = \"module\", module = \"ornament\",\
+                 ornament = entry.name, tap = entry.tap, after = pastStack(self, mods, at), w = 1 }\
+        -- First of the pieces after this book: touching it.\
+        table.insert(mods, 1, made)\
+        return true\
+    end)\
+    return made\
+end\
+\
+-- followBook(self, fp): a book pushed off the page on screen, followed a\
+-- page at a time as a swipe turns them (_spineStep), so the page starts where\
+-- the shelf's own pages break, partway through a group's run included (an\
+-- item index alone, as the page map has it, cannot say that). Two turns at\
+-- most: a look or a piece moves a book a page at most.\
+local function followBook(self, fp)\
+    if not self._spineStep then return end\
+    local pos, items = self:_shelfPos(fp)\
+    if not pos then return end\
+    local cursor = self._cursor or 1\
+    local dir = 1\
+    if pos < cursor then\
+        dir = -1\
+    elseif pos == cursor then\
+        -- In the page's first item, a run the page before began: its books\
+        -- up to the page's skip stand there.\
+        local skip = self._spineSkip and self:_spineSkip() or 0\
+        for k, b in ipairs(runOf(items[pos]) or {}) do\
+            if type(b) == \"table\" and b.filepath == fp then\
+                if k <= skip then dir = -1 end\
+                break\
+            end\
+        end\
+    end\
+    for _n = 1, 2 do\
+        self:_spineStep(dir)\
+        if self._syncPageFromCursor then pcall(self._syncPageFromCursor, self) end\
+        self:_curatedRedraw()\
+        if self:_bookOnPage(fp) then return end\
+    end\
 end\
 \
 -- _curatedShow(fp): the shelf redrawn on the page that holds the book, with\
@@ -39206,6 +40576,13 @@ function BookshelfWidget:_curatedShow(fp)\
     end\
     self._tap_selected_fp = fp\
     self:_curatedRedraw()\
+    -- A look changed (a book faced out, laid flat or stood up again), or a\
+    -- piece stood beside it, moves where pages break on any Spines shelf,\
+    -- sorted ones too (no place above): a book pushed off the page on\
+    -- screen is followed to the page that now holds it.\
+    if fp and self._isSpineMode and self:_isSpineMode() and not self:_bookOnPage(fp) then\
+        followBook(self, fp)\
+    end\
 end\
 \
 -- _curatedPieces() -> the shelf's module list, its pieces put back beside\
@@ -39283,6 +40660,59 @@ function BookshelfWidget:_curatedArrangeShelf()\
     return nil\
 end\
 \
+-- plainBook(item) -> is it a book standing on its own, which Arrange can\
+-- give a look? Not a pinned piece, a series box or a group's run, a folder,\
+-- a source's own entry (a MangaDex title, a catalogue's folder: the planner\
+-- stands those face out whatever is set), \"+ Add shelf\", nor a placeholder.\
+local function plainBook(item)\
+    return type(item) == \"table\" and item.filepath ~= nil and not (item.shelf_module\
+        or item.books or item._series_box or item.is_folder or item.is_opds_nav\
+        or item.source_nav or item.add_subshelf or item.skeleton or item.md_skeleton)\
+end\
+\
+-- _canArrangeBook(book) -> would Arrange open on this book? A book of a\
+-- hand-ordered shelf's collection, or a plain book on any Spines shelf\
+-- (_poseShelf).\
+function BookshelfWidget:_canArrangeBook(book)\
+    local fp = type(book) == \"table\" and book.filepath\
+    if not fp then return false end\
+    local list = self:_curatedList()\
+    if list and Curated().has(list, fp) then return true end\
+    return self:_poseShelf() ~= nil and plainBook(book)\
+end\
+\
+-- _arrangeTarget(any) -> the book the shelf editor opens Arrange on: the\
+-- book picked out, else the first on the page (on a hand-ordered shelf, the\
+-- first of its collection). Without `any`, only where looks can be set: a\
+-- Spines level, not inside a box set. With it (View mode's Arrange books\
+-- card) a collection shelf in any view as well, for its moves. nil when\
+-- nothing on the page on screen can be arranged. Asked before the editor\
+-- closes, so a tap never closes it onto nothing.\
+function BookshelfWidget:_arrangeTarget(any)\
+    local list = self:_curatedList()\
+    if not self:_poseShelf() and not (any and list) then return nil end\
+    local want = self._tap_selected_fp\
+    -- What the page shows (eachOnPage): the cap is for a Spines page not\
+    -- drawn yet only, and off Spines _spine_shown is a Spines page's, left over.\
+    local shown = self._isSpineMode and self:_isSpineMode() and self._spine_shown\
+    local first, first_hand\
+    local hit = eachOnPage(self, (shown and shown > 0) and shown or nil, function(b)\
+        if not self:_canArrangeBook(b) then return false end\
+        if b.filepath == want then return true end\
+        first = first or b\
+        if list and not first_hand and Curated().has(list, b.filepath) then first_hand = b end\
+        return false\
+    end)\
+    return hit or first_hand or first\
+end\
+\
+-- _arrangeShelf(any) -> the Arrange menu, opened on _arrangeTarget's book,\
+-- or nil.\
+function BookshelfWidget:_arrangeShelf(any)\
+    local book = self:_arrangeTarget(any)\
+    return book and self:_curatedMoveMenu(book) or nil\
+end\
+\
 -- _holdBook(book): a long-press on a book on the shelf. On a hand-ordered\
 -- shelf that can be arranged (or only waits for \"Place by hand\"), Arrange,\
 -- which has a way to the book menu; anywhere else the book menu\
@@ -39298,9 +40728,11 @@ function BookshelfWidget:_holdBook(book)\
     return self:_showBookDetail(book, { active = \"edit\" })\
 end\
 \
--- The two pose chips of a book's hold menu: Face out and Lay flat. A lit\
--- chip is the pose the book has; tapping it goes back to spine out, an unlit\
--- one sets its own pose. on_change runs after a pose actually changed.\
+-- The two pose chips of a book's hold menu: Face out and Lay flat, on any\
+-- hand-ordered Spines shelf. A lit chip is how the book stands now (by hand\
+-- or by the shelf's reasons). Face out lit turns it spine out, unlit faces it\
+-- out; Lay flat unlit lays it down, lit stands it back as the shelf's reasons\
+-- would. on_change runs after the look actually changed.\
 function BookshelfWidget:_curatedPoseChips(fp, on_change)\
     local UI, pose = CuratedUI(), self:_curatedPose(fp)\
     local chips = {}\
@@ -39310,7 +40742,9 @@ function BookshelfWidget:_curatedPoseChips(fp, on_change)\
     }) do\
         chips[#chips + 1] = { icon = c.icon, text = c.text, on = pose == c.pose,\
             callback = function()\
-                if self:_curatedSetPose(fp, pose == c.pose and \"spine\" or c.pose) and on_change then\
+                local to = c.pose\
+                if pose == c.pose then to = (c.pose == \"flat\") and \"reason\" or \"spine\" end\
+                if self:_curatedSetPose(fp, to) and on_change then\
                     on_change()\
                 end\
             end }\
@@ -39318,7 +40752,10 @@ function BookshelfWidget:_curatedPoseChips(fp, on_change)\
     return chips\
 end\
 \
--- _curatedMoveMenu(book): arranging a hand-ordered shelf, on the shelf.\
+-- _curatedMoveMenu(book): arranging a shelf, on the shelf. Any Spines shelf\
+-- (_poseShelf): each book faced out, turned spine out or laid flat, and\
+-- ornaments stood beside it. A hand-ordered one (a collection in its own\
+-- order) moves its books too.\
 -- Modeled on a pinned piece's menu (_spineModuleMenu): it opens clear of the\
 -- shelf and STAYS OPEN while books move. One book is picked up (lifted on\
 -- the shelf, named in the title). With it up:\
@@ -39331,7 +40768,10 @@ end\
 function BookshelfWidget:_curatedMoveMenu(book)\
     local fp = book and book.filepath\
     local list = self:_curatedList()\
-    if not (fp and list and Curated().has(list, fp)) then return end\
+    -- A collection's shelf: its books can be moved and taken off. Any other\
+    -- Spines shelf: their looks only.\
+    local hand = (fp and list and Curated().has(list, fp)) and true or false\
+    if not self:_canArrangeBook(book) then return end\
     local bw = self\
     local Session = require(\"lib/bookshelf_module_grid_session\")\
     local UI = CuratedUI()\
@@ -39377,16 +40817,26 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- this).\
     local function strip()\
         local T = require(\"ffi/util\").template\
-        local _l, tab = bw:_curatedList()\
-        local name = CuratedUI().collectionName(tab) or \"\"\
-        return { { type = \"summary\", text = T(_(\"This shelf uses the %1 collection.\"), name),\
+        local text\
+        if hand then\
+            local _l, tab = bw:_curatedList()\
+            text = T(_(\"This shelf uses the %1 collection.\"), CuratedUI().collectionName(tab) or \"\")\
+        else\
+            -- A sorted shelf: its sort, which is why its books do not move,\
+            -- short enough to sit beside the buttons.\
+            local ok, line = pcall(function()\
+                return require(\"lib/bookshelf_chip_editor\").sortLine(TabModel().getById(bw.chip))\
+            end)\
+            text = (ok and line) or \"\"\
+        end\
+        return { { type = \"summary\", text = text,\
             -- Edit shelf, then \"Edit\" with a book at the right, as a pinned\
             -- piece's Arrange menu has \"Edit\" with its cup: the same two\
             -- buttons in both, the icon the one that changes (maintainer).\
             actions = {\
                 { label = _(\"Edit shelf\"), callback = function()\
                     close()\
-                    local _l2, t2 = bw:_curatedList()\
+                    local t2 = TabModel().getById(bw.chip)\
                     if t2 then\
                         require(\"lib/bookshelf_chip_editor\"):editTab(t2.id, { bw = bw, on_change = function(info) bw:_afterChipEdit(info) end })\
                     end\
@@ -39401,8 +40851,13 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         require(\"lib/bookshelf_ornament_browser\").show(nil, {\
             title = _(\"Choose an ornament\"),\
             pick = function(entry)\
-                if bw:_curatedStandPiece(fp, entry) then\
+                local made = bw:_shelfStandPiece(fp, entry)\
+                if made then\
                     bw:_curatedShow(fp)\
+                    -- Beside a page's last book it can go over the page's\
+                    -- end: the page that holds it, as pinning a dealt\
+                    -- ornament turns to (_pinOrnament).\
+                    if bw._spineShowModule then pcall(bw._spineShowModule, bw, made.id) end\
                     if d then d:refresh() end\
                 end\
             end,\
@@ -39411,7 +40866,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     local function page()\
         local ok, why = bw:_curatedArrangeable()\
         local blocks = {}\
-        if ok then\
+        if hand and ok then\
             -- Left and Right are the screen's, in either reading direction.\
             -- The same six a pinned ornament's menu has (_spineModuleMenu).\
             local ICON = { first = UI.ICON_FIRST, page_prev = Session.PAGE_PREV, prev = Session.CHEV_LEFT,\
@@ -39439,34 +40894,9 @@ function BookshelfWidget:_curatedMoveMenu(book)\
                 blocks[#blocks + 1] = { type = \"hint\",\
                     text = _(\"Long-press another book or ornament to swap their places.\") }\
             end\
-            local extras = {}\
-            -- Only where a piece would show: a spine shelf, with Modules > On\
-            -- the shelf on.\
-            local on_shelf = true\
-            pcall(function()\
-                local Store = require(\"lib/bookshelf_settings_store\")\
-                if Store.microOnShelf then on_shelf = Store.microOnShelf() and true or false end\
-            end)\
-            -- Add ornament last (after the book's own actions, maintainer).\
-            local add_ornament\
-            if on_shelf and bw._isSpineMode and bw:_isSpineMode() then\
-                add_ornament = { icon = UI.ICON_ORNAMENT, text = _(\"Add ornament\") .. \"\\xE2\\x80\\xA6\",\
-                    callback = standPiece }\
-            end\
-            -- Cover forward, spine out or lying flat, this book (a spine\
-            -- shelf whose Face out is \"Choose for each book\").\
-            if bw:_curatedFaceChoice() then\
-                for i, chip in ipairs(bw:_curatedPoseChips(fp, function()\
-                    bw:_curatedShow(fp)\
-                    if d then d:refresh() end\
-                end)) do\
-                    table.insert(extras, i, chip)\
-                end\
-            end\
-            extras[#extras + 1] = { icon = UI.ICON_REMOVE, text = _(\"Remove from collection\"), callback = takeOff }\
-            extras[#extras + 1] = add_ornament\
-            blocks[#blocks + 1] = { type = \"chips\", items = extras }\
-        else\
+        elseif hand then\
+            -- A collection's shelf that cannot be ordered by hand yet: why,\
+            -- and the way to put it right.\
             local text\
             if why == \"boxes\" then\
                 text = _(\"This shelf boxes each series together, so its books cannot be placed one by one. Turn series boxes off in the shelf editor to move books by hand.\")\
@@ -39492,10 +40922,36 @@ function BookshelfWidget:_curatedMoveMenu(book)\
                     if d then d:refresh() end\
                 end }\
             end\
-            items[#items + 1] = { icon = UI.ICON_REMOVE, text = _(\"Remove from collection\"), callback = takeOff }\
-            blocks[#blocks + 1] = { type = \"chips\", items = items }\
-            return { strip = strip(), blocks = blocks }\
+            if #items > 0 then blocks[#blocks + 1] = { type = \"chips\", items = items } end\
         end\
+        local extras = {}\
+        -- Cover forward, spine out or lying flat, this book: any Spines\
+        -- shelf (_poseShelf).\
+        if bw:_curatedPoseOffered() then\
+            for _i, chip in ipairs(bw:_curatedPoseChips(fp, function()\
+                bw:_curatedShow(fp)\
+                if d then d:refresh() end\
+            end)) do\
+                extras[#extras + 1] = chip\
+            end\
+        end\
+        if hand then\
+            extras[#extras + 1] = { icon = UI.ICON_REMOVE, text = _(\"Remove from collection\"), callback = takeOff }\
+        end\
+        -- Add ornament last (after the book's own actions, maintainer). Only\
+        -- where a piece would show: a spine shelf's top level, with Modules >\
+        -- On the shelf on.\
+        local on_shelf = true\
+        pcall(function()\
+            local Store = require(\"lib/bookshelf_settings_store\")\
+            if Store.microOnShelf then on_shelf = Store.microOnShelf() and true or false end\
+        end)\
+        local top = not (bw._drilldown_path and #bw._drilldown_path > 0)\
+        if on_shelf and top and bw._isSpineMode and bw:_isSpineMode() then\
+            extras[#extras + 1] = { icon = UI.ICON_ORNAMENT, text = _(\"Add ornament\") .. \"\\xE2\\x80\\xA6\",\
+                callback = standPiece }\
+        end\
+        if #extras > 0 then blocks[#blocks + 1] = { type = \"chips\", items = extras } end\
         return { strip = strip(), blocks = blocks }\
     end\
     bw._tap_selected_fp = fp\
@@ -39523,6 +40979,9 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         end,\
     }\
     local function onSwipeBook(ges)\
+        -- Only a book that can move: on a sorted shelf the swipe turns the\
+        -- page (onSwipeShelf).\
+        if not (hand and bw:_curatedArrangeable()) then return false end\
         local r = bw._shelfSlotRect and bw:_shelfSlotRect(fp)\
         if not (r and r.x and ges and ges.pos and ges.pos:intersectWith(r)) then return false end\
         local by = UI.swipeStep(ges.direction, mirrored)\
@@ -39533,11 +40992,10 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- pickUp(other): that book is picked up instead, so a whole shelf can be\
     -- arranged without leaving the menu.\
     local function pickUp(other)\
-        for _i, item in ipairs(bw._page_items or {}) do\
-            if type(item) == \"table\" and item.filepath == other then\
-                title = item.title or title\
-                cur_book = item\
-            end\
+        local item = bw:_bookOnPage(other)\
+        if item then\
+            title = item.title or title\
+            cur_book = item\
         end\
         if cur_book.filepath ~= other then cur_book = { filepath = other, title = title } end\
         fp = other\
@@ -39554,7 +41012,14 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         local frame = d.frame and d.frame.dimen\
         if frame and ges.pos:intersectWith(frame) then return false end\
         local target = bw:_curatedBookAt(ges.pos)\
-        if not target or target == fp or not Curated().has(list, target) then return false end\
+        if not target or target == fp then return false end\
+        if hand then\
+            if not Curated().has(list, target) then return false end\
+        else\
+            -- Any book on a sorted shelf, but a book: not a box, a folder\
+            -- or a source's own entry, which no look changes.\
+            if not plainBook((bw:_bookOnPage(target))) then return false end\
+        end\
         pickUp(target)\
         return true\
     end\
@@ -39574,7 +41039,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- A hold on a pinned piece: the book and the piece trade places\
     -- (maintainer), the book staying picked up.\
     local function onHoldPiece(ges)\
-        if not (ges and ges.pos and bw._shelfPieceAt) or not bw:_curatedArrangeable() then return false end\
+        if not (ges and ges.pos and bw._shelfPieceAt) or not hand or not bw:_curatedArrangeable() then return false end\
         local frame = d.frame and d.frame.dimen\
         if frame and ges.pos:intersectWith(frame) then return false end\
         local piece = bw:_shelfPieceAt(ges.pos)\
@@ -39589,7 +41054,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         local frame = d.frame and d.frame.dimen\
         if frame and ges.pos:intersectWith(frame) then return false end\
         local other = bw:_curatedBookAt(ges.pos)\
-        if not other or other == fp or not Curated().has(list, other) then return false end\
+        if not hand or not other or other == fp or not Curated().has(list, other) then return false end\
         after(bw:_curatedSwap(fp, other))\
         return true\
     end\
@@ -39608,9 +41073,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         end\
         -- A page turn drops the shelf's own selection: the book is still up.\
         bw._tap_selected_fp = fp\
-        for _i, item in ipairs(bw._page_items or {}) do\
-            if type(item) == \"table\" and item.filepath == fp then bw:_curatedRedraw(); break end\
-        end\
+        if bw:_bookOnPage(fp) then bw:_curatedRedraw() end\
         return true\
     end\
     local handle = d.handleEvent\
@@ -40450,6 +41913,14 @@ function BookshelfWidget:_opdsRefresh(tab)\
         })\
         return\
     end\
+    -- The covers are asked for again too (issue 637): a server can change a\
+    -- cover behind a url that stays the same (calibre does), and the cache\
+    -- would serve the old one for ever. Every cover of this catalog on disk\
+    -- is stale from now, and the cover pass fetches each again the first time\
+    -- its book is shown. Here only: the age refetch and page turns are not\
+    -- the reader asking, so they leave covers alone. Before the fetch, so the\
+    -- pass at its tail is the first to see it.\
+    require(\"lib/bookshelf_opds_covers\").noteRefresh(tab.source.id)\
     -- Deliberately does NOT arm the nav flag: this calls _opdsFetchMore\
     -- directly, so the gate has nothing to gate, and leaving it disarmed keeps\
     -- the fetch's own tail rebuild passive (one cover pass, no second fetch).\
@@ -40713,10 +42184,18 @@ function BookshelfWidget:_opdsEnsureCovers()\
     if want_resolve then\
         resolve_queue = _opdsNavResolveQueue(records, chip)\
     end\
+    -- A stale cover (its catalog was refreshed since it was downloaded, see\
+    -- OpdsCovers.isStale) is the other exception: it keeps its\
+    -- cover_image_path, so the old picture stays up while the new one\
+    -- downloads, and is selected despite having one. Its arrival repaints\
+    -- through the same rebuild as any other cover; the image caches are keyed\
+    -- on the file's mtime as well as its path, and a replaced file is always\
+    -- newer, so nothing has to be dropped for the new picture to be drawn.\
     local queue = {}\
     if want_covers then\
         for _i, rec in ipairs(records) do\
-            if rec.is_remote and (not rec.cover_image_path or rec.cover_borrowed)\
+            if rec.is_remote and (not rec.cover_image_path or rec.cover_borrowed\
+                                  or OpdsCovers.isStale(rec))\
                     and OpdsCovers.cachePath(rec) then\
                     -- NOT skipped when the tile is also queued for resolution.\
                     --\
@@ -40981,6 +42460,13 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
     local cap = state.concurrency\
                 or require(\"lib/bookshelf_opds_prefs\").CONCURRENCY\
     local next_i, in_flight, fork_broken, fork_failed_i = 0, {}, false, nil\
+    -- Cache files a cover worker is writing right now, by path. Records can\
+    -- share a cover url, and so a file (a server's stock \"no cover\" picture,\
+    -- say): two workers on it at once would write the same .tmp, each\
+    -- truncating the other's. fill skips a cover whose file is already being\
+    -- fetched; when that one lands, every record sharing it picks it up on\
+    -- the repaint, as they do from the disk anyway.\
+    local busy_paths = {}\
     state.t_begin = state.t_begin or _gettime()\
     state.t_fetch = state.t_fetch or 0\
     state.t_paint = state.t_paint or 0\
@@ -41062,6 +42548,7 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
             -- without this a refused cover recorded a back-off against nil\
             -- and the pause was never taken.\
             item.cover_url = plan.url\
+            item.cover_path = plan.path\
             payload = function(_pid, fd)\
                 local CoverFetch = require(\"lib/bookshelf_cover_fetch\")\
                 local got, err = CoverFetch.download(plan.url, plan.path, plan.user,\
@@ -41085,6 +42572,7 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
             fork_failed_i = item_i\
             return false\
         end\
+        if item.cover_path then busy_paths[item.cover_path] = true end\
         in_flight[#in_flight + 1] =\
             { pid = pid, fd = rfd, item = item, t0 = _gettime() }\
         return true\
@@ -41106,6 +42594,9 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
             -- a branch that predates it.\
             if item.kind == \"cover\" and not OpdsCovers.needsFetch(item.rec) then\
                 -- Already on disk: costs nothing, and must not occupy a worker.\
+            elseif item.kind == \"cover\"\
+                    and busy_paths[OpdsCovers.cachePath(item.rec) or \"\"] then\
+                -- Another record's worker is fetching this very file.\
             else\
                 launch(item, next_i)\
                 if pace > 0 then\
@@ -41146,6 +42637,8 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
             if done or readable then\
                 local out = e.fd and ffiutil.readAllFromFD(e.fd) or \"\"\
                 local ms = (_gettime() - e.t0) * 1000\
+                local requeued = false\
+                if e.item.cover_path then busy_paths[e.item.cover_path] = nil end\
                 state.t_fetch = state.t_fetch + ms\
                 state.n_fetch = state.n_fetch + 1\
                 -- Refused outright: record the back-off the child could not,\
@@ -41181,6 +42674,7 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
                     if tries <= OPDS_REFUSED_RETRIES then\
                         e.item.tries = tries\
                         queue[#queue + 1] = e.item\
+                        requeued = true\
                     else\
                         logger.dbg(\"[bookshelf perf] opds pool: giving up on an item after \"\
                                    .. tries .. \" refusals\")\
@@ -41261,6 +42755,11 @@ function BookshelfWidget:_opdsCoverPool(queue, token, state)\
                     end\
                 else\
                     if out == \"1\" then state.landed = state.landed + 1 end\
+                    -- Done with, for this refresh (OpdsCovers.noteTried): a\
+                    -- stale cover that failed keeps its old file and is not\
+                    -- fetched again on every pass. Not one put back after a\
+                    -- refusal, which is still owed its turn.\
+                    if not requeued then OpdsCovers.noteTried(e.item.rec) end\
                 end\
                 logger.dbg(string.format(\
                     \"[bookshelf perf] opds pool item: kind=%s %.0fms ok=%s\",\
@@ -41826,11 +43325,13 @@ end\
 --\
 -- Two source shapes, one exit. type \"osd\" needs the network (the link points\
 -- at an OpenSearch description document that holds the actual template);\
--- type \"template\" is a Calibre-style href that already carries\
--- {searchTerms} and only needs the substitution. Both run inside ONE Trapper\
--- wrap so there is a single marker discipline to read rather than two paths\
--- to keep in step -- the template branch simply never calls Trapper:info, so\
--- it costs a coroutine and nothing else.\
+-- type \"template\" is a templated href that already carries its placeholder\
+-- (calibre's OPDS 1 \"{searchTerms}\", an OPDS 2.0 \"{?query}\", or the bare\
+-- \"{query}\" calibre 9.18+ serves on its 2.0 feeds, #636) and only needs the\
+-- substitution. Both run inside ONE Trapper wrap so there is a single marker\
+-- discipline to read rather than two paths to keep in step -- the template\
+-- branch simply never calls Trapper:info, so it costs a coroutine and nothing\
+-- else.\
 --\
 -- The wrap holds the FEED marker pair for its whole life so nothing else can\
 -- start a wrapped coroutine underneath it (the Trapper singleton hazard the\
@@ -50177,11 +51678,12 @@ return setmetatable(map, { orbitui_embedded = embedded, orbitui_bookshelf_locale
 msgid \"\"\
 msgstr \"\"\
 \"Report-Msgid-Bugs-To: \\n\"\
-\"POT-Creation-Date: 2026-12-04 20:19+0000\\n\"\
+\"POT-Creation-Date: 2026-12-06 17:38+0000\\n\"\
 \"Language: tr\\n\"\
 \"MIME-Version: 1.0\\n\"\
 \"Content-Type: text/plain; charset=UTF-8\\n\"\
 \"Content-Transfer-Encoding: 8bit\\n\"\
+\"Plural-Forms: nplurals=2; plural=n > 1;\\n\"\
 \
 msgid \"Bookshelf\"\
 msgstr \"Bookshelf\"\
@@ -50352,17 +51854,15 @@ msgstr \"Bu raftakilerin tümünü seç\"\
 msgid \"Leave as is\"\
 msgstr \"Olduğu gibi bırak\"\
 \
-msgid \"Add to %1 collections\"\
-msgstr \"%1 dermeye ekle\"\
+msgid \"Add to %1 collection\"\
+msgid_plural \"Add to %1 collections\"\
+msgstr[0] \"%1 dermeye ekle\"\
+msgstr[1] \"%1 dermeye ekle\"\
 \
-msgid \"Add to 1 collection\"\
-msgstr \"1 dermeye ekle\"\
-\
-msgid \"Remove from %1 collections\"\
-msgstr \"%1 dermeden çıkar\"\
-\
-msgid \"Remove from 1 collection\"\
-msgstr \"1 dermeden çıkar\"\
+msgid \"Remove from %1 collection\"\
+msgid_plural \"Remove from %1 collections\"\
+msgstr[0] \"%1 dermeden çıkar\"\
+msgstr[1] \"%1 dermeden çıkar\"\
 \
 msgid \"Mark as Reading\"\
 msgstr \"Okunuyor olarak işaretle\"\
@@ -50582,6 +52082,12 @@ msgstr \"(yok)\"\
 msgid \"OPDS: %1\"\
 msgstr \"OPDS: %1\"\
 \
+msgid \"%1 (%2)\"\
+msgstr \"%1 (%2)\"\
+\
+msgid \"Shelf sort: %1\"\
+msgstr \"Raf sıralaması: %1\"\
+\
 msgid \"Back\"\
 msgstr \"Geri\"\
 \
@@ -50626,9 +52132,6 @@ msgstr \"Tamam\"\
 \
 msgid \"Shelf name\"\
 msgstr \"Raf adı\"\
-\
-msgid \"%1 (%2)\"\
-msgstr \"%1 (%2)\"\
 \
 msgid \"Sort: (none)\"\
 msgstr \"Sıralama: (yok)\"\
@@ -50792,11 +52295,11 @@ msgstr \"dizi kutuları\"\
 msgid \"Always\"\
 msgstr \"Her zaman\"\
 \
-msgid \"None\"\
-msgstr \"Yok\"\
-\
 msgid \"Often\"\
 msgstr \"Sık sık\"\
+\
+msgid \"Pinned only\"\
+msgstr \"Sabitlenenler\"\
 \
 msgid \"Rarely\"\
 msgstr \"Nadiren\"\
@@ -50903,6 +52406,9 @@ msgstr \"Ayarlar\"\
 msgid \"%1: %2\"\
 msgstr \"%1: %2\"\
 \
+msgid \"None\"\
+msgstr \"Yok\"\
+\
 msgid \"First in series\"\
 msgstr \"Dizideki ilk kitap\"\
 \
@@ -50924,8 +52430,29 @@ msgstr \"Rastgele\"\
 msgid \"All books\"\
 msgstr \"Tüm kitaplar\"\
 \
-msgid \"Choose for each book\"\
-msgstr \"Her kitap için seç\"\
+msgid \"By hand\"\
+msgstr \"Elle\"\
+\
+msgid \"%1 set by hand\"\
+msgstr \"Elle ayarlanan: %1\"\
+\
+msgid \"Move, face out or lay flat\"\
+msgstr \"Taşı, kapağı önde ya da yatık koy\"\
+\
+msgid \"Face out or lay flat\"\
+msgstr \"Kapağı önde ya da yatık koy\"\
+\
+msgid \"Arrange books\"\
+msgstr \"Kitapları yerleştir\"\
+\
+msgid \"Nothing on the page on screen can be arranged.\"\
+msgstr \"Ekrandaki sayfada yerleştirilebilecek bir şey yok.\"\
+\
+msgid \"Nothing on the page on screen can be set by hand.\"\
+msgstr \"Ekrandaki sayfada elle ayarlanabilecek bir şey yok.\"\
+\
+msgid \"Reset every book set by hand to this shelf's Face out?\"\
+msgstr \"Elle ayarlanan tüm kitaplar bu rafın Kapağı önde ayarına sıfırlansın mı?\"\
 \
 msgid \"Newest %1\"\
 msgstr \"En yeni %1\"\
@@ -50962,9 +52489,6 @@ msgstr \"%1 (bulunamadı)\"\
 \
 msgid \"Whole shelf\"\
 msgstr \"Tüm raf\"\
-\
-msgid \"Every book faces out until you turn it. Long-press a book on the shelf, then tap 'Face out' or 'Lay flat'.\"\
-msgstr \"Siz çevirene kadar her kitap kapağı önde durur. Raftaki bir kitaba uzun basın, ardından 'Kapağı önde' ya da 'Yatık' seçeneğine dokunun.\"\
 \
 msgid \"Same as main shelf\"\
 msgstr \"Ana rafla aynı\"\
@@ -51676,23 +53200,20 @@ msgstr \"%1, %2 ve diğerleri\"\
 msgid \"Untitled\"\
 msgstr \"Başlıksız\"\
 \
-msgid \"%1 pages\"\
-msgstr \"%1 sayfa\"\
+msgid \"%1 page\"\
+msgid_plural \"%1 pages\"\
+msgstr[0] \"%1 sayfa\"\
+msgstr[1] \"%1 sayfa\"\
 \
-msgid \"1 page\"\
-msgstr \"1 sayfa\"\
+msgid \"%1 reader\"\
+msgid_plural \"%1 readers\"\
+msgstr[0] \"%1 okur\"\
+msgstr[1] \"%1 okur\"\
 \
-msgid \"%1 readers\"\
-msgstr \"%1 okur\"\
-\
-msgid \"1 reader\"\
-msgstr \"1 okur\"\
-\
-msgid \"%1 reads\"\
-msgstr \"%1 okuma\"\
-\
-msgid \"1 read\"\
-msgstr \"1 okuma\"\
+msgid \"%1 read\"\
+msgid_plural \"%1 reads\"\
+msgstr[0] \"%1 okuma\"\
+msgstr[1] \"%1 okuma\"\
 \
 msgid \"Search Hardcover…\"\
 msgstr \"Hardcover'da ara…\"\
@@ -52141,12 +53662,11 @@ msgstr \"Simgeler…\"\
 msgid \"Link copied to clipboard\"\
 msgstr \"Bağlantı panoya kopyalandı\"\
 \
-msgid \"1 book\"\
-msgstr \"1 kitap\"\
-\
 #, lua-format\
-msgid \"%d books\"\
-msgstr \"%d kitap\"\
+msgid \"%d book\"\
+msgid_plural \"%d books\"\
+msgstr[0] \"%d kitap\"\
+msgstr[1] \"%d kitap\"\
 \
 #, lua-format\
 msgid \"%d of %d selected\"\
@@ -52568,11 +54088,10 @@ msgstr \"%1 için indirilen bölüm aygıttan silinsin mi?\"\
 msgid \"Delete %1 downloaded chapters of %2 from the device?\"\
 msgstr \"%2 için indirilen %1 bölüm aygıttan silinsin mi?\"\
 \
-msgid \"Deleted %1 chapters.\"\
-msgstr \"%1 bölüm silindi.\"\
-\
-msgid \"Deleted 1 chapter.\"\
-msgstr \"1 bölüm silindi.\"\
+msgid \"Deleted %1 chapter.\"\
+msgid_plural \"Deleted %1 chapters.\"\
+msgstr[0] \"%1 bölüm silindi.\"\
+msgstr[1] \"%1 bölüm silindi.\"\
 \
 msgid \"%1 (current)\"\
 msgstr \"%1 (geçerli)\"\
@@ -52601,11 +54120,10 @@ msgstr \"%1. bölümden başlıyor: öncekiler bu dilde MangaDex'te yok, genelli
 msgid \"On your MangaDex list: %1\"\
 msgstr \"MangaDex listenizde: %1\"\
 \
-msgid \"%1 new chapters\"\
-msgstr \"%1 yeni bölüm\"\
-\
-msgid \"1 new chapter\"\
-msgstr \"1 yeni bölüm\"\
+msgid \"%1 new chapter\"\
+msgid_plural \"%1 new chapters\"\
+msgstr[0] \"%1 yeni bölüm\"\
+msgstr[1] \"%1 yeni bölüm\"\
 \
 msgid \"On the device: %1\"\
 msgstr \"Aygıtta: %1\"\
@@ -52829,6 +54347,9 @@ msgstr \"MangaDex'te %1 olarak oturum açıldı.\"\
 msgid \"MangaDex did not accept those details. Check your username, password, client id and secret.\"\
 msgstr \"MangaDex bu bilgileri kabul etmedi. Kullanıcı adınızı, parolanızı, istemci kimliğinizi ve gizli anahtarınızı denetleyin.\"\
 \
+msgid \"MangaDex accepted those details, but its API then refused the sign-in (%1). Try again later.\"\
+msgstr \"MangaDex bu bilgileri kabul etti, ancak ardından API'si oturum açmayı reddetti (%1). Daha sonra yeniden deneyin.\"\
+\
 msgid \"Signing in adds shelves of the titles you follow and your reading lists, and marks chapters read on MangaDex as you finish them.\"\
 msgstr \"Oturum açmak, takip ettiğiniz başlıkların ve okuma listelerinizin raflarını ekler; bitirdiğiniz bölümleri de MangaDex'te okundu olarak işaretler.\"\
 \
@@ -52919,20 +54440,24 @@ msgstr \"Veri tasarrufu (daha küçük sayfalar)\"\
 msgid \"Downloads MangaDex's more compressed copies of each page: about half the size, with little difference on an e-ink screen. Turn off for the original files.\"\
 msgstr \"Her sayfanın MangaDex'teki daha sıkıştırılmış kopyasını indirir: yaklaşık yarı boyutta, e-mürekkep ekranda az fark eder. Özgün dosyalar için kapatın.\"\
 \
+msgid \"Cover in the downloaded file\"\
+msgstr \"İndirilen dosyada kapak\"\
+\
+msgid \"Puts the volume's cover in each whole volume you download as its first page, so the file keeps its cover: in other apps, and after Reset book data, which clears the cover Bookshelf gives it otherwise. A volume that already starts with its cover may show it twice. Applies to new downloads; single chapters are left as they are.\"\
+msgstr \"İndirdiğiniz her tam cilde, ilk sayfası olarak cildin kapağını koyar; böylece dosya kapağını korur: diğer uygulamalarda da, Kitap verilerini sıfırla işleminden sonra da (bu işlem, Bookshelf'in aksi hâlde ona verdiği kapağı temizler). Zaten kapağıyla başlayan bir ciltte kapak iki kez görünebilir. Yeni indirmeler için geçerlidir; tek bölümler olduğu gibi bırakılır.\"\
+\
 msgid \"Download ahead: off\"\
 msgstr \"Önceden indir: kapalı\"\
 \
-msgid \"Download ahead: 1 volume\"\
-msgstr \"Önceden indir: 1 cilt\"\
+msgid \"Download ahead: %1 volume\"\
+msgid_plural \"Download ahead: %1 volumes\"\
+msgstr[0] \"Önceden indir: %1 cilt\"\
+msgstr[1] \"Önceden indir: %1 cilt\"\
 \
-msgid \"Download ahead: %1 volumes\"\
-msgstr \"Önceden indir: %1 cilt\"\
-\
-msgid \"Download ahead: 1 chapter\"\
-msgstr \"Önceden indir: 1 bölüm\"\
-\
-msgid \"Download ahead: %1 chapters\"\
-msgstr \"Önceden indir: %1 bölüm\"\
+msgid \"Download ahead: %1 chapter\"\
+msgid_plural \"Download ahead: %1 chapters\"\
+msgstr[0] \"Önceden indir: %1 bölüm\"\
+msgstr[1] \"Önceden indir: %1 bölüm\"\
 \
 msgid \"When you open a downloaded chapter or volume, however you open it, also download the next ones in the background, so they are ready without Wi-Fi.\"\
 msgstr \"İndirilmiş bir bölümü ya da cildi nasıl açarsanız açın, sonrakileri de arka planda indirir; böylece Wi-Fi olmadan hazır olurlar.\"\
@@ -53088,12 +54613,11 @@ msgstr \"Rafta gösterilmiyor: bu klasör başlangıç klasörünün dışında 
 msgid \"Not shown on the shelf: this folder is %d levels below your home folder, and the shelf scans %d. Raise the folder walk depth in Bookshelf settings to include it.\"\
 msgstr \"Rafta gösterilmiyor: bu klasör başlangıç klasörünün %d düzey altında, raf ise %d düzey tarıyor. Eklemek için Bookshelf ayarlarından klasör tarama derinliğini artırın.\"\
 \
-msgid \"Moved 1 book.\"\
-msgstr \"1 kitap taşındı.\"\
-\
 #, lua-format\
-msgid \"Moved %d books.\"\
-msgstr \"%d kitap taşındı.\"\
+msgid \"Moved %d book.\"\
+msgid_plural \"Moved %d books.\"\
+msgstr[0] \"%d kitap taşındı.\"\
+msgstr[1] \"%d kitap taşındı.\"\
 \
 #, lua-format\
 msgid \"%d skipped.\"\
@@ -53114,12 +54638,11 @@ msgstr \"Taşınacak bir şey yok: seçilen tüm kitaplar atlandı.\"\
 msgid \"To: %s\"\
 msgstr \"Hedef: %s\"\
 \
-msgid \"Move 1 book\"\
-msgstr \"1 kitabı taşı\"\
-\
 #, lua-format\
-msgid \"Move %d books\"\
-msgstr \"%d kitabı taşı\"\
+msgid \"Move %d book\"\
+msgid_plural \"Move %d books\"\
+msgstr[0] \"%d kitabı taşı\"\
+msgstr[1] \"%d kitabı taşı\"\
 \
 msgid \"Move\"\
 msgstr \"Taşı\"\
@@ -53142,6 +54665,10 @@ msgstr \"Klasör taşınamadı.\"\
 #, lua-format\
 msgid \"Move %s to…\"\
 msgstr \"%s klasörünü şuraya taşı…\"\
+\
+#, lua-format\
+msgid \"%d books\"\
+msgstr \"%d kitap\"\
 \
 #, lua-format\
 msgid \"Move %s\"\
@@ -53167,8 +54694,10 @@ msgstr \"Bu klasör silinemez: içindeki bir kitap şu anda açık.\"\
 msgid \"Failed to delete folder.\"\
 msgstr \"Klasör silinemedi.\"\
 \
-msgid \"%1 books\"\
-msgstr \"%1 kitap\"\
+msgid \"%1 book\"\
+msgid_plural \"%1 books\"\
+msgstr[0] \"%1 kitap\"\
+msgstr[1] \"%1 kitap\"\
 \
 msgid \"Delete folder?\"\
 msgstr \"Klasör silinsin mi?\"\
@@ -53498,10 +55027,9 @@ msgid \"Page %1 of %2\"\
 msgstr \"Sayfa %1 / %2\"\
 \
 msgid \"book\"\
-msgstr \"kitap\"\
-\
-msgid \"books\"\
-msgstr \"kitap\"\
+msgid_plural \"books\"\
+msgstr[0] \"kitap\"\
+msgstr[1] \"kitap\"\
 \
 msgid \"A-Z\"\
 msgstr \"A-Z\"\
@@ -54375,8 +55903,8 @@ msgstr \"Hazır ölçeklenmiş kitap kapakları için ne kadar bellek kullanıla
 msgid \"Clear cover cache\"\
 msgstr \"Kapak önbelleğini temizle\"\
 \
-msgid \"Drop all cached scaled covers, in memory and on disk. Use this when a book's cover has been updated outside KOReader (e.g. a metadata-enrichment tool rewrote the EPUB) and the old cover is still showing on the shelf. The next render fetches fresh covers from the EPUBs.\"\
-msgstr \"Bellekte ve diskte önbelleğe alınmış tüm ölçeklenmiş kapakları siler. Bir kitabın kapağı KOReader dışında güncellendiyse (ör. bir üst veri zenginleştirme aracı EPUB'u yeniden yazdıysa) ve rafta hâlâ eski kapak görünüyorsa bunu kullanın. Bir sonraki çizimde kapaklar EPUB'lardan yeniden alınır.\"\
+msgid \"Drop all cached scaled covers, in memory and on disk, and the covers downloaded from OPDS catalogs. Use this when a book's cover has been updated outside KOReader (e.g. a metadata-enrichment tool rewrote the EPUB, or the cover was changed on a catalog's server) and the old cover is still showing on the shelf. The next render fetches fresh covers from the EPUBs and the catalogs.\"\
+msgstr \"Bellekte ve diskte önbelleğe alınmış tüm ölçeklenmiş kapakları ve OPDS kataloglarından indirilen kapakları siler. Bir kitabın kapağı KOReader dışında güncellendiyse (ör. bir üst veri zenginleştirme aracı EPUB'u yeniden yazdıysa ya da kapak bir kataloğun sunucusunda değiştirildiyse) ve rafta hâlâ eski kapak görünüyorsa bunu kullanın. Bir sonraki çizimde kapaklar EPUB'lardan ve kataloglardan yeniden alınır.\"\
 \
 msgid \"Cover cache cleared\"\
 msgstr \"Kapak önbelleği temizlendi\"\
@@ -55077,11 +56605,10 @@ msgstr \"Bu raf: %1\"\
 msgid \"Other shelves: all default\"\
 msgstr \"Diğer raflar: tümü varsayılan\"\
 \
-msgid \"Other shelves: 1 with own theme\"\
-msgstr \"Diğer raflar: 1 tanesinin kendi teması var\"\
-\
-msgid \"Other shelves: %1 with own themes\"\
-msgstr \"Diğer raflar: %1 tanesinin kendi teması var\"\
+msgid \"Other shelves: %1 with own theme\"\
+msgid_plural \"Other shelves: %1 with own themes\"\
+msgstr[0] \"Diğer raflar: %1 tanesinin kendi teması var\"\
+msgstr[1] \"Diğer raflar: %1 tanesinin kendi teması var\"\
 \
 msgid \"Default theme: %1\"\
 msgstr \"Varsayılan tema: %1\"\
@@ -55395,11 +56922,10 @@ msgid \", et al.\"\
 msgstr \" ve diğerleri\"\
 \
 #, lua-format\
-msgid \"%d likes\"\
-msgstr \"%d beğeni\"\
-\
-msgid \"1 like\"\
-msgstr \"1 beğeni\"\
+msgid \"%d like\"\
+msgid_plural \"%d likes\"\
+msgstr[0] \"%d beğeni\"\
+msgstr[1] \"%d beğeni\"\
 \
 #, lua-format\
 msgid \"%dh %02dm\"\
@@ -55742,6 +57268,9 @@ msgstr \"Üst panelden kaldır\"\
 msgid \"Settings > Modules > In the top panel brings them back.\"\
 msgstr \"Ayarlar > Modüller > Üst panelde ile geri getirebilirsiniz.\"\
 \
+msgid \"This shelf doesn't face books out at random.\"\
+msgstr \"Bu raf, kapağı önde duracak kitapları rastgele seçmiyor.\"\
+\
 msgid \"Bulk selection isn't available in remote catalog views.\"\
 msgstr \"Toplu seçim uzak katalog görünümlerinde kullanılamaz.\"\
 \
@@ -55991,14 +57520,16 @@ msgstr \"başlık, yazar, dizi, tür…\"\
 msgid \"title, author, series…\"\
 msgstr \"başlık, yazar, dizi…\"\
 \
-msgid \"%1 bookmarks\"\
-msgstr \"%1 yer imi\"\
-\
-msgid \"1 bookmark\"\
-msgstr \"1 yer imi\"\
+msgid \"%1 bookmark\"\
+msgid_plural \"%1 bookmarks\"\
+msgstr[0] \"%1 yer imi\"\
+msgstr[1] \"%1 yer imi\"\
 \
 msgid \"(no title)\"\
 msgstr \"(başlık yok)\"\
+\
+msgid \"%1 pages\"\
+msgstr \"%1 sayfa\"\
 \
 msgid \"%1% read\"\
 msgstr \"%1% okundu\"\
@@ -56103,18 +57634,16 @@ msgid \"Hardcover linked to: %1\"\
 msgstr \"Hardcover bağlantısı: %1\"\
 \
 #, lua-format\
-msgid \"%d ratings\"\
-msgstr \"%d puan\"\
-\
-msgid \"1 rating\"\
-msgstr \"1 puan\"\
+msgid \"%d rating\"\
+msgid_plural \"%d ratings\"\
+msgstr[0] \"%d puan\"\
+msgstr[1] \"%d puan\"\
 \
 #, lua-format\
-msgid \"%d reviews\"\
-msgstr \"%d inceleme\"\
-\
-msgid \"1 review\"\
-msgstr \"1 inceleme\"\
+msgid \"%d review\"\
+msgid_plural \"%d reviews\"\
+msgstr[0] \"%d inceleme\"\
+msgstr[1] \"%d inceleme\"\
 \
 msgid \"Include spoilers\"\
 msgstr \"Sürprizbozanları dahil et\"\
@@ -56200,9 +57729,6 @@ msgstr \"%1 dermesinden çıkarıldı\"\
 msgid \"Long-press another book or ornament to swap their places.\"\
 msgstr \"Yerlerini değiştirmek için başka bir kitaba veya süse uzun basın.\"\
 \
-msgid \"Remove from collection\"\
-msgstr \"Dermeden çıkar\"\
-\
 msgid \"This shelf boxes each series together, so its books cannot be placed one by one. Turn series boxes off in the shelf editor to move books by hand.\"\
 msgstr \"Bu raf her diziyi bir kutuda topluyor, bu yüzden kitapları tek tek yerleştirilemez. Kitapları elle taşımak için raf düzenleyicide dizi kutularını kapatın.\"\
 \
@@ -56217,6 +57743,9 @@ msgstr \"Elle yerleştir\"\
 \
 msgid \"Sort by collection order\"\
 msgstr \"Derme sırasına göre sırala\"\
+\
+msgid \"Remove from collection\"\
+msgstr \"Dermeden çıkar\"\
 \
 msgid \"\"\
 \"Fetching %1… (%2 books)\\n\"\
@@ -56469,6 +57998,9 @@ msgstr \"Bookshelf: modülleri aç\"\
 msgid \"Bookshelf: shuffle ornaments\"\
 msgstr \"Bookshelf: süsleri karıştır\"\
 \
+msgid \"Bookshelf: shuffle face-out books\"\
+msgstr \"Bookshelf: kapağı önde duran kitapları karıştır\"\
+\
 msgid \"Bookshelf: go to home screen\"\
 msgstr \"Bookshelf: Giriş ekranına git\"\
 \
@@ -56615,7 +58147,9 @@ msgid \"Today\"\
 msgstr \"Bugün\"\
 \
 msgid \"day\"\
-msgstr \"gün\"\
+msgid_plural \"days\"\
+msgstr[0] \"gün\"\
+msgstr[1] \"gün\"\
 \
 msgid \"until %1\"\
 msgstr \"kalan: %1\"\
@@ -56766,11 +58300,10 @@ msgstr \"%1 GB\"\
 msgid \"%1 MB\"\
 msgstr \"%1 MB\"\
 \
-msgid \"%1 titles\"\
-msgstr \"%1 başlık\"\
-\
-msgid \"1 title\"\
-msgstr \"1 başlık\"\
+msgid \"%1 title\"\
+msgid_plural \"%1 titles\"\
+msgstr[0] \"%1 başlık\"\
+msgstr[1] \"%1 başlık\"\
 \
 msgid \"%1+, counting\"\
 msgstr \"%1+, sayılıyor\"\
@@ -56778,17 +58311,15 @@ msgstr \"%1+, sayılıyor\"\
 msgid \"%1, %2\"\
 msgstr \"%1, %2\"\
 \
-msgid \"Send %1 updates\"\
-msgstr \"%1 güncelleme gönder\"\
+msgid \"Send %1 update\"\
+msgid_plural \"Send %1 updates\"\
+msgstr[0] \"%1 güncelleme gönder\"\
+msgstr[1] \"%1 güncelleme gönder\"\
 \
-msgid \"Send 1 update\"\
-msgstr \"1 güncelleme gönder\"\
-\
-msgid \"Tap to send %1 reading updates\"\
-msgstr \"%1 okuma güncellemesini göndermek için dokunun\"\
-\
-msgid \"Tap to send 1 reading update\"\
-msgstr \"1 okuma güncellemesini göndermek için dokunun\"\
+msgid \"Tap to send %1 reading update\"\
+msgid_plural \"Tap to send %1 reading updates\"\
+msgstr[0] \"%1 okuma güncellemesini göndermek için dokunun\"\
+msgstr[1] \"%1 okuma güncellemesini göndermek için dokunun\"\
 \
 msgid \"%1 queued\"\
 msgstr \"%1 sırada\"\
@@ -56796,17 +58327,15 @@ msgstr \"%1 sırada\"\
 msgid \"Downloading: %1 left\"\
 msgstr \"İndiriliyor: %1 kaldı\"\
 \
-msgid \"%1 chapters\"\
-msgstr \"%1 bölüm\"\
+msgid \"%1 chapter\"\
+msgid_plural \"%1 chapters\"\
+msgstr[0] \"%1 bölüm\"\
+msgstr[1] \"%1 bölüm\"\
 \
-msgid \"1 chapter\"\
-msgstr \"1 bölüm\"\
-\
-msgid \"%1 volumes\"\
-msgstr \"%1 cilt\"\
-\
-msgid \"1 volume\"\
-msgstr \"1 cilt\"\
+msgid \"%1 volume\"\
+msgid_plural \"%1 volumes\"\
+msgstr[0] \"%1 cilt\"\
+msgstr[1] \"%1 cilt\"\
 \
 msgid \"Manga downloads\"\
 msgstr \"Manga indirmeleri\"\
@@ -56826,11 +58355,10 @@ msgstr \"Gösterilecek başlıklar\"\
 msgid \"Title %1\"\
 msgstr \"Başlık %1\"\
 \
-msgid \"In %1 titles\"\
-msgstr \"%1 başlıkta\"\
-\
-msgid \"In 1 title\"\
-msgstr \"1 başlıkta\"\
+msgid \"In %1 title\"\
+msgid_plural \"In %1 titles\"\
+msgstr[0] \"%1 başlıkta\"\
+msgstr[1] \"%1 başlıkta\"\
 \
 msgid \"Checking...\"\
 msgstr \"Denetleniyor...\"\
@@ -56881,10 +58409,9 @@ msgid \"For the titles you follow. Needs Wi-Fi.\"\
 msgstr \"Takip ettiğiniz başlıklar için. Wi-Fi gerekir.\"\
 \
 msgid \"title\"\
-msgstr \"başlık\"\
-\
-msgid \"titles\"\
-msgstr \"başlık\"\
+msgid_plural \"titles\"\
+msgstr[0] \"başlık\"\
+msgstr[1] \"başlık\"\
 \
 msgid \"+%1 more\"\
 msgstr \"+%1 tane daha\"\
@@ -57158,6 +58685,9 @@ msgstr \"Aylık (kitap)\"\
 \
 msgid \"Monthly challenge\"\
 msgstr \"Aylık meydan okuma\"\
+\
+msgid \"books\"\
+msgstr \"kitap\"\
 \
 msgid \"Yearly (books)\"\
 msgstr \"Yıllık (kitap)\"\
@@ -57539,6 +59069,158 @@ msgstr \"%1 dk önce güncellendi\"\
 \
 msgid \"Updated %1h ago\"\
 msgstr \"%1 sa önce güncellendi\"\
+\
+#~ msgid \"Choose for each book\"\
+#~ msgstr \"Her kitap için seç\"\
+\
+#~ msgid \"Every book faces out until you turn it. Long-press a book on the shelf, then tap 'Face out' or 'Lay flat'.\"\
+#~ msgstr \"Siz çevirene kadar her kitap kapağı önde durur. Raftaki bir kitaba uzun basın, ardından 'Kapağı önde' ya da 'Yatık' seçeneğine dokunun.\"\
+\
+#~ msgid \"Drop all cached scaled covers, in memory and on disk. Use this when a book's cover has been updated outside KOReader (e.g. a metadata-enrichment tool rewrote the EPUB) and the old cover is still showing on the shelf. The next render fetches fresh covers from the EPUBs.\"\
+#~ msgstr \"Bellekte ve diskte önbelleğe alınmış tüm ölçeklenmiş kapakları siler. Bir kitabın kapağı KOReader dışında güncellendiyse (ör. bir üst veri zenginleştirme aracı EPUB'u yeniden yazdıysa) ve rafta hâlâ eski kapak görünüyorsa bunu kullanın. Bir sonraki çizimde kapaklar EPUB'lardan yeniden alınır.\"\
+\
+#~ msgid \"Add to %1 collections\"\
+#~ msgstr \"%1 dermeye ekle\"\
+\
+#~ msgid \"Add to 1 collection\"\
+#~ msgstr \"1 dermeye ekle\"\
+\
+#~ msgid \"Remove from %1 collections\"\
+#~ msgstr \"%1 dermeden çıkar\"\
+\
+#~ msgid \"Remove from 1 collection\"\
+#~ msgstr \"1 dermeden çıkar\"\
+\
+#~ msgid \"1 page\"\
+#~ msgstr \"1 sayfa\"\
+\
+#~ msgid \"%1 readers\"\
+#~ msgstr \"%1 okur\"\
+\
+#~ msgid \"1 reader\"\
+#~ msgstr \"1 okur\"\
+\
+#~ msgid \"%1 reads\"\
+#~ msgstr \"%1 okuma\"\
+\
+#~ msgid \"1 read\"\
+#~ msgstr \"1 okuma\"\
+\
+#~ msgid \"1 book\"\
+#~ msgstr \"1 kitap\"\
+\
+#~ msgid \"Deleted %1 chapters.\"\
+#~ msgstr \"%1 bölüm silindi.\"\
+\
+#~ msgid \"Deleted 1 chapter.\"\
+#~ msgstr \"1 bölüm silindi.\"\
+\
+#~ msgid \"%1 new chapters\"\
+#~ msgstr \"%1 yeni bölüm\"\
+\
+#~ msgid \"1 new chapter\"\
+#~ msgstr \"1 yeni bölüm\"\
+\
+#~ msgid \"Download ahead: 1 volume\"\
+#~ msgstr \"Önceden indir: 1 cilt\"\
+\
+#~ msgid \"Download ahead: %1 volumes\"\
+#~ msgstr \"Önceden indir: %1 cilt\"\
+\
+#~ msgid \"Download ahead: 1 chapter\"\
+#~ msgstr \"Önceden indir: 1 bölüm\"\
+\
+#~ msgid \"Download ahead: %1 chapters\"\
+#~ msgstr \"Önceden indir: %1 bölüm\"\
+\
+#~ msgid \"Moved 1 book.\"\
+#~ msgstr \"1 kitap taşındı.\"\
+\
+#, lua-format\
+#~ msgid \"Moved %d books.\"\
+#~ msgstr \"%d kitap taşındı.\"\
+\
+#~ msgid \"Move 1 book\"\
+#~ msgstr \"1 kitabı taşı\"\
+\
+#, lua-format\
+#~ msgid \"Move %d books\"\
+#~ msgstr \"%d kitabı taşı\"\
+\
+#~ msgid \"%1 books\"\
+#~ msgstr \"%1 kitap\"\
+\
+#~ msgid \"Other shelves: 1 with own theme\"\
+#~ msgstr \"Diğer raflar: 1 tanesinin kendi teması var\"\
+\
+#~ msgid \"Other shelves: %1 with own themes\"\
+#~ msgstr \"Diğer raflar: %1 tanesinin kendi teması var\"\
+\
+#, lua-format\
+#~ msgid \"%d likes\"\
+#~ msgstr \"%d beğeni\"\
+\
+#~ msgid \"1 like\"\
+#~ msgstr \"1 beğeni\"\
+\
+#~ msgid \"%1 bookmarks\"\
+#~ msgstr \"%1 yer imi\"\
+\
+#~ msgid \"1 bookmark\"\
+#~ msgstr \"1 yer imi\"\
+\
+#, lua-format\
+#~ msgid \"%d ratings\"\
+#~ msgstr \"%d puan\"\
+\
+#~ msgid \"1 rating\"\
+#~ msgstr \"1 puan\"\
+\
+#, lua-format\
+#~ msgid \"%d reviews\"\
+#~ msgstr \"%d inceleme\"\
+\
+#~ msgid \"1 review\"\
+#~ msgstr \"1 inceleme\"\
+\
+#~ msgid \"%1 titles\"\
+#~ msgstr \"%1 başlık\"\
+\
+#~ msgid \"1 title\"\
+#~ msgstr \"1 başlık\"\
+\
+#~ msgid \"Send %1 updates\"\
+#~ msgstr \"%1 güncelleme gönder\"\
+\
+#~ msgid \"Send 1 update\"\
+#~ msgstr \"1 güncelleme gönder\"\
+\
+#~ msgid \"Tap to send %1 reading updates\"\
+#~ msgstr \"%1 okuma güncellemesini göndermek için dokunun\"\
+\
+#~ msgid \"Tap to send 1 reading update\"\
+#~ msgstr \"1 okuma güncellemesini göndermek için dokunun\"\
+\
+#~ msgid \"%1 chapters\"\
+#~ msgstr \"%1 bölüm\"\
+\
+#~ msgid \"1 chapter\"\
+#~ msgstr \"1 bölüm\"\
+\
+#~ msgid \"%1 volumes\"\
+#~ msgstr \"%1 cilt\"\
+\
+#~ msgid \"1 volume\"\
+#~ msgstr \"1 cilt\"\
+\
+#~ msgid \"In %1 titles\"\
+#~ msgstr \"%1 başlıkta\"\
+\
+#~ msgid \"In 1 title\"\
+#~ msgstr \"1 başlıkta\"\
+\
+#~ msgid \"titles\"\
+#~ msgstr \"başlık\"\
 \
 #~ msgid \"Every book faces out until you turn it. Long-press a book on the shelf, then tap 'Face out'.\"\
 #~ msgstr \"Siz çevirene kadar her kitap kapağı önde durur. Raftaki bir kitaba uzun basın, ardından 'Kapağı önde' seçeneğine dokunun.\"\

@@ -428,7 +428,9 @@ function Bookshelf:init()
     end)
     -- KOReader's own dialogs over the shelf: Ghostbusters' full refresh as
     -- they close (lib/bookshelf_dialog_close_refresh).
-    pcall(function() local refresh = require("lib/bookshelf_dialog_close_refresh"); if not self._orbitui_owned then refresh.install() end end)
+    if not self._orbitui_owned then
+        pcall(function() require("lib/bookshelf_dialog_close_refresh").install() end)
+    end
     -- The panel's night-mode inversion flag is kernel-side and outlives the
     -- KOReader process, but Device:init() only ever sets it, never clears it.
     -- A session that ended without Device:exit() can therefore leave the
@@ -460,7 +462,9 @@ function Bookshelf:init()
     -- every app's photo picker (lib/bookshelf_paths). The fresh-install check
     -- looks for settings.lua alone, so the file this adds beside it is not
     -- taken for a settings file.
-    pcall(function() require("lib/bookshelf_paths").hideFromGallery() end)
+    pcall(function()
+        require("lib/bookshelf_paths").hideFromGallery(self._orbitui_owned and self.path .. "/assets" or nil)
+    end)
 
     -- Version marker, written every init. v5 is the FIRST build that
     -- writes it, which makes it the upgrade detector: settings present

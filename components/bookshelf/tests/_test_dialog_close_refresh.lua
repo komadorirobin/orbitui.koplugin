@@ -89,4 +89,27 @@ t.test("installed at start-up, for the dialogs Bookshelf opens", function()
     end
 end)
 
+t.test("host owners share a hook and release only their own close handler", function()
+    local c = class("owned")
+    local original = c.onCloseWidget
+    local owners = { {}, {} }
+    local options = { classes = { c }, UIManager = deps.UIManager, Ghost = deps.Ghost, GZ = deps.GZ }
+    M.acquire(owners[1], options)
+    local wrapped = c.onCloseWidget
+    M.acquire(owners[2], options)
+    M.release(owners[1])
+    eq(c.onCloseWidget, wrapped)
+    dirty = {}; busting, shelf_below = true, true
+    local function external(self) return wrapped(self) end
+    c.onCloseWidget = external
+    M.release(owners[2])
+    eq(c.onCloseWidget, external)
+    inst(c, {}):onCloseWidget()
+    eq(#dirty, 0)
+    c.onCloseWidget = original
+    M.acquire(owners[1], options)
+    M.release(owners[1])
+    eq(c.onCloseWidget, original)
+end)
+
 t.done()

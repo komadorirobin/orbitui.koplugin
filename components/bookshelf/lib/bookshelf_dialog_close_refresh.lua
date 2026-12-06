@@ -48,14 +48,19 @@ end
 -- (one refresh per close).
 local wrappers = setmetatable({}, { __mode = "k" })
 
-local function wrap(Class, deps)
+local owners = setmetatable({}, { __mode = "k" })
+local release
+
+local function wrap(Class, deps, installed)
     if type(Class) ~= "table" or rawget(Class, "_bookshelf_ghost_close") then return end
-    Class._bookshelf_ghost_close = true
     local orig = Class.onCloseWidget
     if orig and wrappers[orig] and rawget(Class, "onCloseWidget") == nil then return end
+    local previous = rawget(Class, "onCloseWidget")
+    local active = true
     local function wrapped(self, ...)
         local r
         if orig then r = orig(self, ...) end
+        if not active then return r end
         local Ghost = deps.Ghost or require("lib/bookshelf_anti_ghost")
         if not (Ghost.busting and Ghost.busting()) or self.toast then return r end
         local GZ = deps.GZ or require("lib/bookshelf_gesture_zones")
@@ -69,18 +74,42 @@ local function wrap(Class, deps)
     end
     wrappers[wrapped] = true
     Class.onCloseWidget = wrapped
+    Class._bookshelf_ghost_close = wrapped
+    installed[#installed + 1] = function()
+        active = false
+        if rawget(Class, "onCloseWidget") == wrapped then Class.onCloseWidget = previous end
+        if rawget(Class, "_bookshelf_ghost_close") == wrapped then Class._bookshelf_ghost_close = nil end
+        wrappers[wrapped] = nil
+    end
 end
 
 -- install([deps]) -- deps (tests): { UIManager, GZ, Ghost, classes = { Class, ... } }.
 function M.install(deps)
     deps = deps or {}
+    local installed = {}
     if deps.classes then
-        for _i, Class in ipairs(deps.classes) do wrap(Class, deps) end
-        return
+        for _, class in ipairs(deps.classes) do wrap(class, deps, installed) end
+    else
+        for _, mod in ipairs(M.CLASSES) do
+            local ok, class = pcall(require, mod)
+            if ok then wrap(class, deps, installed) end
+        end
     end
-    for _i, mod in ipairs(M.CLASSES) do
-        local ok, Class = pcall(require, mod)
-        if ok then wrap(Class, deps) end
+    return function()
+        for i = #installed, 1, -1 do installed[i]() end
+    end
+end
+
+function M.acquire(owner, deps)
+    owners[owner] = true
+    if not release then release = M.install(deps) end
+end
+
+function M.release(owner)
+    owners[owner] = nil
+    if not next(owners) and release then
+        release()
+        release = nil
     end
 end
 

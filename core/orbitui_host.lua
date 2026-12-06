@@ -41,6 +41,8 @@ function M.attach(owner, classes, loader, root)
     end
     local refresh = package.loaded["lib/bookshelf_menu_close_refresh"]
     if refresh and refresh.acquire then refresh.acquire(owner) end
+    local ok, dialogs = pcall(require, "lib/bookshelf_dialog_close_refresh")
+    if ok and dialogs.acquire then dialogs.acquire(owner) end
     M.performanceStarted(owner)
     require("adapters/orbitui_integrations").statusImport.started(owner)
 end
@@ -62,6 +64,8 @@ function M.detach(owner, loader)
     end
     local refresh = package.loaded["lib/bookshelf_menu_close_refresh"]
     if refresh and refresh.release then refresh.release(owner) end
+    local dialogs = package.loaded["lib/bookshelf_dialog_close_refresh"]
+    if dialogs and dialogs.release then dialogs.release(owner) end
     local fingertips = package.loaded["adapters/orbitui_fingertips"]
     if fingertips then fingertips.detach(owner.ui) end
     local navbar = package.loaded["adapters/orbitui_navbar"]

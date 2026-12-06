@@ -27,6 +27,7 @@ local deps = {
     ["libs/libkoreader-lfs"] = { attributes = function() end },
     ["ui/uimanager"] = UI, ["ui/event"] = { new = function(_, name, key) return { name = name, key = key } end },
     ["ui/widget/verticalgroup"] = Widget, ["ui/widget/verticalspan"] = Widget,
+    ["infra/sui_wifi"] = {},
     ["device"] = { screen = {} }, ["infra/sui_virtual_paths"] = {}, ["features/sui_style"] = {},
     ["infra/sui_core"] = { getOpenScreen = function() end,
         Notify = { toast = function(s) notices[#notices + 1] = s end } },

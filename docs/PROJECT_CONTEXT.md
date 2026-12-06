@@ -7,6 +7,9 @@ device checklist linked below.
 
 ## Unreleased
 
+Bookshelf 6.8 and the shared SimpleUI quick-action router are integrated.
+See the [December 6 merge record](MERGE_LOG.md#2026-12-06--bookshelf-68-and-simpleui-quick-actions).
+
 The Reading dashboard's annual goal can use BookOrbit's saved target and
 completed-book count. The choice works offline across restarts for the
 current account, server and calendar year. Local supplies the fallback.

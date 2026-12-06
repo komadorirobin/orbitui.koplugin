@@ -4,6 +4,22 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-06 — Bookshelf 6.8 and SimpleUI quick actions
+
+Imported Bookshelf master `d0fed448c..15c84aa0d` and SimpleUI main
+`0572dd048..740741f75` with their full histories. Bookshelf groups series
+on the top level of paged sources, can fade completed boxes, and supports
+individual shelf poses. The host keeps its profile-specific bindings and
+singleton policy. A minimal shelf still reports its disabled ornaments as
+“None”. Other shelves call the lowest setting “Pinned only”.
+
+The single quick-action router reuses the hosted hooks for leaving ReaderUI
+and exposing the file manager. The two KOReader close-refresh hooks share
+the file manager and reader lifetimes. Android creates gallery exclusion
+markers locally since the existing installer rejects dotfiles inside a ZIP.
+The source registry supplies the new helpers to installed API-1 clients.
+The [device record](TESTING.md#december-6--upstream-integration) describes verification.
+
 ## 2026-12-04 — Bookshelf 6.7.0 and SimpleUI statistics
 
 Reviewed both tracked branches from the public beta.2 source. The unsquashed

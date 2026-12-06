@@ -2700,6 +2700,7 @@ function Editor:_pickGroupDisplay(draft, on_change, chrome)
         -- The first stop deals none, but ornaments pinned to the shelf still
         -- stand: "None" read as no ornaments at all (maintainer).
         local ORN_STOPS = { { 0, _("Pinned only") }, { 0.5, _("Rarely") }, { 1, _("Often") }, { 2, _("Always") } }
+        if self.ornament_frequency_override == 0 then ORN_STOPS[1][2] = _("None") end
         local v = draft.ornament_frequency
         if self.ornament_frequency_override ~= nil then v = self.ornament_frequency_override end
         if v == nil then v = Orn.FREQ_DEFAULT end

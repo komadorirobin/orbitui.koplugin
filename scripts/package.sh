@@ -7,7 +7,8 @@ if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
 fi
 lua scripts/module-map.lua --check
 mkdir -p dist
-git archive --format=zip --prefix=orbitui.koplugin/ -o dist/orbitui.koplugin.zip HEAD
+git archive --format=zip --prefix=orbitui.koplugin/ -o dist/orbitui.koplugin.zip HEAD -- . \
+    ':(exclude)components/bookshelf/assets/.nomedia'
 python3 scripts/release-package.py dist/orbitui.koplugin.zip
 unzip -t dist/orbitui.koplugin.zip > /dev/null
 lua scripts/check-package.lua dist/orbitui.koplugin.zip

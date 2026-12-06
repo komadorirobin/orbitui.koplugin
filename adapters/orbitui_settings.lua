@@ -375,7 +375,6 @@ local native_terms = {
         "Module background",
         "Module border",
         "None",
-        "Other shelves: 1 with own theme",
         "Other shelves: all default",
         "Panel behind Covers shelves",
         "Panel colors",

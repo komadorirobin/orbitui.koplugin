@@ -306,6 +306,7 @@ H.test("whole native Topbar builds host cells without losing its in-place label 
     package.loaded["infra/sui_backdrop"] = { contentColors = function() return "black" end }
     package.loaded["features/sui_style"] = { FS_TITLE = 22, FS_BODY = 18, FACE_REGULAR = "test", FACE_ICONS = "icons" }
     package.loaded["infra/sui_accent"] = {}
+    package.loaded["infra/sui_wifi"] = { isAvailable = function() return false end, isOn = function() return false end }
     package.loaded["screens/sui_bluetooth"] = {}
     package.loaded["ffi/blitbuffer"] = {}
     package.loaded["infra/sui_core"] = { SIDE_M = function() return 12 end,

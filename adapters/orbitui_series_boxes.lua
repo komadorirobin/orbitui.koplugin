@@ -266,6 +266,7 @@ function M.widget(widget)
         local root, folder_name = folderRoot(self)
         if root then items = M.folderBoxes(items, root, light_meta, folder_name) end
         return require("lib/bookshelf_series_boxes").prepare(items, light_meta, {
+            box_paged = not tip(self),
             include_singletons = require("adapters/orbitui_appearance").policy().boxes == "all",
         })
     end
