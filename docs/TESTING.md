@@ -1,5 +1,31 @@
 # Verification and device acceptance
 
+## December 6 — upstream integration
+
+The physical Bigme HiBreak ran the package from `fb54707bd`, SHA-256
+`139dd6fd5133ba10dbfa8226df8ddfa65faed83a54c227a8ece334a5053b26b0`.
+A Home quick action showed the file manager and parked Home. The dispatcher
+returned to that same Home instance. The shelf opened a series from the
+device library and returned to the original level. A KOReader text viewer
+opened over the shelf and closed back to it. Both configured library
+profiles opened. Starting in a disposable text book, the reader dock opened
+the requested Bookshelf profile and returned to Home on a separate pass.
+
+Startup created the Android gallery markers in the Bookshelf settings,
+cache and packaged assets directories. The runner queried Wi-Fi status
+over wireless ADB. It did not toggle the radio. Local test records exercised
+series grouping at a paged source root, loose volumes inside a source,
+individual spine poses and completed, partial and unknown box counts.
+KOReader on this Android device did not advertise an e-ink update mode.
+The full-refresh branch was exercised with a simulated panel. Its physical
+waveform and the MangaDex and Calibre services were not tested.
+
+The complete Lua and LuaJIT runs passed. Each ran 684 Bookshelf suites
+and skipped six native database suites. Those six then passed all 213
+checks under the Tolino emulator's KOReader runtime. All 44 translation
+catalogs passed validation. The runtime ZIP passed the API-1 installer
+checks. The device was returned to its original beta.2 slot after testing.
+
 ## December 6 — BookOrbit annual reading goal (issue #9)
 
 The BookOrbit KOReader catalog API returned a current-year goal from an
