@@ -14,6 +14,7 @@ H.test("module map references existing component and explicitly embedded OrbitUI
         local source = (getmetatable(map) or {}).orbitui_embedded
         local host_module = (key == "core/orbitui_folder_order" or key == "core/orbitui_custom_metadata"
             or key == "adapters/orbitui_bookorbit_achievements" or key == "adapters/orbitui_reading_log"
+            or key == "adapters/orbitui_bookorbit_files" or key == "adapters/orbitui_reading_cards"
             or key == "adapters/orbitui_bookorbit_stats"
             or key == "adapters/orbitui_achievement_medal" or key == "adapters/orbitui_fingertips"
             or key == "adapters/orbitui_ongoing_display")

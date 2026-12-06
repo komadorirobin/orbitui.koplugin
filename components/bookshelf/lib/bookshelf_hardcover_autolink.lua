@@ -316,7 +316,8 @@ function M.run(opts)
         message = message .. " · " .. T(_("%1/%2 checked, %3 links updated"), st.checked, total, st.linked or 0)
         if (st.errors or 0) > 0 then message = message .. " · " .. T(_("%1 errors"), st.errors) end
         local report = opts.on_report
-        Activity.finish(message, report and function() report(st) end)
+        Activity.finish(message, report and function() report(st) end, ok_run and not st.cancelled
+            and not st.gave_up and not st.rate_limited and (st.errors or 0) == 0 and st.checked == total)
         if opts.on_finish then opts.on_finish(st) end
     end)
     return true

@@ -94,6 +94,82 @@ function M.read(stamp)
     end)
 end
 
+function M.anniversaryRange(stamp)
+    local t = os.date("*t", stamp)
+    -- Treat February 28 as the anniversary of a leap day.
+    local previous = os.time{ year = t.year - 1, month = t.month,
+        day = t.month == 2 and math.min(t.day, 28) or t.day, hour = 12 }
+    return dayAt(previous, -7, 0), dayAt(previous, 8, 0)
+end
+
+local function anniversaryFile(book, lo, hi)
+    if type(book.md5) ~= "string" or book.md5 == "" then return end
+    local fs = require("libs/libkoreader-lfs")
+    local function matches(file)
+        if fs.attributes(file, "mode") ~= "file" then return false end
+        local ok, digest = pcall(require("util").partialMD5, file)
+        return ok and digest == book.md5
+    end
+    -- Statistics has no pathname. Use the existing cover index to shortlist
+    -- exact titles, then verify the edition, even if its filename has changed.
+    local path = require("datastorage"):getSettingsDir() .. "/bookinfo_cache.sqlite3"
+    local conn, stmt
+    local ok, file = pcall(function()
+        if fs.attributes(path, "mode") ~= "file" then return end
+        conn = require("lua-ljsqlite3/init").open(path, "ro")
+        stmt = conn:prepare("SELECT directory, filename FROM bookinfo WHERE title=? AND in_progress=0 LIMIT 24")
+        stmt:bind(book.title)
+        for row in stmt:rows() do
+            local fp = row[1]:gsub("/$", "") .. "/" .. row[2]
+            if matches(fp) then return fp end
+        end
+    end)
+    if stmt then pcall(stmt.close, stmt) end
+    if conn then pcall(conn.close, conn) end
+    if ok and file then return file end
+    local checked = 0
+    for _, item in ipairs(require("readhistory").hist or {}) do
+        local fp, when = item.file, tonumber(item.time)
+        if type(fp) == "string" and ((when and when >= lo and when < hi)
+                or fp:lower():find(book.title:lower(), 1, true)) then
+            if matches(fp) then return fp end
+            checked = checked + 1
+            if checked >= 32 then break end
+        end
+    end
+end
+
+local last_anniversary
+function M.cachedAnniversary(stamp)
+    if last_anniversary and last_anniversary.key == dayKey(stamp)
+            and (not last_anniversary.retry or stamp < last_anniversary.retry) then
+        return last_anniversary
+    end
+end
+
+function M.anniversary(stamp)
+    local cached = M.cachedAnniversary(stamp)
+    if cached then return cached.book, cached.error end
+    local lo, hi = M.anniversaryRange(stamp)
+    local record, err = withStats(function(conn)
+        local sql = string.format([[
+            SELECT b.title, b.md5, SUM(p.duration) AS seconds,
+                   COUNT(DISTINCT date(p.start_time,'unixepoch','localtime')) AS days
+              FROM page_stat_data p JOIN book b ON b.id=p.id_book
+             WHERE p.start_time >= %d AND p.start_time < %d AND p.duration > 0 AND b.title <> ''
+             GROUP BY b.md5, b.title ORDER BY seconds DESC, days DESC, b.title, b.md5 LIMIT 1
+        ]], lo, hi)
+        local stmt = conn:prepare(sql)
+        local row = stmt:step()
+        local result = row and { title = row[1], md5 = row[2], seconds = tonumber(row[3]), days = tonumber(row[4]) }
+        stmt:close()
+        return result
+    end)
+    if record then record.file = anniversaryFile(record, lo, hi) end
+    last_anniversary = { key = dayKey(stamp), book = record, error = err, retry = err and stamp + 30 }
+    return record, err
+end
+
 function M.readDay(stamp)
     return withStats(function(conn)
         return booksForRange(conn, dayAt(stamp, 0, 0), dayAt(stamp, 1, 0))

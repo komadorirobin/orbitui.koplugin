@@ -28,6 +28,8 @@
 /adapters/orbitui_achievement_medal.lua export-ignore
 /adapters/orbitui_bookorbit_achievements.lua export-ignore
 /adapters/orbitui_bookorbit_stats.lua export-ignore
+/adapters/orbitui_bookorbit_files.lua export-ignore
+/adapters/orbitui_reading_cards.lua export-ignore
 /adapters/orbitui_reading_log.lua export-ignore
 /adapters/orbitui_ongoing_display.lua export-ignore
 /components/simpleui/features/sui_menu_hide.lua export-ignore

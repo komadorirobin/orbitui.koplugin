@@ -144,6 +144,10 @@ function M.bookOrbitItems(close)
         keep_menu_open = true,
         callback = function() require("adapters/orbitui_bookorbit_achievements").openKey() end,
     }
+    rows[#rows + 1] = { text = _("Browse BookOrbit library"), callback = function()
+        if close then close() end
+        require("adapters/orbitui_bookorbit_files").open()
+    end }
     rows[#rows + 1] = { text = _("Import reading status from BookOrbit…"), callback = function()
         if close then close() end
         M.statusImport.showSettings()
@@ -1529,7 +1533,15 @@ do
         -- settings. Never treat a persisted details field as session samples.
         local saved = raw and { account = raw.account, at = raw.at, changed = raw.changed,
             skipped = raw.skipped, report_version = raw.report_version, counts = raw.counts }
-        return saved, scoped(S.last) or saved
+        return saved, scoped(S.last) or saved, scoped(store():readSetting(ATTEMPT)), key
+    end
+    function S.activity()
+        if not M.bookOrbitEnabled("status") then return {} end
+        local saved, recent, attempt, key = reports()
+        local running = busy and busy.session and key and busy.session.key == key
+        return { success = saved and saved.at, attempt = attempt and attempt.at, running = running,
+            title = running and _("Checking reading status…") or recent and (recent.error
+                and _(errors[recent.error] or "Status check failed: connection or server unavailable.") or S.summary(recent)) }
     end
     function S.details(result)
         local lines = { S.summary(result) }

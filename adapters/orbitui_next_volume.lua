@@ -22,6 +22,110 @@ function M.nextBook(current, members, exists)
     end
 end
 
+function M.previousBook(current, members, exists)
+    local n = tonumber(current and current.series_num)
+    if not n then return end
+    local previous, best
+    for _i, book in ipairs(members or {}) do
+        local number, path = tonumber(book.series_num), book.filepath
+        if number and number < n and path and path ~= current.filepath
+                and (not current.author or not book.author or current.author == book.author)
+                and (not best or number > best or number == best and path < previous.filepath)
+                and exists(path) then
+            previous, best = book, number
+        end
+    end
+    return previous
+end
+
+function M.previousNotes(sidecar)
+    local entries, marks = {}, {}
+    local pins = sidecar:readSetting("orbitui_reader_pins")
+    local digest = sidecar:readSetting("partial_md5_checksum")
+    if type(pins) == "table" and pins.version == 1 and type(pins.entries) == "table" then
+        for _i, pin in ipairs(pins.entries) do
+            if type(pin) == "table" and (not pin.digest or pin.digest == digest) then
+                local label = pin.kind == "text" and pin.text or pin.chapter
+                if type(label) ~= "string" or not label:find("%S") then
+                    local page = tonumber(pin.page_hint or (pin.engine == "paging" and pin.location))
+                    if page and page >= 1 and page < 1e9 and page == math.floor(page) then
+                        label = string.format(_("Page %d"), page)
+                    else label = _("Pinned reference") end
+                end
+                entries[#entries + 1] = label
+                if #entries == 12 then break end
+            end
+        end
+    end
+    local annotations = sidecar:readSetting("annotations")
+    for _i, mark in ipairs(type(annotations) == "table" and annotations or {}) do
+        if type(mark) == "table" and mark.pos0 and type(mark.text) == "string" and mark.text:find("%S") then
+            marks[#marks + 1] = mark
+        end
+    end
+    table.sort(marks, function(a,b) return tostring(a.datetime or "") > tostring(b.datetime or "") end)
+    local lines = {}
+    if #entries > 0 then
+        lines[#lines + 1] = _("Pinned references")
+        for _i, value in ipairs(entries) do lines[#lines + 1] = value end
+    end
+    if #marks > 0 then
+        lines[#lines + 1] = _("Recent highlights")
+        for i = 1, math.min(3, #marks) do lines[#lines + 1] = "“" .. marks[i].text .. "”" end
+    end
+    return lines
+end
+
+-- KOAssistant's document-summary cache holds a full-book artifact. Only
+-- offer it for a finished volume and require a separate tap to reveal it.
+local function savedSummary(file, settings)
+    local state = settings:readSetting("summary")
+    if type(state) ~= "table" or state.status ~= "complete" then return end
+    local plugin = require("core/orbitui_context").plugin("koassistant")
+    if not plugin then return end
+    local cache = package.loaded["koassistant.artifacts.action_cache"] or package.loaded.koassistant_action_cache
+    if not cache then
+        local ok, loaded = pcall(require, "koassistant.artifacts.action_cache")
+        if ok then cache = loaded end
+    end
+    if type(cache) ~= "table" or type(cache.getSummaryCache) ~= "function" then return end
+    local ok, entry = pcall(cache.getSummaryCache, file)
+    if ok and type(entry) == "table" and entry.used_book_text == true and entry.progress_decimal == 1
+            and type(entry.result) == "string" and entry.result:find("%S") then return entry.result end
+end
+
+function M.showPrevious(file)
+    local repo = require("lib/bookshelf_book_repository")
+    local profiles = require("lib/bookshelf_profiles")
+    local current = repo.lightMetaFor(file)
+    local scope = profiles.scope(profiles.get(profiles.matchFile(file)))
+    local group = current and current.series_name and repo.findGroup("series", current.series_name, scope, false, true)
+    local fs = require("libs/libkoreader-lfs")
+    local book = M.previousBook(current, group and group.books_meta, function(path)
+        return fs.attributes(path, "mode") == "file"
+    end)
+    if not book then return require("core/orbitui_context").notify(_("No earlier volume was found on this device.")) end
+    local ds = require("docsettings")
+    local path = ds:findSidecarFile(book.filepath)
+    local lines, summary = {}, nil
+    if path and (fs.attributes(path, "modification") or 0) >= (fs.attributes(book.filepath, "modification") or 0) then
+        local ok, settings = pcall(ds.openSettingsFile, path)
+        if ok and settings then
+            lines = M.previousNotes(settings)
+            summary = savedSummary(book.filepath, settings)
+        end
+    end
+    if #lines == 0 then lines[1] = _("No saved references or highlights in this volume.") end
+    require("ui/uimanager"):show(require("ui/widget/textviewer"):new{
+        title = _("Previously in this series") .. " · " .. (book.title or book.filepath:match("[^/]+$")),
+        text = table.concat(lines, "\n\n"),
+        add_default_buttons = true,
+        buttons_table = summary and {{ { text = _("Saved KOAssistant summary"), callback = function()
+            require("ui/uimanager"):show(require("ui/widget/textviewer"):new{ title = book.title, text = summary })
+        end } }} or nil,
+    })
+end
+
 -- Borrow thumbnails from the same shelves that already display these books.
 -- A cache miss reads at most one local cover through KOReader's book-info path.
 local function coverFor(repo, file)

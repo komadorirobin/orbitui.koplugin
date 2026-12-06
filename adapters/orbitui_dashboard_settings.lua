@@ -166,6 +166,9 @@ function M.moduleItems(id, refresh, pfx, navigation)
             end
             return choices
         end }
+        items[#items + 1] = { text = _("Browse all books in BookOrbit"), callback = function()
+            require("adapters/orbitui_bookorbit_files").open(entry.source)
+        end }
         items[#items + 1] = { text = _("Refresh this BookOrbit card"), callback = function()
             local e = Model.module(dashboard().readConfig(pfx), id)
             Rows.refresh(e and e.source, { force = true, source_required = true, on_done = function(result)

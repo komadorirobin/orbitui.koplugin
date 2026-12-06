@@ -55,6 +55,7 @@ local embedded_names = {
     "adapters/orbitui_fingertips", "orbitui/fingertips/main", "orbitui/fingertips/actions",
     "orbitui/fingertips/arrange", "orbitui/fingertips/bar", "orbitui/fingertips/panel",
     "infra/sui_compat_check", "infra/sui_updater",
+    "adapters/orbitui_bookorbit_files", "adapters/orbitui_reading_cards",
     "adapters/orbitui_achievement_medal", "adapters/orbitui_bookorbit_achievements", "adapters/orbitui_bookorbit_stats", "adapters/orbitui_reading_log",
     "lib/bookshelf_book_actions_layout", "lib/bookshelf_editor_page",
     "lib/bookshelf_link_panel", "lib/bookshelf_page_dialog", "lib/bookshelf_picker_sort",
@@ -112,6 +113,8 @@ local map = {
     ["adapters/orbitui_achievement_medal"] = "adapters/orbitui_achievement_medal.lua",
     ["adapters/orbitui_bookorbit_achievements"] = "adapters/orbitui_bookorbit_achievements.lua",
     ["adapters/orbitui_bookorbit_stats"] = "adapters/orbitui_bookorbit_stats.lua",
+    ["adapters/orbitui_bookorbit_files"] = "adapters/orbitui_bookorbit_files.lua",
+    ["adapters/orbitui_reading_cards"] = "adapters/orbitui_reading_cards.lua",
     ["adapters/orbitui_reading_log"] = "adapters/orbitui_reading_log.lua",
 }
 local files = assert(io.popen("git ls-files --cached --others --exclude-standard components/bookshelf components/simpleui"))

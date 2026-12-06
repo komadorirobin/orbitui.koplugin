@@ -2,6 +2,7 @@
 -- has loaded; package.preload userpatches still have priority in the resolver.
 local M = {}
 M.modules = {
+    ["infra/sui_window_hooks"] = true,
     ["infra/sui_core"] = true,
     ["infra/sui_config"] = true,
     ["lib/bookshelf_profiles"] = true,
@@ -52,6 +53,10 @@ M.modules = {
 }
 
 function M.wrap(name, module)
+    if name == "infra/sui_window_hooks" then
+        require("adapters/orbitui_bookorbit_files").install(module)
+        return module
+    end
     if name == "infra/sui_i18n" then
         -- Only the embedded component's two source names; KOReader's global
         -- gettext, collection identifiers and upstream catalogs are untouched.

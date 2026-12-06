@@ -29,6 +29,21 @@ checks under the Tolino emulator's KOReader runtime. All 44 translation
 catalogs passed validation. The runtime ZIP passed the API-1 installer
 checks. The device was returned to its original beta.2 slot after testing.
 
+## December 6 — BookOrbit file download on the Bigme
+
+The physical HiBreak ran the development package with SHA-256
+`71d1879cdd2813205895afbef89af74d77b8c265fa0ba5bc8543d4aeb252e1fd`.
+With the reader signed in to its existing BookOrbit account, the Swedish file
+menu offered **Hämta** for a PDF missing from the device. Tapping the row
+opened BookOrbit's download sheet with the correct file selected. After
+confirmation, BookOrbit downloaded and linked the file. Its 13,558,307 bytes
+and KOReader partial MD5 matched the server's metadata. The row displayed
+**Finns på enheten** both immediately and after a cold restart. The two
+dashboard cards, **Sync activity** and **A year ago**, also rendered at two
+sizes on the reader. The download used an unused destination. A separate
+emulator test checked how the menu identifies a local file that differs from
+the server version.
+
 ## December 6 — BookOrbit annual reading goal (issue #9)
 
 The BookOrbit KOReader catalog API returned a current-year goal from an

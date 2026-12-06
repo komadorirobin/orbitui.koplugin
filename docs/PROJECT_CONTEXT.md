@@ -10,6 +10,17 @@ device checklist linked below.
 Bookshelf 6.8 and the shared SimpleUI quick-action router are integrated.
 See the [December 6 merge record](MERGE_LOG.md#2026-12-06--bookshelf-68-and-simpleui-quick-actions).
 
+Home's optional **Sync activity** and **A year ago** modules also fit Reading
+dashboard slots. The anniversary uses local Statistics and verifies the file
+digest before opening a book. Reader tools show local references and recent
+highlights from the previous series volume. A completed volume can expose its
+saved KOAssistant summary on request. Highlight color names are reader-local
+display labels for KOReader's existing palette.
+
+BookOrbit's native book detail menu can show each supported file's device
+status and opens the plugin's download dialog. BookOrbit shelf headings and
+the Want to Read shelf menu lead to the corresponding catalog filter.
+
 The Reading dashboard's annual goal can use BookOrbit's saved target and
 completed-book count. The choice works offline across restarts for the
 current account, server and calendar year. Local supplies the fallback.

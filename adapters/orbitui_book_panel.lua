@@ -1166,6 +1166,75 @@ local function attachFingerTips(highlight, edit)
     return layout
 end
 
+-- KOReader uses the same translated label/key pairs in the new-highlight,
+-- existing-highlight and book-default pickers. Give only this reader a copy.
+local highlight_names_key = "orbitui_highlight_names"
+function M.applyHighlightNames(highlight)
+    if not highlight or type(highlight.highlight_colors) ~= "table" then return end
+    local names = G_reader_settings:readSetting(highlight_names_key)
+    if type(names) ~= "table" or not next(names) then
+        if highlight._orbitui_native_colors then
+            highlight.highlight_colors = highlight._orbitui_original_colors
+            highlight._orbitui_native_colors, highlight._orbitui_original_colors = nil, nil
+        end
+        return
+    end
+    if not highlight._orbitui_native_colors then
+        highlight._orbitui_original_colors = rawget(highlight, "highlight_colors")
+        highlight._orbitui_native_colors = highlight.highlight_colors
+    end
+    local colors = {}
+    for i, pair in ipairs(highlight._orbitui_native_colors) do
+        local name = names[pair[2]]
+        if type(name) == "string" and name:find("%S") then
+            local labeled = {}
+            for k, v in pairs(pair) do labeled[k] = v end
+            labeled[1], colors[i] = name, labeled
+        else colors[i] = pair end
+    end
+    highlight.highlight_colors = colors
+end
+
+local function highlightNameItems(highlight, changed, live)
+    local _ = require("core/orbitui_i18n")
+    local UI = require("ui/uimanager")
+    local rows = {}
+    for _i, pair in ipairs(highlight._orbitui_native_colors or highlight.highlight_colors) do
+        local key, label = pair[2], pair[1]
+        rows[#rows + 1] = {
+            text_func = function()
+                local names = G_reader_settings:readSetting(highlight_names_key)
+                local name = type(names) == "table" and names[key]
+                return type(name) == "string" and label .. " · " .. name or label
+            end,
+            callback = function(menu)
+                local names = G_reader_settings:readSetting(highlight_names_key)
+                local dialog
+                dialog = require("ui/widget/inputdialog"):new{
+                    title = label, input = type(names) == "table" and names[key] or "",
+                    input_hint = label, buttons = {{
+                        { text = _("Cancel"), callback = function() UI:close(dialog) end },
+                        { text = _("Save"), is_enter_default = true, callback = function()
+                            local fresh = G_reader_settings:readSetting(highlight_names_key)
+                            local updated = {}
+                            if type(fresh) == "table" then for k,v in pairs(fresh) do updated[k] = v end end
+                            local value = dialog:getInputText():gsub("%s+", " "):match("^%s*(.-)%s*$")
+                            updated[key] = value ~= "" and value or nil
+                            G_reader_settings:saveSetting(highlight_names_key, updated)
+                            if live then M.applyHighlightNames(live) end
+                            UI:close(dialog)
+                            if menu and menu.updateItems then menu:updateItems() else changed() end
+                        end },
+                    }},
+                }
+                UI:show(dialog)
+                dialog:onShowKeyboard()
+            end,
+        }
+    end
+    return rows
+end
+
 function M.highlightMenuItems(changed)
     local _ = require("core/orbitui_i18n")
     local R = package.loaded["apps/reader/readerui"]
@@ -1234,6 +1303,15 @@ function M.highlightMenuItems(changed)
             G_reader_settings:delSetting(highlight_key)
             changed()
         end }
+    local palette = highlight
+    if not palette then
+        local ok, class = pcall(require, "apps/reader/modules/readerhighlight")
+        if ok then palette = class end
+    end
+    if palette and type(palette.highlight_colors) == "table" then
+        rows[#rows + 1] = { text = _("Highlight color names"),
+            sub_item_table_func = function() return highlightNameItems(palette, changed, highlight) end }
+    end
     rows[#rows + 1] = { text = _("About the text selection menu"), callback = function()
         Context.notify(_("Choose an action for each position. Choosing one already in the menu swaps the two.")
             .. "\n\n" .. _("To choose from the actions your plugins offer, select text and open More…, then customize the menu from there."))
@@ -1408,7 +1486,11 @@ function M.readerPins()
             location = current
         end
         if (engine == "rolling" and not short(location, 4096)) or (engine == "paging" and not integer(location)) then return end
-        return { engine = engine, location = location, kind = text and "text" or "page",
+        local ok_page, page = pcall(function()
+            return engine == "rolling" and s.document:getPageFromXPointer(location) or location
+        end)
+        return { engine = engine, location = location, page_hint = ok_page and integer(page) and page or nil,
+            kind = text and "text" or "page",
             text = text and truncate(text, 4096) or nil, digest = s.settings:readSetting("partial_md5_checksum") }
     end
     local function append(s, entry)
@@ -2644,7 +2726,7 @@ function M.readerSheet(options)
             end
             append(tiles); self.layout[#self.layout + 1] = focus
             local have_row = false
-            for _, row in ipairs{ { "bookinfo", "info" }, { "pins", "collections_bookmark" }, { "bookmark_colors", "bookmark" },
+            for _, row in ipairs{ { "bookinfo", "info" }, { "pins", "collections_bookmark" }, { "previous_volume", "menu_book" }, { "bookmark_colors", "bookmark" },
                     { "gotopage", "auto_stories" }, { "config", "settings" }, { "reader_ai", "manage_search" },
                     { "reader_mentions", "manage_search" }, { "reader_footer", "settings" } } do
                 local spec = specs[row[1]]
@@ -2980,6 +3062,15 @@ function M.readerTools()
                     row[#row + 1] = spec
                 end
                 rows[#rows + 1] = row
+            end
+            local props = s.ui.doc_props or {}
+            local repo = package.loaded["lib/bookshelf_book_repository"]
+            local indexed = repo and repo.cachedTagInfo and repo.cachedTagInfo(s.file)
+            if props.series or props.series_name or (s.ui.document.info or {}).series or indexed and indexed.series_name then
+                rows[#rows + 1] = { button("previous_volume", _("Previously in this series"), function()
+                    T.retire(s.ui)
+                    require("adapters/orbitui_next_volume").showPrevious(s.file)
+                end) }
             end
             if s.ui.bookmark and s.ui.bookmark._orbitui_bookmark_colors then
                 rows[#rows + 1] = { button("bookmark_colors", _("Colored bookmarks"), function()

@@ -1,5 +1,33 @@
 -- OrbitUI-owned strings, independent of the two upstream translation catalogs.
 local sv = {
+    ["Last sync failed"] = "Senaste synken misslyckades",
+    ["Sync complete"] = "Synk klar",
+    ["No record"] = "Ingen uppgift",
+    ["Highlight color names"] = "Namn på markeringsfärger",
+    ["Previously in this series"] = "I förra delen",
+    ["Pinned reference"] = "Fäst referens",
+    ["Recent highlights"] = "Senaste markeringar",
+    ["No earlier volume was found on this device."] = "Ingen tidigare del hittades på enheten.",
+    ["No saved references or highlights in this volume."] = "Det finns inga sparade referenser eller markeringar i den här delen.",
+    ["Saved KOAssistant summary"] = "Sparad sammanfattning från KOAssistant",
+    ["Sync activity"] = "Synkaktivitet",
+    ["Last success: %s"] = "Senast lyckad: %s",
+    ["Last attempt: %s"] = "Senaste försök: %s",
+    ["No recent activity"] = "Ingen aktivitet ännu",
+    ["BookOrbit sync in progress"] = "BookOrbit synkar",
+    ["Reading status"] = "Lässtatus",
+    ["Checking reading status…"] = "Kontrollerar lässtatus…",
+    ["A year ago"] = "För ett år sedan",
+    ["No reading recorded around this date last year."] = "Ingen läsning registrerades kring det här datumet i fjol.",
+    ["Reading statistics unavailable."] = "Lässtatistiken är inte tillgänglig.",
+    ["This book could not be located on the device."] = "Boken kunde inte hittas på enheten.",
+    ["Browse BookOrbit library"] = "Bläddra i BookOrbit-biblioteket",
+    ["Browse all books in BookOrbit"] = "Visa alla böcker i BookOrbit",
+    ["Files on this device"] = "Filer på enheten",
+    ["On device"] = "Finns på enheten",
+    ["Download"] = "Hämta",
+    ["Checking files on this device. Try again shortly."] = "Kontrollerar filer på enheten. Försök igen om en stund.",
+    ["Connect to BookOrbit to download this file."] = "Anslut till BookOrbit för att hämta filen.",
     ["Where was I?"] = "Var var jag?",
     ["Keep"] = "Behåll",
     ["Undo"] = "Ångra",
@@ -2056,6 +2084,7 @@ return function(text, language, context)
     if text == "To Be Read" then text = "Want to read [Local]" end
     local lang = language or (G_reader_settings and G_reader_settings:readSetting("language")) or "en"
     if type(lang) == "string" and lang:match("^sv") then
+        if context == "bookorbit-file" and text == "Update available" then return "Uppdatering finns" end
         if context == "tag-results" and text == "Series" then return "Serier" end
         return sv[text] or text
     end

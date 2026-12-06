@@ -124,6 +124,10 @@ function M.module(pin)
 end
 
 function M.install(registry)
+    if not registry._orbitui_reading_cards then
+        registry._orbitui_reading_cards = true
+        require("adapters/orbitui_reading_cards").install(registry)
+    end
     if not registry._orbitui_finish_forecast then
         registry._orbitui_finish_forecast = true
         local descriptor = { id = "orbitui_finish_forecast", name = _("Finish forecast"), label = _("Finish forecast"),
@@ -778,9 +782,10 @@ function M.shelfMenu(widget, chip)
     local dialog
     local UIManager = require("ui/uimanager")
     local function close() UIManager:close(dialog) end
-    dialog = require("ui/widget/buttondialog"):new{
+    local query = Query.resolve(ref)
+    local spec = {
         title = _("Customize this shelf") .. "\n"
-            .. ((Query.resolve(ref) or {}).label or chip),
+            .. (query and query.label or chip),
         buttons = {
             {{ text = _("Show this shelf on Home"), callback = function() close(); M.choose(ref) end }},
             {{ text = _("Cover text"), callback = function()
@@ -808,6 +813,13 @@ function M.shelfMenu(widget, chip)
             {{ text = _("Close"), callback = close }},
         },
     }
+    if query and query.source and query.source.kind == "bookorbit_want" then
+        table.insert(spec.buttons, 1, {{ text = _("Browse all books in BookOrbit"), callback = function()
+            close()
+            require("adapters/orbitui_bookorbit_files").open("want")
+        end }})
+    end
+    dialog = require("ui/widget/buttondialog"):new(spec)
     UIManager:show(dialog)
 end
 

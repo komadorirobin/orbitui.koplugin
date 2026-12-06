@@ -22,6 +22,9 @@ function M.busy()
 end
 
 function M.begin(job, message)
+    if G_reader_settings then
+        G_reader_settings:saveSetting("orbitui_hardcover_last_attempt", os.time())
+    end
     job.hardcover_activity = true
     job.last_notice = now()
     job.last_fraction = 0
@@ -43,7 +46,8 @@ function M.progress(job)
     notify(job.title)
 end
 
-function M.finish(message, report)
+function M.finish(message, report, success)
+    if success and G_reader_settings then G_reader_settings:saveSetting("orbitui_hardcover_last_success", os.time()) end
     last_result = message
     if report then last_report = report end
     notify(message)
@@ -52,6 +56,14 @@ end
 local function current()
     local job = Progress.job()
     return job and job.hardcover_activity and job or nil
+end
+
+function M.snapshot()
+    local job = current()
+    return { title = job and job.title or last_result, running = job ~= nil,
+        fraction = job and job.fraction,
+        attempt = G_reader_settings and G_reader_settings:readSetting("orbitui_hardcover_last_attempt"),
+        success = G_reader_settings and G_reader_settings:readSetting("orbitui_hardcover_last_success") }
 end
 
 local function status()
@@ -179,7 +191,7 @@ function M.runRatings(hardcover, callback)
         else
             message = T(_("Hardcover ratings refreshed: %1 rated of %2 linked books"), stats.rated, stats.linked)
         end
-        M.finish(message)
+        M.finish(message, nil, ok and not job.stopped and stats and stats.updated == stats.linked)
         if callback then callback(ok, stats) end
     end)
 end

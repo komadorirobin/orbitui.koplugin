@@ -1030,8 +1030,7 @@ function M.content(widget, p, ctx, data)
         end
         text(heading(key, label), area.x + p.pad, area.y + p.pad, area.w - 2 * p.pad, 13, true)
         if extra then
-            local edit = function() widget:editModules(key) end
-            local tap = cardTap(key, edit)
+            local tap = cardTap(key, function() require("adapters/orbitui_bookorbit_files").open(extra.source) end)
             action(area, tap)
             if not compact then
                 text("[BookOrbit] " .. extra.caption, area.x + p.pad, area.y + p.pad + px(22), area.w - 2 * p.pad, 10, false, muted)

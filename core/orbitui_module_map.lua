@@ -2,9 +2,11 @@
 local map = {
     ["adapters/orbitui_achievement_medal"] = "adapters/orbitui_achievement_medal.lua",
     ["adapters/orbitui_bookorbit_achievements"] = "adapters/orbitui_bookorbit_achievements.lua",
+    ["adapters/orbitui_bookorbit_files"] = "adapters/orbitui_bookorbit_files.lua",
     ["adapters/orbitui_bookorbit_stats"] = "adapters/orbitui_bookorbit_stats.lua",
     ["adapters/orbitui_fingertips"] = "adapters/orbitui_fingertips.lua",
     ["adapters/orbitui_ongoing_display"] = "adapters/orbitui_ongoing_display.lua",
+    ["adapters/orbitui_reading_cards"] = "adapters/orbitui_reading_cards.lua",
     ["adapters/orbitui_reading_log"] = "adapters/orbitui_reading_log.lua",
     ["core/orbitui_custom_metadata"] = "core/orbitui_custom_metadata.lua",
     ["core/orbitui_folder_order"] = "core/orbitui_folder_order.lua",
@@ -25325,6 +25327,363 @@ end\
 \
 return M\
 ",
+    ["adapters/orbitui_bookorbit_files"] = "local _ = require(\"core/orbitui_i18n\")\
+local Rows = require(\"adapters/orbitui_bookorbit_rows\")\
+local M = {}\
+\
+-- Compare the exact delivery file, never the book ID, cover timestamp or\
+-- another format of the same book. BookOrbit's manifest uses partial MD5.\
+function M.fileStatus(file, path, digest, delivery_changed)\
+    if not path then return \"Download\" end\
+    local expected = file.fileHash\
+    if type(expected) == \"string\" and #expected == 32 and expected:match(\"^%x+$\") then\
+        local ok, actual = pcall(digest, path)\
+        if ok and type(actual) == \"string\" and #actual == 32 and actual:match(\"^%x+$\") then\
+            return actual:lower() == expected:lower() and \"On device\" or \"Update available\"\
+        end\
+    end\
+    return delivery_changed and \"Update available\" or \"On device\"\
+end\
+\
+-- A new server selection invalidates BookOrbit's current-variant lookup.\
+-- The old delivery marker still locates that exact account/file/variant.\
+local function localCopy(catalog, file)\
+    local path = catalog:onDeviceFilePath(file)\
+    if path or not file.selection or not file.downloadVariant then return path end\
+    local markers = catalog.settings.catalog_downloaded_variants\
+    if type(markers) ~= \"table\" then return end\
+    local key = require(\"bookorbit_delivery\").key(catalog.client)\
+        .. \"|\" .. tostring(file.id) .. \"|\" .. file.downloadVariant\
+    local previous = markers[key]\
+    if type(previous) == \"table\" and type(previous.path) == \"string\" and Rows.fileExists(previous.path) then\
+        return previous.path, type(previous.selection) == \"string\" and previous.selection ~= file.selection\
+    end\
+end\
+\
+local function fileMenu(catalog, detail, current)\
+    if not current() then return end\
+    if not catalog:refreshOnDevice() then\
+        return require(\"core/orbitui_context\").notify(_(\"Checking files on this device. Try again shortly.\"))\
+    end\
+    local UI = require(\"ui/uimanager\")\
+    local dialog, buttons = nil, {}\
+    local function active()\
+        return current() and catalog.current_context and catalog.current_context.detail == detail\
+    end\
+    for _i, file in ipairs(catalog:supportedFiles(detail)) do\
+        local path, changed = localCopy(catalog, file)\
+        local status = M.fileStatus(file, path, require(\"util\").partialMD5, changed)\
+        local filename = file.filename or file.devicePath\
+        local label = type(filename) == \"string\" and filename:match(\"([^/]+)$\") or catalog:fileLabel(file)\
+        buttons[#buttons + 1] = {{ text = label .. \" · \" .. _(status, nil, \"bookorbit-file\"), callback = function()\
+            UI:close(dialog)\
+            if not active() then return end\
+            if status == \"On device\" then\
+                local actual = localCopy(catalog, file)\
+                if actual then catalog:openDownloadedFile(actual) end\
+                return\
+            end\
+            if not require(\"ui/network/manager\"):isConnected() then\
+                return require(\"core/orbitui_context\").notify(_(\"Connect to BookOrbit to download this file.\"))\
+            end\
+            catalog:showDownloadDialog(detail, file)\
+        end }}\
+    end\
+    buttons[#buttons + 1] = {{ text = _(\"Close\"), callback = function() UI:close(dialog) end }}\
+    dialog = require(\"ui/widget/buttondialog\"):new{ title = detail.title, buttons = buttons }\
+    UI:show(dialog)\
+end\
+\
+local function attach(catalog, current)\
+    if catalog._orbitui_files then catalog._orbitui_files = current; return end\
+    if not (catalog.detailMenuItems and catalog.detailRun\
+            and catalog.showDownloadDialog and catalog.onDeviceFilePath and catalog.openDownloadedFile) then return end\
+    catalog._orbitui_files = current\
+    local menu, run = catalog.detailMenuItems, catalog.detailRun\
+    function catalog:detailMenuItems(model, detail)\
+        local items = menu(self, model, detail)\
+        if not self._orbitui_files() then return items end\
+        for i, item in ipairs(items) do\
+            if item.action and item.action.kind == \"download-options\" then\
+                -- Keep the native download options and all other menu actions.\
+                local row = { icon = \"download\", label = _(\"Files on this device\"), action = { kind = \"orbitui-files\", current = self._orbitui_files, detail = detail } }\
+                table.insert(items, i, row)\
+                table.insert(self._detail_menu_items, i, { icon = row.icon, label = row.label })\
+                break\
+            end\
+        end\
+        return items\
+    end\
+    function catalog:detailRun(action, ...)\
+        if action and action.kind == \"orbitui-files\" then\
+            if self.current_context and self.current_context.detail == action.detail and action.current() then\
+                return fileMenu(self, action.detail, action.current)\
+            end\
+            return\
+        end\
+        return run(self, action, ...)\
+    end\
+end\
+\
+function M.install(hooks)\
+    hooks.register{ id = \"orbitui_catalog_files\", point = hooks.POINT.SHOW,\
+        order = hooks.ORDER.show.NATIVE_SHEETS, intercept = function(widget)\
+            local owner = widget and widget._manager\
+            if type(owner) ~= \"table\" or owner.catalog_browser ~= widget or not widget.detailMenuItems then return end\
+            local account, _, plugin = Rows.account(\"enabled\")\
+            if account and plugin == owner then\
+                attach(widget, function()\
+                    return owner.catalog_browser == widget and Rows.account(\"enabled\") == account\
+                end)\
+            end\
+        end }\
+end\
+\
+function M.open(source)\
+    local feature = source == \"want\" and \"want\" or type(source) == \"table\" and \"rows\" or \"enabled\"\
+    local account, err, plugin = Rows.account(feature)\
+    if not account or not plugin.browseCatalog then return require(\"core/orbitui_context\").notify(Rows.message(err or \"unsupported\")) end\
+    if type(source) == \"table\" and source.account ~= account then\
+        return require(\"core/orbitui_context\").notify(Rows.message(\"account\"))\
+    end\
+    local existed = plugin.catalog_browser\
+    plugin:browseCatalog(true)\
+    local catalog = plugin.catalog_browser\
+    if not catalog then return end\
+    local function current()\
+        return plugin.catalog_browser == catalog and Rows.account(feature) == account\
+    end\
+    attach(catalog, current)\
+    if not source or not catalog.loadBooks then return end\
+    local params, title\
+    if source == \"want\" then params, title = { readStatus = \"want_to_read\" }, _(\"Want to read [BookOrbit]\")\
+    elseif catalog.paramsForEntry then params, title = catalog:paramsForEntry(source.section, source), source.title end\
+    if not params then return end\
+    local function openShelf()\
+        if current() then catalog:loadBooks(params, title, true) end\
+    end\
+    if not existed and catalog.refreshDashboardOnOpen then\
+        -- The new browser has already queued its initial Home request. Open\
+        -- this shelf in that slot so a late Home response cannot replace it.\
+        local original = catalog.refreshDashboardOnOpen\
+        catalog.refreshDashboardOnOpen = function(self)\
+            self.refreshDashboardOnOpen = original\
+            openShelf()\
+        end\
+    else openShelf() end\
+end\
+\
+return M\
+",
+    ["adapters/orbitui_reading_cards"] = "local _ = require(\"core/orbitui_i18n\")\
+local M = {}\
+\
+local function stamp(value)\
+    return type(value) == \"number\" and value > 0 and value <= os.time() + 300\
+        and os.date(\"%Y-%m-%d %H:%M\", value) or _(\"No record\")\
+end\
+\
+-- BookOrbit's last_sync is not account-scoped at logout. Record a receipt\
+-- when the active plugin reports a real sync, keyed to this connection.\
+local receipt_key = \"simpleui_orbitui_bookorbit_sync_receipt\"\
+local function observe(plugin)\
+    if plugin._orbitui_activity_receipts then return end\
+    plugin._orbitui_activity_receipts = true\
+    local function record(success)\
+        local account, _, owner = require(\"adapters/orbitui_bookorbit_rows\").account(\"enabled\")\
+        if not account or plugin ~= owner then return end\
+        local store = require(\"infra/sui_store\")\
+        local old = store:readSetting(receipt_key)\
+        local at = os.time()\
+        store:saveSetting(receipt_key, { account = account, attempt = at, failed = not success,\
+            success = success and at or type(old) == \"table\" and old.account == account and old.success or nil })\
+    end\
+    for _i, method in ipairs{ \"recordSyncSuccess\", \"recordSyncError\" } do\
+        local native, success = plugin[method], method == \"recordSyncSuccess\"\
+        if type(native) == \"function\" then\
+            plugin[method] = function(self, event, ...)\
+                local function recorded(...)\
+                    if event ~= \"connection_test\" then pcall(record, success) end\
+                    return ...\
+                end\
+                return recorded(native(self, event, ...))\
+            end\
+        end\
+    end\
+end\
+\
+local function activity()\
+    local hardcover = require(\"lib/bookshelf_hardcover_activity\").snapshot()\
+    local account, _err, plugin = require(\"adapters/orbitui_bookorbit_rows\").account(\"enabled\")\
+    local orbit = plugin and require(\"adapters/orbitui_integrations\").statusImport.activity() or {}\
+    if plugin then\
+        observe(plugin)\
+        local receipt = require(\"infra/sui_store\"):readSetting(receipt_key)\
+        if type(receipt) == \"table\" and receipt.account == account then\
+            if (tonumber(receipt.attempt) or 0) >= (tonumber(orbit.attempt) or 0) and not orbit.running then\
+                orbit.attempt = receipt.attempt\
+                orbit.title = _(receipt.failed and \"Last sync failed\" or \"Sync complete\")\
+            end\
+            if (tonumber(receipt.success) or 0) > (tonumber(orbit.success) or 0) then orbit.success = receipt.success end\
+        end\
+    end\
+    if plugin and type(plugin.getSyncCoordinatorStatus) == \"function\" then\
+        local state = plugin:getSyncCoordinatorStatus() or {}\
+        if state.current or (tonumber(state.pending_count) or 0) > 0 then\
+            orbit.running, orbit.title = true, _(\"BookOrbit sync in progress\")\
+        end\
+    end\
+    return hardcover, orbit, plugin\
+end\
+\
+function M.showActivity()\
+    local hc, bo, plugin = activity()\
+    local function times(data)\
+        return string.format(_(\"Last attempt: %s\"), stamp(data.attempt)) .. \"\\n\"\
+            .. string.format(_(\"Last success: %s\"), stamp(data.success))\
+    end\
+    local UI = require(\"ui/uimanager\")\
+    local dialog\
+    local function open(fn)\
+        return function() UI:close(dialog); fn() end\
+    end\
+    dialog = require(\"ui/widget/buttondialog\"):new{\
+        title = _(\"Sync activity\"), buttons = {\
+            {{ text = \"Hardcover · \" .. (hc.title or _(\"No recent activity\")) .. \"\\n\" .. times(hc),\
+                callback = open(require(\"lib/bookshelf_hardcover_activity\").show) }},\
+            {{ text = \"BookOrbit · \" .. (bo.title or (plugin and _(\"Reading status\") or _(\"Unavailable\")))\
+                    .. (plugin and (\"\\n\" .. times(bo)) or \"\"),\
+                enabled = plugin ~= nil, callback = open(function()\
+                    local fresh = require(\"adapters/orbitui_bookorbit_rows\").connectedPlugin(\"enabled\")\
+                    if fresh and fresh.openSyncStatus then fresh:openSyncStatus()\
+                    elseif fresh then require(\"adapters/orbitui_integrations\").statusImport.showSettings() end\
+                end) }},\
+            {{ text = _(\"Close\"), callback = function() UI:close(dialog) end }},\
+        },\
+    }\
+    UI:show(dialog)\
+end\
+\
+local function line(value, w, size, bold)\
+    return require(\"ui/widget/textwidget\"):new{ text = value, max_width = math.max(1,w),\
+        face = require(\"ui/font\"):getFace(\"cfont\", size), bold = bold, truncate_with_ellipsis = true }\
+end\
+\
+local function fitLines(w, h, first, others)\
+    local group = require(\"ui/widget/verticalgroup\"):new{ align = \"left\", line(first, w, 15, true) }\
+    local used = group[1]:getSize().h\
+    for _i, value in ipairs(others) do\
+        local child = line(value, w, 13)\
+        used = used + child:getSize().h\
+        if used > h then child:free(); break end\
+        group[#group + 1] = child\
+    end\
+    return group\
+end\
+\
+local function activityWidget(w, h)\
+    local hc, bo = activity()\
+    local first, source\
+    if hc.running then first, source = hc, \"Hardcover\"\
+    elseif bo.running or (tonumber(bo.attempt) or 0) > (tonumber(hc.attempt) or 0) then first, source = bo, \"BookOrbit\"\
+    else first, source = hc, \"Hardcover\" end\
+    local title = first.title or (first.attempt and source or _(\"No recent activity\"))\
+    local widget = fitLines(w, h, title, {\
+        string.format(_(\"Last success: %s\"), stamp(first.success)),\
+        string.format(_(\"Last attempt: %s\"), stamp(first.attempt)),\
+    })\
+    return widget, first.running\
+end\
+\
+local function anniversaryWidget(w, h, ctx)\
+    local log = require(\"adapters/orbitui_reading_log\")\
+    local now = os.time()\
+    if ctx.refresh_fn and not log.cachedAnniversary(now) then\
+        local widget = line(_(\"Loading…\"), w, 14)\
+        local UI = require(\"ui/uimanager\")\
+        local function load()\
+            log.anniversary(os.time())\
+            ctx.refresh_fn()\
+        end\
+        local paint, free = widget.paintTo, widget.free\
+        function widget:paintTo(...)\
+            self.paintTo = paint\
+            UI:nextTick(load)\
+            return paint(self, ...)\
+        end\
+        function widget:free(...)\
+            UI:unschedule(load)\
+            return free(self, ...)\
+        end\
+        return widget\
+    end\
+    local book, err = log.anniversary(now)\
+    if not book then\
+        local label = err and (err == \"sync\" and _(\"Reading statistics are syncing. Try again shortly.\")\
+            or _(\"Reading statistics unavailable.\")) or _(\"No reading recorded around this date last year.\")\
+        return fitLines(w, h, label, {})\
+    end\
+    ctx.orbitui_anniversary = book\
+    local px = function(n) return require(\"device\").screen:scaleBySize(n) end\
+    local height = math.min(h, px(100), math.floor(w * .47))\
+    local width, gap = math.max(1, math.floor(height * 2/3)), px(5)\
+    local covers = require(\"modules/module_books_shared\")\
+    local image = book.file and require(\"libs/libkoreader-lfs\").attributes(book.file, \"mode\") == \"file\"\
+        and covers.getBookCover(book.file, width, height, false)\
+    image = image or covers.coverPlaceholder(book.title, nil, width, height, false)\
+    local detail = { require(\"core/orbitui_dashboard\").duration(book.seconds, true),\
+        string.format(_(book.days == 1 and \"%d day\" or \"%d days\"), book.days) }\
+    local labels = fitLines(w-width-gap, h, book.title, detail)\
+    return require(\"ui/widget/horizontalgroup\"):new{ align = \"center\", image,\
+        require(\"ui/widget/horizontalspan\"):new{ width = gap }, labels }\
+end\
+\
+local function tapAnniversary(ctx)\
+    local book = ctx.orbitui_anniversary\
+    if not book then return require(\"adapters/orbitui_reading_log\").open() end\
+    if book.file and require(\"libs/libkoreader-lfs\").attributes(book.file, \"mode\") == \"file\"\
+            and require(\"util\").partialMD5(book.file) == book.md5 and ctx.open_fn then\
+        return ctx.open_fn(book.file)\
+    end\
+    require(\"core/orbitui_context\").notify(book.title .. \"\\n\" .. _(\"This book could not be located on the device.\"))\
+end\
+\
+function M.install(registry)\
+    for _i, spec in ipairs{\
+        { \"orbitui_sync_activity\", \"Sync activity\", activityWidget, M.showActivity },\
+        { \"orbitui_anniversary\", \"A year ago\", anniversaryWidget, tapAnniversary },\
+    } do\
+        local id, name, render, tap = spec[1], spec[2], spec[3], spec[4]\
+        local function height() return require(\"device\").screen:scaleBySize(90) end\
+        registry.register{ id = id, enabled_key = id .. \"_enabled\", default_on = false,\
+            name = _(name), label = _(name), category = \"stats\", wants_minute_tick = id == \"orbitui_sync_activity\",\
+            getHeight = height, on_tap = tap, build = function(w, ctx)\
+                if ctx.preview then return line(_(name), w, 15, true) end\
+                local h = ctx.orbitui_card_layout and ctx.height or height()\
+                local heading\
+                if not ctx.orbitui_dashboard_hosted and not require(\"infra/sui_config\").isLabelHidden(id) then\
+                    heading = line(_(name), w, 14, true)\
+                    h = math.max(1, h - heading:getSize().h)\
+                end\
+                local widget, running = render(w, h, ctx)\
+                if heading then widget = require(\"ui/widget/verticalgroup\"):new{ align = \"left\", heading, widget } end\
+                if running and ctx.refresh_fn then\
+                    local ui = require(\"ui/uimanager\")\
+                    local refresh = ctx.refresh_fn\
+                    ui:scheduleIn(3, refresh)\
+                    local free = widget.free\
+                    widget.free = function(self, ...)\
+                        ui:unschedule(refresh)\
+                        if free then return free(self, ...) end\
+                    end\
+                end\
+                if ctx.orbitui_dashboard_hosted then return widget end\
+                return require(\"engines/sui_window\").Input.tapable(widget, { on_tap = function() tap(ctx) end })\
+            end }\
+    end\
+end\
+return M\
+",
     ["adapters/orbitui_achievement_medal"] = "-- Static achievement medal artwork for KOReader. The server selects the Lucide glyph\
 -- and rarity; titles may be translated independently. Glyphs from @lucide/vue 1.75.0.\
 --[[\
@@ -26336,6 +26695,82 @@ function M.read(stamp)\
             best = Streak.computeLongestDayStreak(active, streak_opts),\
             recent = recent }\
     end)\
+end\
+\
+function M.anniversaryRange(stamp)\
+    local t = os.date(\"*t\", stamp)\
+    -- Treat February 28 as the anniversary of a leap day.\
+    local previous = os.time{ year = t.year - 1, month = t.month,\
+        day = t.month == 2 and math.min(t.day, 28) or t.day, hour = 12 }\
+    return dayAt(previous, -7, 0), dayAt(previous, 8, 0)\
+end\
+\
+local function anniversaryFile(book, lo, hi)\
+    if type(book.md5) ~= \"string\" or book.md5 == \"\" then return end\
+    local fs = require(\"libs/libkoreader-lfs\")\
+    local function matches(file)\
+        if fs.attributes(file, \"mode\") ~= \"file\" then return false end\
+        local ok, digest = pcall(require(\"util\").partialMD5, file)\
+        return ok and digest == book.md5\
+    end\
+    -- Statistics has no pathname. Use the existing cover index to shortlist\
+    -- exact titles, then verify the edition, even if its filename has changed.\
+    local path = require(\"datastorage\"):getSettingsDir() .. \"/bookinfo_cache.sqlite3\"\
+    local conn, stmt\
+    local ok, file = pcall(function()\
+        if fs.attributes(path, \"mode\") ~= \"file\" then return end\
+        conn = require(\"lua-ljsqlite3/init\").open(path, \"ro\")\
+        stmt = conn:prepare(\"SELECT directory, filename FROM bookinfo WHERE title=? AND in_progress=0 LIMIT 24\")\
+        stmt:bind(book.title)\
+        for row in stmt:rows() do\
+            local fp = row[1]:gsub(\"/$\", \"\") .. \"/\" .. row[2]\
+            if matches(fp) then return fp end\
+        end\
+    end)\
+    if stmt then pcall(stmt.close, stmt) end\
+    if conn then pcall(conn.close, conn) end\
+    if ok and file then return file end\
+    local checked = 0\
+    for _, item in ipairs(require(\"readhistory\").hist or {}) do\
+        local fp, when = item.file, tonumber(item.time)\
+        if type(fp) == \"string\" and ((when and when >= lo and when < hi)\
+                or fp:lower():find(book.title:lower(), 1, true)) then\
+            if matches(fp) then return fp end\
+            checked = checked + 1\
+            if checked >= 32 then break end\
+        end\
+    end\
+end\
+\
+local last_anniversary\
+function M.cachedAnniversary(stamp)\
+    if last_anniversary and last_anniversary.key == dayKey(stamp)\
+            and (not last_anniversary.retry or stamp < last_anniversary.retry) then\
+        return last_anniversary\
+    end\
+end\
+\
+function M.anniversary(stamp)\
+    local cached = M.cachedAnniversary(stamp)\
+    if cached then return cached.book, cached.error end\
+    local lo, hi = M.anniversaryRange(stamp)\
+    local record, err = withStats(function(conn)\
+        local sql = string.format([[\
+            SELECT b.title, b.md5, SUM(p.duration) AS seconds,\
+                   COUNT(DISTINCT date(p.start_time,'unixepoch','localtime')) AS days\
+              FROM page_stat_data p JOIN book b ON b.id=p.id_book\
+             WHERE p.start_time >= %d AND p.start_time < %d AND p.duration > 0 AND b.title <> ''\
+             GROUP BY b.md5, b.title ORDER BY seconds DESC, days DESC, b.title, b.md5 LIMIT 1\
+        ]], lo, hi)\
+        local stmt = conn:prepare(sql)\
+        local row = stmt:step()\
+        local result = row and { title = row[1], md5 = row[2], seconds = tonumber(row[3]), days = tonumber(row[4]) }\
+        stmt:close()\
+        return result\
+    end)\
+    if record then record.file = anniversaryFile(record, lo, hi) end\
+    last_anniversary = { key = dayKey(stamp), book = record, error = err, retry = err and stamp + 30 }\
+    return record, err\
 end\
 \
 function M.readDay(stamp)\
@@ -32776,7 +33211,8 @@ function M.run(opts)\
         message = message .. \" · \" .. T(_(\"%1/%2 checked, %3 links updated\"), st.checked, total, st.linked or 0)\
         if (st.errors or 0) > 0 then message = message .. \" · \" .. T(_(\"%1 errors\"), st.errors) end\
         local report = opts.on_report\
-        Activity.finish(message, report and function() report(st) end)\
+        Activity.finish(message, report and function() report(st) end, ok_run and not st.cancelled\
+            and not st.gave_up and not st.rate_limited and (st.errors or 0) == 0 and st.checked == total)\
         if opts.on_finish then opts.on_finish(st) end\
     end)\
     return true\
