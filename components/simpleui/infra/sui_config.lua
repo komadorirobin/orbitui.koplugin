@@ -173,7 +173,7 @@ function M.nextCustomQAId()          return _QA_lazy().nextCustomQAId()         
 -- 3. Topbar & Tab Configurations
 -- ===========================================================================
 
-M.TOPBAR_ITEMS = { "clock", "wifi", "bluetooth", "brightness", "battery", "disk", "ram", "custom_text" }
+M.TOPBAR_ITEMS = { "clock", "wifi", "bluetooth", "brightness", "warmth", "battery", "disk", "ram", "custom_text" }
 
 -- TOPBAR_ITEMS filtered to what this device can actually display.
 function M.getAvailableTopbarItems()
@@ -191,6 +191,10 @@ function M.getAvailableTopbarItems()
             else
                 list[#list + 1] = k
             end
+        elseif k == "warmth" then
+            if require("device"):hasNaturalLight() then
+                list[#list + 1] = k
+            end
         else
             list[#list + 1] = k
         end
@@ -206,6 +210,7 @@ function M.TOPBAR_ITEM_LABEL(k)
             wifi        = _("WiFi"),
             bluetooth   = _("Bluetooth"),
             brightness  = _("Brightness"),
+            warmth      = _("Warmth"),
             battery     = _("Battery"),
             disk        = _("Disk Usage"),
             ram         = _("RAM Usage"),
@@ -1948,7 +1953,7 @@ function M.appendModuleChromeItems(items, opts)
     -- Per-module Appearance: merge Frame + Background into existing submenu
     -- when the module already provides one; otherwise append a new one.
     do
-        local ok, Chrome = pcall(require, "features/sui_module_chrome")
+        local ok, Chrome = pcall(require, "features/module_chrome")
         if ok and Chrome and mod and mod.id then
             Chrome.mergeAppearanceIntoItems(items, pfx, mod.id, refresh, _lc)
         end
@@ -2464,7 +2469,7 @@ function M.makeOrderedItems(opts)
         for _i, id in ipairs(order()) do
             local entry = { text = opts.label(id), orig_item = id }
             if anchors[id] then
-                entry.text       = entry.text:upper()
+                entry.text       = Text.upper(entry.text)
                 entry.is_divider = true
             elseif decorate then
                 entry = decorate(entry, id)
@@ -3549,6 +3554,7 @@ function M.applyFirstRunDefaults()
     def("simpleui_style_folder_type",   "auto")
     def("simpleui_fc_cover_mode",       "2_3")
     def("simpleui_fc_subfolder_cover",  true)
+    def("simpleui_fc_recursive_cover",  true)
     def("simpleui_browsemeta_enabled",  true)
     def("simpleui_browsemeta_show_empty", false)
 

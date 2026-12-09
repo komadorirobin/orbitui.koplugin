@@ -25,52 +25,21 @@ local Text         = require("infra/sui_text")
 local SUISettings  = require("infra/sui_store")
 
 -- Installer of the settings menu builders, loaded on first use by
--- _ensureMenus and dropped on teardown so a hot update loads the new one.
+-- _ensureMenus.
 local _menu_installer
 
 -- ---------------------------------------------------------------------------
 -- ReaderStatistics class-table accessor
 -- ---------------------------------------------------------------------------
--- KOReader loads plugins via dofile(), not require(), so the statistics plugin
--- is never registered in package.loaded under a predictable key. The path also
--- differs between platforms (Kobo: relative "plugins/…", Linux deb/Android:
--- absolute path under /usr/lib/koreader or the data dir). We try every known
--- strategy in order and cache the result so subsequent calls are free.
-local _rs_module_cache  -- nil = not yet resolved, false = not available
-
+-- The class table PluginLoader loaded and instantiates, so a patch on it
+-- reaches every live ReaderStatistics instance. nil when the statistics
+-- plugin is disabled or missing.
 local function _requireStatistics()
-    if _rs_module_cache ~= nil then return _rs_module_cache or nil end
-
-    -- 1. Check package.loaded for any key containing "statistics.koplugin".
-    --    On Kobo the key is "plugins/statistics.koplugin/main"; on other
-    --    platforms it may differ, so we scan all loaded modules.
-    for key, m in pairs(package.loaded) do
-        if type(key) == "string" and key:find("statistics.koplugin", 1, true) then
-            _rs_module_cache = m
-            return m
-        end
+    local ok, PluginLoader = pcall(require, "pluginloader")
+    if not (ok and PluginLoader) then return nil end
+    for _i, plugin in ipairs(PluginLoader.enabled_plugins or {}) do
+        if plugin.name == "statistics" then return plugin end
     end
-
-    -- 2. Scan package.path for a statistics.koplugin directory and dofile it,
-    --    exactly as PluginLoader does. This works on all platforms because
-    --    PluginLoader:loadPlugins() already added every plugin root to
-    --    package.path before SimpleUI:init() runs.
-    for path_entry in package.path:gmatch("[^;]+") do
-        -- path_entry looks like "/some/dir/statistics.koplugin/?.lua"
-        local plugin_root = path_entry:match("^(.*statistics%.koplugin)/")
-        if plugin_root then
-            local mainfile = plugin_root .. "/main.lua"
-            local ok, m = pcall(dofile, mainfile)
-            if ok and m then
-                _rs_module_cache = m
-                return m
-            end
-        end
-    end
-
-    -- Not available (statistics plugin disabled or not installed).
-    _rs_module_cache = false
-    return nil
 end
 
 local SimpleUIPlugin = WidgetContainer:new{
@@ -224,13 +193,7 @@ function SimpleUIPlugin:init()
         local p_root = src:match("^@?(.+)/[^/]+$")
         if p_root then
             local ok, meta = pcall(dofile, p_root .. "/_meta.lua")
-            if ok and type(meta) == "table" and meta.name == "simpleui" then
-                current_version = meta.version
-            end
-        end
-        if not current_version then
-            local meta_ok, meta = pcall(require, "_meta")
-            if meta_ok and type(meta) == "table" and meta.name == "simpleui" then
+            if ok and type(meta) == "table" then
                 current_version = meta.version
             end
         end
@@ -1824,6 +1787,12 @@ function SimpleUIPlugin:onSuspend()
     pcall(function() SUISettings:flush() end)
 end
 
+-- KOReader asks every widget to save on exit, before suspend and for USB
+-- mass storage: writes left in memory by setNoFlush go to disk here.
+function SimpleUIPlugin:onFlushSettings()
+    SUISettings:flushPending()
+end
+
 function SimpleUIPlugin:onResume()
     self._simpleui_suspended = false
     -- Time asleep is not reading time.
@@ -1877,6 +1846,8 @@ end
 
 -- Refreshes the bars and screens after wakeup, once nothing covers them.
 function SimpleUIPlugin:_resumeScreens(reader_active)
+    -- Actions may have changed state while asleep (Wi-Fi, servers).
+    Bottombar.refreshActionStates(self)
     if SUISettings:nilOrTrue("simpleui_topbar_enabled") then
         -- Small delay to let the wakeup transition finish before refreshing
         -- the topbar. Avoids a race with ScreenWidget:onResume() and
@@ -2171,7 +2142,6 @@ function SimpleUIPlugin:onCloseDocument()
     -- block re-deciding activity against a single hardcoded pfx.
     local mod_rg   = Registry.get("reading_goals")
     local mod_cr   = Registry.get("currently")
-    local mod_cd   = Registry.get("coverdeck")
     local mod_tbr  = Registry.get("tbr")
     local all_mods = Registry.list()
 
@@ -2193,7 +2163,7 @@ function SimpleUIPlugin:onCloseDocument()
         any_stats_active = any_stats_active or s_active
 
         local c_active  = mod_cr and Registry.isEnabled(mod_cr, pfx) or false
-        local cd_active = mod_cd and Registry.isEnabled(mod_cd, pfx) or false
+        local cd_active = Registry.isBaseEnabled("coverdeck", pfx)
         currently_active_for[id] = c_active
         coverdeck_active_for[id] = cd_active
         local tbr_active = mod_tbr and Registry.isEnabled(mod_tbr, pfx) or false

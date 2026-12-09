@@ -27,7 +27,7 @@
 --
 -- EXTERNAL PLUGIN API:
 --   QA.register(descriptor)   — add an action to the registry
---   QA.unregister(id)         — remove an action (call on plugin unload)
+--   QA.unregister(id)         — remove an action
 --   QA.performResetAllQAIcons(plugin)
 --   QA.sui_build_qa_icons(plugin, ctx_menu, ctx)
 --
@@ -1969,7 +1969,7 @@ function QA.sui_build_qa_icons(plugin, ctx_menu, ctx)
 
         if #defaults > 0 then
             rows[#rows + 1] = {
-                text = _("System Actions"):upper(),
+                text = Text.upper(_("System Actions")),
                 is_divider = true,
                 sui_build = function(ctx)
                     return require("engines/sui_window").SectionLabel{ text = _("System Actions"), inner_w = ctx.inner_w }
@@ -1979,7 +1979,7 @@ function QA.sui_build_qa_icons(plugin, ctx_menu, ctx)
         end
         if #customs > 0 then
             rows[#rows + 1] = {
-                text = _("Custom Actions"):upper(),
+                text = Text.upper(_("Custom Actions")),
                 is_divider = true,
                 sui_build = function(ctx)
                     return require("engines/sui_window").SectionLabel{ text = _("Custom Actions"), inner_w = ctx.inner_w }
@@ -1989,7 +1989,7 @@ function QA.sui_build_qa_icons(plugin, ctx_menu, ctx)
         end
         if #screens > 0 then
             rows[#rows + 1] = {
-                text = _("Custom Screens"):upper(),
+                text = Text.upper(_("Custom Screens")),
                 is_divider = true,
                 sui_build = function(ctx)
                     return require("engines/sui_window").SectionLabel{ text = _("Custom Screens"), inner_w = ctx.inner_w }
@@ -2025,6 +2025,71 @@ end
 -- ---------------------------------------------------------------------------
 
 local _dyn_entry = { icon = "", label = "", dim = false }
+
+-- Module `key` of the live FileManager or ReaderUI, or nil.
+local function _uiModule(key)
+    local FM  = package.loaded["apps/filemanager/filemanager"]
+    local RUI = package.loaded["apps/reader/readerui"]
+    local fm, reader = FM and FM.instance, RUI and RUI.instance
+    return (fm and fm[key]) or (reader and reader[key])
+end
+
+-- On/off state of System Actions whose state can be read: their custom QAs
+-- are dimmed while off.
+local _DISPATCHER_STATE = {
+    toggle_wifi = { is_active = Wifi.isOn },
+    toggle_ssh_server = {
+        is_active = function()
+            local server = _uiModule("SSH")
+            if server and server.isRunning then return server:isRunning() end
+        end,
+    },
+}
+
+local function _dispatcherState(cfg)
+    local name = cfg.dispatcher_action
+    return name and _DISPATCHER_STATE[name]
+end
+
+local function _readState(state)
+    local ok, on = pcall(state.is_active)
+    if ok then return on end
+end
+
+-- Updates the bars and the active screens whose quick actions changed state
+-- (on/off, icon, label); the others are left as they are.
+local function _syncStates()
+    local plugin = UI.getLivePlugin()
+    if not plugin or plugin._simpleui_suspended then return end
+    local Bottombar = package.loaded["screens/sui_bottombar"]
+    if Bottombar then Bottombar.refreshActionStates(plugin) end
+    local ScreenEngine = package.loaded["engines/sui_screen_engine"]
+    if ScreenEngine then ScreenEngine.syncActionStates() end
+end
+
+-- Seconds after a possible state change at which the states are read again:
+-- a server writes its pid file only once it has started.
+local _SETTLE_DELAYS = { 0.5, 2 }
+
+-- Brings the shown quick actions up to date with what they toggle, now and
+-- once slow toggles have settled. Called when KOReader's menu closes and
+-- after a System Action with a state ran (QA.afterDispatch).
+function QA.refreshStates()
+    UIManager:unschedule(_syncStates)
+    _syncStates()
+    for _i, delay in ipairs(_SETTLE_DELAYS) do
+        UIManager:scheduleIn(delay, _syncStates)
+    end
+end
+
+-- After Dispatcher:execute(settings): refreshes the states when one of the
+-- actions run has a state the quick actions show.
+function QA.afterDispatch(settings)
+    if type(settings) ~= "table" then return end
+    for name in pairs(settings) do
+        if _DISPATCHER_STATE[name] then return QA.refreshStates() end
+    end
+end
 
 function QA.getEntry(id)
     -- Custom QA
@@ -2071,9 +2136,11 @@ function QA.getEntry(id)
             icon = default_icon
         end
 
+        local state = _dispatcherState(cfg)
         return {
             icon  = icon,
             label = cfg.label or id,
+            dim   = state and _readState(state) == false or nil,
         }
     end
 
@@ -2482,10 +2549,8 @@ local function _scanFMPlugins()
     return results
 end
 
-local function _scanDispatcherActions()
-    local ok_d, Dispatcher = pcall(require, "dispatcher")
-    if not ok_d or not Dispatcher then return {} end
-    pcall(function() Dispatcher:init() end)
+-- Dispatcher's private action table and menu order (upvalues of registerAction).
+local function _dispatcherActionTables(Dispatcher)
     local settingsList, dispatcher_menu_order
     pcall(function()
         local fn_idx = 1
@@ -2497,7 +2562,16 @@ local function _scanDispatcherActions()
             fn_idx = fn_idx + 1
         end
     end)
-    if type(settingsList) ~= "table" then return {} end
+    if type(settingsList) ~= "table" then return nil end
+    return settingsList, dispatcher_menu_order
+end
+
+local function _scanDispatcherActions()
+    local ok_d, Dispatcher = pcall(require, "dispatcher")
+    if not ok_d or not Dispatcher then return {} end
+    pcall(function() Dispatcher:init() end)
+    local settingsList, dispatcher_menu_order = _dispatcherActionTables(Dispatcher)
+    if not settingsList then return {} end
     local order = (type(dispatcher_menu_order) == "table" and dispatcher_menu_order)
         or (function()
             local t = {}
@@ -3184,7 +3258,13 @@ function QA.executeCustomQA(action_id, fm, show_unavailable_fn)
             _closeHomescreenForBookshelf()
         end
         local ok_disp, Dispatcher = pcall(require, "dispatcher")
-        if ok_disp and Dispatcher then
+        -- Dispatcher:execute silently skips actions disabled in this context.
+        local settingsList = ok_disp and Dispatcher and _dispatcherActionTables(Dispatcher)
+        if settingsList and Dispatcher.isActionEnabled
+                and not Dispatcher:isActionEnabled(settingsList[cfg.dispatcher_action]) then
+            local name = (cfg.label and cfg.label ~= "") and cfg.label or cfg.dispatcher_action
+            _unavail(string.format(_("Action not available: %s"), name))
+        elseif ok_disp and Dispatcher then
             local ok, err = pcall(function()
                 Dispatcher:execute({ [cfg.dispatcher_action] = true })
             end)
