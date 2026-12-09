@@ -4,6 +4,33 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-09 — SimpleUI Cover Deck, library and statistics
+
+Merged SimpleUI main from `740741f75a4e9516c4f12cb9cd0c3340706bde8f`
+through `d4d0a76def1f3427be125be2ac266a3396192e07` in `c76de1175`.
+Bookshelf master was already at `15c84aa0db0c390d267e60e6e46920337a6da435`.
+The host adaptations are in `7fded7025`.
+
+- **C01–C03, C06**. Integrated the new wake, tab, keyboard focus and
+  quick-action behavior into the existing hook owners. Retained shared
+  ReaderUI/FileManager teardown and reset support. Installing the standalone
+  patch modules alongside them would dispatch the same actions twice.
+- **C04–C05**. The Statistics owner releases screen connections before a
+  sync, checkpoints SQLite and invalidates the hosted provider afterwards.
+  Each deck requests recent history only when its source needs it.
+- **C07, C10**. The original deck keeps its settings. Extra decks keep
+  their own source, position and preferences. Presets preserve custom-screen
+  instances. Retained BookOrbit Want to Read and the separate pinned shelf
+  contexts. Integrated folder covers, history exclusions, list metadata,
+  warmth, Unicode casing and catalog updates in SimpleUI. Bookshelf series
+  boxes and ornaments (C11) are unchanged.
+- **C08–C09**. The existing module map loads three new helpers lazily to
+  fit the API-1 installer limit. Bootstrap and update channels are unchanged.
+
+Both Lua suites, all 45 translation checks, archive and local recovery
+checks passed. The [December 9 test record](TESTING.md#december-9--simpleui-integration)
+covers the emulator runs and remaining physical checks. No release was made.
+
 ## 2026-12-06 — Bookshelf 6.8 and SimpleUI quick actions
 
 Imported Bookshelf master `d0fed448c..15c84aa0d` and SimpleUI main

@@ -1,5 +1,36 @@
 # Verification and device acceptance
 
+## December 9 — SimpleUI integration
+
+Tested the private runtime built from `7fded7025`, SHA-256
+`0d0fd95cdc8874a07832039bdb0bd795d6aef1b5739bc438efa8d5df1cb21bc7`.
+The build retained the beta.6 version label. No release or update channel
+changed.
+
+- Lua and LuaJIT passed `scripts/test.sh`. Reran the host and SimpleUI
+  tests under both after the final preset and appearance fixes. Python ran
+  135 tests with four optional original-art comparisons skipped. All 45
+  translation checks passed. The module map verified 510 paths.
+- Bookshelf ran 684 suites with zero failures and six native database suites
+  skipped on the host. All six passed under KOReader LuaJIT on an emulated
+  Tolino Vision Color (213 checks). The additional SQLite tag index, series
+  and finish forecast tests passed with KOReader's SQLite bindings on macOS.
+- In an isolated KOReader profile, before and after restart, opened both
+  deck settings, built decks with placeholder covers and advanced one
+  without moving the other. Applying a saved Home preset kept the custom
+  screen deck and its BookOrbit source. Checked recursive history hiding,
+  the script filter setting, warmth availability and the Statistics hook
+  and database guard. The OrbitShelf picker and offline BookOrbit fixture
+  also passed, including sign-out fallback.
+- The private archive contains 2,000 files including the manifest. The local
+  beta.5 upgrade simulation covered activation, restart, rollback, damaged
+  downloads, missing modules and recovery after interrupted cleanup.
+
+The physical Bigme was unavailable over ADB. Check real covers and gestures,
+wake with an overlay open, frontlight and Wi-Fi/SSH state on hardware, and
+a live two-device Statistics sync before release. The emulator used fixture
+data and exercised the sync guard without contacting a cloud account.
+
 ## December 6 — upstream integration
 
 The physical Bigme HiBreak ran the package from `fb54707bd`, SHA-256

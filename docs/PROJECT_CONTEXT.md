@@ -5,6 +5,14 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Unreleased — December 9
+
+SimpleUI through `d4d0a76de` supports independent Cover Deck instances,
+folder-level history exclusions and safer Statistics sync. The original
+deck and pinned shelves retain their sources. Bookshelf remains at 6.8.
+See the [merge record](MERGE_LOG.md#2026-12-09--simpleui-cover-deck-library-and-statistics)
+and [device checks](TESTING.md#december-9--simpleui-integration).
+
 ## OrbitUI 1.6.0-beta.6
 
 Bookshelf 6.8 and the shared SimpleUI quick-action router are integrated.
