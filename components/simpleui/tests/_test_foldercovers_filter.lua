@@ -3,6 +3,7 @@
 -- the rest of the KOReader session.
 
 package.path = "./?.lua;./?/init.lua;" .. package.path
+package.loaded["features/library/sui_hide_scripts_patches"] = { isEnabled = function() return false end }
 package.loaded["features/library/sui_finished_books"] = { isHidden = function() return false end }
 
 local original = { status = "reading" }

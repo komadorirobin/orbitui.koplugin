@@ -103,7 +103,9 @@ local env = setmetatable({
     end,
     logger = { warn = noop },
 }, { __index = _G })
-local body = source:sub(first, last - 1)
+local db_start = assert(source:find("function ScreenWidget:_acquireStatsDb(", 1, true))
+local db_end = assert(source:find("function ScreenWidget:_buildModWidget(", db_start, true))
+local body = source:sub(db_start, db_end - 1) .. source:sub(first, last - 1)
 if setfenv then
     local fn = assert(loadstring(body)); setfenv(fn, env); fn()
 else

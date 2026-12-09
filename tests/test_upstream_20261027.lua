@@ -172,4 +172,39 @@ H.test("the complete preset module exports callable onboarding list rows without
         on_builtin = function(bp) selected = bp.id end }
     assert(#rows > 0); rows[1].on_tap(); assert(selected)
 end)
+H.test("applying a Home preset keeps Cover Deck instances on custom screens", function()
+    local key = "simpleui_coverdeck_instances"
+    local data = {
+        [key] = { "coverdeck", "coverdeck_old", "coverdeck_custom" },
+        simpleui_layout_cs_test = { pages = { { modules = { { id = "coverdeck_custom" } } } } },
+        simpleui_cs_test_coverdeck_custom_source = "bookorbit_want",
+        simpleui_hs_presets = { saved = { [key] = { "coverdeck" } } },
+    }
+    local function copy(t)
+        if type(t) ~= "table" then return t end
+        local c = {}
+        for k, v in pairs(t) do c[k] = copy(v) end
+        return c
+    end
+    local function noop() end
+    local deps = {
+        ["infra/sui_store"] = {
+            get = function(_, k) return data[k] end,
+            iterateKeys = function() return pairs(data) end,
+            setNoFlush = function(_, k, v) data[k] = v end,
+            delNoFlush = function(_, k) data[k] = nil end,
+            flush = noop,
+        },
+        ["infra/sui_custom_screens"] = { list = function() return { { layout_key = "simpleui_layout_cs_test" } } end },
+        ["modules/moduleregistry"] = { getInstanceKeys = function() return { key } end, invalidate = noop },
+        ["infra/sui_i18n"] = { translate = identity }, logger = { dbg = noop }, util = { tableDeepCopy = copy },
+    }
+    local presets = run(read("features/sui_presets.lua"), { require = function(name) return assert(deps[name], name) end })
+    for _i = 1, 2 do
+        H.eq(presets.apply("saved"), true)
+        H.eq(table.concat(data[key], ","), "coverdeck,coverdeck_custom")
+        H.eq(data.simpleui_cs_test_coverdeck_custom_source, "bookorbit_want")
+        H.eq(#data.simpleui_hs_presets.saved[key], 1)
+    end
+end)
 H.finish()

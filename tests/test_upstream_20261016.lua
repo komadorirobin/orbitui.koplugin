@@ -228,10 +228,17 @@ H.test("tab grid is optional and recent demand follows selected data sources", f
     H.eq(demand({{source="new_books"}, {source="tbr"}}), 0)
     H.eq(demand({{source="recent"}, {source="new_books"}}), 15)
     local cd = read("modules/module_coverdeck.lua")
-    local mod = {}
-    run(section(cd, "M.needs =", "\nM.") , { M = mod, SUISettings = store })
-    H.eq(mod.needs.recent("custom_"), 15)
-    settings.custom_coverdeck_source = "bookorbit_want"; H.eq(mod.needs.recent("custom_"), 0)
+    local makeNeeds = run(method(cd, "local function key(") .. method(cd, "local function getSource(") ..
+        method(cd, "local function makeNeeds(id)") .. "return makeNeeds", {
+            SUISettings = store, SETTING_SOURCE = "_source",
+            require = function(name) H.eq(name, "engines/sui_book_sources"); return Sources end,
+        })
+    local first, second = makeNeeds("coverdeck"), makeNeeds("coverdeck_2")
+    H.eq(first.recent("custom_"), 15)
+    settings.custom_coverdeck_source = "bookorbit_want"
+    H.eq(first.recent("custom_"), 0); H.eq(second.recent("custom_"), 15)
+    settings.custom_coverdeck_2_source = "tbr"
+    H.eq(second.recent("custom_"), 0); H.eq(first.recent("home_"), 15)
 end)
 
 local Config = {}

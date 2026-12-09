@@ -363,6 +363,7 @@ H.test("the hosted Custom quick actions route builds the saved list and its crea
             return opts
         end,
     }
+    deps["infra/sui_memory"] = { onReset = function() end }
     local QA = loadNative("features/sui_quickactions.lua")
     QA.showQuickActionDialog = function(active, id)
         H.eq(active, plugin)

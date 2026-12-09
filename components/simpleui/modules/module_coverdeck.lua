@@ -134,6 +134,7 @@ local function sourceLabel(source, _lc)
     if coll_name then return coll_name end
     if source == "recent"    then return _lc("Recent Books") end
     if source == "tbr"       then return _lc("To Be Read") end
+    if source == "bookorbit_want" then return _lc("BookOrbit Want to Read") end
     if source == "favorites" then return _lc("Favorites") end
     return source
 end
@@ -935,13 +936,14 @@ local TEXT_ELEMS = { "title", "author", "info" }
 -- Data the screen engine prepares for a deck: the recent books of the
 -- shared source, and the statistics DB when a DB-backed statistic is shown.
 local function makeNeeds(id)
-    local needs = {}
-    for k, v in pairs(require("engines/sui_book_sources").get("recent").needs) do needs[k] = v end
-    needs.db = function(pfx) return needsDb(id, pfx) end
-    return needs
+    local recent = require("engines/sui_book_sources").get("recent").needs.recent
+    return {
+        recent = function(pfx) return getSource(id, pfx) == "recent" and recent or 0 end,
+        db = function(pfx) return needsDb(id, pfx) end,
+    }
 end
 
--- Instanciable base (see modules/sui_moduleregistry.lua): the original deck
+-- Instanciable base (see modules/moduleregistry.lua): the original deck
 -- is the bare instance BASE_ID, so its settings keys are those of a single
 -- module.
 local M = {}
@@ -993,7 +995,7 @@ end
 -- resolve the same source ordering as the carousel. The returned list is not
 -- capped: Cover Deck renders five positions at a time and navigates the rest.
 function M.getSourceFileList(source, ctx)
-    return getFps(source, ctx)
+    return getFps(source, ctx, showFinished(BASE_ID, ctx.pfx or "simpleui_hs_"))
 end
 
 -- ---------------------------------------------------------------------------
@@ -1078,13 +1080,13 @@ local function build(id, w, ctx)
     if not fps or #fps == 0 then
         logger.dbg(string.format("coverdeck: no books found (source=%s)", tostring(source)))
         if ctx.kbStops then ctx.kbStops(id, {}) end
-        return _emptyPlaceholder(w, getHeight(id, ctx), ctx.text_alpha, ctx.ink)
+        return _emptyPlaceholder(w, ctx.orbitui_card_layout and ctx.height or getHeight(id, ctx), ctx.text_alpha, ctx.ink)
     end
 
     local SH = getSH()
     if not SH then
         if ctx.kbStops then ctx.kbStops(id, {}) end
-        return _emptyPlaceholder(w, getHeight(id, ctx), ctx.text_alpha, ctx.ink)
+        return _emptyPlaceholder(w, ctx.orbitui_card_layout and ctx.height or getHeight(id, ctx), ctx.text_alpha, ctx.ink)
     end
 
     -- Content colours over the module fill.
@@ -1660,7 +1662,7 @@ local function getMenuItems(id, ctx_menu)
     }
 
     local fixed_sources = {}
-    for _i, value in ipairs{ "recent", "tbr", "favorites" } do
+    for _i, value in ipairs{ "recent", "tbr", "bookorbit_want", "favorites" } do
         fixed_sources[#fixed_sources + 1] = { value = value, label = sourceLabel(value, _lc) }
     end
 
@@ -1832,7 +1834,7 @@ local function getMenuItems(id, ctx_menu)
             size  = scale_items,
             text  = text_opts,
             extra = {
-                Config.makeLabelToggleItem("coverdeck", getSourceLabel(getSource(pfx)), refresh, _lc),
+                Config.makeLabelToggleItem(id, sourceLabel(getSource(id, pfx), _lc), refresh, _lc),
                 style_item,
                 Config.makeCoverHoldModeItem{
                     mod_id  = id,
@@ -1881,7 +1883,7 @@ end
 -- Instances
 -- ---------------------------------------------------------------------------
 
--- Descriptor of deck `inst_id` (see modules/sui_moduleregistry.lua).
+-- Descriptor of deck `inst_id` (see modules/moduleregistry.lua).
 function M.makeInstance(inst_id)
     -- The title is bold until the user picks another variant.
     Config.declareTextVariants(inst_id, { title = "bold" })
@@ -1897,7 +1899,12 @@ function M.makeInstance(inst_id)
         needs       = makeNeeds(inst_id),
         text_elems  = TEXT_ELEMS,
     }
-    function D.build(w, ctx) return build(inst_id, w, ctx) end
+    function D.build(w, ctx)
+        if not ctx.orbitui_files then
+            Config.applyLabelToggle(D, sourceLabel(getSource(inst_id, ctx.pfx), _))
+        end
+        return build(inst_id, w, ctx)
+    end
     function D.getHeight(ctx) return getHeight(inst_id, ctx) end
     function D.getMenuItems(ctx_menu) return getMenuItems(inst_id, ctx_menu) end
     function D.updateStats(widget, ctx) return updateStats(inst_id, widget, ctx) end
@@ -1910,5 +1917,13 @@ end
 function M.getSummary(inst_id, pfx)
     return sourceLabel(getSource(inst_id, pfx), _)
 end
+
+function M.reset()
+    for id in pairs(_warmup_steps) do cancelWarmup(id) end
+    _SH = nil
+    BookStats.invalidate()
+    _tilt_cache:clear()
+end
+Memory.onReset(M.reset)
 
 return M

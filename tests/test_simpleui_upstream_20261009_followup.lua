@@ -84,15 +84,17 @@ end)
 H.test("BookOrbit source and unsaved native collections survive the new menu helper", function()
     local src = read("modules/module_coverdeck.lua")
     local source = "bookorbit_want"
-    local row = run(section(src, "    local fixed_sources =", "    -- Items and statistics") ..
+    local row = run(section(src, "local function sourceLabel(", "-- Statistics of the stats line") ..
+        section(src, "local function key(", "local function getSource(") ..
+        section(src, "    local fixed_sources =", "    -- Items and statistics") ..
         "\nreturn source_item", {
             Config = Config, _lc = identity, refresh = noop, pfx = "custom_",
             Text = { lower = string.lower },
-            SETTING_SOURCE = "source", COLLECTION_PREFIX = "collection:",
+            id = "coverdeck", SETTING_SOURCE = "_source", COLLECTION_PREFIX = "collection:",
             getSource = function() return source end,
             collectionNameOf = function(v) return v:match("^collection:(.*)") end,
             SUISettings = { saveSetting = function(_, k, v)
-                H.eq(k, "custom_source"); source = v
+                H.eq(k, "custom_coverdeck_source"); source = v
             end },
             require = function(name)
                 H.eq(name, "readcollection")

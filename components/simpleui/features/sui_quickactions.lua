@@ -800,7 +800,7 @@ local function _registerBuiltins()
                 local plugin = ctx.plugin or _simpleui_plugin()
                 local HS = require("infra/sui_screen_nav").loadHome()
                 if HS then
-                    if ctx.already_active then HS.setSavedPage("hs", 1) end
+                    HS.setSavedPage("hs", 1)
                     if plugin then
                         local ok_bb, BB = pcall(require, "screens/sui_bottombar")
                         if ok_bb and BB and BB.setActiveAndRefreshFM then
@@ -812,7 +812,7 @@ local function _registerBuiltins()
                     end
                     if plugin then
                         local ok_p, Patches = pcall(require, "infra/sui_patches")
-                        if ok_p and Patches and Patches.raiseParkedScreen(plugin, HS) then
+                        if ok_p and Patches and Patches.raiseParkedScreen(plugin, HS, nil, 1) then
                             return
                         end
                     end
@@ -2074,6 +2074,8 @@ local _SETTLE_DELAYS = { 0.5, 2 }
 -- Brings the shown quick actions up to date with what they toggle, now and
 -- once slow toggles have settled. Called when KOReader's menu closes and
 -- after a System Action with a state ran (QA.afterDispatch).
+require("infra/sui_memory").onReset(function() UIManager:unschedule(_syncStates) end)
+
 function QA.refreshStates()
     UIManager:unschedule(_syncStates)
     _syncStates()

@@ -44,6 +44,8 @@ local function method(name)
         ScreenWidget, UIManager, Config, applyModuleBackground, function() return "Reading" end, noop, noop, { isUncovered = function() return true end })
 end
 method("_repaintIfShown")
+method("_acquireStatsDb")
+method("_releaseStatsDb")
 method("_buildModWidget")
 method("_bookModHasItems")
 method("_applyModCtx")

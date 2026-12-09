@@ -18,6 +18,7 @@ local function find(layout, id)
 end
 local Store = { readSetting = function(_, k) return saved[k] end,
     saveSetting = function(_, k, v) saved[k] = copy(v); writes = writes + 1 end }
+Store.set = Store.saveSetting
 package.loaded["infra/sui_store"] = Store
 package.loaded.logger = { warn = function() end }
 package.loaded.device = { screen = {

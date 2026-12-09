@@ -30,10 +30,13 @@ package.loaded["modules/moduleregistry"] = {
 package.loaded["engines/sui_book_grid"] = { makeModule = function(spec)
     return { id = spec.id, spec = spec, build = function(_, ctx) return { files = spec.getFileList(ctx) } end }
 end }
-package.loaded["modules/module_coverdeck"] = {
+local deck = {
     build = function(_, ctx) return { ctx = ctx, files = ctx.orbitui_files() } end,
     getHeight = function() return 120 end,
     updateCovers = function() return true end,
+}
+package.loaded["modules/module_coverdeck"] = {
+    makeInstance = function(id) H.eq(id, "coverdeck"); return deck end,
 }
 package.loaded["ui/widget/textboxwidget"] = H.widget()
 package.loaded["ui/font"] = { getFace = function() return {} end }
@@ -101,8 +104,8 @@ H.test("two cover carousels retain independent positions and never move the exis
     H.eq(a.ctx.coverdeck_center_stats, nil)
     a.ctx.orbitui_set_index(3)
     H.eq(refreshed, first.id)
-    H.eq(registry[first.id].build(500, ctx).ctx.coverdeck_cur_idx, 3)
-    H.eq(registry[second.id].build(500, ctx).ctx.coverdeck_cur_idx, 1)
+    H.eq(registry[first.id].build(500, ctx).ctx.coverdeck_cur_idx.coverdeck, 3)
+    H.eq(registry[second.id].build(500, ctx).ctx.coverdeck_cur_idx.coverdeck, 1)
     H.eq(ctx.coverdeck_cur_idx, 7)
     H.eq(data.simpleui_hs_coverdeck_collection, "My TBR")
 end)
@@ -159,8 +162,8 @@ end)
 H.test("native Cover Deck honors an empty OrbitUI source without its usual fallback", function()
     local f = assert(io.open("components/simpleui/modules/module_coverdeck.lua"))
     local source = f:read("*a"); f:close()
-    local body = assert(source:match("local function getFps%(source, ctx%)\n(.-)\nend\n"))
-    local code = "return function(source, ctx)\n" .. body .. "\nend"
+    local body = assert(source:match("local function getFps%(source, ctx, show_fin%)\n(.-)\nend\n"))
+    local code = "return function(source, ctx, show_fin)\n" .. body .. "\nend"
     local loader = loadstring or load
     local getFps = assert(loader(code))()
     -- No fallback helpers exist in this test environment: calling one fails.

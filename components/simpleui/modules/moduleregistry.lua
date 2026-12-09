@@ -127,7 +127,7 @@
 --                                    function to run after every change
 --   M.owns_chrome = true             the module draws its own frame and
 --                                    background boxes (see
---                                    features/module_chrome.lua): the
+--                                    features/sui_module_chrome.lua): the
 --                                    screen engine skips the module-wide
 --                                    chrome and builds it at the full column
 --                                    width, label insets included
@@ -784,7 +784,7 @@ function Registry.createInstance(base_id)
     -- Generate a short unique id: base_id + 6-char hex timestamp fragment.
     local inst_id = (base_id or "quick_actions_row") .. "_" .. string.format("%06x", math.floor(os.time() * 1000) % 0xFFFFFF)
     -- Avoid collisions (unlikely but safe).
-    if _by_id[inst_id] then inst_id = inst_id .. "x" end
+    while _by_id[inst_id] do inst_id = inst_id .. "x" end
     local m = base.makeInstance(inst_id)
     if not m or type(m.id) ~= "string" then return nil end
     _loaded[#_loaded + 1] = m

@@ -28,10 +28,14 @@ local function _refreshScreen(screen)
         screen._ctx_cache._bookorbit_want_coverdeck_fps = nil
     end
     local refreshed = false
-    if SUISettings:readSetting("simpleui_hs_coverdeck_source") == "bookorbit_want"
-            and screen._book_mod_slots and screen._book_mod_slots.coverdeck
-            and screen._refreshBookModSlot then
-        refreshed = screen:_refreshBookModSlot("coverdeck") or refreshed
+    if screen._refreshBookModSlot then
+        local prefix = screen._pfx or "simpleui_hs_"
+        for id in pairs(screen._book_mod_slots or {}) do
+            if (id == "coverdeck" or id:match("^coverdeck_"))
+                    and SUISettings:readSetting(prefix .. id .. "_source") == ID then
+                refreshed = screen:_refreshBookModSlot(id) or refreshed
+            end
+        end
     end
     if screen._book_mod_slots and screen._book_mod_slots[ID]
             and screen._refreshBookModSlot then

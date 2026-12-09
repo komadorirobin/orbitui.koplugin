@@ -70,7 +70,7 @@ function M.module(pin)
         }
     end
     if pin.mode == "carousel" then
-        local Deck = require("modules/module_coverdeck")
+        local Deck = require("modules/module_coverdeck").makeInstance("coverdeck")
         -- A private context and setting prefix per shelf: neither swiping nor
         -- styling one carousel can change the existing Want to Read carousel.
         local function deckContext(ctx)
@@ -81,12 +81,12 @@ function M.module(pin)
                 if not (type(k) == "string" and k:match("^_orbitui_deck_")) then dc[k] = v end
             end
             dc.pfx, dc.cfg = "simpleui_orbitui_" .. id .. "_", nil
-            dc.coverdeck_cur_idx = dc._orbitui_index or 1
+            dc.coverdeck_cur_idx = { coverdeck = dc._orbitui_index or 1 }
             dc.coverdeck_center_stats = nil
             dc.orbitui_module_id = id
             dc.orbitui_files = files
             dc.orbitui_set_index = function(index)
-                dc._orbitui_index, dc.coverdeck_cur_idx = index, index
+                dc._orbitui_index, dc.coverdeck_cur_idx.coverdeck = index, index
                 local screen = ctx._screen_widget
                 if screen then
                     if not screen:_refreshBookModSlot(id) then screen:_refreshImmediate(true) end

@@ -170,7 +170,7 @@ local function _customScreenInstances()
         end
     end
     local kept = {}
-    for _i, key in ipairs(require("modules/sui_moduleregistry").getInstanceKeys()) do
+    for _i, key in ipairs(require("modules/moduleregistry").getInstanceKeys()) do
         for _j, iid in ipairs(SUISettings:get(key) or {}) do
             if placed[iid] then
                 kept[key] = kept[key] or {}

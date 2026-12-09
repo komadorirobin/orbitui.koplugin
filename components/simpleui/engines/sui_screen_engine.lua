@@ -4248,7 +4248,7 @@ function ScreenEngine.finishStatsSync()
     Config.endStatsSyncGuard()
     -- The merge can add or delete rows on any day; status counts come from
     -- the sidecars, which a sync leaves alone.
-    local SP = package.loaded["infra/stats/sui_stats_provider"]
+    local SP = package.loaded["modules/module_stats_provider"]
     if SP then SP.invalidate(true) end
     for _, id in ipairs(ScreenEngine.knownScreenIds()) do
         local inst = ScreenEngine.alive(id)

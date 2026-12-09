@@ -31,6 +31,7 @@ local map = {
     ["engines/sui_stats_charts"] = "components/simpleui/engines/sui_stats_charts.lua",
     ["engines/sui_tab_strip"] = "components/simpleui/engines/sui_tab_strip.lua",
     ["engines/sui_tab_window"] = "components/simpleui/engines/sui_tab_window.lua",
+    ["engines/sui_tag_pills"] = "components/simpleui/engines/sui_tag_pills.lua",
     ["engines/sui_toast"] = "components/simpleui/engines/sui_toast.lua",
     ["engines/sui_window"] = "components/simpleui/engines/sui_window.lua",
     ["features/dialogs/sui_bento_sheet"] = "components/simpleui/features/dialogs/sui_bento_sheet.lua",
@@ -58,10 +59,12 @@ local map = {
     ["features/library/sui_fan_cards"] = "components/simpleui/features/library/sui_fan_cards.lua",
     ["features/library/sui_filter_state"] = "components/simpleui/features/library/sui_filter_state.lua",
     ["features/library/sui_finished_books"] = "components/simpleui/features/library/sui_finished_books.lua",
+    ["features/library/sui_folder_cover_image"] = "components/simpleui/features/library/sui_folder_cover_image.lua",
     ["features/library/sui_folder_fan"] = "components/simpleui/features/library/sui_folder_fan.lua",
     ["features/library/sui_folder_hold_dialog"] = "components/simpleui/features/library/sui_folder_hold_dialog.lua",
     ["features/library/sui_foldercovers"] = "components/simpleui/features/library/sui_foldercovers.lua",
     ["features/library/sui_group_actions"] = "components/simpleui/features/library/sui_group_actions.lua",
+    ["features/library/sui_hide_scripts_patches"] = "components/simpleui/features/library/sui_hide_scripts_patches.lua",
     ["features/library/sui_hold_rows"] = "components/simpleui/features/library/sui_hold_rows.lua",
     ["features/library/sui_label_options"] = "components/simpleui/features/library/sui_label_options.lua",
     ["features/library/sui_library_browse"] = "components/simpleui/features/library/sui_library_browse.lua",
@@ -509,6 +512,250 @@ local map = {
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["engines/sui_tag_pills"] = "-- sui_tag_pills.lua — Simple UI\
+-- One line of tag pills: up to TagPills.MAX outlined tags, then a \"+N\" pill\
+-- for the tags left out. The caller passes the tags, font size, colour and\
+-- width.\
+--\
+-- Public API:\
+--   TagPills.MAX                                  -- most tags shown on a line\
+--   TagPills.tagList(keywords)                    -- \"a\\nb\" -> { \"a\", \"b\" }\
+--   TagPills.fit(widths, avail_w, gap, more_w)    -- shown, hidden\
+--   TagPills.height(size)                         -- pill height for a font size\
+--   TagPills.build{ tags, size, color, max_w }    -- the line widget, or nil\
+\
+local TagPills = {}\
+\
+TagPills.MAX = 3\
+\
+-- Tags of a \"\\n\"-separated keywords string, trimmed, without empty entries.\
+function TagPills.tagList(keywords)\
+    local tags = {}\
+    if not keywords then return tags end\
+    for part in keywords:gmatch(\"[^\\n]+\") do\
+        local tag = part:match(\"^%s*(.-)%s*$\")\
+        if tag ~= \"\" then tags[#tags + 1] = tag end\
+    end\
+    return tags\
+end\
+\
+-- Number of pills of `widths` (in tag order) shown in `avail_w`, at most\
+-- TagPills.MAX, and the number left for the \"+N\" pill, `more_w(n)` wide.\
+-- Returns 0, 0 when not even one tag fits.\
+function TagPills.fit(widths, avail_w, gap, more_w)\
+    for n = math.min(#widths, TagPills.MAX), 1, -1 do\
+        local hidden = #widths - n\
+        local used = (n - 1) * gap\
+        for i = 1, n do used = used + widths[i] end\
+        if hidden > 0 then used = used + gap + more_w(hidden) end\
+        if used <= avail_w then return n, hidden end\
+    end\
+    return 0, 0\
+end\
+\
+local function _padX() return require(\"device\").screen:scaleBySize(6) end\
+local function _padY() return require(\"device\").screen:scaleBySize(2) end\
+local function _face(size) return require(\"ui/font\"):getFace(require(\"features/sui_style\").FACE_REGULAR, size) end\
+\
+function TagPills.height(size)\
+    local probe = require(\"ui/widget/textwidget\"):new{ text = \"Ag\", face = _face(size) }\
+    local h = probe:getSize().h\
+    probe:free()\
+    return h + 2 * _padY()\
+end\
+\
+-- Line of pills drawn straight into the target buffer. Created on first use.\
+local _Line\
+local function _lineClass()\
+    if _Line then return _Line end\
+    _Line = require(\"ui/widget/widget\"):extend{}\
+    function _Line:paintTo(bb, x, y)\
+        local AAPaint = require(\"infra/sui_aa_paint\")\
+        self.dimen.x, self.dimen.y = x, y\
+        local h = self.dimen.h\
+        local px = x\
+        for _, text in ipairs(self.texts) do\
+            local tsize = text:getSize()\
+            local w = tsize.w + 2 * self.pad_x\
+            AAPaint.strokeRoundedRect(bb, px, y, w, h, math.floor(h / 3), self.border, self.color)\
+            text:paintTo(bb, px + self.pad_x, y + math.floor((h - tsize.h) / 2))\
+            px = px + w + self.gap\
+        end\
+    end\
+    function _Line:free()\
+        for _, text in ipairs(self.texts) do text:free() end\
+        self.texts = {}\
+    end\
+    return _Line\
+end\
+\
+-- `opts`: tags (list), size (font size), color, max_w (line width). Each tag\
+-- is cut with an ellipsis at a share of the line.\
+function TagPills.build(opts)\
+    if #opts.tags == 0 then return nil end\
+    local UI     = require(\"infra/sui_core\")\
+    local Geom   = require(\"ui/geometry\")\
+    local Screen = require(\"device\").screen\
+    local pad_x, gap = _padX(), Screen:scaleBySize(6)\
+    local face = _face(opts.size)\
+    local function text(s, max_width)\
+        return UI.makeColoredText{ text = s, face = face, fgcolor = opts.color, max_width = max_width }\
+    end\
+    local cap = math.max(1, math.floor(opts.max_w * 0.4) - 2 * pad_x)\
+    local texts, widths = {}, {}\
+    for i, tag in ipairs(opts.tags) do\
+        if i > TagPills.MAX then break end\
+        texts[i] = text(tag, cap)\
+        widths[i] = texts[i]:getSize().w + 2 * pad_x\
+    end\
+    -- Widths of the tags past MAX do not matter: they always go to \"+N\".\
+    for i = #widths + 1, #opts.tags do widths[i] = 0 end\
+    local more_texts = {}\
+    local function moreWidth(n)\
+        if not more_texts[n] then more_texts[n] = text(\"+\" .. n) end\
+        return more_texts[n]:getSize().w + 2 * pad_x\
+    end\
+    local shown, hidden = TagPills.fit(widths, opts.max_w, gap, moreWidth)\
+    local line = {}\
+    for i, t in ipairs(texts) do\
+        if i <= shown then line[#line + 1] = t else t:free() end\
+    end\
+    for n, t in pairs(more_texts) do\
+        if shown > 0 and n == hidden then line[#line + 1] = t else t:free() end\
+    end\
+    if shown == 0 then return nil end\
+    local w = (#line - 1) * gap\
+    for _, t in ipairs(line) do w = w + t:getSize().w + 2 * pad_x end\
+    return _lineClass():new{\
+        dimen  = Geom:new{ w = w, h = TagPills.height(opts.size) },\
+        texts  = line, color = opts.color, gap = gap, pad_x = pad_x,\
+        border = math.max(1, Screen:scaleBySize(1)),\
+    }\
+end\
+\
+return TagPills\
+",
+    ["features/library/sui_folder_cover_image"] = "-- sui_folder_cover_image.lua — Simple UI\
+-- A folder's own cover image: an image file copied into the folder as\
+-- `.cover.<ext>`, the static cover sui_cover_finder already reads.\
+--\
+-- Public API\
+-- ----------\
+--   FolderCoverImage.EXTENSIONS               -- { ext = true } accepted, for the asset browser\
+--   FolderCoverImage.set(dir_path, image_path) -> ok, err\
+--   FolderCoverImage.remove(dir_path)          -> ok\
+\
+local ffiutil     = require(\"ffi/util\")\
+local lfs         = require(\"libs/libkoreader-lfs\")\
+local CoverFinder = require(\"features/library/sui_cover_finder\")\
+\
+local FolderCoverImage = {}\
+\
+local EXTS = CoverFinder.DOT_COVER_EXTS\
+\
+FolderCoverImage.EXTENSIONS = {}\
+for _, ext in ipairs(EXTS) do FolderCoverImage.EXTENSIONS[ext:sub(2)] = true end\
+\
+-- Removes every `.cover.*` of dir_path except `keep`; false if one remains.\
+local function removeCovers(dir_path, keep)\
+    local ok = true\
+    for _, ext in ipairs(EXTS) do\
+        local path = dir_path .. \"/.cover\" .. ext\
+        if path ~= keep and lfs.attributes(path, \"mode\") == \"file\" then\
+            if not os.remove(path) then ok = false end\
+        end\
+    end\
+    CoverFinder.forgetDotCover(dir_path)\
+    return ok\
+end\
+\
+-- Copies image_path to `dest` through a temporary file, so a failed or short\
+-- copy leaves `dest` untouched.\
+local function copyOver(image_path, dest)\
+    local tmp = dest .. \".part\"\
+    local err = ffiutil.copyFile(image_path, tmp)\
+    if err == nil and lfs.attributes(tmp, \"size\") ~= lfs.attributes(image_path, \"size\") then\
+        err = \"short copy\"\
+    end\
+    if err == nil and not os.rename(tmp, dest) then err = \"rename failed\" end\
+    if err ~= nil then os.remove(tmp) end\
+    return err\
+end\
+\
+-- Copies image_path into dir_path as its cover, then removes any other\
+-- `.cover.*` so the new one is the one found. A failed copy changes nothing.\
+function FolderCoverImage.set(dir_path, image_path)\
+    local ext = image_path:match(\"%.([^./]+)$\")\
+    ext = ext and ext:lower()\
+    if not (ext and FolderCoverImage.EXTENSIONS[ext]) then return false, \"unsupported\" end\
+    local dest = dir_path .. \"/.cover.\" .. ext\
+    if image_path ~= dest then\
+        local err = copyOver(image_path, dest)\
+        if err ~= nil then return false, err end\
+    end\
+    removeCovers(dir_path, dest)\
+    return true\
+end\
+\
+function FolderCoverImage.remove(dir_path)\
+    return removeCovers(dir_path)\
+end\
+\
+return FolderCoverImage\
+",
+    ["features/library/sui_hide_scripts_patches"] = "-- sui_hide_scripts_patches.lua — Simple UI\
+-- Optionally leaves shell scripts (.sh) out of the library's folder views,\
+-- such as the launcher scriptlet Kindle setups keep next to the books.\
+--\
+-- Applied by a gate on FileChooser:show_file, the check that every listing,\
+-- book count and folder cover goes through. Off by default.\
+--\
+-- Public API\
+-- ----------\
+--   HideScripts.isEnabled() / HideScripts.setEnabled(bool)\
+--   HideScripts.install() / HideScripts.uninstall()\
+\
+local FileChooser = require(\"ui/widget/filechooser\")\
+local HookState   = require(\"infra/sui_hook_state\")\
+local SUISettings = require(\"infra/sui_store\")\
+\
+local HideScripts = {}\
+\
+local SETTING_KEY = \"simpleui_fc_hide_scripts\"\
+local STATE       = \"_simpleui_hide_scripts\"\
+\
+-- Memoized: the gate reads it once per listed file.\
+HideScripts.isEnabled = SUISettings.memoize(function()\
+    return SUISettings:isTrue(SETTING_KEY)\
+end)\
+\
+function HideScripts.setEnabled(enabled)\
+    if enabled then\
+        SUISettings:set(SETTING_KEY, true)\
+    else\
+        SUISettings:del(SETTING_KEY)\
+    end\
+end\
+\
+-- Hides .sh files from the file manager's listings while the option is on.\
+function HideScripts.install()\
+    local state = HookState.acquire(FileChooser, STATE, HideScripts)\
+    if not state then return end\
+    local orig_show_file = FileChooser.show_file\
+\
+    HookState.add(state, FileChooser, \"show_file\", function(fc, filename, fullpath)\
+        if not orig_show_file(fc, filename, fullpath) then return false end\
+        if fc.name ~= \"filemanager\" or not HideScripts.isEnabled() then return true end\
+        return not filename:match(\"%.[sS][hH]$\")\
+    end)\
+end\
+\
+function HideScripts.uninstall()\
+    HookState.release(FileChooser, STATE, HideScripts, true)\
+end\
+\
+return HideScripts\
+",
     ["lib/bookshelf_anti_ghost"] = "-- lib/bookshelf_anti_ghost.lua\
 --\
 -- Performance tweaks > Anti-ghosting: how hard the shelf works against the\
@@ -24489,13 +24736,10 @@ end\
 -- ---------------------------------------------------------------------------\
 \
 local function _currentVersion()\
-    -- Use dofile with the absolute path to guarantee we read *this* plugin's\
-    -- _meta.lua, not a stale cached entry from another plugin (require caches\
-    -- by module name, so require(\"_meta\") may return the wrong table).\
+    -- dofile with the absolute path reads this plugin's _meta.lua; require\
+    -- would share one cache entry across every plugin's \"_meta\".\
     local ok, meta = pcall(dofile, _plugin_dir .. \"/_meta.lua\")\
-    if ok and type(meta) == \"table\" and meta.name == \"simpleui\" and meta.version then return meta.version end\
-    local rok, rmeta = pcall(require, \"_meta\")\
-    if rok and type(rmeta) == \"table\" and rmeta.name == \"simpleui\" and rmeta.version then return rmeta.version end\
+    if ok and type(meta) == \"table\" and meta.version then return meta.version end\
     return \"0.0.0\"\
 end\
 \
@@ -49807,11 +50051,13 @@ return M\
 --   BookRows.fileInfoText(filetype, size, annotated, no_provider)\
 --   BookRows.seriesLine(series, index)                  -- \"NAME - 2\"\
 --   BookRows.authorsLine(authors)                       -- authors on one line\
+--   BookRows.rowText(bookinfo, settings, filename, fallback) -- title, series, authors\
 --   BookRows.build(item, dimen, opts)                   -- the row widget, or nil to keep the native row\
 \
 local _ = require(\"infra/sui_i18n\").translate\
 local N_ = require(\"infra/sui_i18n\").ngettext\
 local T = require(\"ffi/util\").template\
+local Text = require(\"infra/sui_text\")\
 \
 local M = {}\
 \
@@ -49914,7 +50160,7 @@ function M.fileInfoText(filetype, size, annotated, no_provider)\
 end\
 \
 function M.seriesLine(series, index)\
-    local text = series:upper()\
+    local text = Text.upper(series)\
     if index then\
         local n = tonumber(index)\
         text = text .. \" - \" .. ((n and n == math.floor(n)) and tostring(math.floor(n)) or tostring(index))\
@@ -49927,14 +50173,27 @@ function M.authorsLine(authors)\
     return (authors:gsub(\"\\n\", \", \"))\
 end\
 \
+-- Title, series line and authors line of a row; a row showing `filename`\
+-- has only that name. The series and authors are nil when not shown.\
+function M.rowText(bookinfo, settings, filename, fallback)\
+    if filename then return filename, nil, nil end\
+    local series = settings.series_mode and bookinfo.series\
+        and M.seriesLine(bookinfo.series, bookinfo.series_index) or nil\
+    return bookinfo.title or fallback or \"\", series, M.authorsLine(bookinfo.authors)\
+end\
+\
 -- Row of a known book. `opts`:\
 --   book_info   the file browser's per-book info (status, percent, annotations)\
 --   bookinfo    the cached metadata (title, authors, series, pages, cover)\
 --   cover_slot  function(bookinfo, dimen) -> widget, slot width; nil without covers\
 --   font_size   function(nominal, max) -> size scaled with the row height\
 --   settings    { hide_page_info, pages_read, pages_left, hide_file_info, series_mode,\
---                 progress_bar (\"style\" | \"dots\" | nil) }\
+--                 progress_bar (\"style\" | \"dots\" | nil), tags }\
 --   fileinfo    file type and size text, already isolated for bidi\
+--   keywords    the book's tags joined by \"\\n\", shown as pills under the\
+--               authors when settings.tags is on and the row has room\
+--   filename    shown as the title in place of the metadata, with no series,\
+--               authors or pills\
 function M.build(item, dimen, opts)\
     local Font            = require(\"ui/font\")\
     local Geom            = require(\"ui/geometry\")\
@@ -49953,7 +50212,6 @@ function M.build(item, dimen, opts)\
     local bookinfo, book_info, settings = opts.bookinfo, opts.book_info, opts.settings\
     local pad    = Screen:scaleBySize(10)\
     local gap    = math.max(1, Screen:scaleBySize(2))\
-    local color  = SUIStyle.COLOR.text\
     local title_size = math.min(SUIStyle.FS_BODY, opts.font_size(20, 24))\
     local info_size  = math.max(10, math.min(SUIStyle.FS_DETAIL, title_size - 3))\
     local function textHeight(size)\
@@ -49963,7 +50221,6 @@ function M.build(item, dimen, opts)\
         return UI.makeColoredText{\
             text      = text,\
             face      = Font:getFace(SUIStyle.FACE_REGULAR, size),\
-            fgcolor   = color,\
             max_width = max_width,\
         }\
     end\
@@ -49973,19 +50230,30 @@ function M.build(item, dimen, opts)\
     local pages = book_info.pages or bookinfo.pages\
     local right = VerticalGroup:new{ align = \"right\" }\
     local progress = not settings.hide_page_info and M.progressText(book_info, pages, settings)\
+    local title, series_text, authors = M.rowText(bookinfo, settings, opts.filename, item.text)\
 \
+    -- Whether `extra` lines under the title, series and authors all fit the row.\
+    local function fitsUnder(extra)\
+        local heights = {}\
+        if series_text then heights[#heights + 1] = textHeight(math.max(9, info_size - 2)) end\
+        if authors then heights[#heights + 1] = textHeight(info_size) end\
+        for _, h in ipairs(extra) do heights[#heights + 1] = h end\
+        return require(\"features/library/sui_list_rows\").fitLines(\
+            dimen.h - 2 * Screen:scaleBySize(4), textHeight(title_size), heights, gap) == #heights\
+    end\
     -- With the progress bar on, the progress goes under the title and author\
     -- when the row has room for one more line; otherwise it stays on the right.\
-    local bar_line = false\
-    if settings.progress_bar and not settings.hide_page_info then\
-        local heights = {}\
-        if settings.series_mode and bookinfo.series then\
-            heights[#heights + 1] = textHeight(math.max(9, info_size - 2))\
-        end\
-        if M.authorsLine(bookinfo.authors) then heights[#heights + 1] = textHeight(info_size) end\
-        heights[#heights + 1] = textHeight(info_size)\
-        bar_line = require(\"features/library/sui_list_rows\").fitLines(\
-            dimen.h - 2 * Screen:scaleBySize(4), textHeight(title_size), heights, gap) == #heights\
+    local bar_line = settings.progress_bar and not settings.hide_page_info\
+        and fitsUnder({ textHeight(info_size) }) or false\
+    -- The tag pills only show when the row holds them with every other line;\
+    -- they never move the progress bar.\
+    local tags = settings.tags and not opts.filename and require(\"engines/sui_tag_pills\").tagList(opts.keywords) or {}\
+    local pill_size = math.max(9, info_size - 2)\
+    local pills_line = false\
+    if #tags > 0 then\
+        local extra = { require(\"engines/sui_tag_pills\").height(pill_size) }\
+        if bar_line then extra[2] = textHeight(info_size) end\
+        pills_line = fitsUnder(extra)\
     end\
     if progress and not bar_line then right[#right + 1] = line(progress, info_size) end\
     if not settings.hide_file_info and opts.fileinfo then\
@@ -50004,15 +50272,12 @@ function M.build(item, dimen, opts)\
     local main_w = dimen.w - text_x - pad - (wright and (right_w + pad) or 0)\
 \
     -- Title on one line, cut with an ellipsis.\
-    local series = settings.series_mode and bookinfo.series\
-        and line(M.seriesLine(bookinfo.series, bookinfo.series_index), math.max(9, info_size - 2), main_w)\
-    local authors = M.authorsLine(bookinfo.authors)\
+    local series = series_text and line(series_text, math.max(9, info_size - 2), main_w)\
     local wauthors = authors and line(BD.auto(authors), info_size, main_w)\
     local wtitle = UI.makeColoredText{\
-        text      = BD.auto(bookinfo.title or item.text or \"\"),\
-        lang      = bookinfo.language,\
+        text      = BD.auto(title),\
+        lang      = not opts.filename and bookinfo.language or nil,\
         face      = Font:getFace(SUIStyle.FACE_REGULAR, title_size),\
-        fgcolor   = color,\
         max_width = main_w,\
     }\
     local wmain = VerticalGroup:new{ align = \"left\", wtitle }\
@@ -50023,6 +50288,12 @@ function M.build(item, dimen, opts)\
     if wauthors then\
         wmain[#wmain + 1] = VerticalSpan:new{ width = gap }\
         wmain[#wmain + 1] = wauthors\
+    end\
+    local wpills = pills_line and require(\"engines/sui_tag_pills\").build{\
+        tags = tags, size = pill_size, color = SUIStyle.COLOR.text_primary, max_w = main_w }\
+    if wpills then\
+        wmain[#wmain + 1] = VerticalSpan:new{ width = gap }\
+        wmain[#wmain + 1] = wpills\
     end\
 \
     if bar_line then\

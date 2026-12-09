@@ -332,6 +332,18 @@ local function _fileManagerCovered(fm)
     return false
 end
 
+local function _windowOverFileManager(fm)
+    local SE = liveHS()
+    local stack = UI.getWindowStack()
+    for i = #stack, 1, -1 do
+        local w = stack[i].widget
+        if w == fm then return false end
+        local is_screen = SE and type(w._id) == "string" and SE.alive(w._id) == w
+        if not (w.toast or is_screen or _isTransientToast(w)) then return true end
+    end
+    return false
+end
+
 -- Lists the live file manager's folder when its listing was deferred. A
 -- hidden list queues no repaint: the display would refresh unchanged pixels,
 -- and the list is repainted whole once exposed.
@@ -1010,27 +1022,33 @@ function M.patchFileManagerClass(plugin)
         -- Navbar keyboard focus (D-pad devices only).
         -- Pushes a transparent InputContainer that captures directional keys
         -- while the user navigates tabs, then pops itself on Press or Back.
-        local function _enterNavbarKbFocus(return_fn)
+        -- `idx` focuses that tab instead of the active one; `under_windows`
+        -- places the capture right above the bar's widget, below windows
+        -- opened over it since, so they keep the keys until they close.
+        local function navbarTarget(fm)
+            return M._getNavbarTarget and M._getNavbarTarget(fm) or fm
+        end
+        local _enterNavbarKbFocus
+        _enterNavbarKbFocus = function(return_fn, idx, under_windows)
             if not Device:hasDPad() then return end
             if not SUISettings:nilOrTrue("simpleui_bar_enabled") then return end
             if _navbar_kb_capture then return end  -- already active
 
             _navbar_kb_return_fn = return_fn or false
 
-            -- Find the index of the currently active tab.
+            -- Focus `idx`, or the currently active tab.
             local tabs = Config.loadTabConfig()
-            _navbar_kb_idx = 1
-            for i, t in ipairs(tabs) do
-                if t == plugin.active_action then _navbar_kb_idx = i; break end
+            _navbar_kb_idx = idx or 1
+            if not idx then
+                for i, t in ipairs(tabs) do
+                    if t == plugin.active_action then _navbar_kb_idx = i; break end
+                end
             end
 
-            -- Draw the bar with a focus-border on the active tab.
-            local target0 = M._getNavbarTarget and M._getNavbarTarget(liveFM()) or liveFM()
+            -- Draw the bar with a focus-border on the focused tab.
+            local target0 = navbarTarget(liveFM())
             if target0 then
-                Bottombar.replaceBar(target0,
-                    Bottombar.buildBarWidgetWithKeyFocus(plugin.active_action, tabs, _navbar_kb_idx),
-                    tabs)
-                UIManager:setDirty(target0, "ui")
+                Bottombar.setKeyFocus(target0, _navbar_kb_idx, plugin.active_action, tabs)
             end
 
             -- Build the transparent key-capture overlay.
@@ -1045,12 +1063,9 @@ function M.patchFileManagerClass(plugin)
             local function _moveNavbar(delta)
                 local t2      = Config.loadTabConfig()
                 _navbar_kb_idx = ((_navbar_kb_idx - 1 + delta + #t2) % #t2) + 1
-                local target2 = M._getNavbarTarget and M._getNavbarTarget(liveFM()) or liveFM()
+                local target2 = navbarTarget(liveFM())
                 if target2 then
-                    Bottombar.replaceBar(target2,
-                        Bottombar.buildBarWidgetWithKeyFocus(plugin.active_action, t2, _navbar_kb_idx),
-                        t2)
-                    UIManager:setDirty(target2, "ui")
+                    Bottombar.setKeyFocus(target2, _navbar_kb_idx, plugin.active_action, t2)
                 end
             end
 
@@ -1059,11 +1074,9 @@ function M.patchFileManagerClass(plugin)
                 UIManager:close(capture)
                 -- Restore the unfocused bar.
                 local fm2     = liveFM()
-                local target2 = M._getNavbarTarget and M._getNavbarTarget(fm2) or fm2
+                local target2 = navbarTarget(fm2)
                 if target2 then
-                    local t2 = Config.loadTabConfig()
-                    Bottombar.replaceBar(target2, Bottombar.buildBarWidget(plugin.active_action, t2), t2)
-                    UIManager:setDirty(target2, "ui")
+                    Bottombar.setKeyFocus(target2, nil, plugin.active_action, Config.loadTabConfig())
                 end
                 -- Call the return callback, or restore focus to the file chooser.
                 local ret_fn = _navbar_kb_return_fn
@@ -1094,21 +1107,43 @@ function M.patchFileManagerClass(plugin)
             function capture:onNavbarKbRight() _moveNavbar(1);  return true end
             function capture:onNavbarKbUp()    _exitNavbarKb(); return true end
             function capture:onNavbarKbBack()  _exitNavbarKb(); return true end
+            -- The capture closes before the action runs: events the action
+            -- sends must reach the windows beneath it. A toggle runs in place,
+            -- so the focus comes back to its tab once it has run.
             function capture:onNavbarKbPress()
+                local idx, ret_fn = _navbar_kb_idx, _navbar_kb_return_fn
                 _navbar_kb_capture = nil
+                _navbar_kb_return_fn = nil
                 UIManager:close(capture)
                 local t2     = Config.loadTabConfig()
-                local action = t2[_navbar_kb_idx]
+                local action = t2[idx]
                 local fm2    = liveFM()
                 if action and fm2 then
-                    local target = M._getNavbarTarget and M._getNavbarTarget(fm2) or fm2
+                    local target = navbarTarget(fm2)
+                    if target then target._navbar_kb_idx = nil end
                     plugin:_activateAction(action, target, { from_bar = true })
+                    if target and require("features/sui_quickactions").getKind(action) == "toggle" then
+                        UIManager:scheduleIn(0, function()
+                            if _live_plugin == plugin and navbarTarget(liveFM()) == target then
+                                _enterNavbarKbFocus(ret_fn, idx, true)
+                            end
+                        end)
+                    end
                 end
                 return true
             end
 
             _navbar_kb_capture = capture
             UIManager:show(capture)
+            if under_windows and target0 then
+                local stack = UIManager._window_stack
+                for i = #stack - 1, 1, -1 do
+                    if stack[i].widget == target0 then
+                        table.insert(stack, i + 1, table.remove(stack))
+                        break
+                    end
+                end
+            end
         end
 
         -- Expose for ScreenWidget:onScreenFocusDown.
@@ -2806,6 +2841,16 @@ end
 
 -- ── registration ────────────────────────────────────────────────────────────
 
+local function _interceptMenuClose(widget)
+    local menu = type(widget) == "table" and widget[1]
+    if type(menu) == "table" and menu.tab_item_table and menu.close_callback then
+        UIManager:nextTick(function()
+            require("features/sui_quickactions").refreshStates()
+        end)
+    end
+    return false
+end
+
 local function registerWindowSteps()
     local SHOW, CLOSE = WindowHooks.POINT.SHOW, WindowHooks.POINT.CLOSE
     local show, close = WindowHooks.ORDER.show, WindowHooks.ORDER.close
@@ -2880,6 +2925,10 @@ local function registerWindowSteps()
     WindowHooks.register{
         id = "native_widgets", point = CLOSE, order = close.NATIVE_WIDGETS,
         intercept = NativeWidgets.interceptClose,
+    }
+    WindowHooks.register{
+        id = "menu_close", point = CLOSE, order = close.MENU_CLOSE,
+        intercept = _interceptMenuClose,
     }
     WindowHooks.register{
         id = "navbar_restore", point = CLOSE, order = close.NAVBAR_RESTORE,
@@ -3528,6 +3577,22 @@ end
 -- Called from SimpleUIPlugin:onResume() in main.lua.
 -- ---------------------------------------------------------------------------
 
+local function _closeWindowsOverReader(reader)
+    local stack = UI.getWindowStack()
+    local idx = WindowStack.indexOf(stack, reader)
+    if not idx then return end
+    local Screensaver = package.loaded["ui/screensaver"]
+    local over = {}
+    for i = #stack, idx + 1, -1 do
+        local w = stack[i].widget
+        if not (Screensaver and (w == Screensaver.screensaver_widget
+                or w == Screensaver.screensaver_lock_widget)) then
+            over[#over + 1] = w
+        end
+    end
+    for _, w in ipairs(over) do UIManager:close(w) end
+end
+
 function M.showHSAfterResume(plugin, force)
     if not (force or isStartWithHS()) then return end
 
@@ -3538,6 +3603,7 @@ function M.showHSAfterResume(plugin, force)
         -- Homescreen regardless. closeReaderToHomescreen() already performs
         -- onClose(false) + showFileManager() + raising/showing the HS, so
         -- there is nothing left to do here once it has been scheduled.
+        _closeWindowsOverReader(RUI.instance)
         M.closeReaderToHomescreen(plugin, false)
         return
     end
@@ -3577,7 +3643,7 @@ function M.showHSAfterResume(plugin, force)
         end
 
         local fm = liveFM()
-        if not fm then return end
+        if not fm or _windowOverFileManager(fm) then return end
 
         if not HS2 then
             HS2 = require("infra/sui_screen_nav").loadHome()
@@ -4069,6 +4135,29 @@ local function _hideHistoryRow(FMH, file, is_file)
     }}
 end
 
+local HIDE_FOLDER_ROW = "sui_hide_history_folder"
+
+local function _hideFolderRow(SH)
+    return function(file, is_file, _book_props, close)
+        if is_file or not file or require("features/library/sui_virtual_path").isVirtual(file) then return nil end
+        local folder = require("ffi/util").realpath(file)
+        if not folder then return nil end
+        local hidden = SH.isHiddenFolder(folder)
+        return {{
+            text     = hidden and _("Show folder in history") or _("Hide folder from history"),
+            sui_icon = hidden and "show" or "hide",
+            callback = function()
+                SH.setHiddenFolder(folder, not hidden)
+                if close then return close() end
+                -- KOReader's own dialog passes no close callback.
+                local FileManager = package.loaded["apps/filemanager/filemanager"]
+                local fc = FileManager and FileManager.instance and FileManager.instance.file_chooser
+                if fc and fc.file_dialog then UIManager:close(fc.file_dialog) end
+            end,
+        }}
+    end
+end
+
 function M.patchHiddenHistory(plugin)
     local ok, FMH = pcall(require, HISTORY_MODULE)
     local state = ok and FMH and type(FMH.isItemMatch) == "function"
@@ -4097,6 +4186,7 @@ function M.patchHiddenHistory(plugin)
         FileManager.addFileDialogButtons(FMH, HIDE_HISTORY_ROW, function(...)
             return _hideHistoryRow(FMH, ...)
         end)
+        FileManager:addFileDialogButtons(HIDE_FOLDER_ROW, _hideFolderRow(require("modules/module_books_shared")))
     end
 end
 
@@ -4106,6 +4196,7 @@ function M.unpatchHiddenHistory(plugin)
     local FileManager = package.loaded["apps/filemanager/filemanager"]
     if FileManager and FileManager.removeFileDialogButtons then
         FileManager.removeFileDialogButtons(FMH, HIDE_HISTORY_ROW)
+        FileManager:removeFileDialogButtons(HIDE_FOLDER_ROW)
     end
 end
 
@@ -5689,6 +5780,8 @@ function M.installAll(plugin)
     -- Finished-books mode for the file browser — also independent of the toggle.
     local ok_fb, FB = pcall(require, "features/library/sui_finished_books")
     if ok_fb and FB then pcall(FB.install) end
+    local ok_scripts, scripts = pcall(require, "features/library/sui_hide_scripts_patches")
+    if ok_scripts then scripts.install() end
     -- Series grouping (books grouped inline inside a real folder) is a
     -- separate module from folder covers now — installed unconditionally;
     -- it checks SG.isEnabled() internally before doing anything.
@@ -5890,6 +5983,8 @@ function M.teardownAll(plugin)
     if FC then pcall(FC.uninstall) end
     if FC then pcall(FC.uninstallPlaceholder) end
 
+    local scripts = package.loaded["features/library/sui_hide_scripts_patches"]
+    if scripts then scripts.uninstall() end
     local FB = package.loaded["features/library/sui_finished_books"]
     if FB then pcall(FB.uninstall) end
 
@@ -5918,7 +6013,7 @@ do
         local orig_execute = Dispatcher.execute
         Dispatcher._simpleui_execute_orig = orig_execute
 
-        Dispatcher.execute = function(self, settings, exec_props)
+        local function executeUnderScreen(self, settings, exec_props)
             local HS = liveHS()
             if not HS then return orig_execute(self, settings, exec_props) end
 
@@ -5965,6 +6060,12 @@ do
             end
         end
 
+        Dispatcher.execute = function(self, settings, exec_props)
+            local result = executeUnderScreen(self, settings, exec_props)
+            local QA = package.loaded["features/sui_quickactions"]
+            if QA then QA.afterDispatch(settings) end
+            return result
+        end
         Dispatcher._simpleui_execute_patched = true
     end
 end

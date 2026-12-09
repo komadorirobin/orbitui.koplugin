@@ -18,7 +18,7 @@ local UI = { nextTick = function(_, fn) queue[#queue + 1] = fn end,
 local deps = {
     ["ffi/blitbuffer"] = {}, ["datastorage"] = {}, ["infra/sui_store"] = Store,
     ["infra/sui_cover_cache"] = {}, ["infra/sui_lru"] = { new = function() return {} end },
-    ["infra/sui_memory"] = { budgets = function() return { ref = 100, crop = 100 } end },
+    ["infra/sui_memory"] = { onReset = function() end, budgets = function() return { ref = 100, crop = 100 } end },
     ["infra/sui_backdrop"] = {}, ["infra/sui_text"] = {}, ["infra/sui_bento"] = {},
     ["infra/sui_paths"] = { getPluginDir = function() return "/orbitui/components/simpleui/" end },
     ["infra/sui_i18n"] = { translate = function(s) return s end, ngettext = function(s) return s end },

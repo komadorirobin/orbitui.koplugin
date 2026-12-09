@@ -147,3 +147,6 @@
 /components/bookshelf/lib/bookshelf_list_geom.lua export-ignore
 /components/bookshelf/lib/bookshelf_spine_layout.lua export-ignore
 /components/bookshelf/lib/bookshelf_band_metrics.lua export-ignore
+/components/simpleui/engines/sui_tag_pills.lua export-ignore
+/components/simpleui/features/library/sui_folder_cover_image.lua export-ignore
+/components/simpleui/features/library/sui_hide_scripts_patches.lua export-ignore

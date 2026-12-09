@@ -1953,7 +1953,7 @@ function M.appendModuleChromeItems(items, opts)
     -- Per-module Appearance: merge Frame + Background into existing submenu
     -- when the module already provides one; otherwise append a new one.
     do
-        local ok, Chrome = pcall(require, "features/module_chrome")
+        local ok, Chrome = pcall(require, "features/sui_module_chrome")
         if ok and Chrome and mod and mod.id then
             Chrome.mergeAppearanceIntoItems(items, pfx, mod.id, refresh, _lc)
         end

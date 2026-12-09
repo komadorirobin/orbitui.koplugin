@@ -222,6 +222,7 @@ local Finder = run(read("features/library/sui_cover_finder.lua"), {
         if name == "libs/libkoreader-lfs" then return { attributes = function() return 1 end } end
         if name == "features/library/sui_bim_stamp" then return { get = function() return stamp end } end
         if name == "ui/widget/filechooser" then return {} end
+        if name == "features/library/sui_hide_scripts_patches" then return { isEnabled = function() return false end } end
         if name == "features/library/sui_finished_books" then
             return { getMode = function() return "fade" end, isHidden = function() return false end }
         end
