@@ -1,5 +1,24 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.7
+
+Published on 2026-12-10T20:03:05Z from **2c5e77c68**.
+The public ZIP and checksum matched the verified draft.
+ZIP SHA-256 is `c60b897298effc4372ef8a07463f7a491ef2a46bd579a481c4660c2fa032b6ef`.
+
+The preview updater installed beta.7 over both 1.5.0 and 1.6.0-beta.6.
+Both paths passed the restart and rollback checks. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48634245523)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48634254269)
+matched all 2,000 files in the release archive and their executable bits.
+
+On the Tolino Vision Color emulator, a linked, unopened EPUB marked Read in a
+BookOrbit fixture appeared as finished in KOReader. Its finish date survived
+a restart. An unread CBZ stayed new, and repeating the import made zero updates.
+Both Cover Decks retained their settings and independent navigation. All 213
+native database checks passed. The BookOrbit test used an isolated profile
+and fixture account data. See the [test record](TESTING.md#december-10--bookorbit-import-for-unopened-volumes).
+
 ## OrbitUI 1.6.0-beta.6
 
 Published on 2026-12-06T21:07:43Z from **20d870d7b**. The public ZIP and
