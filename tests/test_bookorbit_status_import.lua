@@ -131,7 +131,7 @@ local function request(opts) local ok, err = S.request(opts or {}); assert(ok, t
 H.test("disabled by default: startup, settings and events do no link, sidecar or network work", function()
     reset(3000)
     for _, event in ipairs{ "onResume", "onCloseDocument", "onReaderReady" } do S.event(event) end
-    local rows = S.items(); H.eq(#rows, 6); H.eq(#queue, 0); H.eq(work_calls, 0); H.eq(opens, 0); H.eq(#calls, 0)
+    local rows = S.items(); H.eq(#rows, 7); H.eq(#queue, 0); H.eq(work_calls, 0); H.eq(opens, 0); H.eq(#calls, 0)
     H.eq(rows[1].checked_func(), false)
 end)
 H.test("enabled foreground start only schedules; a 3000-match poll costs 15 bounded GETs off the paint path", function()
@@ -273,7 +273,7 @@ H.test("469 existing equal statuses and the canonical fast path are distinguishe
     for _, data in pairs(settings) do data.summary.status = "complete" end
     request(); H.eq(S.last.counts.server_unchanged, 469); H.eq(S.last.counts.local_unchanged, 0)
     H.eq(opens, 0); H.eq(writes, 0); H.eq(S.last.skipped, 0)
-    assert(S.details(S.last):find("local data not read", 1, true))
+    assert(S.details(S.last):find("Unchanged server status", 1, true))
 end)
 H.test("mixed reasons, neutral statuses and absent server rows count once without changing import rules", function()
     reset(9); enable()
@@ -327,12 +327,12 @@ H.test("legacy results are honest, account scoped and survive restart without in
     local result_key = "simpleui_orbitui_bookorbit_status_result"
     local result = saved[result_key]
     saved[result_key] = { account = result.account, at = now, changed = 0, skipped = 469 }; S.last = nil
-    local rows = S.items(); H.eq(rows[5].enabled_func(), true)
-    assert(rows[4].text:find("469 skipped", 1, true)); assert(not rows[4].text:find("conflict", 1, true))
+    local rows = S.items(); H.eq(rows[6].enabled_func(), true)
+    assert(rows[5].text:find("469 skipped", 1, true)); assert(not rows[5].text:find("conflict", 1, true))
     assert(S.details(saved[result_key]):find("Run a new check", 1, true))
     saved[result_key] = result
-    H.eq(S.items()[4].text, S.summary(result))
-    client_key = "different-account"; H.eq(S.items()[5].enabled_func(), false)
+    H.eq(S.items()[5].text, S.summary(result))
+    client_key = "different-account"; H.eq(S.items()[6].enabled_func(), false)
 end)
 H.test("retained-table settings stores never acquire session filenames and persisted samples are not displayed", function()
     reset(); enable(); settings[path(1)] = nil
@@ -357,7 +357,7 @@ H.test("report rendering rejects malformed counters and delegates read-only disp
     UI.show = function(_, widget) shown = widget; shown_count = shown_count + 1 end
     UI.close = function(_, widget) H.eq(widget, shown); shown = nil end
     local old_calls, old_opens, old_writes = #calls, opens, writes
-    S.items()[5].callback(); H.eq(shown_count, 1); H.eq(shown.title, "Status check details")
+    S.items()[6].callback(); H.eq(shown_count, 1); H.eq(shown.title, "Status check details")
     assert(shown.text:find("Local reading data not found", 1, true)); shown:onClose(); H.eq(shown, nil)
     G_reader_settings.readSetting = function(_, key) if key == "language" then return "sv" end end
     S.showDetails(); H.eq(shown.title, "Detaljer om statuskontrollen")
@@ -367,7 +367,7 @@ H.test("report rendering rejects malformed counters and delegates read-only disp
     local bad = copy(S.last); bad.counts.newer_local = 0 / 0
     assert(S.details(bad):find("Run a new check", 1, true))
     bad.counts.newer_local = 50001; assert(S.details(bad):find("Run a new check", 1, true))
-    local stale_callback = S.items()[5].callback; client_key = "new-account"; stale_callback(); H.eq(shown_count, 2)
+    local stale_callback = S.items()[6].callback; client_key = "new-account"; stale_callback(); H.eq(shown_count, 2)
 end)
 H.test("all report labels and reasons have Swedish and English text, with bounded UTF-8 filenames", function()
     reset(); enable()
@@ -381,7 +381,7 @@ H.test("all report labels and reasons have Swedish and English text, with bounde
     H.eq(i18n("Reading status: %d updated, %d unchanged, %d skipped.", "sv"), "Lässtatus: %d uppdaterade, %d utan ändring, %d överhoppade.")
     for _, label in ipairs{
         "Updated", "Unchanged", "Missing local files or reading data", "Protected", "Conflicts", "Not imported",
-        "Unchanged server status (local data not read)", "Already the same local status", "Local book file not found",
+        "Unchanged server status", "Already the same local status", "Local book file not found",
         "Local reading data not found or unreadable", "Unsafe or competing reading-data files", "Local book identity could not be verified",
         "Book open in the reader", "Pending Undo or uncertain opening state", "Book file changed during the check",
         "Local reading data changed during the check", "Newer local status", "Uncertain or missing local status date",
@@ -425,6 +425,87 @@ if os.getenv("ORBITUI_STATUS_BASELINE_FILE") then
         end
     end)
 end
+H.test("optional import creates minimal reading data and respects existing local status and saved matches", function()
+    local DS, original_open = package.loaded.docsettings, io.open
+    local old_util, old_ffiutil = package.loaded.util, package.loaded["ffi/util"]
+    DS.getSidecarFilename = function(file) return file:match("[^/]+$") .. ".metadata.lua" end
+    DS.getSidecarDir = function(_, file, location) return location == "dir" and "/central" or "/books" end
+    DS.getCustomLocationCandidates = function() return { "/books", "/central" } end
+    DS.isHashLocationEnabled = function() return false end
+    local function matchingHash(file) return digest(tonumber(file:match("/(%d+)%.epub$"))) end
+    package.loaded.util = { partialMD5 = matchingHash, makePath = function() end }
+    package.loaded["ffi/util"] = { fsyncOpenedFile = function() return true end, fsyncDirectory = function() end }
+    local deny_primary, placements, concurrent_data = false, {}, nil
+    io.open = function(target, mode)
+        if mode ~= "wbx" then return original_open(target, mode) end
+        if deny_primary and target:match("^/books/") then return nil, "read-only", 30 end
+        local file = "/books/" .. assert(target:match("([^/]+)%.metadata%.lua$"))
+        if concurrent_data then settings[file] = concurrent_data; concurrent_data = nil end
+        if settings[file] then return nil, "exists", 17 end
+        placements[file] = target
+        return { write = function(_, body)
+            settings[file] = copy(serialized[tonumber(body:match("return (%d+)"))])
+            writes = writes + 1
+            return true
+        end, flush = function() return true end, close = function() return true end }
+    end
+    local function start(n)
+        reset(n); enable()
+        local option = S.items()[2]
+        H.eq(option.checked_func(), false); H.eq(option.enabled_func(), true); option.callback()
+        H.eq(option.checked_func(), true)
+        for file in pairs(settings) do settings[file] = nil end
+    end
+    start(7)
+    books[digest(1)].statusSynced = "complete"
+    remote[2].status, remote[3].status, remote[4].status = "skimmed", "unread", "want_to_read"
+    settings[path(5)] = { bookmarks = { "kept" } }; books[digest(5)].statusSynced = "complete"
+    settings[path(6)] = { summary = { status = "abandoned" } }; books[digest(6)].statusSynced = "complete"
+    remote[7].status = "reading"
+    request()
+    H.eq(writes, 4); H.eq(S.last.changed, 4); H.eq(S.last.error, nil)
+    for _, i in ipairs{1, 2, 5} do
+        local data = settings[path(i)]
+        H.eq(data.summary.status, "complete"); H.eq(data.summary.modified, "2026-10-30")
+        H.eq(data.partial_md5_checksum, digest(i))
+        H.eq(data.percent_finished, nil); H.eq(data.last_page, nil)
+    end
+    H.eq(settings[path(1)].doc_path, path(1)); H.eq(settings[path(5)].bookmarks[1], "kept")
+    H.eq(settings[path(3)], nil); H.eq(settings[path(4)], nil)
+    H.eq(settings[path(6)].summary.status, "abandoned"); H.eq(settings[path(7)].summary.status, "reading")
+    now = now + 901; request(); H.eq(writes, 4)
+
+    start(6)
+    shadow["/central/1.epub.metadata.lua.old"] = { mode = "file" }
+    shadow["/books/2.epub.metadata.lua.tmp"] = { mode = "file" }
+    settings[path(3)] = {} -- Unreadable existing sidecar.
+    package.loaded.util.partialMD5 = function(file) return file == path(4) and "wrong" or matchingHash(file) end
+    after_read = function() settings[path(5)] = { summary = { status = "reading" }, bookmarks = { "new" } } end
+    deny_primary = true
+    request()
+    H.eq(writes, 1); H.eq(placements[path(6)], "/central/6.epub.metadata.lua")
+    H.eq(S.last.counts.unsafe_sidecar, 2); H.eq(S.last.counts.missing_data, 1)
+    H.eq(S.last.counts.identity_mismatch, 1); H.eq(S.last.counts.local_changed, 1)
+    H.eq(settings[path(5)].bookmarks[1], "new")
+    H.eq(books[digest(4)].statusSynced, "reading")
+
+    start(2)
+    deny_primary = false
+    package.loaded.util.partialMD5 = matchingHash
+    local fs = package.loaded["libs/libkoreader-lfs"]
+    local attributes = fs.symlinkattributes
+    fs.symlinkattributes = function(candidate)
+        if candidate == "/central/1.epub.metadata.lua" then return nil, "Permission denied", 13 end
+        return attributes(candidate)
+    end
+    concurrent_data = { summary = { status = "reading" }, bookmarks = { "concurrent" } }
+    request()
+    H.eq(writes, 0); H.eq(S.last.counts.unsafe_sidecar, 1); H.eq(S.last.counts.local_changed, 1)
+    H.eq(settings[path(1)], nil); H.eq(settings[path(2)].bookmarks[1], "concurrent")
+    fs.symlinkattributes = attributes
+    io.open, package.loaded.util, package.loaded["ffi/util"] = original_open, old_util, old_ffiutil
+    DS.getSidecarFilename, DS.getSidecarDir, DS.getCustomLocationCandidates, DS.isHashLocationEnabled = nil, nil, nil, nil
+end)
 H.test("status settings are bilingual and master switch preserves opt-in without touching foreign sync", function()
     reset(); enable(); saved.foreign_sync = true
     Integration.setBookOrbitEnabled("enabled", false); H.eq(S.request(), false)
@@ -432,6 +513,7 @@ H.test("status settings are bilingual and master switch preserves opt-in without
     H.eq(saved.foreign_sync, true)
     local _ = require("core/orbitui_i18n")
     H.eq(_("Automatic reading-status import", "sv"), "Hämta lässtatus automatiskt")
+    H.eq(_("Include books without local reading status", "sv"), "Ta med böcker utan lokal lässtatus")
 end)
 os.time = real_time
 H.finish()

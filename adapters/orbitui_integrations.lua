@@ -9,6 +9,7 @@ local policy_keys = {
     actions = "simpleui_orbitui_bookorbit_actions",
     tags = "simpleui_orbitui_bookorbit_tags",
     status = "simpleui_orbitui_bookorbit_status",
+    status_unset = "simpleui_orbitui_bookorbit_status_unset",
     rows = "simpleui_orbitui_bookorbit_rows",
 }
 local function store() return require("infra/sui_store") end
@@ -18,7 +19,7 @@ function M.bookOrbitEnabled(feature)
     local ok, settings = pcall(store)
     if not ok then return false end
     if settings:readSetting(policy_keys.enabled) == false then return false end
-    if feature == "status" then return settings:readSetting(policy_keys.status) == true end
+    if feature == "status" or feature == "status_unset" then return settings:readSetting(policy_keys[feature]) == true end
     return not feature or settings:readSetting(assert(policy_keys[feature])) ~= false
 end
 function M.setBookOrbitEnabled(feature, value)
@@ -1050,7 +1051,7 @@ do
     local SAMPLE_LIMIT = 50
     local reasons = {
         { "updated", "updated", "Updated" },
-        { "server_unchanged", "unchanged", "Unchanged server status (local data not read)" },
+        { "server_unchanged", "unchanged", "Unchanged server status" },
         { "local_unchanged", "unchanged", "Already the same local status" },
         { "missing_file", "missing", "Local book file not found" },
         { "missing_data", "missing", "Local reading data not found or unreadable" },
@@ -1198,15 +1199,18 @@ do
         for i = 1, 6 do parts[i] = tostring(fields[i]) end
         return table.concat(parts, "\0"), summary
     end
-    local function readSidecar(file)
+    local function readSidecar(file, include_unset)
         local DS = require("docsettings")
         local source = DS:findSidecarFile(file, true)
-        if not source then return nil, nil, "missing_data" end
-        assert(type(source) == "string" and source:sub(1, 1) == "/" and source ~= file
-            and source:match("%.lua$"), "invalid sidecar path")
-        local attr = require("libs/libkoreader-lfs").symlinkattributes(source)
-        if not attr or attr.mode ~= "file" or type(attr.size) ~= "number" or attr.size > 4 * 1024 * 1024 then return nil, nil, "unsafe_sidecar" end
         local fs = require("libs/libkoreader-lfs")
+        if source then
+            assert(type(source) == "string" and source:sub(1, 1) == "/" and source ~= file
+                and source:match("%.lua$"), "invalid sidecar path")
+            local attr = fs.symlinkattributes(source)
+            if not attr or attr.mode ~= "file" or type(attr.size) ~= "number" or attr.size > 4 * 1024 * 1024 then return nil, nil, "unsafe_sidecar" end
+        elseif not include_unset or not (DS.getSidecarDir and DS.getSidecarFilename and DS.isHashLocationEnabled and DS.getCustomLocationCandidates) then
+            return nil, nil, "missing_data"
+        end
         if DS.getSidecarDir and DS.getSidecarFilename and DS.isHashLocationEnabled then
             local locations = { "doc", "dir" }
             if DS.isHashLocationEnabled() then locations[#locations + 1] = "hash" end
@@ -1216,21 +1220,57 @@ do
                 local candidate = directory .. "/" .. DS.getSidecarFilename(file)
                 alternatives[#alternatives + 1] = candidate
                 alternatives[#alternatives + 1] = candidate .. ".old"
+                if not source then alternatives[#alternatives + 1] = candidate .. ".tmp" end
             end
             alternatives[#alternatives + 1] = DS:getSidecarDir(file, "doc") .. "/" .. file:match("([^/]+)$") .. ".lua"
-            if DS.getHistoryPath then alternatives[#alternatives + 1] = DS:getHistoryPath(file) end
+            if DS.getHistoryPath then
+                local history = DS:getHistoryPath(file)
+                alternatives[#alternatives + 1] = history
+                alternatives[#alternatives + 1] = history .. ".old"
+            end
             -- Native open() resolves competing locations/backups by MRU and
             -- may repair corruption. Do not let an automatic import turn an
             -- older preferred copy into the newest authoritative reading data.
             for _, candidate in ipairs(alternatives) do
-                if candidate ~= source and candidate ~= source .. ".old" and fs.symlinkattributes(candidate) then return nil, nil, "unsafe_sidecar" end
+                if candidate ~= source and (not source or candidate ~= source .. ".old") then
+                    local attr, _, errno = fs.symlinkattributes(candidate)
+                    -- A permission or I/O error cannot establish that the book is new.
+                    if attr or (not source and errno and errno ~= 2) then return nil, nil, "unsafe_sidecar" end
+                end
             end
         end
+        if not source then return nil, nil, "absent" end
         -- DocSettings:open() can DELETE invalid candidates, even in a child.
         -- Its light reader neither repairs nor creates files. Keep that rule
         -- in the parent too; atomically replace only this validated sidecar.
         local ds = DS.openSettingsFile(source)
-        return ds, source, not ds and "missing_data" or nil
+        if not ds or type(ds.data) ~= "table" or not next(ds.data) then return nil, source, "missing_data" end
+        return ds, source
+    end
+
+    -- Only create after checking the native locations again in the UI process.
+    -- Exclusive creation also protects a file published by another process.
+    local function createSidecar(file, data)
+        local DS, fs = require("docsettings"), require("libs/libkoreader-lfs")
+        local body = "return " .. require("dump")(data, nil, true) .. "\n"
+        for _, dir in ipairs(DS:getCustomLocationCandidates(file)) do
+            local target = dir .. "/" .. DS.getSidecarFilename(file)
+            local directory = fs.symlinkattributes(dir)
+            if directory and directory.mode ~= "directory" then return "unsafe_sidecar" end
+            if fs.symlinkattributes(target) or fs.symlinkattributes(target .. ".old")
+                    or fs.symlinkattributes(target .. ".tmp") then return "local_changed" end
+            require("util").makePath(dir)
+            local out, _, errno = io.open(target, "wbx")
+            if out then
+                local ok = out:write(body) and out:flush() and require("ffi/util").fsyncOpenedFile(out)
+                local closed = out:close()
+                if not ok or not closed then os.remove(target); error("could not save reading status") end
+                require("ffi/util").fsyncDirectory(target)
+                return "updated"
+            elseif errno == 17 or fs.symlinkattributes(target) then return "local_changed" end
+            -- KOReader supplies a second location for read-only book storage.
+        end
+        error("no writable KOReader metadata location")
     end
     local function capture()
         local guard = M.bookOrbitGuard("status")
@@ -1347,6 +1387,34 @@ do
         job.skipped = job.skipped + 1
         record(job.report, code, file)
     end
+    local function fileMatches(entry, ds, include_unset)
+        local checksum = ds and ds:readSetting("partial_md5_checksum")
+        if checksum then return checksum == entry.digest end
+        if not include_unset then return false end
+        local path = ds and ds:readSetting("doc_path")
+        return (not path or path == entry.file) and require("util").partialMD5(entry.file) == entry.digest
+    end
+    local function publish(entry, include_unset)
+        local ds, source, why = readSidecar(entry.file, include_unset)
+        if not entry.sidecar then
+            if ds then return "local_changed" end
+            if why ~= "absent" then return why end
+            if not fileMatches(entry, nil, include_unset) then return "identity_mismatch" end
+            return createSidecar(entry.file, {
+                doc_path = entry.file, partial_md5_checksum = entry.digest, summary = entry.value,
+            })
+        end
+        if not ds then return why == "absent" and "local_changed" or why end
+        local sig, summary = signature(ds)
+        if source ~= entry.sidecar or sig ~= entry.signature then return "local_changed" end
+        if not fileMatches(entry, ds, include_unset) then return "identity_mismatch" end
+        summary.status, summary.modified = entry.value.status, entry.value.modified
+        ds.data.summary = summary
+        ds.data.partial_md5_checksum = entry.digest
+        assert(not require("libs/libkoreader-lfs").symlinkattributes(source .. ".tmp"), "sidecar temp exists")
+        require("orbitui_bootstrap").atomicWrite(source, "return " .. require("dump")(ds.data, nil, true) .. "\n")
+        return "updated"
+    end
     local function apply(job, rows, index)
         local safe, current = pcall(job.session.current, job.session)
         if not safe or not current or not visible() then finish(job, "retired"); return end
@@ -1359,23 +1427,12 @@ do
                 elseif not attr or attr.mode ~= "file" then skip(job, "missing_file", entry.file)
                 elseif attr.size ~= entry.size or attr.modification ~= entry.mtime then skip(job, "file_changed", entry.file)
                 else
-                    local ds, source, why = readSidecar(entry.file)
-                    local sig, summary
-                    if ds then sig, summary = signature(ds) end
-                    if ds and source == entry.sidecar and sig == entry.signature
-                            and ds:readSetting("partial_md5_checksum") == entry.digest then
-                        local copy = {}; for key, value in pairs(summary) do copy[key] = value end
-                        copy.status, copy.modified = entry.value.status, entry.value.modified
-                        local data = {}; for key, value in pairs(ds.data) do data[key] = value end
-                        data.summary = copy
-                        assert(not require("libs/libkoreader-lfs").symlinkattributes(source .. ".tmp"), "sidecar temp exists")
-                        require("orbitui_bootstrap").atomicWrite(source, "return " .. require("dump")(data, nil, true) .. "\n")
-                        job.count = job.count + 1; job.changed[entry.file] = copy.status
+                    local outcome = publish(entry, job.include_unset)
+                    if outcome == "updated" then
+                        job.count = job.count + 1; job.changed[entry.file] = entry.value.status
                         job.ack[entry.digest] = entry
                         record(job.report, "updated")
-                    elseif not ds then skip(job, why, entry.file)
-                    elseif ds:readSetting("partial_md5_checksum") ~= entry.digest then skip(job, "identity_mismatch", entry.file)
-                    else skip(job, "local_changed", entry.file) end
+                    else skip(job, outcome, entry.file) end
                 end
             end
         end)
@@ -1411,27 +1468,30 @@ do
                 assert(type(row) == "table", "invalid row")
                 local id = bookId(row.id); local entry = allowed[id]
                 assert(entry and not seen[id], "unexpected identity"); seen[id] = true
-                -- An unchanged canonical status needs no sidecar read. In
-                -- particular, do not undo an intentional unsynced local edit.
                 assert(type(row.status) == "string" and (statuses[row.status] or row.status == "unread"
                     or row.status == "want_to_read"), "invalid status")
                 assert(instant(row.updatedAt), "invalid status date")
-                if statuses[row.status] and not (entry.known and entry.synced == statuses[row.status]) then
+                local synced = entry.known and entry.synced == statuses[row.status]
+                if statuses[row.status] and (not synced or job.include_unset) then
                     local attr = fs.attributes(entry.file)
                     if attr and attr.mode == "file" then
-                        local ds, source, reason = readSidecar(entry.file)
-                        if ds then entry.signature, entry.summary = signature(ds) end
-                        if ds and ds:readSetting("partial_md5_checksum") == entry.digest then
-                            local value, why, reason = S.decide(entry.summary, row, os.time())
+                        local ds, source, reason = readSidecar(entry.file, job.include_unset)
+                        local summary = {}
+                        if ds then entry.signature, summary = signature(ds) end
+                        if not ds and reason ~= "absent" then record(report, reason, entry.file)
+                        elseif synced and (summary.status or summary.modified) then
+                            -- Do not reverse a deliberate unsynced local edit.
+                            record(report, "server_unchanged")
+                        elseif fileMatches(entry, ds, job.include_unset) then
+                            local value, why, reason = S.decide(summary, row, os.time())
                             assert(why ~= "invalid", "invalid status date")
                             if value then
-                                entry.summary, entry.value = nil, value
+                                entry.value = value
                                 entry.sidecar = source
                                 entry.size, entry.mtime = attr.size, attr.modification
                                 found[#found + 1] = entry
                             elseif why == "conflict" then record(report, reason, entry.file)
                             elseif why == "unchanged" then record(report, "local_unchanged") end
-                        elseif not ds then record(report, reason, entry.file)
                         else record(report, "identity_mismatch", entry.file) end
                     else record(report, "missing_file", entry.file) end
                 elseif statuses[row.status] then record(report, "server_unchanged")
@@ -1471,6 +1531,7 @@ do
                 and type(attempt.at) == "number" and math.abs(os.time() - attempt.at) < INTERVAL then return false, "throttled" end
         store():saveSetting(ATTEMPT, { account = session.key, at = os.time() })
         local job = { session = session, index = 1, count = 0, skipped = 0, changed = {}, ack = {}, done = opts.done, report = newReport() }
+        job.include_unset = M.bookOrbitEnabled("status_unset")
         busy = job
         worker(job, function() return links(job) end, function(result)
             assert(array(result, 50000), "invalid links")
@@ -1594,6 +1655,10 @@ do
             { text = _("Automatic reading-status import"), checked_func = function() return M.bookOrbitEnabled("status") end,
                 enabled_func = function() return M.bookOrbitEnabled() end,
                 callback = function() M.setBookOrbitEnabled("status", not M.bookOrbitEnabled("status")) end },
+            { text = _("Include books without local reading status"),
+                checked_func = function() return M.bookOrbitEnabled("status_unset") end,
+                enabled_func = function() return M.bookOrbitEnabled("status") end,
+                callback = function() M.setBookOrbitEnabled("status_unset", not M.bookOrbitEnabled("status_unset")) end },
             { text = _("Update reading status now"), enabled_func = function() return M.bookOrbitEnabled("status") and not busy end,
                 callback = function(shim)
                     shim.closeMenu()
@@ -1610,7 +1675,7 @@ do
             { text = _("Status check details…"), enabled_func = function() local _, r = reports(); return r ~= nil end,
                 callback = S.showDetails },
             { text = _("How reading-status import works"), callback = function()
-                require("core/orbitui_context").notify(_("Off by default. After Home or a shelf is visible, checks saved BookOrbit matches at most every 15 minutes. No EPUB scan, cover reload, download or remote write. Requires the read-statuses v1 server extension. Offline, unsupported servers and interrupted checks keep local data. Open books, pending Undo, newer local status and ambiguous same-day changes are protected. Unread/Want to Read never reset a local read; page position, history, ratings and reviews are unchanged. Previously imported books remain imported when disabled. BookOrbit's own sync preferences are untouched."))
+                require("core/orbitui_context").notify(_("When Home or a shelf is visible, OrbitUI checks linked books up to once every 15 minutes using the read-statuses v1 server extension. Enable “Include books without local reading status” to import a status for books you have only read elsewhere. OrbitUI checks the local file identity first. Read and Skimmed count as finished. Unread and Want to Read are skipped. The open book, pending Undo and local status conflicts are protected."))
             end },
         }
     end

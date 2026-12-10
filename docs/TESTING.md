@@ -1,5 +1,15 @@
 # Verification and device acceptance
 
+## December 10 — BookOrbit import for unopened volumes
+
+In an isolated KOReader profile on an emulated Tolino Vision Color, the import
+used a saved BookOrbit link and a fixture server response to mark an unopened
+EPUB as finished. KOReader’s book list reported the new status, and the saved
+finish date survived a reader restart. A linked unread CBZ stayed new. A second
+import made zero updates. Both book files retained their original bytes.
+This test used synthetic account data. Hardware and a live account were
+outside this run.
+
 ## December 9 — SimpleUI integration
 
 Tested the private runtime built from `7fded7025`, SHA-256

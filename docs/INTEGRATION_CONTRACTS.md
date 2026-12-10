@@ -457,6 +457,14 @@ sidecar/EPUB reads or changes to books/settings/sync ownership.
 Tests: `test_bookorbit_status_import`, optional pinned native Sidecar payload
 builder, exact-base server DTO/controller/scoped SQL and combined-extras suites.
 
+December 10: **Include books without local reading status** extends this import
+when explicitly enabled. The worker checks for an absent summary even if the
+native plugin already knows the server status. A saved local status still wins
+in that case. Before creating a minimal sidecar or accepting a missing checksum,
+the worker and UI process verify the book against its linked partial MD5. The
+UI rechecks for competing metadata and creates new files exclusively in a native
+KOReader metadata location. Unread and Want to Read never create reading data.
+
 October 31 BookOrbit settings: the OrbitUI master controls only its own list,
 manual menu actions and online-tag requests. It never changes the external
 plugin's progress sync, credentials, foreign preferences or undo-protection

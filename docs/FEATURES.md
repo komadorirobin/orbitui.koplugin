@@ -144,6 +144,19 @@ av OrbitUIs funktioner, inte BookOrbits egen progressionssynk. EPUB-taggar finns
 kvar offline. Serverpatchar är frivilliga, versionsbundna och installeras av
 administratören separat. Hantera skyddade öppningar innan ångra-stöd tas bort.
 
+### BookOrbit reading status
+
+Under **Integrations → BookOrbit → Import reading status from BookOrbit…**,
+enable **Automatic reading-status import** and **Include books without local
+reading status** to include linked volumes you have never opened in KOReader.
+Choose **Update reading status now** to check immediately. Home and Bookshelf
+also check up to once every 15 minutes while online.
+
+OrbitUI verifies the local file identity before creating KOReader reading data.
+A volume marked Read or Skimmed in BookOrbit gets a local Finished status
+and the server's finish date when available. Unread and Want to Read are skipped.
+**Status check details…** shows why individual books were skipped.
+
 ## Finish forecast (1.2)
 
 The locally revised reader bottom panel also shows approximate book/chapter
