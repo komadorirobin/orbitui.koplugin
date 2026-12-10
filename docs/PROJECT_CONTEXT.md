@@ -5,13 +5,11 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased — December 10
+## OrbitUI 1.6.0-beta.7
 
 The optional BookOrbit reading-status import can include linked files that
 have no local reading status, including volumes finished in another reader.
 See [BookOrbit settings](FEATURES.md#bookorbit-reading-status).
-
-## Unreleased — December 9
 
 SimpleUI through `d4d0a76de` supports independent Cover Deck instances,
 folder-level history exclusions and safer Statistics sync. The original
