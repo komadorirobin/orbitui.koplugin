@@ -89,6 +89,22 @@ t.test("the same figures arriving do not redraw, and one card is redrawn once", 
     assert(redrawn == 1, "one card should redraw once, got " .. redrawn)
 end)
 
+t.test("a cached goal card rolls over at midnight even inside its TTL", function()
+    local time = os.time
+    local now = time{ year = 2026, month = 12, day = 31, hour = 23, min = 59, sec = 59 }
+    os.time = function(t) if t then return time(t) end; return now end
+    X.forget()
+    saved.reading_goal_last = nil
+    X.queryAllData(function() end)
+    runTasks()
+    now = now + 2
+    local data = X.queryAllData(function() end)
+    os.time = time
+    assert(data.today_secs == 0 and data.month_books == 0 and data.year_books == 0)
+    assert(data.week_secs == figures.week_secs and #tasks == 1)
+    runTasks()
+end)
+
 t.test("unavailable statistics still say so", function()
     X.forget()
     X.setCompute(function() return false end)
@@ -103,6 +119,13 @@ t.test("the picker preview never queries", function()
     X.queryAllData(nil, true)
     runTasks()
     assert(computed == before and #tasks == 0, "a preview started a query")
+end)
+
+t.test("the week starts at local Monday midnight even after a weekday clock change", function()
+    local RT = require("lib/bookshelf_reading_time")
+    -- Asia/Jerusalem advances on Friday in this week.
+    local now = os.time{year=2026, month=3, day=28, hour=12}
+    assert(os.date("%Y-%m-%d %H:%M", RT.weekStart(now)) == "2026-03-23 00:00")
 end)
 
 t.done()

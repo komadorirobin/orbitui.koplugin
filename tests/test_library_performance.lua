@@ -316,4 +316,74 @@ H.test("detailed list rows measure a shared font face once and remeasure a new f
     H.eq(measurements, 2); H.eq(frees, 2)
     for _, key in ipairs(deps) do package.loaded[key] = prior[key] end
 end)
+H.test("volume discovery accepts mixed case and skips unrelated words", function()
+    local source = H.componentSource(root, "lib/bookshelf_book_repository")
+    local code = assert(source:match("(local function looksLikeNumberedVolume.-\nend)"))
+    local numbered = compile(code .. "\nreturn looksLikeNumberedVolume")
+    for _, name in ipairs({ "Manga/Vol. 02.epub", "evolution/VoLuMe 3.epub", "vol4", "Book # 5" }) do
+        assert(numbered(name), name)
+    end
+    for _, name in ipairs({ "Evol3", "An involuntary walk", "volumes", "Vol.", "Volume X" }) do
+        assert(not numbered(name), name)
+    end
+end)
+H.test("folder fetches recognise standalone filters with a nil scope", function()
+    local old = G_reader_settings.readSetting
+    G_reader_settings.readSetting = function(_, key) if key == "home_dir" then return "/home" end end
+    local opts = { light_only = true, root = "/home" }
+    local function count(filter, scope)
+        local _, total = repo.getFolderSections(100, 0, {{key="title"}}, scope, filter, opts)
+        return total
+    end
+    H.eq(count(nil), 40)
+    for _, filter in ipairs({ { series_membership = "in_series" }, { genres_all = { mystery = true } } }) do
+        H.eq(count(filter, { roots = { "/home" } }), 0)
+        H.eq(count(filter), 0)
+    end
+    G_reader_settings.readSetting = old
+end)
+H.test("filtered shelves compile once for all sections and retain matching volumes", function()
+    local filter = require("lib/bookshelf_filter")
+    local original, calls = filter.compile, 0
+    filter.compile = function(...)
+        calls = calls + 1
+        return original(...)
+    end
+    local source = { root = "/home", walk = {}, metadata = {} }
+    for i = 1, 12 do
+        for j = 1, 3 do
+            local fp = "/home/" .. i .. "/" .. j .. ".epub"
+            source.walk[#source.walk + 1] = { fp = fp, mtime = i, size = j }
+            source.metadata[fp] = { filepath = fp, series_name = j > 1 and "Series" or nil }
+        end
+    end
+    local ordered = repo._orderFolderSections({ source }, true, {}, { series_membership = "in_series" },
+        function() return true end)
+    filter.compile = original
+    H.eq(#ordered, 24)
+    H.eq(calls, 1)
+end)
+H.test("forgetting an extracted book also evicts its derived metadata in every scope", function()
+    local fp = f.books[1]
+    local first = repo.lightMetaFor(fp)
+    local function scoped()
+        local rows = repo.getFolderSections(100, 0, {{key="title"}}, { roots = { "/home" } }, nil,
+            { light_only = true })
+        for _, row in ipairs(rows) do if row.filepath == fp then return row end end
+    end
+    H.eq(first.title, "Book 1")
+    H.eq(scoped().title, "Book 1")
+    repo.forgetBook(fp)
+    H.eq(repo.batchRowFor(fp), nil)
+    assert(repo.lightMetaFor(fp).title ~= first.title, "stale global title")
+    assert(scoped().title ~= first.title, "stale profile title")
+    repo.invalidateLightMeta()
+end)
+H.test("the direct light-metadata shortcut expires with its backing map", function()
+    assert(repo.lightMetaFor(f.books[1]))
+    local expired = repo._lm_memo.entry
+    expired.expires_at = 0
+    assert(repo.lightMetaFor(f.books[1]))
+    assert(repo._lm_memo.entry ~= expired)
+end)
 H.finish()

@@ -24,8 +24,8 @@ local DELAY = 0.5         -- seconds: let the page finish painting first
 local POLL = 0.25         -- seconds between checks on the child
 local TIMEOUT = 60        -- seconds before a stuck child is killed
 
-local _pending = {}       -- fp -> true, waiting for a child
-local _order = {}         -- the same fps, first queued first
+local _active = {}        -- files still valid in the current child
+local _order, _head = {}, 1  -- FIFO, no shifting the backlog for each book
 local _asked = {}         -- fp -> true: queued or read this session
 local _running = false
 local _armed = false
@@ -127,8 +127,15 @@ local function finish(res)
     _running = false
     if res == nil then
         _broken = true
+        _order, _head, _active = {}, 1, {}
         return
     end
+    -- Refresh can replace a file while the child is reading the old copy.
+    -- Do not let that response overwrite the replacement's metadata.
+    for fp in pairs(res) do
+        if not _active[fp] then res[fp] = nil end
+    end
+    _active = {}
     local F = facts()
     local filled = {}
     -- put reads a row it has not seen before writing it (so a date never
@@ -176,11 +183,13 @@ end
 run = function()
     if _running or _broken or #_order == 0 then return end
     local batch = {}
-    while #batch < BATCH and #_order > 0 do
-        local fp = table.remove(_order, 1)
-        _pending[fp] = nil
+    while #batch < BATCH and _head <= #_order do
+        local fp = _order[_head]
+        _order[_head], _head = false, _head + 1 -- keep the array dense
+        _active[fp] = true
         batch[#batch + 1] = fp
     end
+    if _head > #_order then _order, _head = {}, 1 end
     _running = true
     local ok = pcall(M._spawn, batch, finish)
     if not ok then finish(nil) end
@@ -206,7 +215,6 @@ function M.enqueue(fp)
     if M.orbitui_defer_file_reads then return end
     if _broken or _asked[fp] then return end
     _asked[fp] = true
-    _pending[fp] = true
     _order[#_order + 1] = fp
     arm()
 end
@@ -385,6 +393,7 @@ end
 -- the file is not the one it came from: an unchanged file would give the same
 -- answer, and a date an OPDS download carried over is not in the file at all.
 function M.forget(fp, mtime)
+    if _active[fp] then _active[fp], _asked[fp] = nil, nil end
     local F = facts()
     if not (F and type(fp) == "string") then return end
     local e = F.get(fp)
@@ -407,7 +416,7 @@ end
 
 -- For the tests.
 function M._reset()
-    _pending, _order, _asked = {}, {}, {}
+    _active, _order, _head, _asked = {}, {}, 1, {}
     _comic_memo = {}
     M.on_comic = nil
     _migrated = false

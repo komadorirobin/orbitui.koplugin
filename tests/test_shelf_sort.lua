@@ -141,6 +141,7 @@ local function folderRepository()
         walk[i] = { fp = rec.filepath, mtime = i, size = i * 10 }
     end
     local repo = { _walkReaches = function() return true end, getSortPriority = function() return alpha end, cacheEpoch = function() return 1 end }
+    repo.filterOpts = function() return {} end
     local env = {
         Repo = repo, SortEngine = Engine, _resolveScopeFilterOpts = function(sp, scope, filter, opts)
             return sp, scope, filter, opts or {}
@@ -153,11 +154,8 @@ local function folderRepository()
         cachedWalk = function() return walk end, _getLightMetaCache = function() return metadata end,
         _lightMetaForFp = function(cache, fp) return cache[fp] end,
         _filterIsActive = function(filter) return filter ~= nil end,
-        _applyFilter = function(records, filter)
-            local out = {}
-            for _, rec in ipairs(records) do if rec.id ~= filter.exclude then out[#out + 1] = rec end end
-            return out
-        end,
+        Filter = { compile = function(filter) return filter end },
+        _recordMatches = function(rec, filter) return rec.id ~= filter.exclude end,
         _hydrationStop = function(offset, limit, total, _, _, light)
             H.eq(light, true, "must not hydrate covers")
             return math.min(offset + limit, total)

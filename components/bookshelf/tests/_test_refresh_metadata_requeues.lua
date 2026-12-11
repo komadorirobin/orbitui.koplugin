@@ -32,7 +32,7 @@ t.test("forgetBook drops the book's batch row in every cached walk, and nothing 
         ["/home:9"] = { rows = { ["/b/a.epub"] = stale } },
         ["/x:3"]    = {},                                   -- no rows read yet
     }
-    local env = setmetatable({ _light_meta_cache = cache,
+    local env = setmetatable({ _light_meta_cache = cache, _lightmeta_refresh = {},
         _bumpDataGeneration = function() bumped = bumped + 1 end }, { __index = _G })
     compile("local fp = ... ; " .. BODY, env, "forget")("/b/a.epub")
     eq(cache["/home:3"].rows["/b/a.epub"], nil, "the deleted row is still answered from the batch")

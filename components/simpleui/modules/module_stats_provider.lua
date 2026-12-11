@@ -707,12 +707,9 @@ function SP.getYearActivity(snap, year)
     return _activity[year]
 end
 
--- Partial-invalidation flag, declared here so SP.get(), SP.invalidate() and
--- SP.invalidateTimeSeries() all close over the same local.
---   _streak_cache_valid: set when the streak is known-unchanged; consumed and
---     cleared by SP.get(). (_books_dirty, declared with the cache, is the
---     equivalent for the book counts.)
-local _streak_cache_valid = false
+-- Partial-invalidation flag stores the day whose streak can be reused.
+-- The reader can sleep between invalidating a session and drawing Home.
+local _streak_day
 
 -- ---------------------------------------------------------------------------
 -- SP.get(db_conn, year_str, needs_books) — main entry point.
@@ -784,7 +781,8 @@ function SP.get(db_conn, year_str, needs_books)
     end
     -- _changed tells consumers which categories were re-fetched this call, so
     -- updateStats() can skip rebuilding cards whose data is unchanged.
-    local streak_carried = _streak_cache_valid
+    local streak_carried = _streak_day == today_str and db_conn ~= nil
+    _streak_day = nil -- even an unavailable DB replaces _cache below
 
     local result = {
         today_secs    = 0,
@@ -846,13 +844,12 @@ function SP.get(db_conn, year_str, needs_books)
             end
             Perf.mark("stats: freeze time done")
 
-            if _streak_cache_valid then
+            if streak_carried then
                 -- Streak only changes on the first session of a new day;
                 -- for later sessions the same day, reuse the cached value.
                 result.streak      = (_cache and _cache.streak) or 0
                 result.streak_week = _cache and _cache.streak_week
                 result.longest_streak = _cache and _cache.longest_streak
-                _streak_cache_valid = false
             else
                 local active = snap and activeDaysOf(snap)
                 result.streak, result.streak_week = fetchStreak(active, today_str, streak_week_dates)
@@ -949,7 +946,7 @@ function SP.invalidate(keep_status_counts)
     _activity_day       = nil
     dropChartData()
     dropChartHistory()
-    _streak_cache_valid = false
+    _streak_day = nil
     if not keep_status_counts then SP.invalidateStatusCounts() end
 end
 
@@ -969,7 +966,7 @@ function SP.invalidateTimeSeries()
     _activity_day = nil
     dropChartData()
     if not _cache then return end
-    _streak_cache_valid = _cache_day == os.date("%Y-%m-%d") and _cache.today_secs > 0
+    _streak_day = _cache.today_secs > 0 and _cache_day or nil
     _cache_day          = nil
 end
 
@@ -994,7 +991,7 @@ end
 -- ---------------------------------------------------------------------------
 function SP.invalidateStreak()
     if not _cache then return end
-    _streak_cache_valid = false
+    _streak_day = nil
     _cache_day          = nil
 end
 

@@ -162,6 +162,48 @@ t.test("busy while books wait or a batch is read; the last batch's news says it 
     eq(Published.busy(), false)
 end)
 
+t.test("a failed batch releases the busy indicator even with a backlog", function()
+    reset()
+    for i = 1, 81 do Published.enqueue("/b/" .. i .. ".epub") end
+    tick()
+    spawned[1].done(nil)
+    eq(Published.busy(), false)
+    eq(#spawned, 1)
+end)
+
+t.test("a file replaced mid-read discards the old result and can be queued again", function()
+    reset()
+    local fp = "/b/replaced.cbz"
+    Published.enqueue(fp)
+    tick()
+    Published.forget(fp)
+    Published.enqueue(fp)
+    spawned[1].done({ [fp] = { date = "1900", mtime = 1, rtl = 1, ci = "old" } })
+    eq(rows[fp], nil)
+    eq(#spawned, 2)
+    spawned[2].done({ [fp] = { date = "2001", mtime = 2, rtl = 0, ci = "new" } })
+    eq(rows[fp].pd, "2001")
+    eq(rows[fp].ci, "new")
+    eq(Published.busy(), false)
+end)
+
+t.test("a long background queue keeps FIFO order across new arrivals and drains", function()
+    reset()
+    for i = 1, 2556 do Published.enqueue("/b/" .. i .. ".epub") end
+    tick()
+    local n = 0
+    for i = 1, 64 do
+        if i == 30 then Published.enqueue("/b/2557.epub") end
+        for _, fp in ipairs(spawned[i].batch) do
+            n = n + 1
+            eq(fp, "/b/" .. n .. ".epub")
+        end
+        spawned[i].done({})
+    end
+    eq(n, 2557)
+    eq(Published.busy(), false)
+end)
+
 t.test("a fork that fails stops asking for the session", function()
     reset()
     Published.forRecord({ filepath = "/b/1.epub" })

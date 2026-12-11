@@ -295,12 +295,10 @@ local _waiters = {}
 -- Period stamps, so saved figures from an earlier day / week / month / year
 -- read 0 for the period that has rolled over rather than yesterday's total.
 local function periodStamps(now)
-    local t = os.date("*t", now)
-    local day_start = os.time{ year = t.year, month = t.month, day = t.day,
-                               hour = 0, min = 0, sec = 0 }
+    local monday = require("lib/bookshelf_reading_time").weekStart(now)
     return {
         day   = os.date("%Y-%m-%d", now),
-        week  = os.date("%Y-%m-%d", day_start - ((t.wday + 5) % 7) * 86400),
+        week  = os.date("%Y-%m-%d", monday),
         month = os.date("%Y-%m", now),
         year  = os.date("%Y", now),
     }
@@ -356,8 +354,12 @@ end
 -- this card through `refresh`. The picker preview never starts one.
 local function queryAllData(refresh, preview)
     local now = os.time()
-    if _data_cache and (now - _data_cache.at) < DATA_TTL then
-        return _data_cache.data or nil
+    if _data_cache then
+        if os.date("%Y-%m-%d", _data_cache.at) ~= os.date("%Y-%m-%d", now) then
+            _data_cache, _last_data = nil, nil -- recheck saved period stamps
+        elseif now >= _data_cache.at and now - _data_cache.at < DATA_TTL then
+            return _data_cache.data or nil
+        end
     end
     if _last_data == nil then
         _last_data = savedData() or {

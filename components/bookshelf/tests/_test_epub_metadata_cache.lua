@@ -1,6 +1,7 @@
 -- Exercise the real keyed cache and OPF reader across simulated restarts.
 package.path = "./?.lua;" .. package.path
 local t = dofile("tests/_helpers.lua").runner()
+local loads = 0
 local files, stat, commands, fail_read, fail_disk, now, opf, mkdirs
 local original_popen, original_time = io.popen, os.time
 local default_opf = [[<metadata>
@@ -24,7 +25,7 @@ package.loaded["libs/libkoreader-lfs"] = {
 }
 package.loaded["persist"] = { new = function(_, opts)
     return {
-        load = function() if fail_disk then error("read failure") end; return files[opts.path] end,
+        load = function() loads = loads + 1; if fail_disk then error("read failure") end; return files[opts.path] end,
         save = function(_, value)
             if fail_disk then error("write failure") end
             files[opts.path] = value; return true
@@ -145,6 +146,139 @@ t.test("cache directories are created once per store, with isolated namespaces",
     Cache.new("one", 1).clear()
     assert(not a.read("same") and b.read("same").n == 3)
     assert(files["/cache-test/cache/bookshelf/one/not-cache.txt"] == "keep")
+end)
+
+local scheduled
+package.loaded["ui/uimanager"] = {
+    scheduleIn = function(_, delay, cb)
+        assert(delay > 0 and not scheduled, "expected one deferred write")
+        scheduled = cb
+    end,
+}
+local function scan(m)
+    for i = 1, 80 do
+        assert(m.seriesForFile("/" .. i .. ".epub") == "Series")
+    end
+end
+local function flush()
+    local cb = assert(scheduled)
+    scheduled = nil
+    cb()
+end
+
+t.test("one deferred snapshot replaces per-volume reads on a later scan", function()
+    local m = reset()
+    scan(m)
+    assert(commands == 160)
+    flush()
+    loads = 0
+    scan(restart())
+    assert(commands == 160 and loads == 16 and not scheduled)
+end)
+
+t.test("a stale or malformed bulk row falls back to the file cache or fresh OPF", function()
+    local m = reset()
+    scan(m)
+    flush()
+    for _, entry in pairs(files) do
+        if entry.value["/80.epub"] then
+            entry.value["/80.epub"] = { stat_key = "100:1000", parsed = true, authors = false }
+        end
+    end
+    m = restart()
+    scan(m)
+    assert(commands == 160)
+    flush()
+    stat.size = 999
+    opf = default_opf:gsub("Series", "Revised")
+    assert(m.seriesForFile("/80.epub") == "Revised" and commands == 162)
+    flush()
+    m = restart()
+    for i = 1, 15 do m.seriesForFile("/" .. i .. ".epub") end
+    assert(m.seriesForFile("/80.epub") == "Revised" and not scheduled)
+end)
+
+t.test("invalidating before or after a scheduled write cannot resurrect old metadata", function()
+    local m = reset()
+    scan(m)
+    m.invalidate("/80.epub")
+    flush()
+    scan(restart())
+    assert(commands == 162)
+    flush()
+    m = restart()
+    m.invalidate("/80.epub")
+    scan(m)
+    assert(commands == 164)
+    m.invalidate()
+    flush()
+    assert(next(files) == nil)
+end)
+
+t.test("native archive reads the declared OPF, handles reverse order and closes on errors", function()
+    local closed, extracts, visits = 0, 0, 0
+    local container, path = "META-INF/container.xml", "Book & Series.opf"
+    local data = { [path] = default_opf, [container] = [[<rootfile full-path='Book &amp; Series.opf'/>]] }
+    local order = { container, path, "last" }
+    local reader = {}
+    function reader:new() return self end
+    function reader:open() self.entries = {}; return true end
+    function reader:iterate()
+        local i = 0
+        return function()
+            i = i + 1
+            local name = order[i]
+            if not name then return end
+            visits = visits + 1
+            local e = { path = name, mode = "file", size = #(data[name] or "") }
+            self.entries[name] = e
+            return e
+        end
+    end
+    function reader:extractToMemory(key) extracts = extracts + 1; return data[key] end
+    function reader:close() closed = closed + 1 end
+    package.loaded["ffi/archiver"] = { Reader = reader }
+    local m = reset()
+    assert(m.seriesForFile("/1.EPUB") == "Series" and visits == 2 and closed == 1)
+    order = { path, container }
+    assert(m.seriesForFile("/2.epub") == "Series" and visits == 4 and closed == 2)
+    data[path] = string.rep("a", 1024 * 1024 + 1)
+    assert(not m.seriesForFile("/3.epub") and closed == 3 and extracts == 5 and commands == 0)
+    reader.iterate = function() error("unsupported archive API") end
+    assert(m.seriesForFile("/4.epub") == "Series" and closed == 4 and commands == 2)
+    package.loaded["ffi/archiver"] = nil
+end)
+
+t.test("a delayed scan write yields to reading and can be rebuilt after restart", function()
+    local m = reset()
+    scan(m)
+    package.loaded["apps/reader/readerui"] = { instance = {} }
+    flush()
+    package.loaded["apps/reader/readerui"] = nil
+    loads = 0
+    scan(restart())
+    assert(loads == 81 and commands == 160)
+    flush()
+    loads = 0
+    scan(restart())
+    assert(loads == 16 and commands == 160)
+end)
+
+t.test("the deferred copy is bounded and uncopied books retain their own cache", function()
+    local m = reset()
+    for i = 1, 4200 do assert(m.seriesForFile("/" .. i .. ".epub") == "Series") end
+    flush()
+    local count = 0
+    for _, entry in pairs(files) do
+        if entry.key == "orbitui-epub-scan-v1" then
+            for _ in pairs(entry.value) do count = count + 1 end
+        end
+    end
+    assert(count == 4096)
+    m = restart()
+    for i = 1, 4200 do assert(m.seriesForFile("/" .. i .. ".epub") == "Series") end
+    assert(commands == 8400)
+    flush()
 end)
 
 io.popen, os.time = original_popen, original_time

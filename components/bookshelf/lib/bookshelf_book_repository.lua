@@ -135,11 +135,13 @@ end
 -- encoding. Only inspect the OPF when either series component is missing; the
 -- EPUB helper caches by path + mtime/size, so this is a one-time fallback for
 -- affected books rather than extra work on every rebuild.
-local function looksLikeNumberedVolume(filepath, title_hint)
-    local text = (tostring(title_hint or "") .. " " .. tostring(filepath or "")):lower()
-    return text:match("%f[%a]vol%.?%s*%d") ~= nil
-        or text:match("%f[%a]volume%s*%d") ~= nil
-        or text:match("#%s*%d") ~= nil
+local function looksLikeNumberedVolume(text)
+    -- Avoid allocating and interning a lowercased copy of every path in
+    -- a shelf. A volume marker can occur in either the title or the path.
+    if type(text) ~= "string" then return false end
+    return text:find("%f[%a][Vv][Oo][Ll]%.?%s*%d") ~= nil
+        or text:find("%f[%a][Vv][Oo][Ll][Uu][Mm][Ee]%s*%d") ~= nil
+        or text:find("#%s*%d") ~= nil
 end
 
 local function seriesFromInfoOrEpub(filepath, series_name, series_num, title_hint)
@@ -148,7 +150,7 @@ local function seriesFromInfoOrEpub(filepath, series_name, series_num, title_hin
     -- series record is sufficient reason to repair the missing component; if
     -- both parts are absent, inspect only visibly numbered volumes.
     if not series_name and not series_num
-            and not looksLikeNumberedVolume(filepath, title_hint) then
+            and not looksLikeNumberedVolume(title_hint) and not looksLikeNumberedVolume(filepath) then
         return series_name, series_num
     end
     local ok_mod, EpubMetadata = pcall(require, "lib/bookshelf_epub_metadata")
@@ -530,7 +532,7 @@ end
 -- fields. A field, not a local: this file is at Lua's 200-local limit.
 function Repo._withComicInfo(fp, info)
     if Repo.orbitui_comic_metadata then
-        if not (type(fp) == "string" and fp:lower():match("%.cb[zr7t]$")) or (info and info.ignore_meta == "Y") then return info end
+        if not (type(fp) == "string" and fp:sub(-4):lower():match("^%.cb[zr7t]$")) or (info and info.ignore_meta == "Y") then return info end
         local merged = Repo.orbitui_comic_metadata(fp, info)
         if merged ~= info then return merged end
     end
@@ -4228,7 +4230,7 @@ cachedWalk = function(home, depth, work, read_only)
                 for i = 1, #fresh do
                     local current = fresh[i]
                     local previous = old_set[current.fp]
-                    if not previous or (Repo.orbitui_comic_metadata and current.fp:lower():match("%.cb[zr7t]$")
+                    if not previous or (Repo.orbitui_comic_metadata and current.fp:sub(-4):lower():match("^%.cb[zr7t]$")
                             and (previous.mtime ~= current.mtime or previous.size ~= current.size)) then
                         files_changed = true; break
                     end
@@ -4964,9 +4966,14 @@ function Repo.forgetBook(fp)
     if type(fp) ~= "string" then return end
     -- %published's date, when the file is no longer the one it came from.
     pcall(function() require("lib/bookshelf_published").forget(fp) end)
+    -- A scope may already have turned the row into a memoised title/series.
+    -- Drop both layers, including the batch a new scope would inherit.
     for _key, entry in pairs(_light_meta_cache) do
         if entry.rows then entry.rows[fp] = nil end
+        if entry.map then entry.map[fp] = nil end
     end
+    if _light_meta_rows_cache then _light_meta_rows_cache.rows[fp] = nil end
+    if _lightmeta_refresh.rows then _lightmeta_refresh.rows[fp] = nil end
     _bumpDataGeneration()
 end
 
@@ -4995,7 +5002,7 @@ local function _looksLikeFilter(t)
     if type(t) ~= "table" then return false end
     return t.statuses ~= nil or t.genres ~= nil or t.langs ~= nil
         or t.formats ~= nil or t.ratings ~= nil or t.collections ~= nil
-        or t.folders ~= nil
+        or t.folders ~= nil or Filter.isActive(t)
 end
 
 local function _resolveScopeFilterOpts(sort_priority_override, scope_or_filter, maybe_filter, maybe_opts)
@@ -5039,7 +5046,9 @@ function Repo.lightMetaFor(filepath)
     local m = Repo._lm_memo
     local sgen = Repo._storeGeneration()
     if m and m.sgen == sgen and _light_meta_cache[m.key] == m.entry and m.entry then
-        return m.entry.map and m.entry.map[filepath] or nil
+        if m.entry.expires_at > os.time() then
+            return m.entry.map and m.entry.map[filepath] or nil
+        end
     end
     local home  = HomeDir.get() or "/"
     local depth = BookshelfSettings.read("latest_walk_depth") or 3
@@ -7981,7 +7990,7 @@ end
 
 function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key)
     local FolderSections = require("lib/bookshelf_folder_sections")
-    local sections, walks, light_caches, seen_files = {}, {}, {}, {}
+    local sections, stat, light_caches, seen_files = {}, {}, {}, {}
     for i = 1, #sources do
         local source = sources[i]
         local walk, section_root = source.walk, source.root
@@ -7991,10 +8000,10 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
             if type(fp) == "string" and within(fp, section_root) and not seen_files[fp] then
                 inside[#inside + 1] = c
                 seen_files[fp] = true
+                if type(c) == "table" then stat[fp] = c end
             end
         end
         walk = inside
-        walks[#walks + 1] = walk
         local light_cache = source.metadata
         local grouped = FolderSections.group(walk, section_root)
         for j = 1, #grouped do
@@ -8028,17 +8037,6 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
             for i = 1, #loose do sections[#sections + 1] = loose[i] end
         end
     end
-    -- The walk already statted every file, so carry mtime and size across:
-    -- a chip sorted by "Added" or by file size has something to compare on
-    -- without a second pass over the filesystem.
-    local stat = {}
-    for wi = 1, #walks do
-        for i = 1, #walks[wi] do
-            local c = walks[wi][i]
-            if c and c.fp then stat[c.fp] = c end
-        end
-    end
-
     -- The chip's own sort orders the books WITHIN a section. It deliberately
     -- does not reorder the sections themselves: those stand in tree order so
     -- a folder and everything under it stay together on the shelf, which is
@@ -8058,6 +8056,7 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
             end
         end
     end
+    local compiled = _filterIsActive(filter) and Filter.compile(filter, Repo.filterOpts())
     local batches = {}
     for si = 1, #sections do
         local s = sections[si]
@@ -8075,9 +8074,8 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
                 if not rec.size then rec.size = c.size or 0 end
             end
             if read_time then rec._last_read = read_time[fp] or 0 end
-            recs[#recs + 1] = rec
+            if not compiled or _recordMatches(rec, compiled) then recs[#recs + 1] = rec end
         end
-        if _filterIsActive(filter) then recs = _applyFilter(recs, filter) end
         batches[#batches + 1] = { records = recs, section = s }
     end
 

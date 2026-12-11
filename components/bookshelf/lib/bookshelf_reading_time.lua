@@ -34,7 +34,8 @@ end
 -- weekStart(now) -> local midnight of the Monday of now's week.
 function M.weekStart(now)
     local t = os.date("*t", now)
-    return M.dayStart(now) - ((t.wday + 5) % 7) * 86400
+    return os.time{ year = t.year, month = t.month, day = t.day - (t.wday + 5) % 7,
+                    hour = 0, min = 0, sec = 0 }
 end
 
 -- period(conn, since) -> seconds, pages read since `since`.
