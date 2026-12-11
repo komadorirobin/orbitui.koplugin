@@ -10,6 +10,11 @@ device checklist linked below.
 The dock editor can keep the dock visible inside BookOrbit’s own KOReader
 catalog. This is opt-in and independent of the Bookshelf dock setting.
 
+SimpleUI 3.2.0 adds an optional Cover Stack module, configurable library
+search, page counts in the tabs title bar, and a battery icon with an optional
+percentage. The reading overview still uses its own cover fan. See the
+[December 11 merge record](MERGE_LOG.md#2026-12-11--simpleui-320).
+
 ## OrbitUI 1.6.0-beta.7
 
 The optional BookOrbit reading-status import can include linked files that

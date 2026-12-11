@@ -4,6 +4,31 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-11 — SimpleUI 3.2.0
+
+Merged SimpleUI main from `d4d0a76def1f3427be125be2ac266a3396192e07`
+through `52e2578cd2ff59dda9a22b7dc7964ae96ff9f24b` in `84808a8f0`.
+Bookshelf master was already at `15c84aa0db0c390d267e60e6e46920337a6da435`.
+The merge includes OrbitUI’s opt-in BookOrbit catalog dock from `ee76527c7`.
+
+- **C01–C03, C06**. The existing hook owners handle page changes and native
+  widget classification. File, library and Calibre searches share the new
+  title-bar selector. Library search uses the OrbitUI integration. File
+  search remains available when the selected Calibre plugin is absent.
+  Battery styles and percentages share the existing quick-control hit area.
+- **C04–C05, C07, C10**. Registered Cover Stack as an optional Home module.
+  Each instance has one to three stacks with independent sources. The
+  implementation uses the hosted book cache and To Be Read collection.
+  The reading overview retains its fan and BookOrbit refresh behavior.
+- **C08–C09**. Six new Lua sources ship through the existing module map to
+  fit the API-1 installer limit. OrbitUI owns updates and keeps its
+  documented KOReader 2025.08 minimum with compatibility fallbacks. The
+  standalone SimpleUI updater and its 2026.03 startup gate are excluded.
+  Bookshelf settings, series boxes and ornaments (C11) were outside this import.
+
+The [verification record](TESTING.md#december-11--simpleui-320) covers the
+packaged runtime, emulator and update-recovery checks.
+
 ## 2026-12-09 — SimpleUI Cover Deck, library and statistics
 
 Merged SimpleUI main from `740741f75a4e9516c4f12cb9cd0c3340706bde8f`

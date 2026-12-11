@@ -1,5 +1,34 @@
 # Verification and device acceptance
 
+## December 11 — SimpleUI 3.2.0
+
+Tested the runtime at `1fb33b003` in an isolated KOReader v2026.07.1
+profile on an emulated Tolino Vision Color. The private test ZIP had SHA-256
+`fcb9ea814ce60ea92ff6fb1ccf46becc1e1876d06c41cf6c2262d9f80fb422d1`.
+
+- Rendered a registered Cover Stack row with three sources, including a
+  local book and a missing collection. A second instance kept its own
+  defaults. Painted numeric and filled batteries across normal, low and
+  charging states. Verified the saved Calibre search falls back to native
+  File Search when Calibre is unavailable.
+- Enabled the tabs title bar, turned a page in the native file chooser,
+  and checked that a single-page folder hides the counter. Exercised the
+  BookOrbit catalog with the dock on and off, a search modal, navigation
+  to Home, History and Bookshelf, Back, navpager and resize.
+- Both Lua and LuaJIT passed `sh scripts/test.sh`. All 45 translation
+  catalogs validated. The host Bookshelf run reported 684 suites with
+  zero failures and six skips. Those six database suites passed in the
+  emulator (213 assertions). The native SQLite tag index, series and
+  finish-forecast supplemental tests passed on macOS.
+- The API-1 ZIP contains 2,000 files including the manifest. Local upgrade
+  simulations from stable 1.5.0 and 1.6.0-beta.6 passed activation, restart,
+  damaged-download recovery and rollback. The published beta.7 installer
+  correctly saw the same version and declined an update.
+
+The BookOrbit checks used fixture data. Physical Bigme touch, e-ink
+refresh, battery readings and an end-to-end run on the minimum KOReader
+release remain unverified in this merge.
+
 ## December 10 — BookOrbit import for unopened volumes
 
 In an isolated KOReader profile on an emulated Tolino Vision Color, the import
