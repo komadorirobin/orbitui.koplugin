@@ -5706,7 +5706,8 @@ function SpineShelf.plan(items, opts)
         else
             for i = 1, #entries do fin_gaps[i] = entries[i].gap_before or 0 end
         end
-        local even = SpineLayout.balanceRows(widths, hk and hk.avail or content_w_books, fin_gaps,
+        local balance = opts.orbitui_balance or SpineLayout.balanceRows
+        local even = balance(widths, hk and hk.avail or content_w_books, fin_gaps,
                                              rows[#rows].last, #rows,
                                              { runs = runs,
                                                lead = fin_lead, no_break = fin_nb, fixed = fin_fixed,

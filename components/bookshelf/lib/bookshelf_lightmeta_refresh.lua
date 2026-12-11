@@ -19,12 +19,14 @@ local function sameMetadata(a, b)
 end
 
 function M.replaceRows(scopes, rows)
+    local changed = {}
     for key, entry in pairs(scopes) do
         if entry.rows then
             -- Iterate only materialized records. A keyed lookup on the lazy
             -- map would derive metadata for books nobody has asked about.
             for path in pairs(entry.map) do
                 if not sameMetadata(entry.rows[path], rows[path]) then
+                    changed[path] = true
                     rawset(entry.map, path, nil)
                 end
             end
@@ -34,6 +36,7 @@ function M.replaceRows(scopes, rows)
             scopes[key] = nil
         end
     end
+    return changed
 end
 
 local function cancel()

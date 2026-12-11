@@ -3389,6 +3389,14 @@ Repo._NO_ROW = {}
 -- light records were built with no row (the file name as title): read each
 -- row live into the batch rows and drop the record, so the next lookup
 -- builds it from what KOReader now knows.
+function Repo._metadataGeneration(paths)
+    local sections = package.loaded["lib/bookshelf_folder_sections"]
+    if paths and type(sections) == "table" and sections.metadataChanged then
+        sections.metadataChanged(Repo._cache_epoch + 1, paths)
+    end
+    _bumpDataGeneration()
+end
+
 function Repo.lightMetaReady(fps)
     local bim = getBookInfoMgr()
     for _k, entry in pairs(_light_meta_cache) do
@@ -3400,7 +3408,7 @@ function Repo.lightMetaReady(fps)
             if entry.map then rawset(entry.map, fp, nil) end
         end
     end
-    _bumpDataGeneration()
+    Repo._metadataGeneration(fps)
 end
 
 -- Repo.comicInfoReady(fps): comics whose ComicInfo.xml was just read
@@ -3415,7 +3423,9 @@ function Repo.comicInfoReady(fps)
     end
     for _i, fp in ipairs(fps or {}) do _meta_record_cache[fp] = nil end
     Repo.invalidateBookCache("comicinfo")
-    _bumpDataGeneration()
+    local changed = {}
+    for _, fp in ipairs(fps or {}) do changed[fp] = true end
+    Repo._metadataGeneration(changed)
 end
 
 function Repo.invalidateLightMeta()
@@ -4315,8 +4325,12 @@ function Repo.prewarmFilepaths(roots, opts)
         for _, root in ipairs(roots or {}) do
             if type(root) == "string" and not seen[root] then
                 seen[root] = true
-                cachedWalk(root, depth, work)
+                local walk = cachedWalk(root, depth, work, true)
                 coroutine.yield()
+                if opts.manga_roots and opts.manga_roots[root] and Repo.allowMangaWarm
+                        and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
+                    Repo._warmManga(root, depth, walk, work)
+                end
             end
         end
     end)
@@ -4744,11 +4758,11 @@ local function _scheduleLightMetaRefresh()
         fingerprint = _bimDbFingerprint,
         done = function(rows, fingerprint)
             pcall(_saveRowSnapshot, rows, fingerprint)
-            _lightmeta_refresh.replaceRows(_light_meta_cache, rows)
+            local changed = _lightmeta_refresh.replaceRows(_light_meta_cache, rows)
             _light_meta_rows_cache = nil
             _invalidateCustomMetaGate()
             Repo.invalidateBookCache("metadata-refresh")
-            _bumpDataGeneration()
+            Repo._metadataGeneration(changed)
         end,
     }
 end
@@ -4774,7 +4788,7 @@ end
 -- batch BIM SELECT; subsequent walks for the same (home, depth) are O(1)
 -- lookups per book. Falls back to per-book _buildBookMetaLight if the batch
 -- query fails (rare; BIM unavailable or schema mismatch).
-local function _getLightMetaCache(home, depth)
+local function _getLightMetaCache(home, depth, snapshot_only)
     local key = (home or "/") .. ":" .. tostring(depth or 0)
     local now = os.time()
     local entry = _light_meta_cache[key]
@@ -4813,6 +4827,7 @@ local function _getLightMetaCache(home, depth)
     else
         local snapshot
         if not _lightmeta_refresh.invalidated then snapshot, fresh = _loadRowSnapshot() end
+        if snapshot_only and not snapshot then return end
         row_map = snapshot or _loadBatchBookInfoFromBim()
         row_source = snapshot and (fresh and "snapshot" or "stale-snapshot")
                      or (row_map and "batch" or "fallback")
@@ -4955,6 +4970,28 @@ end
 -- Repo.batchRowFor(fp) -> the book's batched BIM row (read it, never change
 -- it), or nil; see _batchInfoFor.
 function Repo.batchRowFor(fp) return _batchInfoFor(fp) end
+
+-- Reuse the verified walk, never scan BIM or load covers for speculation.
+-- Yield outside the lazy map's metamethod (also works on Lua 5.1).
+function Repo._warmManga(root, depth, walk, work)
+    if #walk == 0 then return end
+    local epoch = Repo.cacheEpoch()
+    local map = _getLightMetaCache(root, depth, true)
+    if not map then return end
+    local stats = { warmed = 0 }
+    Repo._mangaStats = stats
+    local next_check = _gettime() + .5
+    for i = 1, math.min(4096, #walk) do
+        work.checkpoint()
+        if epoch ~= Repo.cacheEpoch() then return end
+        if _gettime() >= next_check then
+            if not Repo.allowMangaWarm() then return end
+            next_check = _gettime() + .5
+        end
+        local fp = type(walk[i]) == "table" and walk[i].fp or walk[i]
+        if fp and not rawget(map, fp) and map[fp] then stats.warmed = stats.warmed + 1 end
+    end
+end
 
 -- Repo.forgetBook(fp): the book's BIM row was just deleted (Refresh
 -- metadata, the stale-cover sweep): drop its batch row too. The extraction
@@ -8008,6 +8045,7 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
         local grouped = FolderSections.group(walk, section_root)
         for j = 1, #grouped do
             local section = grouped[j]
+            section.source_index = i
             sections[#sections + 1] = section
             light_caches[section] = light_cache
         end
@@ -8060,6 +8098,7 @@ function Repo._orderFolderSections(sources, mixed, sp, filter, within, order_key
     local batches = {}
     for si = 1, #sections do
         local s = sections[si]
+        s.order_index = si
         local light_cache = light_caches[s]
         local recs = {}
         for i = 1, #s.fps do
@@ -8158,7 +8197,22 @@ function Repo.getFolderSections(limit, offset, sort_priority_override, scope_or_
         key = FolderSections.orderKey(sp, SortEngine.keySignature(), mixed)
     end
     local ordered = FolderSections.ordered(sources, key, Repo.cacheEpoch(), Repo.orderShelfSections,
-        function() return Repo._orderFolderSections(sources, mixed, sp, filter, within, key) end)
+        function(previous, dirty)
+            if previous and Repo.patchShelfSections then
+                local updated = Repo.patchShelfSections(previous, dirty, sp, function(row)
+                    local cache = sources[row.section.source_index].metadata
+                    local old = row.rec
+                    local rec = _lightMetaForFp(cache, old.filepath)
+                    if rec then
+                        rec.date_added = rec.date_added or old.date_added
+                        rec.size = rec.size or old.size
+                    end
+                    return rec
+                end)
+                if updated then return updated end
+            end
+            return Repo._orderFolderSections(sources, mixed, sp, filter, within, key)
+        end)
     local total = #ordered
     offset = offset or 0
     local stop = _hydrationStop(offset, limit, total, 8, "getFolderSections",

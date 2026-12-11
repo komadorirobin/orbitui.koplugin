@@ -439,6 +439,21 @@ function M.allowSpeculation()
     return not suspended and mode ~= "responsive" and (mode == "existing" or policy.pressure ~= "critical")
 end
 
+-- Only speculate with a positive reading. The Home scheduler also checks
+-- foreground, input and cancellation between slices.
+function M.allowMangaWarm()
+    if not M.allowSpeculation() or readerVisible() then return false end
+    local free, total = memory()
+    if not free or free < 64 * MiB or free < total * .25 then return false end
+    local ok, ready = pcall(function()
+        local power = require("device"):getPowerDevice()
+        if power:isCharging() then return true end
+        local level = power:getCapacity()
+        return type(level) == "number" and level >= 30 and level <= 100
+    end)
+    return ok and ready == true
+end
+
 function M.applyMemoryPolicy()
     local available, total
     if mode ~= "existing" then available, total = memory() end

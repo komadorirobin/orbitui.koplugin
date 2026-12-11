@@ -43,6 +43,10 @@ local function _installHomeInputStamp()
 end
 
 local function _isTopmost(widget)
+    -- Toasts and invisible housekeeping widgets can sit above Home.
+    if UIManager.getTopmostVisibleWidget then
+        return UIManager:getTopmostVisibleWidget() == widget
+    end
     local stack = UIManager._window_stack
     if not stack then return false end
     for i = #stack, 1, -1 do

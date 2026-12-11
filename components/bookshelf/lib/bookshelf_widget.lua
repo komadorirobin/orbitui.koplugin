@@ -9508,7 +9508,8 @@ function BookshelfWidget:_buildSpineRows(items, content_w, shelf_h, PAD, n_rows)
             opts.series_next_claimed = SpineShelf.seriesClaimedBefore(all, self._cursor, items)
         end
     end
-    local plan = SpineShelf.plan(items, opts)
+    local plan = self.planVisibleSpines and self:planVisibleSpines(SpineShelf, items, opts)
+        or SpineShelf.plan(items, opts)
     self._spine_shown = plan.shown
     -- Where the next page begins: an item index (into the slice handed to
     -- plan) and how many of that item's spines are already behind us.

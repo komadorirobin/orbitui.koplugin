@@ -227,7 +227,39 @@ local function seriesAction(self, box)
     end }
 end
 
+-- Only narrow the render pass. Pagination, jumps and the draft keep the
+-- full list. Require a real successor and lookahead beyond the last row,
+-- otherwise retry with the full native window (e.g. thin spines).
+function M.visiblePlan(self, shelf, items, opts)
+    local profile = self.profile and self.profile.key or self.profile_key
+    if profile ~= "comics" or (opts.skip or 0) > 0 or opts.in_series
+            or not positive(opts.row_h) or not positive(opts.n_rows) then
+        return shelf.plan(items, opts)
+    end
+    opts.orbitui_balance = require("core/orbitui_folder_order").balance
+    local limit = math.max(6, math.ceil(2 * opts.content_w / opts.row_h) * opts.n_rows + 2)
+    if #items > limit then
+        local spec = shelf.faceOutSpec(opts.face_out)
+        if not (spec.recent and not opts.face_recent_set) and not (spec.flat and next(spec.flat)) then
+            local prefix, boxes = {}, 0
+            for i = 1, limit do
+                local item = items[i]
+                if item.shelf_module or item._series_display_books or item.is_remote
+                        or (item.books and not item._series_box) then break end
+                prefix[i] = item
+                if item._series_box then boxes = boxes + 1 end
+            end
+            if #prefix == limit and boxes >= limit / 2 then
+                local plan = shelf.plan(prefix, opts)
+                if plan.next_item and plan.next_item < limit then return plan end
+            end
+        end
+    end
+    return shelf.plan(items, opts)
+end
+
 function M.widget(widget)
+    widget.planVisibleSpines = M.visiblePlan
     local buildBar = widget._buildChipBar
     if buildBar then widget._buildChipBar = function(self, args)
         local entry = tip(self)

@@ -321,7 +321,11 @@ end
 function M.repository(repo)
     require("core/orbitui_host").shareLightMetadata(repo)
     local Sort = require("core/orbitui_shelf_sort")
+    repo.allowMangaWarm = require("core/orbitui_host").allowMangaWarm
     repo.orderShelfSections = Sort.folderEntries
+    repo.patchShelfSections = function(...)
+        if repo.orderShelfSections == Sort.folderEntries then return Sort.patchFolderEntries(...) end
+    end
     repo.reuseFolderSectionOrder = function(batches, priority, key, build)
         if repo.orderShelfSections ~= Sort.folderEntries then return build() end
         return Sort.cachedFolderEntries(batches, priority, key, build)

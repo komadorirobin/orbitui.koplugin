@@ -124,6 +124,20 @@ function FolderSections.orderKey(priority, signature, mixed)
 end
 
 local recent = {}
+-- Only a known metadata-only generation can carry a previous ordering
+-- forward. A new walk, map, collation or untracked invalidation still misses.
+function FolderSections.metadataChanged(epoch, paths)
+    for _, entry in ipairs(recent) do
+        if entry.epoch == epoch - 1 then
+            entry.epoch = epoch
+            for path in pairs(paths) do
+                entry.dirty = entry.dirty or {}
+                entry.dirty[path] = true
+            end
+        end
+    end
+end
+
 local function sameSources(a, b)
     if #a ~= #b then return false end
     for i, source in ipairs(a) do
@@ -140,6 +154,10 @@ function FolderSections.ordered(sources, key, epoch, policy, build)
     for i, entry in ipairs(recent) do
         if entry.key == key and entry.epoch == epoch and entry.policy == policy and sameSources(sources, entry.sources) then
             if i == 2 then recent[1], recent[2] = entry, recent[1] end
+            if entry.dirty then
+                entry.rows = build(entry.rows, entry.dirty)
+                entry.dirty = nil
+            end
             return entry.rows
         end
     end

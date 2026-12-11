@@ -70,6 +70,7 @@ local function sortBlocks(blocks, priority, engine)
     table.sort(blocks, function(a, b)
         if cmp(a.key, b.key) then return true end
         if cmp(b.key, a.key) then return false end
+        if a.section and a.section ~= b.section then return a.section < b.section end
         return a.index < b.index
     end)
 end
@@ -93,6 +94,64 @@ local function folderKey(items)
         section.label ~= nil or #members > 1)
     key.title = key.title or section.label
     return key
+end
+
+-- A validated walk has the same sections and file facts. Rebuild only
+-- sections touched by the delta. Loose books share a section because an
+-- edit can move a book between two series or create a new group.
+function M.patchFolderEntries(rows, dirty, priority, resolve)
+    if not M.enabled(priority) then return end
+    local changed, affected = {}, false
+    for _, row in ipairs(rows) do
+        if not row.sort_record or not row.section.order_index then return end
+        local fp = row.rec.filepath
+        if dirty[fp] then
+            local rec = resolve(row)
+            if not rec or rec.filepath ~= fp then return end
+            local section = row.section
+            changed[section] = changed[section] or {}
+            changed[section][fp] = rec
+            affected = true
+        end
+    end
+    if not affected then return rows end
+
+    local engine = require("lib/bookshelf_sort_engine")
+    local blocks, last = {}, nil
+    local function append(row)
+        if not last or last.key ~= row.sort_record then
+            last = { key = row.sort_record, entries = {}, index = #blocks + 1,
+                section = row.section.order_index }
+            blocks[#blocks + 1] = last
+        end
+        last.entries[#last.entries + 1] = row
+    end
+    for _, row in ipairs(rows) do
+        local map = changed[row.section]
+        if map then
+            local fp = row.rec.filepath
+            map[fp] = map[fp] or row.rec
+        else
+            append(row)
+        end
+    end
+    for section, map in pairs(changed) do
+        local records, entries = {}, {}
+        for i, fp in ipairs(section.fps) do
+            if not map[fp] then return end
+            records[i] = map[fp]
+        end
+        engine.sort(records, priority)
+        for i, rec in ipairs(records) do entries[i] = { rec = rec, section = section } end
+        for _, row in ipairs(M.folderEntries(entries, priority)) do append(row) end
+    end
+    -- Cross-section ties follow tree order, including after a rename.
+    sortBlocks(blocks, priority, engine)
+    local out = {}
+    for _, block in ipairs(blocks) do
+        for _, row in ipairs(block.entries) do out[#out + 1] = row end
+    end
+    if #out == #rows then return out end
 end
 
 function M.cachedFolderEntries(batches, priority, key, build)

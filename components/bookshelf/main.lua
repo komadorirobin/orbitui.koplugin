@@ -2297,12 +2297,15 @@ function Bookshelf:onPrepareBookshelfHome(payload)
     end
     if self._cancel_home_prewarm then self._cancel_home_prewarm() end
     local roots = {}
+    local manga = {}
     for _, profile in ipairs(Profiles.list()) do
         for _, root in ipairs(profile and profile.roots or {}) do
+            if profile.key == "comics" then manga[root] = true end
             roots[#roots + 1] = root
         end
     end
     if #roots == 0 then return false end
+    payload.manga_roots = manga
     self._cancel_home_prewarm = Repo.prewarmFilepaths(roots, payload)
     return true
 end
