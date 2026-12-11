@@ -358,6 +358,122 @@ function M.shortcutMenu(id, back)
     return dialog
 end
 
+local bookorbit_dock_key = "simpleui_orbitui_show_bookorbit_dock"
+
+local function bookOrbitTab(tabs)
+    local QA = require("features/sui_quickactions")
+    for _, id in ipairs(tabs) do
+        if id:match("^custom_qa_%d+$") then
+            local cfg = QA.getCustomQAConfig(id)
+            if cfg.dispatcher_action == "bookorbit_open_dashboard"
+                    or (cfg.plugin_key == "bookorbit" and (cfg.plugin_method == "browseCatalog"
+                        or cfg.plugin_method == "openCatalogBrowser" or cfg.plugin_method == "onBookOrbitOpenDashboard")) then
+                return id
+            end
+        end
+    end
+end
+
+local function inputOwner()
+    for widget in require("ui/uimanager"):topdown_widgets_iter() do
+        if not (widget.toast or widget.invisible) then return widget end
+    end
+end
+
+function M.prepareBookOrbitDock(class, attrs, plugin)
+    if not (plugin and plugin._onTabTap and require("infra/sui_store"):isTrue(bookorbit_dock_key)) then return end
+    local bar = require("screens/sui_bottombar")
+    if bar.TOTAL_H() <= 0 then return end
+    local Config = require("infra/sui_config")
+    local native_init, native_event = attrs.init or class.init, attrs.handleEvent or class.handleEvent
+    local native_height = attrs.height
+    attrs._sui_keep_homescreen = true
+    -- The catalog and dock fill the screen. Rounded popout corners would
+    -- expose small pieces of the origin screen along their shared edge.
+    attrs.is_popout = false
+
+    -- Reuse the current catalog body when a shortcut is added or reordered.
+    -- Only BookOrbit rebuilds that body and its navigation stack.
+    local function mount(self, body)
+        local tabs = Config.loadTabConfig()
+        local catalog_tab = bookOrbitTab(tabs)
+        local function pageState()
+            return self.page > 1, self.page < self.page_num
+        end
+        local function activate(id)
+            if inputOwner() ~= self then return end
+            if id == catalog_tab then return end
+            if require("features/sui_quickactions").isInPlace(id) then
+                return plugin:_onTabTap(id, plugin.ui)
+            end
+            -- BookOrbit clears catalog_browser in its native close callback.
+            self:onCloseAllMenus()
+            local owner = inputOwner() or plugin.ui
+            if owner.name == "bookshelf" then
+                local ctx = owner:_getSimpleUIBarContext(true)
+                if ctx then return owner:_dispatchSimpleUIBarAction(id, ctx) end
+            end
+            return plugin:_onTabTap(id, owner)
+        end
+        local active = catalog_tab or plugin.active_action or tabs[1]
+        local dock
+        if Config.isNavpagerEnabled() then
+            dock = bar.buildBarWidgetWithArrows(active, tabs, Config.getNavbarMode(), pageState())
+        else
+            dock = bar.buildBarWidget(active, tabs)
+        end
+        self._navbar_bar = dock
+        self[1] = require("ui/widget/verticalgroup"):new{ align = "left", body,
+            require("ui/widget/container/framecontainer"):new{
+                padding = 0, margin = 0, bordersize = 0, background = require("ffi/blitbuffer").COLOR_WHITE, dock,
+            },
+        }
+        self._orbitui_dock_input = require("ui/widget/container/inputcontainer"):new{}
+        bar.registerTouchZones(plugin, self, {
+            activate = activate, pageState = pageState, input = self._orbitui_dock_input,
+        })
+    end
+
+    -- Menu and BookOrbit measure the body, list rows and native footer in init.
+    -- Do the same on rotation, when Menu calls init again on the same instance.
+    function attrs:init(...)
+        local screen_h = require("device").screen:getHeight()
+        local dock_h = bar.TOTAL_H()
+        self.height = dock_h > 0 and screen_h - dock_h or native_height
+        self._orbitui_dock_top, self._orbitui_dock_input, self._navbar_bar = nil, nil, nil
+        native_init(self, ...)
+        if dock_h <= 0 then return end
+        self._orbitui_dock_top = self.height
+        mount(self, self[1])
+        self.dimen.h = screen_h
+    end
+
+    function attrs:_orbituiRefreshCatalogDock()
+        if self._orbitui_dock_top and self.dimen.h - self._orbitui_dock_top == bar.TOTAL_H() then
+            local old = self._navbar_bar
+            mount(self, self[1][1])
+            if old.free then old:free() end
+            bar.repaintBar(self)
+        end
+    end
+
+    local native_page_info = attrs.updatePageInfo or class.updatePageInfo
+    function attrs:updatePageInfo(...)
+        native_page_info(self, ...)
+        local applied, changed = bar.updateNavpagerArrows(self, self.page > 1, self.page < self.page_num)
+        if applied and changed then bar.repaintBar(self) end
+    end
+
+    function attrs:handleEvent(event)
+        local gesture = event.handler == "onGesture" and event.args[1]
+        if gesture and gesture.pos and self._orbitui_dock_top and gesture.pos.y >= self._orbitui_dock_top then
+            if inputOwner() == self then self._orbitui_dock_input:onGesture(gesture) end
+            return true
+        end
+        return native_event(self, event)
+    end
+end
+
 local shelf_dock_key = "simpleui_orbitui_show_shelf_dock"
 
 local function shelfDockVisible()
@@ -423,6 +539,12 @@ function M.editDock(back)
                     refreshShelf()
                     ctx.repaint()
                 end }
+            local settings = require("infra/sui_store")
+            rows[#rows + 1] = Window.ListRow{ inner_w = ctx.inner_w, title = _("Show dock in BookOrbit"),
+                checked = settings:isTrue(bookorbit_dock_key), on_tap = function()
+                    settings:set(bookorbit_dock_key, not settings:isTrue(bookorbit_dock_key))
+                    ctx.repaint()
+                end }
             return rows
         end },
         screen_footers = { __root__ = function(ctx)
@@ -457,7 +579,12 @@ function M.bottombar(module)
     local rewrap = module.rewrapAllWidgets
     module.rewrapAllWidgets = function(plugin)
         rewrap(plugin)
-        if not (plugin and plugin._simpleui_suspended) then refreshShelf() end
+        if plugin and plugin._simpleui_suspended then return end
+        refreshShelf()
+        for _, entry in ipairs(require("infra/sui_core").getWindowStack()) do
+            local widget = entry.widget
+            if widget and widget._orbituiRefreshCatalogDock then widget:_orbituiRefreshCatalogDock() end
+        end
     end
 end
 

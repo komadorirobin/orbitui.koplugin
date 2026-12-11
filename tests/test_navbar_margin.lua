@@ -206,12 +206,17 @@ H.test("Edit dock toggles only the shelf dock, including a warm shelf and a glob
     package.loaded["engines/sui_window"] = Window
     package.loaded["features/sui_quickactions"] = { getMenuLabel = function(id) return id end }
     local window = require("adapters/orbitui_navbar").editDock()
-    local function toggleRow()
+    local function toggleRow(title)
         for _, row in ipairs(window.screens.__root__({ inner_w = sw, repaint = noop })) do
-            if row.title == "Show dock in Bookshelf" then return row end
+            if row.title == (title or "Show dock in Bookshelf") then return row end
         end
         error("missing shelf dock setting")
     end
+    local bookorbit = "Show dock in BookOrbit"
+    H.eq(toggleRow(bookorbit).checked, false)
+    toggleRow(bookorbit).on_tap()
+    H.eq(toggleRow(bookorbit).checked, true)
+    H.eq(toggleRow().checked, true)
     Shelf.live, shown[shelf] = shelf, true
     local home_bar, global_height = home._navbar_bar, BB.TOTAL_H()
     H.eq(toggleRow().checked, true)

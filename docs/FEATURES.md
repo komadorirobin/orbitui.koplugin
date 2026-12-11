@@ -21,6 +21,10 @@ profile, folder, collection or quick action. **Dock & interface > Edit dock**
 lets you change the order. Fresh setups use Home, Library, History and Power.
 Existing setups keep their shortcuts, including Manga.
 
+Enable **Show dock in BookOrbit** in the dock editor to show your shortcuts the
+next time you open the BookOrbit catalog. Tap a destination to leave the catalog,
+or use BookOrbit’s own Back button to retrace your steps. The setting is off by default.
+
 Long-press a book on Home or in shared search to open its details. Reading
 status and metadata use the underlying book data.
 

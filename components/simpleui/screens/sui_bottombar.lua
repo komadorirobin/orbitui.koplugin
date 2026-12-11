@@ -922,7 +922,7 @@ end
 -- Touch zones
 -- ---------------------------------------------------------------------------
 
-function M.registerTouchZones(plugin, fm_self)
+function M.registerTouchZones(plugin, fm_self, local_target)
     local num_tabs  = Config.getNumTabs()
     -- Load tab config once at registration time — captured as an upvalue by all
     -- handler closures below.  This avoids a loadTabConfig() (+ readSetting)
@@ -953,7 +953,8 @@ function M.registerTouchZones(plugin, fm_self)
         "num_tabs=", tostring(num_tabs))
 
     -- Unregister all possible zone ids from any previous registration.
-    if fm_self.unRegisterTouchZones then
+    local receiver = local_target and local_target.input or fm_self
+    if receiver.unRegisterTouchZones then
         local old_zones = {}
         for i = 1, Config.MAX_TABS do
             old_zones[#old_zones + 1] = { id = "navbar_pos_" .. i }
@@ -962,7 +963,7 @@ function M.registerTouchZones(plugin, fm_self)
                                "navbar_hold_start", "navbar_hold_settings" }) do
             old_zones[#old_zones + 1] = { id = id }
         end
-        fm_self:unRegisterTouchZones(old_zones)
+        receiver:unRegisterTouchZones(old_zones)
     end
 
     local zones = {}
@@ -979,6 +980,12 @@ function M.registerTouchZones(plugin, fm_self)
         tab_overrides = { pfx .. "footer_tap" }
         for _, id in ipairs(_OVERRIDES) do tab_overrides[#tab_overrides + 1] = id end
     end
+
+    local function activate(action_id)
+        if local_target then return local_target.activate(action_id) end
+        return plugin:_activateAction(action_id, fm_self, { from_bar = true })
+    end
+    local pageState = local_target and local_target.pageState or Config.getNavpagerState
 
     -- Helper: find and call a page-navigation method on the topmost pageable widget.
     local UI_mod = require("infra/sui_core")
@@ -1083,7 +1090,7 @@ function M.registerTouchZones(plugin, fm_self)
                 ratio_h = nav_h     / screen_h,
             },
             handler = function(_ges)
-                local has_prev, _ = Config.getNavpagerState()
+                local has_prev, _ = pageState()
                 logger.dbg("simpleui tz: navbar_pos_prev fired has_prev=", tostring(has_prev))
                 if has_prev then _callPageFn("onPrevPage") end
                 return true
@@ -1115,7 +1122,7 @@ function M.registerTouchZones(plugin, fm_self)
                     logger.dbg("simpleui tz: navbar_pos_", pos, "fired action=", tostring(action_id),
                         "(tab_pos=", tab_pos, "rtl=", tostring(BD.mirroredUILayout()), ")")
                     if not action_id then return true end
-                    plugin:_activateAction(action_id, fm_self, { from_bar = true })
+                    activate(action_id)
                     return true
                 end,
             }
@@ -1143,7 +1150,7 @@ function M.registerTouchZones(plugin, fm_self)
                 ratio_h = nav_h               / screen_h,
             },
             handler = function(_ges)
-                local _, has_next = Config.getNavpagerState()
+                local _, has_next = pageState()
                 if has_next then _callPageFn("onNextPage") end
                 return true
             end,
@@ -1183,7 +1190,7 @@ function M.registerTouchZones(plugin, fm_self)
                     local tab_pos = BD.mirroredUILayout() and (cur_n - pos + 1) or pos
                     local action_id = tabs_snap[tab_pos]
                     if not action_id then return true end
-                    plugin:_activateAction(action_id, fm_self, { from_bar = true })
+                    activate(action_id)
                     return true
                 end,
             }
@@ -1247,13 +1254,13 @@ function M.registerTouchZones(plugin, fm_self)
             if arrows_active then
                 if x >= 0 and x < prev_end_x then
                     -- Held on Prev arrow → jump to first page.
-                    local has_prev, _ = Config.getNavpagerState()
+                    local has_prev, _ = pageState()
                     if has_prev then _callGotoPage(1) end
                     return true
                 end
                 if x >= next_x then
                     -- Held on Next arrow → jump to last page.
-                    local _, has_next = Config.getNavpagerState()
+                    local _, has_next = pageState()
                     if has_next then _callGotoPage(nil) end
                     return true
                 end
@@ -1277,7 +1284,8 @@ function M.registerTouchZones(plugin, fm_self)
         end,
     }
 
-    fm_self:registerTouchZones(zones)
+    receiver:registerTouchZones(zones)
+    if local_target then return end -- A catalog owns its zones only while it is open.
 
     -- When fm_self is an injected widget (homescreen, collections…) the zones
     -- live on that widget and are consulted while it is on top.  But the FM

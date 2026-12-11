@@ -5,6 +5,11 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Unreleased
+
+The dock editor can keep the dock visible inside BookOrbit’s own KOReader
+catalog. This is opt-in and independent of the Bookshelf dock setting.
+
 ## OrbitUI 1.6.0-beta.7
 
 The optional BookOrbit reading-status import can include linked files that

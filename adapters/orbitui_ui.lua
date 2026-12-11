@@ -139,6 +139,7 @@ function M.wrap(name, module)
     elseif name == "sui_bookshelf_bridge" then
         require("adapters/orbitui_libraries").bridge(module)
     elseif name == "infra/sui_patches" then
+        module.prepareBookOrbitDock = require("adapters/orbitui_navbar").prepareBookOrbitDock
         -- New rule collections rescan on explicit opening, not during startup.
         module.orbitui_defer_rule_startup = true
         -- Both embedded plugins used to replace this callback independently,

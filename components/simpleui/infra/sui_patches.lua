@@ -1321,6 +1321,9 @@ function M.patchCollections(plugin)
             local CollectionRows = require("features/library/sui_collection_rows")
             if CollectionRows.isActive() then attrs.updateItems = CollectionRows.updateItems end
         end
+        if M.prepareBookOrbitDock and class == package.loaded["bookorbit_catalog"] then
+            M.prepareBookOrbitDock(class, attrs, UI.getLivePlugin(_live_plugin))
+        end
         local menu = orig_menu_new(class, attrs, ...)
         if is_list then require("features/library/sui_collection_views").apply(menu) end
         return menu
