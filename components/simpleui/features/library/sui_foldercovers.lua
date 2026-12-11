@@ -1611,7 +1611,7 @@ function M.install()
         if self.menu.no_refresh_covers    then return end
         if not self.do_cover_image        then return end
         if not M.isEnabled()              then return end
-        if self.entry.is_file or self.entry.file or not self.mandatory then return end
+        if not _isFolderRow(self.entry) or not self.mandatory then return end
 
         -- Defer the first folder-cover pass while any SimpleUI screen (the
         -- built-in Homescreen or a Custom Screen) is visible, so it paints
@@ -2094,7 +2094,7 @@ function M.install()
             if self._foldercover_processed               then return end
 
             local entry = self.entry
-            if not entry or entry.is_file or entry.file then return end
+            if not _isFolderRow(entry) then return end
 
             local dir_path = entry.path
             if not (dir_path and self.menu) then return end

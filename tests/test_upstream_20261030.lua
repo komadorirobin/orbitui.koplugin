@@ -219,6 +219,28 @@ H.test("boot warming is inert after navigation reader suspend rotation or teardo
         function(_, _, i) i._parked = true end,
     }) do local calls = fixture(change); H.eq(calls.list, nil); H.eq(calls.warm, nil) end
 end)
+H.test("neither list nor mosaic extracts a folder cover for the parent navigation row", function()
+    local source = read("features/library/sui_foldercovers")
+    local testRow = part(source, "local function _isFolderRow", "-- Folder rows show")
+    local list = part(source, "local function updateFolderCover(self, ...)", "local dir_path = entry.path")
+    local grid = part(source, "-- ── Folder cover rendering", "-- Defer the first folder-cover")
+    local native = 0
+    local update, mosaic = run(testRow .. list .. "return true end\n"
+        .. "return updateFolderCover, function(self)\n" .. grid .. "return true end", {
+        M = { isEnabled = function() return true end },
+        orig_lm_update = function() native = native + 1 end,
+    })
+    local row = { menu = {}, do_cover_image = true, mandatory = "folder",
+        entry = { path = "/books/..", is_go_up = true } }
+    for _, fn in ipairs({ update, mosaic }) do
+        assert(not fn(row), "parent must not start a cover lookup")
+        row.entry = { path = "/books/01" }
+        assert(fn(row), "real folders should still resolve covers")
+        row.entry = { path = "virtual-parent", is_go_up = true }
+        assert(not fn(row))
+    end
+    H.eq(native, 3)
+end)
 H.test("folder warm-up runs one bounded visible entry per tick and cancels on path changes", function()
     local source = part(read("features/library/sui_foldercovers"), "function M.warmFolderListings", "-- Collect up to")
     local queue, probes, valid = {}, 0, true
