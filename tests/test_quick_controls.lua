@@ -311,12 +311,14 @@ H.test("whole native Topbar builds host cells without losing its in-place label 
     package.loaded["ffi/blitbuffer"] = {}
     package.loaded["infra/sui_core"] = { SIDE_M = function() return 12 end,
         getUsableW = function(w) return w - 24 end, trackDimen = function(w) return w end }
+    package.loaded["screens/sui_topbar_battery"] = W
     local Topbar = assert(loadfile(root .. "/components/simpleui/screens/sui_topbar.lua"))()
     M.topbar(Topbar)
     local bar = { zones = { left = { { key = "clock", label = "13:05" } },
-        right = { { key = "battery", icon = "B", label = "55%" } } },
+        right = { { key = "battery", parts = { { battery = { level = 55, style = "fill" } }, { text = "55%" } } } } },
         surface = { strength = 0, border_sz = 0 }, shape = "test", labels = { "13:05", "55%" } }
     local widget = Topbar.buildTopbarWidget(bar)
+    H.eq(widget._sui_bar.batteries[1].level, 55)
     H.eq(#widget._sui_bar.labels, 2)
     H.eq(widget._sui_bar.labels[1].text, "13:05"); H.eq(widget._sui_bar.labels[2].text, "55%")
     -- root -> overlap -> left -> side group -> host cell -> unchanged content

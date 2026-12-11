@@ -101,7 +101,7 @@ H.test("whole-module Home loads and opens with fresh and existing settings", fun
         H.eq(widget.instance.id, "hs"); H.eq(widget.instance.pfx, "simpleui_hs_")
         H.eq(widget.instance.layout_key, "simpleui_layout")
         H.eq(widget._cached_books_state, cached); H.eq(widget._current_page, 3)
-        H.eq(f.onboarding, done and 0 or 1); H.eq(f.logs, done and 0 or 1); H.eq(f.refreshes, 1)
+        H.eq(f.onboarding, done and 0 or 1); H.eq(f.logs, 0); H.eq(f.refreshes, 1)
         H.eq(f.data.custom_layout, "kept"); H.eq(f.data.simpleui_onboarding_done, done)
         H.eq(home.visibleScreenIds()[1], "hs")
     end

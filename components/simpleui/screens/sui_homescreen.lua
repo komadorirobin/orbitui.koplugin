@@ -15,7 +15,6 @@
 local UIManager = require("ui/uimanager")
 local ScreenEngine = require("engines/sui_screen_engine")
 local SUISettings = require("infra/sui_store")
-local logger = require("logger")
 
 -- The built-in Homescreen's instance_cfg. Nothing else should build one of
 -- these — Custom Screens get their own from infra/sui_custom_screens.lua.

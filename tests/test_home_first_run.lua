@@ -99,7 +99,7 @@ H.test("fresh Home runs its actual post-open hook without a global logger", func
     local widget = assert(home.show(qa, goal))
     H.eq(widget, f.shown); H.eq(widget._on_qa_tap, qa); H.eq(widget._on_goal_tap, goal)
     H.eq(widget.instance.id, "hs"); H.eq(widget.instance.pfx, "simpleui_hs_")
-    H.eq(f.onboarding, 1); H.eq(f.refreshes, 1); H.eq(f.logs, 1)
+    H.eq(f.onboarding, 1); H.eq(f.refreshes, 1); H.eq(f.logs, 0)
     H.eq(f.rebuilt, true); H.eq(#f.errors, 0); H.eq(f.env.logger, nil)
     H.eq(f.data.custom_layout, "kept"); H.eq(f.data.simpleui_onboarding_done, nil)
 end)

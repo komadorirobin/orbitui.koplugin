@@ -92,7 +92,7 @@ H.test("legacy grid badge scale remains readable without changing other badge de
     H.eq(memory.simpleui_bookgrid_badge_scale, 165)
 end)
 H.test("hosted SimpleUI does not choose startup or book-close targets before OrbitUI setup", function()
-    local block = section(read("main.lua"), "        local _sui_first_run =", '        logger.info("simpleui[diag]: init first_run=')
+    local block = section(read("main.lua"), "        local _sui_first_run =", '        if SUISettings:nilOrTrue("simpleui_enabled") then')
     for _, hosted in ipairs({ true, false }) do
         local start, close
         run(block, { self = { _orbitui_owned = hosted }, SUISettings = { get = function() return nil end },
