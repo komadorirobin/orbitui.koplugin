@@ -419,4 +419,27 @@ H.test("Manga idle slices reuse prepared volumes and stop on invalidation", func
     end})
     H.eq(n,1); assert(rawget(cache,"b")); H.eq(rawget(cache,"c"),nil)
 end)
+H.test("repository metadata completion patches the validated query and exposes the new title", function()
+    repo.invalidateLightMeta()
+    require("adapters/orbitui_shelf_sort").repository(repo)
+    local builds, patches = 0, 0
+    local build, patch = repo._orderFolderSections, repo.patchShelfSections
+    repo._orderFolderSections = function(...) builds = builds+1; return build(...) end
+    repo.patchShelfSections = function(...) patches = patches+1; return patch(...) end
+    local function page()
+        return repo.getFolderSections(40, 0, {{key="title"}}, {roots={"/home"}}, nil, {light_only=true})
+    end
+    local before = page()
+    local fp = before[5].filepath
+    local bim = package.loaded.bookinfomanager
+    local get = bim.getBookInfo
+    bim.getBookInfo = function() return {title="AAAAA changed", has_meta=true} end
+    repo.lightMetaReady({[fp]=true})
+    local after = page()
+    H.eq(builds, 1); H.eq(patches, 1)
+    H.eq(after[1].filepath, fp); H.eq(after[1].title, "AAAAA changed")
+    assert(before[5].title ~= after[1].title)
+    bim.getBookInfo = get
+    repo._orderFolderSections, repo.patchShelfSections = build, patch
+end)
 H.finish()

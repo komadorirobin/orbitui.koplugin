@@ -545,6 +545,34 @@ H.test("metadata edits only resolve affected volumes, retaining other sections a
     assert(rebuilt[1] ~= updated[1])
 end)
 
+H.test("a rename uses logarithmic comparisons and keeps tree order for identical block keys", function()
+    local entries, dirty = {}, {}
+    for i=1,512 do
+        local rec = book(i, string.format("Book %03d",i))
+        entries[i] = {rec=rec,section={path="/lib/"..i,label="Folder",order_index=i,fps={rec.filepath}}}
+    end
+    local old = Sort.folderEntries(entries,title_order)
+    local edits = {}
+    for _, i in ipairs({1, 21, 512}) do
+        local rec = book(i, i==1 and "Book 320" or i==21 and "Book 001" or "Book 011")
+        entries[i].rec = rec
+        edits[rec.filepath],dirty[rec.filepath] = rec,true
+    end
+    local full = Sort.folderEntries(entries,title_order)
+    local native, comparisons = Engine.chainedComparator, 0
+    Engine.chainedComparator = function(...)
+        local cmp = native(...)
+        return function(a,b)
+            comparisons = comparisons + 1
+            return cmp(a,b)
+        end
+    end
+    local patched = assert(Sort.patchFolderEntries(old,dirty,title_order,function(row) return edits[row.rec.filepath] end))
+    Engine.chainedComparator = native
+    assert(comparisons < 80, tostring(comparisons).." comparisons for three edits")
+    for i,row in ipairs(full) do H.eq(patched[i].rec,row.rec) end
+end)
+
 H.test("visible Manga window keeps lookahead and falls back for thin spines or complex shelves", function()
     local plan = require("adapters/orbitui_series_boxes").visiblePlan
     local items, visits, spec = {}, {}, {}

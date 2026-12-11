@@ -65,14 +65,18 @@ local function proxy(members, name, identity, grouped)
     return p
 end
 
-local function sortBlocks(blocks, priority, engine)
+local function blockComparator(priority, engine)
     local cmp = engine.chainedComparator(blockPriority(priority))
-    table.sort(blocks, function(a, b)
+    return function(a, b)
         if cmp(a.key, b.key) then return true end
         if cmp(b.key, a.key) then return false end
         if a.section and a.section ~= b.section then return a.section < b.section end
         return a.index < b.index
-    end)
+    end
+end
+
+local function sortBlocks(blocks, priority, engine)
+    table.sort(blocks, blockComparator(priority, engine))
 end
 
 local function folderKey(items)
@@ -117,8 +121,9 @@ function M.patchFolderEntries(rows, dirty, priority, resolve)
     if not affected then return rows end
 
     local engine = require("lib/bookshelf_sort_engine")
-    local blocks, last = {}, nil
-    local function append(row)
+    local kept, updates = {}, {}
+    local function append(blocks, row)
+        local last = blocks[#blocks]
         if not last or last.key ~= row.sort_record then
             last = { key = row.sort_record, entries = {}, index = #blocks + 1,
                 section = row.section.order_index }
@@ -132,7 +137,7 @@ function M.patchFolderEntries(rows, dirty, priority, resolve)
             local fp = row.rec.filepath
             map[fp] = map[fp] or row.rec
         else
-            append(row)
+            append(kept, row)
         end
     end
     for section, map in pairs(changed) do
@@ -143,14 +148,27 @@ function M.patchFolderEntries(rows, dirty, priority, resolve)
         end
         engine.sort(records, priority)
         for i, rec in ipairs(records) do entries[i] = { rec = rec, section = section } end
-        for _, row in ipairs(M.folderEntries(entries, priority)) do append(row) end
+        for _, row in ipairs(M.folderEntries(entries, priority)) do append(updates, row) end
     end
-    -- Cross-section ties follow tree order, including after a rename.
-    sortBlocks(blocks, priority, engine)
-    local out = {}
-    for _, block in ipairs(blocks) do
+    -- Unaffected blocks already stand in order. Locate each insertion
+    -- without running the text comparator on pairs of unchanged series.
+    local less = blockComparator(priority, engine)
+    table.sort(updates, less)
+    local out, cursor = {}, 1
+    local function emit(block)
         for _, row in ipairs(block.entries) do out[#out + 1] = row end
     end
+    for _, block in ipairs(updates) do
+        local low, high = cursor, #kept + 1
+        while low < high do
+            local mid = math.floor((low + high) / 2)
+            if less(kept[mid], block) then low = mid + 1 else high = mid end
+        end
+        for i = cursor, low - 1 do emit(kept[i]) end
+        cursor = low
+        emit(block)
+    end
+    for i = cursor, #kept do emit(kept[i]) end
     if #out == #rows then return out end
 end
 
