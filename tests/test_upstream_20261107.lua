@@ -219,7 +219,9 @@ local sort_facets = compile("local M = {}; local COUNT_ID = 'sui_count'; "
     .. assert(sort_source:match("(local FACET_COLLATES = [^\n]+)")) .. "\n"
     .. assert(sort_source:match("(function M.sortsFacetFolders.-\nend)"))
     .. "\nreturn M", {})
-compile(gen, { FileChooser = FC, orig = function() return { { text = "native" } } end,
+compile(gen, { FileChooser = FC, orig = function(_, dirs)
+        return dirs[1] and dirs or { { text = "native" } }
+    end,
     SortSheet = sort_facets,
     TabViews = { rootMode = function() return nil end },
     VirtualPath = { isVirtual = function(p) return p == "meta" end,
@@ -245,5 +247,12 @@ H.test("series numeric reading order survives reverse collation and folders have
     level = "root"; local before = collate_reads
     FC.genItemTable(fc, {}, {}, "meta"); H.eq(collate_reads, before)
     H.eq(FC.genItemTable(fc, {}, {}, "/real")[1].text, "native")
+end)
+H.test("a first folder with a two-byte name is not the parent directory", function()
+    for _, name in ipairs({ "01", "SF", "Ö", ".x" }) do
+        local path = "/real/" .. name
+        H.eq(FC.genItemTable(fc, { { path = path } }, {}, "/real")[1].path, path)
+    end
+    H.eq(FC.genItemTable(fc, { { path = "/original/.." } }, {}, "/real")[1].path, "/real/..")
 end)
 H.finish()

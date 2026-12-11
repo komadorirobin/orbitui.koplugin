@@ -869,7 +869,7 @@ local function _installPatches()
             end
             if not VirtualPath.isVirtual(path) then
                 local t = orig(fc, dirs, fls, path)
-                if t[1] and t[1].path and t[1].path:find("/..$") then
+                if t[1] and t[1].path and t[1].path:sub(-3) == "/.." then
                     t[1].path = path .. "/.."
                 end
                 return t
