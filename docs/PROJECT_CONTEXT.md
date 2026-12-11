@@ -7,6 +7,16 @@ device checklist linked below.
 
 ## Unreleased
 
+The Manga shelf uses KOReader's native archive reader for EPUB metadata
+and keeps a deferred scan snapshot alongside the existing per-book store.
+Each lookup still checks file size and modification time. The snapshot
+holds at most 4,096 records and 2 MiB of text. Individual and global clears
+invalidate it. Folder filters compile once per query, and forgetting a book
+also evicts derived rows. Reading statistics recheck calendar boundaries
+after sleep. The file browser distinguishes two-byte folder names from the
+parent row, and neither list nor mosaic searches the parent for a cover.
+See the December 12 measurements in [TESTING.md](TESTING.md).
+
 OrbitUI offers a one-time catalog shortcut when it detects the BookOrbit plugin.
 The dock editor also offers the shortcut after dismissal.
 

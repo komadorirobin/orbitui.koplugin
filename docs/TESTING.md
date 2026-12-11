@@ -1,5 +1,159 @@
 # Verification and device acceptance
 
+## December 12 — Manga and reading statistics audit
+
+The local build at `cd90263d5` includes the shelf and statistics changes
+in `5a7699a09` and two subsequent file browser fixes. We compared the
+shelf changes with `e8f9477f8` (same runtime as `c42777e1f`) and repeated
+navigation after the browser fixes. Tests used KOReader v2026.07.1
+under Tolino Vision Color emulation. No physical reader was connected to
+ADB. The results describe these fixtures and omit e-ink refresh latency.
+
+### Measurements
+
+| Measurement (median) | Previous | Revised |
+| --- | ---: | ---: |
+| First data request for 2,556 numbered EPUB paths after restart | 13,146 ms | 3,624 ms |
+| EPUB cache reads in that request | 2,556 | 16 |
+| Immediate repeat of that data request | 9.1 ms | 10.9 ms |
+| Same shelf with an in-series filter | 318 ms | 331 ms |
+| Parse 50 EPUBs with no metadata cache | 3,306 ms | 483 ms |
+
+For the large stress case, create 213 folders named `Manga NNN` with
+12 numbered paths apiece. Seed the existing per-book store with a series
+name and volume number matched to each file's size and modification time.
+Leave the corresponding book-info rows absent so every record needs the OPF
+fallback. Allow one scan to populate the new snapshot. Restart KOReader
+for each sample, alternating four revised and three previous runs. Time
+`getFolderSections` for the first 18 light records sorted by title, repeat,
+then request only series members. Verify the total and the first series.
+The timings include the filesystem walk and ordering. They exclude cover
+decoding, painting and the deferred write. This deliberately repetitive
+workload stresses path handling. The host was also running regression tests.
+Neither the warm nor the filtered case showed a reliable speedup. The
+short-lived harness exited before the start guard settled. This cleared the
+startup walk and light-metadata caches equally in all seven launches. The
+per-file EPUB store and scan snapshot survived.
+
+To test restarts with all startup caches retained, prime once and call
+`bookshelf_start_guard.settle()` in the test harness before quitting.
+Confirm no cache-clearing warning on any timed launch. Two runs per build,
+in previous/revised/revised/previous order, gave 12.15 and 11.78 s before,
+2.56 and 2.85 s after (medians 11.96 and 2.70 s). Cache reads were again
+2,556 and 16. The numbered file paths simulate missing series data and
+do not represent an already indexed library or a shelf of CBZ files.
+
+The independent parser check used 50 generated EPUB archives with 180
+additional entries each. The container and OPF came first. Use each path once,
+stub out the disk cache and check every returned series name and volume
+number. Repeat the run three times per implementation. The native reader
+used zero external processes where the compatibility path started 100.
+
+### Navigation
+
+The UI fixture used 288 generated EPUBs in 72 series, four volumes each,
+with series boxes on a two-row spine shelf. Open Manga from the plugin
+action, wait for the painted rows, page from cursor 1 to 21, page back to 1,
+close and reopen. Check both the painted content and the input milestone.
+The books had no cover art, so this measures time to an interactive shelf
+(`ready_ms`), excluding any real cover decoding or physical screen refresh.
+
+The initial six launches all passed, but background extraction continued
+between runs. The first opening ranged from 3.73 to 11.81 s across builds.
+Once extraction jobs from the earlier launches exited, the navigation
+passed in four short launches with startup caches cleared. First-open
+medians were 4.28 s before and 4.14 s after, with repeat medians of
+1.68 and 1.70 s.
+
+With startup caches retained, prime the UI once, then run in
+revised/previous/previous/revised order. The first opening took 4.34 s
+before and 4.03 s after. Reopening took 1.58 and 1.96 s respectively
+(medians of two runs per build). Treat these small samples as navigation
+checks. The large improvement in the data-only stress case cannot be
+extrapolated to the time taken to display the shelf on a reader.
+
+### Unnecessary parent folder scans
+
+Both versions in the initial comparison logged a changed book-info database
+during background refresh. The worker correctly discarded the stale results.
+Tracing the extraction call in the isolated guest revealed that SimpleUI
+was requesting a cover for the parent navigation row. Even the growing
+test logs in the parent directory entered the book-info database.
+
+Commit `4dfd767a6` fixes a separate two-byte folder name collision with
+`..`. Commit `cd90263d5` skips cover work for the parent navigation row in
+list and mosaic modes. The first run with this change still refreshed one
+stale entry from the prior test. The next two launches (five returns each)
+showed no parent extraction. Adding a real `01` folder confirmed that the
+list still requested the EPUB inside it. Automated tests cover list and
+mosaic and both physical and virtual parent rows.
+
+For the final timing comparison, restore stock CoverBrowser, move the log
+files outside the library, keep the real `01` folder, and run in
+revised/previous/previous/revised order with startup caches retained.
+The revised package used `cd90263d5` (SHA-256
+`5736352f9d48c8f669693157d8b3de42a29eb2df588155e4625fc00b0f0bf197`).
+Each launch opened Manga, paged forward and back, and closed and reopened
+the shelf five times.
+
+| Time to input (median) | Previous | Revised |
+| --- | ---: | ---: |
+| First opening after launch, two per build | 4.28 s | 3.84 s |
+| First return after paging, two per build | 1.55 s | 1.87 s |
+| All returns including the first, ten per build | 1.02 s | 1.03 s |
+
+The first return was slower in both revised runs. Only the two previous
+runs logged a concurrent book-info database change. That aborts the refresh
+before its normal cache invalidation. On hardware, time the first return
+alongside the completion of the metadata refresh and check which series
+actually changed before narrowing any invalidation. Keep the correctness
+check on database changes. The sample size and host load limit timing
+conclusions, especially for the small difference over all ten returns.
+
+### Other checks
+
+On the host, `luajit scripts/benchmark-ui.lua 7` exercised exact and
+typo-tolerant search on 200, 2,000 and 5,000 synthetic books. The 5,000-book
+typo-tolerant median stayed around 7 ms of CPU time. This excludes real
+storage and rendering. `luajit scripts/benchmark-dashboard-demand.lua`
+reported identical requests for the seven dashboard layouts. In a separate
+213-folder fixture, filters compiled once for the query, down from 213 times.
+
+### Coverage and limits
+
+Both Lua and LuaJIT runs of `scripts/test.sh` passed. Each ran 142 OrbitUI
+Lua test files, 684 standalone Bookshelf suites and the SimpleUI tests.
+The six KOReader-dependent Bookshelf suites passed separately in the guest
+(213 checks). Native SQLite supplements for the EPUB tag index, tag series
+and finish forecast passed on the host. The menu-glyph and tab-font checks
+passed with the guest's font and font module. Of 135 Python tests, 131
+passed and four optional source-image comparisons lacked original art.
+The package check verified 1,999 payload files and the OTA checksum.
+
+The review combined syntax and static analysis of all 1,477 tracked Lua
+files, 36 Python files, seven shell scripts, 51 JSON files and 10 YAML
+files with profiling and manual review of active data paths. Generated
+code, fixtures and tests count towards the Lua total. Static analysis still
+reports warnings.
+For example, the standalone SimpleUI branch updater references an undeclared
+`ConfirmBox`. OrbitUI substitutes its own updater before loading that module.
+The native Bookshelf publication-date worker remains disabled in OrbitUI.
+Its queue fixes were exercised separately with a simulated worker.
+
+Regression checks cover one filter compilation across folders, filtering
+without an explicit scope, metadata eviction in multiple scopes, malformed
+and expired EPUB entries, a 4,200-book scan, invalidation with a pending
+write, and opening a book before that write. Reading checks cover an
+overnight sleep, a failed database read, New Year and a weekday daylight
+saving transition with `TZ=Asia/Jerusalem`.
+
+For the [physical test](#beta-navigation-round-on-a-real-reader), alternate
+builds on the same HiBreak library after priming the caches. Compare Home →
+Library → Manga, the first tappable cover and the return to each shelf.
+Include one newly added series and a replaced volume. A file replaced
+with the exact same size and timestamp cannot be identified from the
+EPUB cache's file stamp alone.
+
 ## December 11 — BookOrbit dock invitation
 
 Tested runtime `c42777e1f` with BookOrbit 2.6.0 and KOReader v2026.07.1
