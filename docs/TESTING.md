@@ -1,5 +1,19 @@
 # Verification and device acceptance
 
+## December 11 — BookOrbit dock invitation
+
+Tested runtime `c42777e1f` with BookOrbit 2.6.0 and KOReader v2026.07.1
+on an emulated Tolino Vision Color. Started without BookOrbit, installed it
+in the test profile, restarted and accepted the invitation. After another
+restart the dock retained the shortcut and the invitation stayed closed.
+The dock rendered the color and grayscale SVGs. Opening and closing the
+native catalog from Home and Bookshelf preserved the originating view.
+This run used fixture account data. Physical reader testing remains open.
+
+The Lua and LuaJIT regression checks also cover declining, manually adding
+the shortcut later, a full dock, an equivalent custom shortcut, interrupted
+setup and disabling either the dock or the integration.
+
 ## December 11 — SimpleUI 3.2.0
 
 Tested the runtime at `1fb33b003` in an isolated KOReader v2026.07.1
