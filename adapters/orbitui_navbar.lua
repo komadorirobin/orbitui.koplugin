@@ -45,8 +45,13 @@ end
 -- live instance after startup so installing or disabling it needs no scan.
 function M.bookOrbitPlugin()
     local plugin = require("core/orbitui_context").plugin("bookorbit")
-    if plugin and type(plugin.onBookOrbitOpenDashboard) == "function"
-            and require("adapters/orbitui_integrations").bookOrbitEnabled() then return plugin end
+    if not plugin or not require("adapters/orbitui_integrations").bookOrbitEnabled() then return end
+    -- KOReader can wrap event handlers in a callable table.
+    local handler = plugin.onBookOrbitOpenDashboard
+    local mt = type(handler) == "table" and getmetatable(handler)
+    if type(handler) == "function" or type(mt) == "table" and type(mt.__call) == "function" then
+        return plugin
+    end
 end
 
 function M.actions(QA)

@@ -98,6 +98,11 @@ H.test("built-in BookOrbit shortcut uses the installed catalog and follows the d
         register = function(desc) entry = desc end })
     H.eq(entry.id, Navbar.bookorbit_action); H.eq(entry.label, "BookOrbit"); H.eq(entry.kind, "dialog")
     entry.execute({}); H.eq(called, true)
+    called = false
+    bo.onBookOrbitOpenDashboard = setmetatable({}, { __call = function(_, actual)
+        H.eq(actual, bo); called = true
+    end })
+    entry.execute({}); H.eq(called, true)
     local function icon(color, enabled, expected)
         Screen.isColorScreen = function() return color end
         Screen.isColorEnabled = function() return enabled end
