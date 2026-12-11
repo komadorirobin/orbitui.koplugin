@@ -32,9 +32,9 @@ local MAX_COVERS = 3
 -- Heavy or possibly cyclic modules load on use.
 local function Sources()      return require("engines/sui_book_sources") end
 local function LibraryScan()  return require("engines/sui_library_scan") end
-local function SH()           return require("modules/sui_module_books_shared") end
+local function SH()           return require("modules/module_books_shared") end
 local function GroupActions() return require("features/library/sui_group_actions") end
-local function tbrName()      return require("modules/sui_module_tbr").TBR_COLL_NAME end
+local function tbrName()      return require("modules/module_tbr").TBR_COLL_NAME end
 local function strcoll()      return require("ffi/util").strcoll end
 
 local function Core()         return require("infra/sui_core") end

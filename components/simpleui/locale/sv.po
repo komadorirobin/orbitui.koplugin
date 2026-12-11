@@ -9770,3 +9770,140 @@ msgstr "Dagläge"
 #, lua-format
 msgid "Started %s"
 msgstr "Påbörjad %s"
+
+msgid "(missing)"
+msgstr "(saknas)"
+
+msgid "All books"
+msgstr "Alla böcker"
+
+msgid "Always shows the file size, whatever the sort order. Turned off, the sort order picks the detail shown."
+msgstr "Visa alltid filstorleken. När inställningen är av avgör sorteringsordningen vilken uppgift som visas."
+
+msgid "Author A–Z"
+msgstr "Författare A–Ö"
+
+msgid "Battery Icon"
+msgstr "Batteriikon"
+
+msgid "Battery Percentage"
+msgstr "Batteriprocent"
+
+msgid "COLLECTION"
+msgstr "SAMLING"
+
+msgid "Calibre metadata search"
+msgstr "Metadatasökning i Calibre"
+
+msgid "Charge bar"
+msgstr "Laddningsnivå"
+
+msgid "Collection order"
+msgstr "Samlingens ordning"
+
+msgid "Cover Stack"
+msgstr "Omslagsstapel"
+
+msgid "File Size in List"
+msgstr "Filstorlek i listan"
+
+msgid "File search"
+msgstr "Filsökning"
+
+msgid "Last opened"
+msgstr "Senast öppnad"
+
+msgid "Library search"
+msgstr "Bibliotekssökning"
+
+msgid "Long press to configure"
+msgstr "Håll ned för att konfigurera"
+
+msgid "More Books"
+msgstr "Fler böcker"
+
+msgid "My Books"
+msgstr "Mina böcker"
+
+msgid "Not configured"
+msgstr "Ej konfigurerad"
+
+msgid "Number inside"
+msgstr "Siffra i ikonen"
+
+msgid "Progress bars get fully rounded ends, flat or framed."
+msgstr "Ger förloppsindikatorer rundade ändar, med eller utan ram."
+
+msgid "READ JUST NOW"
+msgstr "LÄST NYSS"
+
+msgid "Random collection"
+msgstr "Slumpmässig samling"
+
+msgid "Recently added"
+msgstr "Nyligen tillagda"
+
+msgid "Rounded"
+msgstr "Avrundad"
+
+msgid "Shows the current and total pages (e.g. 3/12) in the title bar when browsing the library, history or collections."
+msgstr "Visa aktuell sida och totalt antal sidor (t.ex. 3/12) i titelraden i biblioteket, historiken och samlingar."
+
+msgid "Sort covers by"
+msgstr "Sortera omslag efter"
+
+msgid "Specific collection"
+msgstr "Vald samling"
+
+msgid "Stack %1"
+msgstr "Stapel %1"
+
+msgid "Stacks per row"
+msgstr "Staplar per rad"
+
+msgid "Subtitle"
+msgstr "Underrubrik"
+
+msgid "Symbol"
+msgstr "Symbol"
+
+msgid "Title A–Z"
+msgstr "Titel A–Ö"
+
+msgid "What the search button in the library title bar opens. A long press on the button also lets you choose. Calibre metadata search needs the Calibre plugin and only finds books sent from Calibre."
+msgstr "Välj vad sökknappen i bibliotekets titelrad öppnar. Du kan också välja genom att hålla ned knappen. Metadatasökning kräver Calibre-insticksprogrammet och hittar bara böcker som skickats från Calibre."
+
+msgid "%d BOOK"
+msgid_plural "%d BOOKS"
+msgstr[0] "%d BOK"
+msgstr[1] "%d BÖCKER"
+
+msgid "READ %d YEAR AGO"
+msgid_plural "READ %d YEARS AGO"
+msgstr[0] "LÄST FÖR %d ÅR SEDAN"
+msgstr[1] "LÄST FÖR %d ÅR SEDAN"
+
+msgid "READ %d MONTH AGO"
+msgid_plural "READ %d MONTHS AGO"
+msgstr[0] "LÄST FÖR %d MÅNAD SEDAN"
+msgstr[1] "LÄST FÖR %d MÅNADER SEDAN"
+
+msgid "READ %d WEEK AGO"
+msgid_plural "READ %d WEEKS AGO"
+msgstr[0] "LÄST FÖR %d VECKA SEDAN"
+msgstr[1] "LÄST FÖR %d VECKOR SEDAN"
+
+msgid "READ %d DAY AGO"
+msgid_plural "READ %d DAYS AGO"
+msgstr[0] "LÄST FÖR %d DAG SEDAN"
+msgstr[1] "LÄST FÖR %d DAGAR SEDAN"
+
+msgid "READ %d HOUR AGO"
+msgid_plural "READ %d HOURS AGO"
+msgstr[0] "LÄST FÖR %d TIMME SEDAN"
+msgstr[1] "LÄST FÖR %d TIMMAR SEDAN"
+
+msgid "READ %d MINUTE AGO"
+msgid_plural "READ %d MINUTES AGO"
+msgstr[0] "LÄST FÖR %d MINUT SEDAN"
+msgstr[1] "LÄST FÖR %d MINUTER SEDAN"

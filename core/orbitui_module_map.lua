@@ -17,6 +17,7 @@ local map = {
     ["engines/sui_book_sources"] = "components/simpleui/engines/sui_book_sources.lua",
     ["engines/sui_cover_placeholder"] = "components/simpleui/engines/sui_cover_placeholder.lua",
     ["engines/sui_cover_shadow"] = "components/simpleui/engines/sui_cover_shadow.lua",
+    ["engines/sui_cover_stack"] = "components/simpleui/engines/sui_cover_stack.lua",
     ["engines/sui_cover_warp"] = "components/simpleui/engines/sui_cover_warp.lua",
     ["engines/sui_group_cell"] = "components/simpleui/engines/sui_group_cell.lua",
     ["engines/sui_heatmap_data"] = "components/simpleui/engines/sui_heatmap_data.lua",
@@ -74,6 +75,7 @@ local map = {
     ["features/library/sui_metadata_source"] = "components/simpleui/features/library/sui_metadata_source.lua",
     ["features/library/sui_recent_hidden"] = "components/simpleui/features/library/sui_recent_hidden.lua",
     ["features/library/sui_rule_collections"] = "components/simpleui/features/library/sui_rule_collections.lua",
+    ["features/library/sui_search_action"] = "components/simpleui/features/library/sui_search_action.lua",
     ["features/library/sui_series_grouping"] = "components/simpleui/features/library/sui_series_grouping.lua",
     ["features/library/sui_sort_sheet"] = "components/simpleui/features/library/sui_sort_sheet.lua",
     ["features/library/sui_tab_views"] = "components/simpleui/features/library/sui_tab_views.lua",
@@ -433,6 +435,9 @@ local map = {
     ["micromodules/trivia"] = "components/bookshelf/micromodules/trivia.lua",
     ["micromodules/vocab_word"] = "components/bookshelf/micromodules/vocab_word.lua",
     ["micromodules/weather"] = "components/bookshelf/micromodules/weather.lua",
+    ["modules/cover_stack/sui_cover_stack_menu"] = "components/simpleui/modules/cover_stack/sui_cover_stack_menu.lua",
+    ["modules/cover_stack/sui_cover_stack_sources"] = "components/simpleui/modules/cover_stack/sui_cover_stack_sources.lua",
+    ["modules/cover_stack/sui_module_cover_stack"] = "components/simpleui/modules/cover_stack/sui_module_cover_stack.lua",
     ["modules/critter/assets"] = "components/simpleui/modules/critter/assets.lua",
     ["modules/critter/book"] = "components/simpleui/modules/critter/book.lua",
     ["modules/critter/bubble"] = "components/simpleui/modules/critter/bubble.lua",
@@ -509,20 +514,1585 @@ local map = {
     ["screens/sui_stats_windows"] = "components/simpleui/screens/sui_stats_windows.lua",
     ["screens/sui_titlebar"] = "components/simpleui/screens/sui_titlebar.lua",
     ["screens/sui_topbar"] = "components/simpleui/screens/sui_topbar.lua",
+    ["screens/sui_topbar_battery"] = "components/simpleui/screens/sui_topbar_battery.lua",
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["engines/sui_cover_stack"] = "-- sui_cover_stack.lua — Simple UI\
+-- Cover Stack renderer: three book covers stacked on one bottom edge, the\
+-- front cover lowest and largest, the others behind it to the right.\
+--\
+--   CoverStack.layout(col_w, max_h, shadow?) → L\
+--       L.u      base unit in pixels (>= 1)\
+--       L.bot_h  height of the front cover\
+--       L.w, L.h widths and heights of the three covers, front first\
+--       L.x      left offsets of the three covers, front first\
+--       L.col_w  the column width the layout was made for\
+--       L.shadow depth of the stack's shadow in px (0: none)\
+--       L.box_h  height of the stack with its shadow (L.bot_h + L.shadow)\
+--       With a shadow, the covers are laid out in (col_w - shadow) ×\
+--       (max_h - shadow), so that the stack and its shadow fit col_w × max_h.\
+--\
+--   CoverStack.build(paths, L) → widget\
+--       OverlapGroup of L.col_w × L.box_h: one shadow cast by the outline of\
+--       the covers, then the covers, each filling its box with no shadow of\
+--       its own. widget._cover_slots lists the covers to patch in place with\
+--       CoverStack.updateCovers(widget).\
+\
+local math_floor = math.floor\
+local math_max   = math.max\
+\
+local CoverStack = {}\
+\
+local _SH\
+local function getSH()\
+    if not _SH then\
+        local ok, m = pcall(require, \"modules/module_books_shared\")\
+        if ok and m then _SH = m end\
+    end\
+    return _SH\
+end\
+\
+function CoverStack.layout(col_w, max_h, shadow)\
+    shadow = shadow or 0\
+    local u = math_max(1, math_floor((col_w - shadow) / 2.02))\
+    if math_floor(u * 1.5) > max_h - shadow then\
+        u = math_max(1, math_floor((max_h - shadow) / 1.5))\
+    end\
+\
+    local w = { u, math_floor(0.9 * u), math_floor(0.8 * u) }\
+    local h = { math_floor(w[1] * 1.5), math_floor(w[2] * 1.5), math_floor(w[3] * 1.5) }\
+    local x = { 0, math_floor(0.64 * u), math_floor(1.22 * u) }\
+\
+    return { u = u, bot_h = h[1], w = w, h = h, x = x, col_w = col_w,\
+             shadow = shadow, box_h = h[1] + shadow }\
+end\
+\
+-- Outline of the first `n` covers by columns (see engines/sui_cover_shadow):\
+-- every cover stands on the bottom edge, the front one is the tallest.\
+local function outline(L, n)\
+    local w = 0\
+    for i = 1, n do w = math_max(w, L.x[i] + L.w[i]) end\
+    local tops, heights, key = {}, {}, { \"cover_stack\" }\
+    for col = 1, w do tops[col], heights[col] = L.bot_h, 0 end\
+    for i = 1, n do\
+        local top = L.bot_h - L.h[i]\
+        for col = L.x[i] + 1, L.x[i] + L.w[i] do\
+            if top < tops[col] then tops[col], heights[col] = top, L.h[i] end\
+        end\
+        key[#key + 1] = L.x[i] .. \",\" .. L.w[i] .. \",\" .. L.h[i]\
+    end\
+    return { key = table.concat(key, \"|\"), w = w, tops = tops, heights = heights }\
+end\
+\
+-- Builds the stack: the shadow, then the covers back first so the front one\
+-- is painted last. Each cover lives inside a plain frame (the slot container,\
+-- which measures its cover on every layout) bottom-aligned on the shared edge.\
+function CoverStack.build(paths, L)\
+    local FrameContainer   = require(\"ui/widget/container/framecontainer\")\
+    local Geom             = require(\"ui/geometry\")\
+    local OverlapGroup     = require(\"ui/widget/overlapgroup\")\
+    local VerticalGroup    = require(\"ui/widget/verticalgroup\")\
+    local VerticalSpan     = require(\"ui/widget/verticalspan\")\
+    local CoverPlaceholder = require(\"engines/sui_cover_placeholder\")\
+    local SH               = getSH()\
+\
+    -- Not mirrored in RTL: the shadow falls down-right of the covers either way.\
+    local widget = OverlapGroup:new{\
+        dimen = Geom:new{ w = L.col_w, h = L.box_h },\
+        allow_mirroring = false,\
+    }\
+    local slots  = {}\
+    local n = math.min(#paths, 3)\
+    if n > 0 and L.shadow > 0 then\
+        local shape  = outline(L, n)\
+        local shadow = require(\"engines/sui_cover_shadow\").buildWidget(shape.w, L.bot_h, L.shadow, shape)\
+        if shadow then\
+            shadow.overlap_offset = { 0, 0 }\
+            widget[1] = shadow\
+        end\
+    end\
+    for i = n, 1, -1 do\
+        local fp, w, h = paths[i], L.w[i], L.h[i]\
+        local cover = SH and SH.getPlainBookCover(fp, w, h)\
+        local found = cover ~= nil\
+        if not found then\
+            local data = SH and SH.getBookData(fp) or {}\
+            cover = CoverPlaceholder.build(w, h, data.title, data.authors)\
+        end\
+        local framed = FrameContainer:new{ bordersize = 0, margin = 0, padding = 0, cover }\
+        local col = VerticalGroup:new{\
+            align = \"left\",\
+            VerticalSpan:new{ width = L.bot_h - h },\
+            framed,\
+        }\
+        col.overlap_offset = { L.x[i], 0 }\
+        widget[#widget + 1] = col\
+        slots[#slots + 1] = { container = framed, idx = 1, fp = fp, w = w, h = h,\
+                              done = found }\
+    end\
+    widget._cover_slots = slots\
+    return widget\
+end\
+\
+-- Swaps in the real cover for every slot still showing a placeholder.\
+-- Returns all_done (every slot has its cover or is confirmed missing) and\
+-- changed (a cover was patched in by this call).\
+function CoverStack.updateCovers(widget)\
+    if not widget or not widget._cover_slots then return true, false end\
+    local SH = getSH()\
+    if not SH then return true, false end\
+    local Config = require(\"infra/sui_config\")\
+    local all_done, changed = true, false\
+    for _, slot in ipairs(widget._cover_slots) do\
+        if not slot.done then\
+            local cover = SH.getPlainBookCover(slot.fp, slot.w, slot.h)\
+            if cover then\
+                slot.container[slot.idx] = cover\
+                slot.done, changed = true, true\
+            elseif not Config.isCoverMissing(slot.fp) then\
+                all_done = false\
+            end\
+        end\
+    end\
+    return all_done, changed\
+end\
+\
+return CoverStack\
+",
+    ["features/library/sui_search_action"] = "-- sui_search_action.lua — Simple UI\
+--\
+-- Picks what the library title bar's search button opens: KOReader's File\
+-- Search, the plugin's library search, or Calibre's metadata search. An\
+-- unavailable choice falls back to File Search. A long press on the button\
+-- shows the choices in a sheet (showChooser).\
+\
+local _           = require(\"infra/sui_i18n\").translate\
+local Config      = require(\"infra/sui_config\")\
+local SUISettings = require(\"infra/sui_store\")\
+\
+local SearchAction = {}\
+\
+SearchAction.KEY = \"simpleui_tb_search_action\"\
+\
+local VALUES  = { \"file\", \"library\", \"calibre\" }\
+local DEFAULT = \"file\"\
+\
+function SearchAction.get()\
+    return Config.readChoice(SearchAction.KEY, VALUES, DEFAULT)\
+end\
+\
+function SearchAction.set(value)\
+    SUISettings:set(SearchAction.KEY, value)\
+end\
+\
+-- Whether the Calibre plugin is loaded in this FileManager.\
+function SearchAction.isCalibreAvailable(fm)\
+    return fm ~= nil and fm.calibre ~= nil\
+end\
+\
+-- The choice the button acts on for `fm`: the stored one, or \"file\" while\
+-- Calibre is chosen but not loaded. The stored choice is kept.\
+function SearchAction.getEffective(fm)\
+    local choice = SearchAction.get()\
+    if choice == \"calibre\" and not SearchAction.isCalibreAvailable(fm) then\
+        return DEFAULT\
+    end\
+    return choice\
+end\
+\
+-- The searches the button can open, in menu order: { value, label,\
+-- enabled_func }. Calibre is enabled only while its plugin is loaded in `fm`.\
+function SearchAction.options(fm)\
+    local function always() return true end\
+    return {\
+        { value = \"file\",    label = _(\"File search\"),    enabled_func = always },\
+        { value = \"library\", label = _(\"Library search\"), enabled_func = always },\
+        { value = \"calibre\", label = _(\"Calibre metadata search\"),\
+          enabled_func = function() return SearchAction.isCalibreAvailable(fm) end },\
+    }\
+end\
+\
+local function openFileSearch(fm)\
+    local fs = fm.filesearcher\
+    if fs and fs.onShowFileSearch then fs:onShowFileSearch() end\
+end\
+\
+-- Opens the chosen search for `fm`.\
+function SearchAction.run(fm)\
+    local choice = SearchAction.getEffective(fm)\
+    if choice == \"calibre\" then\
+        -- Scoped, so the input dialog Calibre shows gets the Simple UI look.\
+        local Event        = require(\"ui/event\")\
+        local NativeInputs = require(\"features/dialogs/sui_native_inputs\")\
+        NativeInputs.scoped(function()\
+            fm:handleEvent(Event:new(\"CalibreSearch\"))\
+        end)()\
+        return\
+    end\
+    if choice == \"library\" then\
+        local ok, LibrarySearch = pcall(require, \"features/library/sui_library_search\")\
+        if ok and LibrarySearch then\
+            LibrarySearch.show()\
+            return\
+        end\
+    end\
+    openFileSearch(fm)\
+end\
+\
+-- Sheet of the searches, the effective one ticked; a tap stores the choice\
+-- and opens that search.\
+function SearchAction.showChooser(fm)\
+    local current = SearchAction.getEffective(fm)\
+    local rows = {}\
+    for _i, option in ipairs(SearchAction.options(fm)) do\
+        local value = option.value\
+        rows[#rows + 1] = { {\
+            text     = option.label,\
+            checked  = value == current,\
+            enabled  = option.enabled_func(),\
+            callback = function()\
+                SearchAction.set(value)\
+                SearchAction.run(fm)\
+            end,\
+        } }\
+    end\
+    require(\"engines/sui_action_sheet\").show{\
+        title      = _(\"Search\"),\
+        auto_close = true,\
+        sections   = { { type = \"rows\", rows = rows } },\
+    }\
+end\
+\
+return SearchAction\
+",
+    ["modules/cover_stack/sui_cover_stack_menu"] = "-- sui_cover_stack_menu.lua — Simple UI\
+-- Settings menu of a Cover Stack row: stacks per row, then each stack's\
+-- source (a collection is picked inside it), cover sort and finished-book\
+-- filter, then scale and text styles.\
+--\
+--   StackMenu.build(id, ctx_menu, S) -> menu items\
+--       S is the module's settings access (M.settings of the module).\
+\
+local T            = require(\"ffi/util\").template\
+local Config       = require(\"infra/sui_config\")\
+local SUISettings  = require(\"infra/sui_store\")\
+local StackSources = require(\"modules/cover_stack/sui_cover_stack_sources\")\
+\
+local StackMenu = {}\
+\
+-- Menu items of stack `i`.\
+local function stackItems(id, i, ctx_menu, S)\
+    local pfx, refresh, _lc = ctx_menu.pfx, ctx_menu.refresh, ctx_menu._\
+\
+    local function slot() return S.readSlot(id, pfx, i) end\
+\
+    -- Saves a copy of the slot changed by `edit`, then refreshes.\
+    local function editSlot(edit)\
+        local copy = {}\
+        for k, v in pairs(slot()) do copy[k] = v end\
+        edit(copy)\
+        SUISettings:saveSetting(S.slotKey(id, pfx, i), copy)\
+        refresh()\
+    end\
+\
+    -- A collection is picked inside the Source list, under Collection; the\
+    -- other kinds are picked directly.\
+    local function collectionOptions()\
+        local options = {}\
+        for _j, name in ipairs(require(\"engines/sui_book_sources\").listCollectionNames()) do\
+            options[#options + 1] = { value = name, label = name }\
+        end\
+        return options\
+    end\
+\
+    local function isCollection(src) return src == \"coll\" end\
+\
+    local source_item = Config.makeRadioSubmenuItem{\
+        text          = _lc(\"Source\"),\
+        options       = function()\
+            local options = {}\
+            for _j, kind in ipairs(StackSources.KINDS) do\
+                if isCollection(kind.id) then\
+                    options[#options + 1] = {\
+                        label    = _lc(\"Collection\"),\
+                        selected = isCollection,\
+                        sub_item_table_func = function()\
+                            return Config.appendRadioItems({}, {\
+                                options    = collectionOptions,\
+                                empty_text = _lc(\"No collections found.\"),\
+                                get        = function()\
+                                    local s = slot()\
+                                    return isCollection(s.src) and s.coll or nil\
+                                end,\
+                                set        = function(name)\
+                                    editSlot(function(e) e.src, e.coll = \"coll\", name end)\
+                                end,\
+                            })\
+                        end,\
+                    }\
+                else\
+                    options[#options + 1] = { value = kind.id, label = kind.label() }\
+                end\
+            end\
+            return options\
+        end,\
+        current_label = function()\
+            local s = slot()\
+            if isCollection(s.src) and s.coll then return s.coll end\
+            return StackSources.labelOf(s.src)\
+        end,\
+        get           = function() return slot().src end,\
+        set           = function(src) editSlot(function(s) s.src = src end) end,\
+    }\
+\
+    -- Only the sorts the current kind offers; greyed out for a kind without\
+    -- any (Recent).\
+    local function hasSorts() return #StackSources.sortsOf(slot().src) > 0 end\
+    local sort_item = Config.makeRadioSubmenuItem{\
+        text          = _lc(\"Sort covers by\"),\
+        enabled_func  = hasSorts,\
+        options       = function()\
+            local options = {}\
+            for _j, sort in ipairs(StackSources.sortsOf(slot().src)) do\
+                options[#options + 1] = { value = sort.id, label = sort.label() }\
+            end\
+            return options\
+        end,\
+        current_label = function() return StackSources.sortLabelOf(StackSources.sortOf(slot())) end,\
+        get           = function() return StackSources.sortOf(slot()) end,\
+        set           = function(sort) editSlot(function(s) s.sort = sort end) end,\
+    }\
+\
+    local finished_item = {\
+        text           = _lc(\"Show finished books\"),\
+        checked_func   = function() return slot().show_finished ~= false end,\
+        keep_menu_open = true,\
+        callback       = function()\
+            editSlot(function(s) s.show_finished = s.show_finished == false end)\
+        end,\
+    }\
+\
+    return { source_item, sort_item, finished_item }\
+end\
+\
+function StackMenu.build(id, ctx_menu, S)\
+    local pfx, refresh, _lc = ctx_menu.pfx, ctx_menu.refresh, ctx_menu._\
+\
+    local count_options = {}\
+    for _i, n in ipairs(S.SLOT_COUNTS) do count_options[#count_options + 1] = { value = n, label = tostring(n) } end\
+    local content = {\
+        Config.makeRadioSubmenuItem{\
+            text      = _lc(\"Stacks per row\"),\
+            separator = true,\
+            options   = count_options,\
+            get       = function() return S.readCount(id, pfx) end,\
+            set       = function(n) SUISettings:saveSetting(S.countKey(id, pfx), n) end,\
+            refresh   = refresh,\
+        },\
+    }\
+    for i = 1, S.MAX_SLOTS do\
+        content[#content + 1] = {\
+            text_func           = function() return T(_lc(\"Stack %1\"), i) end,\
+            enabled_func        = function() return i <= S.readCount(id, pfx) end,\
+            sub_item_table_func = function() return stackItems(id, i, ctx_menu, S) end,\
+        }\
+    end\
+\
+    return Config.buildModuleMenu({\
+        content    = content,\
+        appearance = {\
+            size = {\
+                Config.makeScaleItem({\
+                    text_func    = function() return _lc(\"Scale\") end,\
+                    enabled_func = function() return not Config.isScaleLinked() end,\
+                    title        = _lc(\"Scale\"),\
+                    info         = _lc(\"Scale for this module.\"),\
+                    value_max    = S.MAX_SCALE_PCT,\
+                    get          = function() return math.min(S.MAX_SCALE_PCT, Config.getModuleScalePct(id, pfx)) end,\
+                    set          = function(v) Config.setModuleScale(v, id, pfx) end,\
+                    refresh      = refresh,\
+                }),\
+            },\
+            text = {\
+                mod_id  = id,\
+                elems   = S.TEXT_ELEMS,\
+                labels  = { title = _lc(\"Title\"), subtitle = _lc(\"Subtitle\") },\
+                info    = _lc(\"Size of this text.\\n100% is the default size.\"),\
+                pfx     = pfx,\
+                refresh = refresh,\
+                _lc     = _lc,\
+            },\
+        },\
+    }, ctx_menu)\
+end\
+\
+return StackMenu\
+",
+    ["modules/cover_stack/sui_cover_stack_sources"] = "-- sui_cover_stack_sources.lua — Simple UI\
+-- Turns a stored Cover Stack slot into a stack description.\
+--\
+--   StackSources.KINDS                          ordered { id, label, sorts?, sort? }\
+--   StackSources.resolve(slot, ctx, used, key, cached_only) -> desc | nil\
+--   StackSources.labelOf(src)                   label of a kind, \"\" when unknown\
+--   StackSources.sortsOf(src)                   ordered { id, label } sorts the kind offers\
+--   StackSources.sortOf(slot)                   the slot's sort id, nil when its kind has none\
+--   StackSources.sortLabelOf(id)                label of a sort, \"\" when unknown\
+--   StackSources.readAgo(seconds)               \"READ … AGO\" for a time that long ago, nil without one\
+--   StackSources.resetSession()                 forget the random picks\
+--\
+-- slot = { src, coll?, sort?, show_finished? } (absent show_finished means\
+-- true; a sort the kind does not offer means its default); a src not in\
+-- KINDS resolves as unconfigured. The sort picks the covers only: finished\
+-- books are dropped after sorting, and counts do not depend on it.\
+-- With cached_only, resolve reads no book metadata: it returns nil when the\
+-- slot's covers would need a read. `used` is a set shared by the\
+-- slots of one row: every slot adds the collection it shows, and random picks avoid\
+-- what it holds while alternatives exist. `key` identifies the slot and keys\
+-- its random picks for the session.\
+--\
+-- desc = { title, subtitle, paths (<= 3), count, open, configured, missing }\
+\
+local _  = require(\"infra/sui_i18n\").translate\
+local N_ = require(\"infra/sui_i18n\").ngettext\
+\
+local StackSources = {}\
+\
+local MAX_COVERS = 3\
+\
+-- Heavy or possibly cyclic modules load on use.\
+local function Sources()      return require(\"engines/sui_book_sources\") end\
+local function LibraryScan()  return require(\"engines/sui_library_scan\") end\
+local function SH()           return require(\"modules/module_books_shared\") end\
+local function GroupActions() return require(\"features/library/sui_group_actions\") end\
+local function tbrName()      return require(\"modules/module_tbr\").TBR_COLL_NAME end\
+local function strcoll()      return require(\"ffi/util\").strcoll end\
+\
+local function Core()         return require(\"infra/sui_core\") end\
+\
+-- Runs a navigation action through the plugin, which closes the open screen.\
+local function navigate(id)\
+    return function() Core().makeQaTap()(id) end\
+end\
+\
+local function collections()\
+    local ok, rc = pcall(require, \"readcollection\")\
+    return ok and rc and rc.coll or {}\
+end\
+\
+local function countLabel(n)\
+    return string.format(N_(\"%d BOOK\", \"%d BOOKS\", n), n)\
+end\
+\
+-- Random picks of the session, by slot key.\
+local _picks = {}\
+\
+function StackSources.resetSession() _picks = {} end\
+\
+-- ---------------------------------------------------------------------------\
+-- Helpers\
+-- ---------------------------------------------------------------------------\
+\
+local function keepFinished(slot) return slot.show_finished ~= false end\
+\
+-- Whether the slot may show `fp`.\
+local function shows(fp, slot, ctx)\
+    return keepFinished(slot) or not SH().isFinished(fp, ctx.prefetched)\
+end\
+\
+-- File paths of `fps` that the slot may show.\
+local function visible(fps, slot, ctx)\
+    if keepFinished(slot) then return fps end\
+    local out = {}\
+    for _i, fp in ipairs(fps) do\
+        if shows(fp, slot, ctx) then out[#out + 1] = fp end\
+    end\
+    return out\
+end\
+\
+-- The first `n` file paths of `fps` that the slot may show.\
+local function firstVisible(fps, slot, ctx, n)\
+    local out = {}\
+    for _i, fp in ipairs(fps) do\
+        if #out >= n then break end\
+        if shows(fp, slot, ctx) then out[#out + 1] = fp end\
+    end\
+    return out\
+end\
+\
+local function firstN(list, n)\
+    local out = {}\
+    for i = 1, math.min(n, #list) do out[i] = list[i] end\
+    return out\
+end\
+\
+-- Up to `n` random items of `list`, only those `keep` accepts when given.\
+local function sample(list, n, keep)\
+    local pool, out = {}, {}\
+    for i, v in ipairs(list) do pool[i] = v end\
+    while #out < n and #pool > 0 do\
+        local i = math.random(#pool)\
+        local v = pool[i]\
+        pool[i] = pool[#pool]\
+        pool[#pool] = nil\
+        if not keep or keep(v) then out[#out + 1] = v end\
+    end\
+    return out\
+end\
+\
+local function toSet(list)\
+    local set = {}\
+    for _i, v in ipairs(list) do set[v] = true end\
+    return set\
+end\
+\
+local function allIn(paths, set)\
+    for _i, p in ipairs(paths) do\
+        if not set[p] then return false end\
+    end\
+    return true\
+end\
+\
+-- Library files by scan table: { fps, mtime, meta?, sorted?, finished?,\
+-- finished_n?, finished_gen? }. `mtime` maps every library file to its mtime (and so is\
+-- the library's set); `meta` and `sorted` hold the book metadata and the\
+-- sorted orders. A rescan is a new table: it keeps the last memo when it\
+-- lists the same files with the same mtimes (the scanner also rescans after\
+-- an idle timeout), else it is listed again. Weak keys let dropped scans go.\
+local _library = setmetatable({}, { __mode = \"k\" })\
+local _last_library\
+\
+-- Whether `scan` lists the files of memo `r`, in order, with the same mtimes.\
+local function sameFiles(scan, r)\
+    if #scan ~= #r.fps then return false end\
+    for i, e in ipairs(scan) do\
+        if e.fp ~= r.fps[i] or (e.mtime or 0) ~= r.mtime[e.fp] then return false end\
+    end\
+    return true\
+end\
+\
+-- Files of the library (recursive): { fps, mtime, ... }.\
+local function libraryFiles()\
+    local scan = LibraryScan().getRawShared(LibraryScan().resolveHomeDir())\
+    local r = _library[scan]\
+    if r then return r end\
+    if _last_library and sameFiles(scan, _last_library) then\
+        r = _last_library\
+    else\
+        local fps, mtime = {}, {}\
+        for i, e in ipairs(scan) do\
+            fps[i] = e.fp\
+            mtime[e.fp] = e.mtime or 0\
+        end\
+        r = { fps = fps, mtime = mtime, sorted = {} }\
+    end\
+    _library[scan] = r\
+    _last_library = r\
+    return r\
+end\
+\
+-- Finished books of library `r` (r.finished set, r.finished_n of them), from\
+-- the sidecar status rather than a screen's prefetched snapshot, which may be\
+-- older. Counted once per scan, then only the books invalidated since are\
+-- tested again (see SH.sidecarChangesSince); a flush counts them all again.\
+local function updateFinished(r)\
+    local sh = SH()\
+    local gen = sh.sidecarGeneration()\
+    if r.finished_gen == gen then return end\
+    local changes = r.finished and sh.sidecarChangesSince(r.finished_gen)\
+    if changes then\
+        for _i, fp in ipairs(changes) do\
+            if r.mtime[fp] then\
+                local done = sh.isFinished(fp) or nil\
+                if r.finished[fp] ~= done then\
+                    r.finished[fp] = done\
+                    r.finished_n = r.finished_n + (done and 1 or -1)\
+                end\
+            end\
+        end\
+    else\
+        r.finished, r.finished_n = {}, 0\
+        for _i, fp in ipairs(r.fps) do\
+            if sh.isFinished(fp) then\
+                r.finished[fp] = true\
+                r.finished_n = r.finished_n + 1\
+            end\
+        end\
+    end\
+    r.finished_gen = gen\
+end\
+\
+-- Books of library `r` the slot may show.\
+local function visibleCount(r, slot)\
+    if keepFinished(slot) then return #r.fps end\
+    updateFinished(r)\
+    return #r.fps - r.finished_n\
+end\
+\
+local function collectionFiles(name, ctx)\
+    return Sources().get(\"collection\").getFileList(ctx, { coll = name })\
+end\
+\
+local function shown(title, subtitle, paths, count, open)\
+    return {\
+        title = title, subtitle = subtitle, paths = paths,\
+        count = count, open = open, configured = true, missing = false,\
+    }\
+end\
+\
+local function describe(title, subtitle, fps, open)\
+    return shown(title, subtitle, firstN(fps, MAX_COVERS), #fps, open)\
+end\
+\
+local function unconfigured()\
+    return {\
+        title = _(\"Long press to configure\"), paths = {}, count = 0,\
+        configured = false, missing = false,\
+    }\
+end\
+\
+local function missing(name)\
+    return {\
+        title = name .. \" \" .. _(\"(missing)\"), subtitle = _(\"Long press to configure\"),\
+        paths = {}, count = 0, configured = false, missing = true,\
+    }\
+end\
+\
+local function openCollection(name)\
+    return function() GroupActions().openCollection(name) end\
+end\
+\
+-- Non-empty collections the slot can show, TBR included.\
+local function collectionPool(slot, ctx)\
+    local names = {}\
+    for _i, n in ipairs(Sources().listCollectionNames()) do names[#names + 1] = n end\
+    local tbr = tbrName()\
+    if collections()[tbr] then names[#names + 1] = tbr end\
+    local pool = {}\
+    for _i, n in ipairs(names) do\
+        if #firstVisible(collectionFiles(n, ctx), slot, ctx, 1) > 0 then pool[#pool + 1] = n end\
+    end\
+    return pool\
+end\
+\
+-- A random one of `candidates` whose `usedKey` is not in `used`, else any.\
+local function pickAvoiding(candidates, used, usedKey)\
+    local fresh = {}\
+    for _i, c in ipairs(candidates) do\
+        if not used[usedKey(c)] then fresh[#fresh + 1] = c end\
+    end\
+    local from = #fresh > 0 and fresh or candidates\
+    return from[math.random(#from)]\
+end\
+\
+-- Random covers of `fps` kept for the session under `key`. A kept pick is\
+-- redone when `tag` (what it was drawn from) changed, when one of its books\
+-- left `set` or fails `keep`, or when it holds fewer books than the source now\
+-- offers (`count`).\
+local function randomPick(key, tag, fps, set, count, keep)\
+    local pick = _picks[key]\
+    local valid = pick and pick.tag == tag and allIn(pick.paths, set)\
+        and #pick.paths >= math.min(MAX_COVERS, count)\
+    if valid and keep then\
+        for _i, fp in ipairs(pick.paths) do\
+            if not keep(fp) then valid = false break end\
+        end\
+    end\
+    if not valid then\
+        pick = { tag = tag, paths = sample(fps, MAX_COVERS, keep) }\
+        _picks[key] = pick\
+    end\
+    return pick.paths\
+end\
+\
+local function moreBooks(slot, ctx, key)\
+    local r = libraryFiles()\
+    local count = visibleCount(r, slot)\
+    local paths = randomPick(key, \"more\", r.fps, r.mtime, count, function(fp) return shows(fp, slot, ctx) end)\
+    return shown(_(\"More Books\"), countLabel(count), paths, count, navigate(\"home\"))\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Cover sorts\
+-- ---------------------------------------------------------------------------\
+\
+StackSources.SORTS = {\
+    { id = \"opened\", label = function() return _(\"Last opened\") end },\
+    { id = \"added\",  label = function() return _(\"Recently added\") end },\
+    { id = \"title\",  label = function() return _(\"Title A–Z\") end },\
+    { id = \"author\", label = function() return _(\"Author A–Z\") end },\
+    { id = \"manual\", label = function() return _(\"Collection order\") end },\
+    { id = \"random\", label = function() return _(\"Random\") end },\
+}\
+\
+local LIBRARY_SORTS    = { \"opened\", \"added\", \"title\", \"author\", \"random\" }\
+local COLLECTION_SORTS = { \"opened\", \"added\", \"title\", \"author\", \"manual\", \"random\" }\
+local NEEDS_META       = { title = true, author = true }\
+\
+-- When each library book was last opened, by path; hidden history entries\
+-- count as never opened.\
+local function openedTimes()\
+    local times = {}\
+    for fp, t in pairs(require(\"features/library/sui_sort_sheet\").recentTimes()) do\
+        if not SH().isHiddenEntry({ file = fp }) then times[fp] = t end\
+    end\
+    return times\
+end\
+\
+-- Metadata rows of the library by path, read once per scan; nil with\
+-- cached_only until a resolve has read them.\
+local function libraryMeta(r, cached_only)\
+    if r.meta or cached_only then return r.meta end\
+    local meta = {}\
+    local ok, bim = pcall(require, \"bookinfomanager\")\
+    if ok and bim then\
+        local rows = require(\"features/library/sui_metadata_source\")\
+            .getMatchingFiles(bim, LibraryScan().resolveHomeDir())\
+        for _i, row in ipairs(rows) do meta[row[1]] = row end\
+    end\
+    r.meta = meta\
+    return meta\
+end\
+\
+-- Collation of strings that differ.\
+local function before(x, y) return strcoll()(x, y) end\
+\
+-- \"Less than\" of `sort` over file paths; ties fall back to the path.\
+local function comparator(sort, r, meta, times)\
+    local function mtimeOf(fp)\
+        return r.mtime[fp] or require(\"libs/libkoreader-lfs\").attributes(fp, \"modification\") or 0\
+    end\
+    local function newer(a, b)\
+        local ma, mb = mtimeOf(a), mtimeOf(b)\
+        if ma ~= mb then return ma > mb end\
+        return a < b\
+    end\
+    local function titleOf(fp)\
+        local row = meta and meta[fp]\
+        return row and row.title or fp:match(\"([^/]+)$\") or fp\
+    end\
+    local function byTitle(a, b)\
+        local ta, tb = titleOf(a), titleOf(b)\
+        if ta ~= tb then return before(ta, tb) end\
+        return a < b\
+    end\
+    if sort == \"added\" then return newer end\
+    if sort == \"title\" then return byTitle end\
+    if sort == \"author\" then\
+        local function authorOf(fp)\
+            local row = meta[fp]\
+            return row and row.authors and row.authors:match(\"^[^\\n]+\")\
+        end\
+        return function(a, b)\
+            local aa, ab = authorOf(a), authorOf(b)\
+            if aa ~= ab then\
+                if not aa then return false end\
+                if not ab then return true end\
+                return before(aa, ab)\
+            end\
+            return byTitle(a, b)\
+        end\
+    end\
+    -- opened\
+    return function(a, b)\
+        local ta, tb = times[a], times[b]\
+        if ta ~= tb then\
+            if not ta then return false end\
+            if not tb then return true end\
+            return ta > tb\
+        end\
+        return newer(a, b)\
+    end\
+end\
+\
+-- Library files in `sort` order (not opened or random), sorted once per\
+-- scan; nil when cached_only and the order needs a metadata read.\
+local function librarySorted(r, sort, cached_only)\
+    local sorted = r.sorted[sort]\
+    if sorted then return sorted end\
+    local meta = NEEDS_META[sort] and libraryMeta(r, cached_only)\
+    if NEEDS_META[sort] and not meta then return nil end\
+    sorted = {}\
+    for i, fp in ipairs(r.fps) do sorted[i] = fp end\
+    table.sort(sorted, comparator(sort, r, meta))\
+    r.sorted[sort] = sorted\
+    return sorted\
+end\
+\
+-- Covers of My Books in `sort` order, or nil (see librarySorted).\
+local function libraryCovers(r, sort, slot, ctx, key, count, cached_only)\
+    local function keep(fp) return shows(fp, slot, ctx) end\
+    if sort == \"random\" then return randomPick(key, \"all\", r.fps, r.mtime, count, keep) end\
+    if sort ~= \"opened\" then\
+        local sorted = librarySorted(r, sort, cached_only)\
+        return sorted and firstVisible(sorted, slot, ctx, MAX_COVERS)\
+    end\
+    -- Opened books first, newest open first, then the newest files. A book\
+    -- outside the library counts when the screen listed it (it exists).\
+    local listed = toSet(ctx.recent_fps or {})\
+    if ctx.current_fp then listed[ctx.current_fp] = true end\
+    local times, opened = openedTimes(), {}\
+    for fp in pairs(times) do\
+        if r.mtime[fp] or listed[fp] then opened[#opened + 1] = fp end\
+    end\
+    table.sort(opened, comparator(\"opened\", r, nil, times))\
+    local paths = firstVisible(opened, slot, ctx, MAX_COVERS)\
+    for _i, fp in ipairs(librarySorted(r, \"added\")) do\
+        if #paths >= MAX_COVERS then break end\
+        if not times[fp] and keep(fp) then paths[#paths + 1] = fp end\
+    end\
+    return paths\
+end\
+\
+-- Covers of the visible books `fps` of a collection in `sort` order; `tag`\
+-- names the collection for random picks. Nil when cached_only and the order\
+-- needs a metadata read.\
+local function collectionCovers(fps, sort, key, tag, cached_only)\
+    if sort == \"manual\" then return firstN(fps, MAX_COVERS) end\
+    if sort == \"random\" then return randomPick(key, tag, fps, toSet(fps), #fps) end\
+    local r = libraryFiles()\
+    local meta = NEEDS_META[sort] and libraryMeta(r, cached_only)\
+    if NEEDS_META[sort] and not meta then return nil end\
+    local sorted = {}\
+    for i, fp in ipairs(fps) do sorted[i] = fp end\
+    table.sort(sorted, comparator(sort, r, meta, sort == \"opened\" and openedTimes() or nil))\
+    return firstN(sorted, MAX_COVERS)\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Kinds: one resolver per src\
+-- ---------------------------------------------------------------------------\
+\
+local R = {}\
+\
+function R.all(slot, ctx, _used, key, cached_only)\
+    local r = libraryFiles()\
+    local count = visibleCount(r, slot)\
+    local paths = libraryCovers(r, StackSources.sortOf(slot), slot, ctx, key, count, cached_only)\
+    if not paths then return nil end\
+    return shown(_(\"My Books\"), countLabel(count), paths, count, navigate(\"home\"))\
+end\
+\
+function R.coll(slot, ctx, used, key, cached_only)\
+    if not slot.coll then return unconfigured() end\
+    if not collections()[slot.coll] then return missing(slot.coll) end\
+    used[\"coll:\" .. slot.coll] = true\
+    local fps = visible(collectionFiles(slot.coll, ctx), slot, ctx)\
+    local paths = collectionCovers(fps, StackSources.sortOf(slot), key, \"coll:\" .. slot.coll, cached_only)\
+    if not paths then return nil end\
+    return shown(slot.coll, _(\"COLLECTION\"), paths, #fps, openCollection(slot.coll))\
+end\
+\
+-- The collection is a random pick; its covers follow the slot's sort, and a\
+-- random sort keeps the books drawn with the collection.\
+function R.random_coll(slot, ctx, used, key, cached_only)\
+    local pick = _picks[key]\
+    local fps\
+    if pick and pick.coll then\
+        local current = visible(collectionFiles(pick.coll, ctx), slot, ctx)\
+        if collections()[pick.coll] and #current > 0 then\
+            fps = current\
+            if not allIn(pick.paths, toSet(current)) or #pick.paths < math.min(MAX_COVERS, #current) then\
+                pick.paths = sample(current, MAX_COVERS)\
+            end\
+        end\
+    end\
+    if not fps then\
+        local pool = collectionPool(slot, ctx)\
+        if #pool == 0 then return moreBooks(slot, ctx, key) end\
+        local name = pickAvoiding(pool, used, function(n) return \"coll:\" .. n end)\
+        fps = visible(collectionFiles(name, ctx), slot, ctx)\
+        pick = { coll = name, paths = sample(fps, MAX_COVERS) }\
+        _picks[key] = pick\
+    end\
+    used[\"coll:\" .. pick.coll] = true\
+    local sort, paths = StackSources.sortOf(slot), pick.paths\
+    if sort ~= \"random\" then\
+        paths = collectionCovers(fps, sort, key, \"coll:\" .. pick.coll, cached_only)\
+        if not paths then return nil end\
+    end\
+    return shown(pick.coll, _(\"COLLECTION\"), paths, #fps, openCollection(pick.coll))\
+end\
+\
+function R.tbr(slot, ctx, used, key, cached_only)\
+    used[\"coll:\" .. tbrName()] = true\
+    local fps = visible(Sources().get(\"tbr\").getFileList(ctx, {}), slot, ctx)\
+    local paths = collectionCovers(fps, StackSources.sortOf(slot), key, \"tbr\", cached_only)\
+    if not paths then return nil end\
+    return shown(_(\"To Be Read\"), countLabel(#fps), paths, #fps, openCollection(tbrName()))\
+end\
+\
+function StackSources.readAgo(seconds)\
+    if not seconds then return nil end\
+    local floor = math.floor\
+    local days = floor(seconds / 86400)\
+    if seconds < 60 then return _(\"READ JUST NOW\") end\
+    if seconds < 3600 then\
+        local n = floor(seconds / 60)\
+        return string.format(N_(\"READ %d MINUTE AGO\", \"READ %d MINUTES AGO\", n), n)\
+    end\
+    if days < 1 then\
+        local n = floor(seconds / 3600)\
+        return string.format(N_(\"READ %d HOUR AGO\", \"READ %d HOURS AGO\", n), n)\
+    end\
+    if days < 7 then\
+        return string.format(N_(\"READ %d DAY AGO\", \"READ %d DAYS AGO\", days), days)\
+    end\
+    if days < 35 then\
+        local n = floor(days / 7)\
+        return string.format(N_(\"READ %d WEEK AGO\", \"READ %d WEEKS AGO\", n), n)\
+    end\
+    if days < 360 then\
+        local n = floor(days / 30)\
+        return string.format(N_(\"READ %d MONTH AGO\", \"READ %d MONTHS AGO\", n), n)\
+    end\
+    local n = math.max(1, floor(days / 365))\
+    return string.format(N_(\"READ %d YEAR AGO\", \"READ %d YEARS AGO\", n), n)\
+end\
+\
+-- The subtitle says how long ago the front book was last read.\
+function R.recent(slot, ctx)\
+    local fps = {}\
+    for _i, fp in ipairs(Sources().get(\"recent\").getFileList(ctx)) do\
+        if fp ~= ctx.current_fp then fps[#fps + 1] = fp end\
+    end\
+    local desc = describe(_(\"Recent\"), nil, visible(fps, slot, ctx), navigate(\"history\"))\
+    local read_at = desc.paths[1] and openedTimes()[desc.paths[1]]\
+    desc.subtitle = read_at and StackSources.readAgo(os.time() - read_at)\
+    return desc\
+end\
+\
+function StackSources.resolve(slot, ctx, used, key, cached_only)\
+    local resolver = slot and slot.src and R[slot.src]\
+    if not resolver then return unconfigured() end\
+    return resolver(slot, ctx or {}, used or {}, key, cached_only)\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Kinds offered by the picker\
+-- ---------------------------------------------------------------------------\
+\
+StackSources.KINDS = {\
+    { id = \"all\",          label = function() return _(\"All books\") end,\
+      sorts = LIBRARY_SORTS, sort = \"opened\" },\
+    { id = \"random_coll\",  label = function() return _(\"Random collection\") end,\
+      sorts = LIBRARY_SORTS, sort = \"random\" },\
+    { id = \"coll\",         label = function() return _(\"Specific collection\") end,\
+      sorts = COLLECTION_SORTS, sort = \"manual\" },\
+    { id = \"recent\",       label = function() return _(\"Recent\") end },\
+    { id = \"tbr\",          label = function() return _(\"To Be Read\") end,\
+      sorts = COLLECTION_SORTS, sort = \"manual\" },\
+}\
+\
+local function kindOf(src)\
+    for _i, kind in ipairs(StackSources.KINDS) do\
+        if kind.id == src then return kind end\
+    end\
+end\
+\
+function StackSources.labelOf(src)\
+    local kind = kindOf(src)\
+    return kind and kind.label() or \"\"\
+end\
+\
+function StackSources.sortsOf(src)\
+    local kind, out = kindOf(src), {}\
+    for _i, id in ipairs(kind and kind.sorts or {}) do\
+        for _j, sort in ipairs(StackSources.SORTS) do\
+            if sort.id == id then out[#out + 1] = sort end\
+        end\
+    end\
+    return out\
+end\
+\
+function StackSources.sortOf(slot)\
+    local kind = kindOf(slot.src)\
+    if not (kind and kind.sorts) then return nil end\
+    return require(\"infra/sui_config\").resolveChoice(slot.sort, kind.sorts, kind.sort)\
+end\
+\
+function StackSources.sortLabelOf(id)\
+    for _i, sort in ipairs(StackSources.SORTS) do\
+        if sort.id == id then return sort.label() end\
+    end\
+    return \"\"\
+end\
+\
+return StackSources\
+",
+    ["modules/cover_stack/sui_module_cover_stack"] = "-- sui_module_cover_stack.lua — Simple UI\
+-- Cover Stack module: a row of 1–3 stacks of three book covers, each bound to\
+-- its own source (see sui_cover_stack_sources.lua), with a title and a\
+-- subtitle under it. Instanciable; the base id is the bare instance.\
+--\
+-- Settings, per instance (pfx .. inst_id .. suffix):\
+--   _slots             1 | 2 | 3 stacks in the row (default 2)\
+--   _slot1.._slot3     slot tables { src, coll?, sort?, show_finished? }\
+\
+local Device           = require(\"device\")\
+local Geom             = require(\"ui/geometry\")\
+local GestureRange     = require(\"ui/gesturerange\")\
+local HorizontalGroup  = require(\"ui/widget/horizontalgroup\")\
+local HorizontalSpan   = require(\"ui/widget/horizontalspan\")\
+local InputContainer   = require(\"ui/widget/container/inputcontainer\")\
+local OverlapGroup     = require(\"ui/widget/overlapgroup\")\
+local VerticalGroup    = require(\"ui/widget/verticalgroup\")\
+local VerticalSpan     = require(\"ui/widget/verticalspan\")\
+local CoverPlaceholder = require(\"engines/sui_cover_placeholder\")\
+local CoverStack       = require(\"engines/sui_cover_stack\")\
+local StackSources     = require(\"modules/cover_stack/sui_cover_stack_sources\")\
+local Config           = require(\"infra/sui_config\")\
+local UI               = require(\"infra/sui_core\")\
+local SUISettings      = require(\"infra/sui_store\")\
+local SUIStyle         = require(\"features/sui_style\")\
+local Chrome           = require(\"features/sui_module_chrome\")\
+local _                = require(\"infra/sui_i18n\").translate\
+local Screen           = Device.screen\
+\
+local math_floor = math.floor\
+local math_max   = math.max\
+\
+local BASE_ID     = \"cover_stack\"\
+local TEXT_ELEMS  = { \"title\", \"subtitle\" }\
+local SLOT_COUNTS = { 1, 2, 3 }\
+local DEFAULT_SLOTS = 2\
+local MAX_SLOTS   = 3\
+local SLOTS_KEY   = \"_slots\"\
+local SLOT_KEY    = \"_slot\"     -- .. slot index\
+local GAP         = 20          -- space between the stacks of a row\
+local TEXT_GAP    = 8           -- space between a stack and its title\
+local MAX_H_FRAC  = 0.35        -- stack height cap, as a fraction of the screen height\
+local MAX_SCALE_PCT = 100       -- the module's own scale stops here\
+\
+local DEFAULT_SOURCES = { { src = \"all\" }, { src = \"random_coll\" }, { src = \"recent\" } }\
+\
+-- ---------------------------------------------------------------------------\
+-- Settings\
+-- ---------------------------------------------------------------------------\
+\
+local function countKey(id, pfx) return pfx .. id .. SLOTS_KEY end\
+local function slotKey(id, pfx, i) return pfx .. id .. SLOT_KEY .. i end\
+\
+local function readCount(id, pfx)\
+    return Config.readChoice(countKey(id, pfx), SLOT_COUNTS, DEFAULT_SLOTS)\
+end\
+\
+-- Stored slot table, or the slot's default. Never mutate the result: it may\
+-- be the table held by the settings store.\
+local function readSlot(id, pfx, i)\
+    local slot = SUISettings:readSetting(slotKey(id, pfx, i))\
+    if type(slot) == \"table\" and slot.src then return slot end\
+    return DEFAULT_SOURCES[i]\
+end\
+\
+-- Module scale: its own stops at MAX_SCALE_PCT, past which the covers no\
+-- longer grow; a linked scale follows the global one as is.\
+local function readScale(id, pfx)\
+    local scale = Config.getModuleScale(id, pfx)\
+    if Config.isScaleLinked() then return scale end\
+    return math.min(MAX_SCALE_PCT / 100, scale)\
+end\
+\
+-- Settings snapshot the screen engine keeps in ctx.cfg[id] between builds.\
+local function readCfg(id, pfx)\
+    local sources = {}\
+    for i = 1, MAX_SLOTS do sources[i] = readSlot(id, pfx, i) end\
+    return {\
+        slots   = readCount(id, pfx),\
+        sources = sources,\
+        scale   = readScale(id, pfx),\
+    }\
+end\
+\
+local function cfgOf(id, ctx)\
+    return ctx.cfg and ctx.cfg[id] or readCfg(id, ctx.pfx or \"\")\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Layout\
+-- ---------------------------------------------------------------------------\
+\
+-- Geometry and faces of a row `w` wide. Shared by build() and getHeight().\
+local function rowLayout(id, w, ctx, c)\
+    local scale = c.scale * (ctx.landscape_factor or 1)\
+    local n     = c.slots\
+    local gap   = math_floor(Screen:scaleBySize(GAP) * scale)\
+    local col_w = math_max(1, math_floor((w - (n - 1) * gap) / n))\
+    -- The stack fills the column at 100% and only shrinks with the scale: it\
+    -- and its shadow fit the scaled column and height cap.\
+    local cover_scale = math.min(1, c.scale)\
+    local L     = CoverStack.layout(math_max(1, math_floor(col_w * cover_scale)),\
+                                    math_floor(Screen:getHeight() * MAX_H_FRAC * cover_scale),\
+                                    SUIStyle.coverShadowOffset(SUIStyle.SHADOW_MODULES))\
+\
+    local styles   = Config.resolveTextStyles(ctx, id, TEXT_ELEMS)\
+    local title_fs = math_max(8, math_floor(SUIStyle.FS_BODY * scale * styles.title.scale))\
+    local sub_fs   = math_max(7, math_floor(SUIStyle.FS_CAPTION * scale * styles.subtitle.scale))\
+    local title_face, title_bold = SUIStyle.getTextFace(styles.title, title_fs)\
+    local sub_face,   sub_bold   = SUIStyle.getTextFace(styles.subtitle, sub_fs)\
+    local text_gap = math_floor(Screen:scaleBySize(TEXT_GAP) * scale)\
+    local title_h  = SUIStyle.faceHeight(title_face)\
+    local sub_h    = SUIStyle.faceHeight(sub_face)\
+\
+    return {\
+        n = n, gap = gap, col_w = col_w, L = L, styles = styles,\
+        title_face = title_face, title_bold = title_bold, title_h = title_h,\
+        sub_face = sub_face, sub_bold = sub_bold, sub_h = sub_h,\
+        text_gap = text_gap,\
+        h = L.box_h + text_gap + title_h + sub_h,\
+    }\
+end\
+\
+-- Random kinds resolve after the fixed ones, to avoid what those show.\
+local RANDOM_KINDS = { random_coll = true }\
+\
+-- Stack descriptions of the row's slots. Random picks are kept per slot for\
+-- the session and avoid each other and the fixed slots within the row. With\
+-- `built` (a built row), no book metadata is read: a slot whose covers would\
+-- need a read keeps what was built.\
+local function resolveRow(id, ctx, c, built)\
+    local used, descs = {}, {}\
+    local base_key = (ctx.pfx or \"\") .. id .. \"_\"\
+    local function resolveSlot(i)\
+        local desc = StackSources.resolve(c.sources[i], ctx, used, base_key .. i, built ~= nil)\
+        descs[i] = desc or {\
+            paths = built._cs_paths[i], count = built._cs_counts[i], configured = built._cs_configured[i],\
+            subtitle = built._cs_subtitles[i],\
+        }\
+    end\
+    -- Fixed slots first, then the random ones.\
+    for i = 1, c.slots do\
+        if not RANDOM_KINDS[c.sources[i].src] then resolveSlot(i) end\
+    end\
+    for i = 1, c.slots do\
+        if RANDOM_KINDS[c.sources[i].src] then resolveSlot(i) end\
+    end\
+    return descs\
+end\
+\
+-- Label of a slot's kind; an unknown kind reads as not configured.\
+local function kindLabel(src)\
+    local label = StackSources.labelOf(src)\
+    return label ~= \"\" and label or _(\"Not configured\")\
+end\
+\
+-- One placeholder cover, the size of a front cover, for a slot with no books.\
+local function placeholderStack(L, label)\
+    return OverlapGroup:new{\
+        dimen = Geom:new{ w = L.col_w, h = L.box_h },\
+        CoverPlaceholder.build(L.w[1], L.h[1], label),\
+    }\
+end\
+\
+local function textLine(text, face, bold, color, w)\
+    return UI.makeColoredText{ text = text, face = face, bold = bold, fgcolor = color, max_width = w }\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Module functions\
+-- ---------------------------------------------------------------------------\
+\
+local function build(id, w, ctx)\
+    local c   = cfgOf(id, ctx)\
+    local R   = rowLayout(id, w, ctx, c)\
+    local ink = ctx.ink or Chrome.PLAIN_INK\
+    local title_color = SUIStyle.textColor(R.styles.title, ctx.palette, ink.blk)\
+    local sub_color   = SUIStyle.textColor(R.styles.subtitle, ctx.palette, ink.sub)\
+    local hold_on = SUISettings:nilOrTrue(\"simpleui_hs_settings_on_hold\")\
+\
+    local descs = resolveRow(id, ctx, c)\
+    local row = HorizontalGroup:new{ align = \"top\" }\
+    local stacks, paths, counts, subtitles, configured, srcs, stops = {}, {}, {}, {}, {}, {}, {}\
+    for i, desc in ipairs(descs) do\
+        if i > 1 then row[#row + 1] = HorizontalSpan:new{ width = R.gap } end\
+\
+        local stack\
+        if #desc.paths > 0 then\
+            stack = CoverStack.build(desc.paths, R.L)\
+            stacks[#stacks + 1] = stack\
+        else\
+            stack = placeholderStack(R.L, kindLabel(c.sources[i].src))\
+        end\
+\
+        local title, subtitle = desc.title, desc.subtitle\
+        if not desc.configured and not hold_on then\
+            if desc.missing then subtitle = _(\"Not configured\") else title = _(\"Not configured\") end\
+        end\
+        local col = VerticalGroup:new{\
+            align = \"left\",\
+            stack,\
+            VerticalSpan:new{ width = R.text_gap },\
+            textLine(title, R.title_face, R.title_bold, title_color, R.col_w),\
+            subtitle and subtitle ~= \"\" and textLine(subtitle, R.sub_face, R.sub_bold, sub_color, R.col_w)\
+                or VerticalSpan:new{ width = R.sub_h },\
+        }\
+\
+        local cell = InputContainer:new{ dimen = Geom:new{ w = R.col_w, h = R.h }, col }\
+        if desc.configured and desc.open then\
+            local open = desc.open\
+            cell.ges_events = {\
+                TapStack = { GestureRange:new{ ges = \"tap\", range = function() return cell.dimen end } },\
+            }\
+            function cell:onTapStack() open(); return true end\
+            if ctx.kbStops then\
+                UI.makeFocusable(cell, function() open() end)\
+                stops[#stops + 1] = { id = \"slot\" .. i, widget = cell }\
+            end\
+        end\
+        row[#row + 1] = cell\
+        paths[i], counts[i], configured[i], srcs[i] = desc.paths, desc.count, desc.configured, c.sources[i].src\
+        subtitles[i] = desc.subtitle\
+    end\
+    if ctx.kbStops then ctx.kbStops(id, stops) end\
+\
+    row._cs_stacks     = stacks\
+    row._cs_paths      = paths\
+    row._cs_counts     = counts\
+    row._cs_subtitles  = subtitles\
+    row._cs_configured = configured\
+    row._cs_srcs       = srcs\
+    return row\
+end\
+\
+local function getHeight(id, ctx)\
+    ctx = ctx or {}\
+    local w = (ctx.col_w or UI.getInnerW()) - UI.PAD * 2\
+    return rowLayout(id, w, ctx, cfgOf(id, ctx)).h\
+end\
+\
+-- Patches in the covers that arrived since build().\
+local function updateCovers(widget)\
+    local all_done, changed = true, false\
+    for _i, stack in ipairs(widget and widget._cs_stacks or {}) do\
+        local done, ch = CoverStack.updateCovers(stack)\
+        all_done = all_done and done\
+        changed  = changed or ch\
+    end\
+    return all_done, changed\
+end\
+\
+local function samePaths(a, b)\
+    if #a ~= #b then return false end\
+    for i = 1, #a do\
+        if a[i] ~= b[i] then return false end\
+    end\
+    return true\
+end\
+\
+-- Rebuilds the page when a slot now shows other books (e.g. a closed book\
+-- moved Recent), another count or subtitle (e.g. how long ago Recent's front\
+-- book was read), or changed between configured and not.\
+local function onResume(id, content, ctx)\
+    if not (content and content._cs_paths) then return false end\
+    local c = cfgOf(id, ctx)\
+    if c.slots ~= #content._cs_paths then return \"rebuild\" end\
+    for i = 1, c.slots do\
+        if c.sources[i].src ~= content._cs_srcs[i] then return \"rebuild\" end\
+    end\
+    local descs = resolveRow(id, ctx, c, content)\
+    for i, desc in ipairs(descs) do\
+        if desc.configured ~= content._cs_configured[i]\
+           or desc.count ~= content._cs_counts[i]\
+           or desc.subtitle ~= content._cs_subtitles[i]\
+           or not samePaths(desc.paths, content._cs_paths[i]) then\
+            return \"rebuild\"\
+        end\
+    end\
+    return false\
+end\
+\
+-- Short name of what a slot shows, without resolving it.\
+local function slotName(slot)\
+    if slot.src == \"coll\" and slot.coll then return slot.coll end\
+    return kindLabel(slot.src)\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Instanciable base (see modules/moduleregistry.lua)\
+-- ---------------------------------------------------------------------------\
+\
+local M = {}\
+\
+M.id            = BASE_ID\
+M.name          = _(\"Cover Stack\")\
+M.category      = \"books\"\
+M.instanciable  = true\
+M.bare_instance = true\
+M.instances_key = \"simpleui_cover_stack_instances\"\
+M.text_elems    = TEXT_ELEMS\
+\
+M.setting_suffixes = { SLOTS_KEY }\
+for i = 1, MAX_SLOTS do M.setting_suffixes[#M.setting_suffixes + 1] = SLOT_KEY .. i end\
+\
+-- Settings access for the menu.\
+M.settings = {\
+    MAX_SLOTS   = MAX_SLOTS,\
+    SLOT_COUNTS = SLOT_COUNTS,\
+    MAX_SCALE_PCT = MAX_SCALE_PCT,\
+    countKey    = countKey,\
+    slotKey     = slotKey,\
+    readCount   = readCount,\
+    readSlot    = readSlot,\
+    TEXT_ELEMS  = TEXT_ELEMS,\
+}\
+\
+-- Descriptor of stack row `inst_id`.\
+function M.makeInstance(inst_id)\
+    -- The title is bold until the user picks another variant.\
+    Config.declareTextVariants(inst_id, { title = \"bold\" })\
+    local D = {\
+        id          = inst_id,\
+        name        = M.name,\
+        category    = M.category,\
+        enabled_key = inst_id .. \"_enabled\",\
+        default_on  = false,\
+        has_covers  = true,   -- activates e-ink dithering and cover poll\
+        is_book_mod = true,\
+        needs       = { recent = 15 },\
+        text_elems  = TEXT_ELEMS,\
+    }\
+    function D.build(w, ctx) return build(inst_id, w, ctx) end\
+    function D.getHeight(ctx) return getHeight(inst_id, ctx) end\
+    function D.updateCovers(widget) return updateCovers(widget) end\
+    function D.onResume(content, ctx) return onResume(inst_id, content, ctx) end\
+    function D.readCfg(pfx) return readCfg(inst_id, pfx) end\
+    function D.getMenuItems(ctx_menu)\
+        return require(\"modules/cover_stack/sui_cover_stack_menu\").build(inst_id, ctx_menu, M.settings)\
+    end\
+    return D\
+end\
+\
+-- Layout-editor summary: what the shown slots hold.\
+function M.getSummary(inst_id, pfx)\
+    local names = {}\
+    for i = 1, readCount(inst_id, pfx) do names[i] = slotName(readSlot(inst_id, pfx, i)) end\
+    return table.concat(names, \" · \")\
+end\
+\
+return M\
+",
+    ["screens/sui_topbar_battery"] = "-- sui_topbar_battery.lua — Simple UI\
+-- Battery drawn for the status bar: an outline with a narrow tip on the\
+-- right, holding either a fill proportional to the charge, set off from the\
+-- outline by a gap (\"fill\"), or the charge number (\"number\"). Under LOW_LEVEL\
+-- the \"number\" battery turns solid with the number in the paper colour.\
+-- While charging, both styles show the fill with a solid bolt across the\
+-- body, cut out of the fill and outline by a paper-coloured halo.\
+-- Both styles share one size, set by the bar's text face; painted straight\
+-- into the target buffer with AAPaint.\
+\
+local Device     = require(\"device\")\
+local Font       = require(\"ui/font\")\
+local Geom       = require(\"ui/geometry\")\
+local RenderText = require(\"ui/rendertext\")\
+local TextWidget = require(\"ui/widget/textwidget\")\
+local Widget     = require(\"ui/widget/widget\")\
+\
+local AAPaint  = require(\"infra/sui_aa_paint\")\
+local SUIStyle = require(\"features/sui_style\")\
+\
+local Screen = Device.screen\
+\
+local _Core\
+local function _getCore()\
+    _Core = _Core or require(\"infra/sui_core\")\
+    return _Core\
+end\
+\
+local BatteryIcon = Widget:extend{\
+    style    = \"fill\",  -- \"fill\" | \"number\"\
+    level    = 0,       -- charge, 0-100\
+    charging = false,   -- fixed for the widget's lifetime\
+    face     = nil,     -- face of the bar's labels; sets the size\
+    fgcolor  = nil,\
+}\
+\
+-- Proportions in units of the body height (9 units tall).\
+-- Bolt outline in its own 5.6 x 9 box, from its top point; HALO surrounds it.\
+local BOLT = { 2.6, 0,  5, 0,  3.6, 3.4,  5.6, 3.4,  1.6, 9,  2.4, 4.8,  0.4, 4.8 }\
+local BOLT_W, HALO   = 5.6, 0.8\
+local BODY_H, BODY_W = 9, 17\
+local STROKE, GAP    = 1, 1\
+local RADIUS         = 1\
+local TIP_W, TIP_H   = 2, 4\
+local NUMBER_PAD     = 1     -- side room left around the number\
+local NUMBER_PAD_Y   = 1.25  -- room left above and below the number\
+local LOW_LEVEL      = 20    -- at or under this, \"number\" turns solid\
+local WIDEST         = \"100\"\
+local DIGITS         = \"0123456789\"\
+\
+function BatteryIcon:init()\
+    local em = self.face.size\
+    local u = em * 0.9 / BODY_H\
+    local function px(v) return math.max(1, math.floor(v * u + 0.5)) end\
+    self._stroke = px(STROKE)\
+    self._gap    = px(GAP)\
+    self._radius = px(RADIUS)\
+    self._body_w = px(BODY_W)\
+    self._body_h = px(BODY_H)\
+    self._tip_w  = px(TIP_W)\
+    self._tip_h  = px(TIP_H)\
+    self._pad    = px(NUMBER_PAD)\
+    self._pad_y  = px(NUMBER_PAD_Y)\
+    self.dimen = Geom:new{ x = 0, y = 0, w = self._body_w + self._tip_w, h = self._body_h }\
+end\
+\
+function BatteryIcon:getSize()\
+    return self.dimen\
+end\
+\
+function BatteryIcon:_isLow()\
+    return self.style == \"number\" and not self.charging and self.level <= LOW_LEVEL\
+end\
+\
+-- Largest font size, in unscaled points, at which WIDEST fits inside the body\
+-- and the digits' ink leaves _pad_y above and below.\
+function BatteryIcon:_numberSize()\
+    local s = self._stroke\
+    local inner_w = self._body_w - 2 * (s + self._pad)\
+    local inner_h = self._body_h - 2 * s\
+    local size = math.max(6, math.floor(inner_h * 1.5 / Screen:scaleBySize(1)))\
+    while size > 6 do\
+        local face = Font:getFace(SUIStyle.FACE_BOLD, size)\
+        local ink = RenderText:sizeUtf8Text(0, nil, face, DIGITS, true)\
+        if ink.y_top + ink.y_bottom <= inner_h - 2 * self._pad_y then\
+            local probe = TextWidget:new{ text = WIDEST, face = face }\
+            local fits = probe:getWidth() <= inner_w\
+            probe:free()\
+            if fits then break end\
+        end\
+        size = size - 1\
+    end\
+    return size\
+end\
+\
+-- Charge number widget in `color`, built on first paint and again after\
+-- free() or a change of colour: the bar is shared by several windows, so\
+-- closing one must not break the others.\
+function BatteryIcon:_numberWidget(color)\
+    if self._number and self._number_low ~= self:_isLow() then\
+        self._number:free()\
+        self._number = nil\
+    end\
+    if not self._number then\
+        self._number_low = self:_isLow()\
+        self._number = _getCore().makeColoredText{\
+            text    = tostring(self.level),\
+            face    = Font:getFace(SUIStyle.FACE_BOLD, self:_numberSize()),\
+            fgcolor = color,\
+        }\
+    end\
+    return self._number\
+end\
+\
+-- Stores a new charge level. Returns true when the drawing changes.\
+function BatteryIcon:setLevel(level)\
+    if level == self.level then return false end\
+    self.level = level\
+    if self._number then\
+        _getCore().updateColoredText(self._number, tostring(level))\
+    end\
+    return true\
+end\
+\
+-- Box of the ink of TextWidget `tw`, relative to its top-left corner, as\
+-- x, y, w, h. Places each shaped glyph as TextWidget:paintTo does; a widget\
+-- not shaped by xtext gives its own box.\
+local function inkBox(tw)\
+    local size = tw:getSize()\
+    if not tw._xtext then return 0, 0, size.w, size.h end\
+    if not tw._xshaping then\
+        tw._xshaping = tw._xtext:shapeLine(tw._shape_start, tw._shape_end,\
+                                           tw._shape_idx_to_substitute_with_ellipsis)\
+    end\
+    local baseline = tw.forced_baseline or tw:getBaseline()\
+    local pen, x0, y0, x1, y1 = 0, math.huge, math.huge, -math.huge, -math.huge\
+    for _, xglyph in ipairs(tw._xshaping) do\
+        local face = tw.face.getFallbackFont(xglyph.font_num)\
+        local glyph = RenderText:getGlyphByIndex(face, xglyph.glyph, tw.bold)\
+        local gx = pen + glyph.l + xglyph.x_offset\
+        local gy = baseline - glyph.t - xglyph.y_offset\
+        x0, x1 = math.min(x0, gx), math.max(x1, gx + glyph.bb:getWidth())\
+        y0, y1 = math.min(y0, gy), math.max(y1, gy + glyph.bb:getHeight())\
+        pen = pen + xglyph.x_advance\
+    end\
+    if x1 < x0 then return 0, 0, size.w, size.h end\
+    return x0, y0, x1 - x0, y1 - y0\
+end\
+\
+function BatteryIcon:paintTo(bb, x, y)\
+    self.dimen.x, self.dimen.y = x, y\
+    local color, s = self.fgcolor, self._stroke\
+    local bx, by = x, y\
+    local bw, bh = self._body_w, self._body_h\
+    -- Paper under the body, for the cut-outs: the bar's surface or wallpaper.\
+    local paper = bb:getPixel(bx + math.floor(bw / 2), by + math.floor(bh / 2)):getColorRGB32()\
+\
+    AAPaint.fillRect(bb, bx + bw - s, by + math.floor((bh - self._tip_h) / 2),\
+                     self._tip_w + s, self._tip_h, color, 255)\
+\
+    if self.style == \"number\" and not self.charging then\
+        local low = self:_isLow()\
+        if low then\
+            AAPaint.fillRoundedRect(bb, bx, by, bw, bh, self._radius, color, 255)\
+        else\
+            AAPaint.strokeRoundedRect(bb, bx, by, bw, bh, self._radius, s, color)\
+        end\
+        local number = self:_numberWidget(low and paper or color)\
+        -- Centred on the ink; a pixel left over goes right and below.\
+        local ix, iy, iw, ih = inkBox(number._inner or number)\
+        number:paintTo(bb, bx + math.floor((bw - iw) / 2) - ix,\
+                           by + math.floor((bh - ih) / 2) - iy)\
+        return\
+    end\
+\
+    AAPaint.strokeRoundedRect(bb, bx, by, bw, bh, self._radius, s, color)\
+    local inset = s + self._gap\
+    local iw, ih = bw - 2 * inset, bh - 2 * inset\
+    local level = math.max(0, math.min(100, self.level))\
+    local fw = math.floor(iw * level / 100 + 0.5)\
+    -- Any charge left shows at least a sliver.\
+    if level > 0 then fw = math.max(fw, s) end\
+    if fw > 0 then\
+        AAPaint.fillRect(bb, bx + inset, by + inset, fw, ih, color, 255)\
+    end\
+    if self.charging then\
+        local k = bh / BODY_H\
+        local ox = bx + (bw - BOLT_W * k) / 2\
+        local pts = {}\
+        for i = 1, #BOLT, 2 do\
+            pts[i], pts[i + 1] = ox + BOLT[i] * k, by + BOLT[i + 1] * k\
+        end\
+        local x1, y1 = bx + bw - 1, by + bh - 1\
+        AAPaint.fillPolygon(bb, pts, HALO * k, paper, bx, by, x1, y1)\
+        AAPaint.fillPolygon(bb, pts, 0, color, bx, by, x1, y1)\
+    end\
+end\
+\
+function BatteryIcon:free()\
+    if self._number then\
+        self._number:free()\
+        self._number = nil\
+    end\
+end\
+\
+function BatteryIcon:onCloseWidget()\
+    self:free()\
+end\
+\
+return BatteryIcon\
+",
     ["engines/sui_tag_pills"] = "-- sui_tag_pills.lua — Simple UI\
 -- One line of tag pills: up to TagPills.MAX outlined tags, then a \"+N\" pill\
 -- for the tags left out. The caller passes the tags, font size, colour and\
--- width.\
+-- width, and optionally a fill colour for filled pills.\
 --\
 -- Public API:\
 --   TagPills.MAX                                  -- most tags shown on a line\
 --   TagPills.tagList(keywords)                    -- \"a\\nb\" -> { \"a\", \"b\" }\
 --   TagPills.fit(widths, avail_w, gap, more_w)    -- shown, hidden\
 --   TagPills.height(size)                         -- pill height for a font size\
---   TagPills.build{ tags, size, color, max_w }    -- the line widget, or nil\
+--   TagPills.build{ tags, size, color, max_w, fill } -- the line widget, or nil\
 \
 local TagPills = {}\
 \
@@ -577,7 +2147,13 @@ local function _lineClass()\
         for _, text in ipairs(self.texts) do\
             local tsize = text:getSize()\
             local w = tsize.w + 2 * self.pad_x\
-            AAPaint.strokeRoundedRect(bb, px, y, w, h, math.floor(h / 3), self.border, self.color)\
+            if self.fill then\
+                if not AAPaint.fillRoundedRect(bb, px, y, w, h, math.floor(h / 3), self.fill, 255) then\
+                    AAPaint.fillRect(bb, px, y, w, h, self.fill, 255)\
+                end\
+            else\
+                AAPaint.strokeRoundedRect(bb, px, y, w, h, math.floor(h / 3), self.border, self.color)\
+            end\
             text:paintTo(bb, px + self.pad_x, y + math.floor((h - tsize.h) / 2))\
             px = px + w + self.gap\
         end\
@@ -589,8 +2165,9 @@ local function _lineClass()\
     return _Line\
 end\
 \
--- `opts`: tags (list), size (font size), color, max_w (line width). Each tag\
--- is cut with an ellipsis at a share of the line.\
+-- `opts`: tags (list), size (font size), color, max_w (line width), fill\
+-- (optional: fills the pills with this colour in place of the outline). Each\
+-- tag is cut with an ellipsis at a share of the line.\
 function TagPills.build(opts)\
     if #opts.tags == 0 then return nil end\
     local UI     = require(\"infra/sui_core\")\
@@ -628,7 +2205,7 @@ function TagPills.build(opts)\
     for _, t in ipairs(line) do w = w + t:getSize().w + 2 * pad_x end\
     return _lineClass():new{\
         dimen  = Geom:new{ w = w, h = TagPills.height(opts.size) },\
-        texts  = line, color = opts.color, gap = gap, pad_x = pad_x,\
+        texts  = line, color = opts.color, fill = opts.fill, gap = gap, pad_x = pad_x,\
         border = math.max(1, Screen:scaleBySize(1)),\
     }\
 end\
@@ -16451,9 +18028,20 @@ local function _goneEntry(ledger, md5)\
     return entry and entry.gone and entry or nil\
 end\
 \
+--- Rebuilds the screens on display, which the stale flag alone leaves as they\
+--- are until they are shown again. For edits made from a window over them.\
+function Finished.refreshShownScreens()\
+    local ScreenEngine = package.loaded[\"engines/sui_screen_engine\"]\
+    if not (ScreenEngine and ScreenEngine.visibleScreenIds) then return end\
+    for _i, id in ipairs(ScreenEngine.visibleScreenIds()) do\
+        ScreenEngine.refreshScreen(id, false)\
+    end\
+end\
+\
 local function _commitGone(ledger)\
     _finishedBooksStore().save(ledger)\
     _countsChanged(false)\
+    Finished.refreshShownScreens()\
 end\
 \
 --- Removes the entry of a finished book whose file is gone.\
@@ -16485,6 +18073,7 @@ end\
 local function _commitManual(ledger)\
     _finishedBooksStore().save(ledger)\
     _countsChanged(false)\
+    Finished.refreshShownScreens()\
 end\
 \
 local function _bulkKey(year)\
@@ -18746,10 +20335,18 @@ local function _writeSummaryStarted(filepath, date_str)\
     end)\
 end\
 \
+-- Rebuilds the screens on display after an edit made from a window over them.\
+local function _refreshShownScreens()\
+    local Finished = package.loaded[\"infra/stats/sui_stats_finished\"]\
+    if Finished then Finished.refreshShownScreens() end\
+end\
+\
 local function _writeSummaryExclude(filepath, excluded)\
-    return _updateSummary(filepath, function(summary)\
+    local ok = _updateSummary(filepath, function(summary)\
         summary.exclude_from_goals = excluded and true or nil\
     end)\
+    if ok then _refreshShownScreens() end\
+    return ok\
 end\
 \
 -- Sets the book's status (nil for none) the way KOReader's status buttons do.\
@@ -18774,7 +20371,9 @@ end\
 \
 -- Sets the book's status to \"reading\", so it leaves the finished books.\
 local function _markBookReading(filepath)\
-    return _setBookStatus(filepath, \"reading\")\
+    local ok = _setBookStatus(filepath, \"reading\")\
+    if ok then _refreshShownScreens() end\
+    return ok\
 end\
 \
 -- Removes keys from the summary (used by the Reset button to revert to the\
@@ -18846,6 +20445,7 @@ local function _makeDateCard(inner_w, PAD_H,\
             on_submit   = function(text)\
                 if write_fn(filepath, text) then\
                     on_saved(text)\
+                    _refreshShownScreens()\
                 end\
             end,\
             buttons     = {\
@@ -18855,6 +20455,7 @@ local function _makeDateCard(inner_w, PAD_H,\
                     callback = function()\
                         delete_fn(filepath)\
                         on_saved(original)\
+                        _refreshShownScreens()\
                     end,\
                 },\
             },\
@@ -50041,7 +51642,7 @@ return M\
 ",
     ["features/library/sui_book_rows"] = "-- sui_book_rows.lua — Simple UI\
 -- Book rows of the detailed list views: cover, title over series and authors,\
--- and the reading progress over the file info on the right.\
+-- and the reading progress over the file info pill on the right.\
 --\
 -- Public API:\
 --   BookRows.progressText(book_info, pages, settings)   -- \"4 %\", \"Finished – 3 pages\", nil\
@@ -50152,11 +51753,11 @@ local function _dotsBar(w, h, filled, big, pitch)\
     return _Dots:new{ dimen = Geom:new{ w = w, h = h }, filled = filled, big = big, pitch = pitch }\
 end\
 \
--- \"EPUB  4.5 MB\", with a shade mark for a book that has annotations.\
+-- \"EPUB · 4.5 MB\", with a shade mark for a book that has annotations.\
 function M.fileInfoText(filetype, size, annotated, no_provider)\
     if no_provider then return size end\
     local text = (annotated and \"\\u{2592}  \" or \"\") .. filetype\
-    return size and (text .. \"  \" .. size) or text\
+    return size and (text .. \" · \" .. size) or text\
 end\
 \
 function M.seriesLine(series, index)\
@@ -50256,9 +51857,12 @@ function M.build(item, dimen, opts)\
         pills_line = fitsUnder(extra)\
     end\
     if progress and not bar_line then right[#right + 1] = line(progress, info_size) end\
-    if not settings.hide_file_info and opts.fileinfo then\
+    local wfile = not settings.hide_file_info and opts.fileinfo\
+        and require(\"engines/sui_tag_pills\").build{ tags = { opts.fileinfo }, size = pill_size,\
+            color = SUIStyle.COLOR.text_primary, fill = SUIStyle.COLOR.surface_flat, max_w = dimen.w }\
+    if wfile then\
         if #right > 0 then right[#right + 1] = VerticalSpan:new{ width = gap } end\
-        right[#right + 1] = line(opts.fileinfo, math.max(10, info_size - 1))\
+        right[#right + 1] = wfile\
     end\
     if #right > 0 then\
         right_w = right:getSize().w\

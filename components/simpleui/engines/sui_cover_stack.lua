@@ -27,7 +27,7 @@ local CoverStack = {}
 local _SH
 local function getSH()
     if not _SH then
-        local ok, m = pcall(require, "modules/sui_module_books_shared")
+        local ok, m = pcall(require, "modules/module_books_shared")
         if ok and m then _SH = m end
     end
     return _SH

@@ -286,7 +286,7 @@ local function slotName(slot)
 end
 
 -- ---------------------------------------------------------------------------
--- Instanciable base (see modules/sui_moduleregistry.lua)
+-- Instanciable base (see modules/moduleregistry.lua)
 -- ---------------------------------------------------------------------------
 
 local M = {}

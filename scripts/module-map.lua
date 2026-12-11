@@ -2,6 +2,12 @@
 -- already at 2,000 files. Keep exact source in this existing registry, compiled
 -- lazily by the canonical loader. This explicit list also controls export-ignore.
 local embedded_names = {
+    "engines/sui_cover_stack",
+    "features/library/sui_search_action",
+    "modules/cover_stack/sui_cover_stack_menu",
+    "modules/cover_stack/sui_cover_stack_sources",
+    "modules/cover_stack/sui_module_cover_stack",
+    "screens/sui_topbar_battery",
     "engines/sui_tag_pills",
     "features/library/sui_folder_cover_image",
     "features/library/sui_hide_scripts_patches",

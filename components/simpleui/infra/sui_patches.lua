@@ -878,7 +878,6 @@ function M.patchFileManagerClass(plugin)
             -- Note: we intentionally do NOT require the "homescreen" tab to be
             -- present in the navbar. "Start with Home Screen" is a launch
             -- behaviour, independent of whether the user has kept the tab.
-            logger.info("simpleui[diag]: first FM setupLayout start_with_hs=", isStartWithHS())
             if isStartWithHS() then
                 plugin.active_action      = "homescreen"
                 fm_self._hs_autoopen_pending = true
@@ -2795,11 +2794,14 @@ end
 local WIDGET_SOURCE_METHODS = { "init", "onCloseWidget", "onShow", "onClose" }
 
 -- True when the widget class is implemented by a plugin other than this one.
--- Native widgets resolve to files under frontend/, so they never match.
+-- Read class methods so instance callbacks installed by another plugin do not
+-- turn a native widget into a foreign fullscreen plugin.
 local function _isForeignPluginWidget(widget)
+    local class = getmetatable(widget)
+    if type(class) ~= "table" then return false end
     local own_dir = SUIPaths.getPluginDir()
     for _, name in ipairs(WIDGET_SOURCE_METHODS) do
-        local fn = widget[name]
+        local fn = class[name]
         local info = type(fn) == "function" and debug.getinfo(fn, "S")
         local src = info and info.source
         if src and src:find("plugins/", 1, true) and not src:find(own_dir, 1, true) then
@@ -3419,6 +3421,10 @@ function M.patchMenuForNavpager(plugin)
 
     local function updatePageInfo(menu_self, select_number)
         orig_updatePageInfo(menu_self, select_number)
+
+        local tb = menu_self.title_bar
+        local page_count = tb and tb._sui_page_count
+        if page_count then page_count:sync(menu_self.page or 0, menu_self.page_num or 0) end
         -- Hosted fullscreen menus may end above their native pagination controls.
         if menu_self._navbar_injected and menu_self.page_info then
             UIManager:setDirty(menu_self.show_parent or menu_self, "ui", menu_self.page_info.dimen)
