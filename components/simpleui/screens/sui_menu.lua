@@ -389,6 +389,19 @@ SimpleUIPlugin._buildMenus = function(self)
         }
     end
 
+    -- Forward-declare _reapplyAllTitlebars here so it is in scope for every
+    -- closure below that calls it (visibility toggles, arrange on_save, etc).
+    -- A closure captures only the locals in scope where it is defined.
+    local _reapplyAllTitlebars
+    _reapplyAllTitlebars = function()
+        local Titlebar = require("screens/sui_titlebar")
+        local FM = package.loaded["apps/filemanager/filemanager"]
+        local fm = FM and FM.instance
+        local stack = require("infra/sui_core").getWindowStack()
+        Titlebar.reapplyAll(fm, stack)
+        if fm then UIManager:setDirty(fm[1], "ui") end
+    end
+
     -- -----------------------------------------------------------------------
     -- Pagination bar menu builder
     -- -----------------------------------------------------------------------
@@ -586,8 +599,8 @@ SimpleUIPlugin._buildMenus = function(self)
         }
 
         -- ── Number of pages in the title bar ─────────────────────────────────
-        -- The page count lives in the title bar subtitle, which only the classic
-        -- style has.
+        -- The classic style shows the page count in the title bar subtitle;
+        -- the tabs style at the right end of its bar.
         local Titlebar = require("screens/sui_titlebar")
         if Titlebar.getStyle() == Titlebar.STYLE_CLASSIC then
             items[#items + 1] = {
@@ -595,11 +608,23 @@ SimpleUIPlugin._buildMenus = function(self)
                 checked_func = function()
                     return SUISettings:isTrue("simpleui_bar_pagination_show_subtitle")
                 end,
-                help_text    = _("Shows \"Page X of Y\" in the title bar subtitle when browsing the library, history or collections.\nNavpager enables this automatically.\nNot available when Navpager is active."),
+                help_text    = _("Shows \"Page X of Y\" in the title bar subtitle when browsing the library, history or collections.\nAlways active when Navpager is selected."),
                 callback     = function()
                     local on = SUISettings:isTrue("simpleui_bar_pagination_show_subtitle")
                     SUISettings:saveSetting("simpleui_bar_pagination_show_subtitle", not on)
                     plugin:_scheduleRebuild()
+                end,
+                keep_menu_open = true,
+            }
+        else
+            local page_id = Titlebar.PAGE_ID
+            items[#items + 1] = {
+                text         = _("Show Page Count in Title Bar"),
+                checked_func = function() return Titlebar.isItemVisible(page_id) end,
+                help_text    = _("Shows the current and total pages (e.g. 3/12) in the title bar when browsing the library, history or collections."),
+                callback     = function()
+                    Titlebar.setItemVisible(page_id, not Titlebar.isItemVisible(page_id))
+                    _reapplyAllTitlebars()
                 end,
                 keep_menu_open = true,
             }
@@ -1007,6 +1032,27 @@ SimpleUIPlugin._buildMenus = function(self)
                     plugin:_scheduleRebuild()
                 end,
             },
+            Config.makeRadioSubmenuItem{
+                text    = _("Battery Icon"),
+                options = {
+                    { value = "glyph",  label = _("Symbol") },
+                    { value = "fill",   label = _("Charge bar") },
+                    { value = "number", label = _("Number inside") },
+                },
+                get     = Config.getTopbarBatteryStyle,
+                set     = Config.setTopbarBatteryStyle,
+                refresh = function() plugin:_scheduleRebuild() end,
+            },
+            {
+                text           = _("Battery Percentage"),
+                keep_menu_open = true,
+                enabled_func   = function() return Config.getTopbarBatteryStyle() ~= "number" end,
+                checked_func   = function() return Config.getTopbarBatteryPercent() end,
+                callback = function()
+                    Config.setTopbarBatteryPercent(not Config.getTopbarBatteryPercent())
+                    plugin:_scheduleRebuild()
+                end,
+            },
             {
                 text         = _("Settings on Long Tap"),
                 help_text    = _("When enabled, long-pressing the top bar opens its settings menu.\nDisable this to prevent the settings menu from appearing on long tap."),
@@ -1230,24 +1276,6 @@ SimpleUIPlugin._buildMenus = function(self)
     -- -----------------------------------------------------------------------
     -- Title Bar menu builder
     -- -----------------------------------------------------------------------
-
-    -- Forward-declare _reapplyAllTitlebars here so it is in scope for every
-    -- closure below that calls it (visibility toggles, arrange on_save, etc).
-    -- It used to be declared local further down, after those closures had
-    -- already been written — since Lua resolves a free variable against
-    -- whatever local is in scope at the point the closure is defined, those
-    -- earlier call sites captured no local at all and hit the global
-    -- namespace instead, crashing with "attempt to call global
-    -- '_reapplyAllTitlebars' (a nil value)" on any Titlebar Buttons change.
-    local _reapplyAllTitlebars
-    _reapplyAllTitlebars = function()
-        local Titlebar = require("screens/sui_titlebar")
-        local FM = package.loaded["apps/filemanager/filemanager"]
-        local fm = FM and FM.instance
-        local stack = require("infra/sui_core").getWindowStack()
-        Titlebar.reapplyAll(fm, stack)
-        if fm then UIManager:setDirty(fm[1], "ui") end
-    end
 
     -- Builds a visibility toggle list for one context ("fm" or "sub").
     local function makeTitleBarItemsForCtx(ctx)
@@ -1790,6 +1818,21 @@ SimpleUIPlugin._buildMenus = function(self)
             }
         end
 
+        -- What the library search button opens, in both styles.
+        local SearchAction = require("features/library/sui_search_action")
+        local function fm() return require("apps/filemanager/filemanager").instance end
+        local search_row = Config.makeRadioSubmenuItem{
+            text         = _("Search Button"),
+            help_text    = _("What the search button in the library title bar opens. A long press on the button also lets you choose. Calibre metadata search needs the Calibre plugin and only finds books sent from Calibre."),
+            enabled_func = function()
+                local Titlebar = titlebar()
+                return Titlebar.isEnabled() and Titlebar.isItemVisible(Titlebar.SEARCH_ID)
+            end,
+            options      = function() return SearchAction.options(fm()) end,
+            get = function() return SearchAction.getEffective(fm()) end,
+            set = SearchAction.set,
+        }
+
         return Config.buildModuleMenu({
             master     = master,
             items      = items,
@@ -1797,6 +1840,7 @@ SimpleUIPlugin._buildMenus = function(self)
                 size  = { size_row },
                 extra = appendItem({ style_row }, makeBarSurfaceMenu("titlebar", ctx_menu)),
             },
+            behaviour  = { search_row },
         }, ctx_menu)
     end
 
@@ -3155,6 +3199,10 @@ SimpleUIPlugin._buildMenus = function(self)
                     sub_item_table = {
                         bimCheck(_("File Properties in List"), "hide_file_info", true,
                             { help_text = _("Shows the file type and size of each book.") }),
+                        check(_("File Size in List"), FC.getListFileSize,
+                            function() FC.setListFileSize(not FC.getListFileSize()) end,
+                            { enabled_func = function() return not BIM:getSetting("hide_file_info") end,
+                              help_text = _("Always shows the file size, whatever the sort order. Turned off, the sort order picks the detail shown.") }),
                         -- Turning it on keeps a series mode already chosen in the file browser.
                         check(_("Series in List"),
                             function() return BIM:getSetting("series_mode") ~= nil end,
@@ -4369,8 +4417,21 @@ SimpleUIPlugin._buildMenus = function(self)
                         radio          = true,
                         checked_func   = function() return (SUISettings:get("simpleui_style_progress_bar_type") or "flat") == "framed" end,
                         keep_menu_open = true,
+                        separator      = true,
                         callback       = function()
                             SUISettings:set("simpleui_style_progress_bar_type", "framed")
+                            refreshHomescreen()
+                            if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end
+                        end,
+                    },
+                    {
+                        text           = _("Rounded"),
+                        help_text      = _("Progress bars get fully rounded ends, flat or framed."),
+                        checked_func   = function() return SUISettings:isTrue("simpleui_style_progress_bar_rounded") end,
+                        keep_menu_open = true,
+                        callback       = function()
+                            SUISettings:set("simpleui_style_progress_bar_rounded",
+                                not SUISettings:isTrue("simpleui_style_progress_bar_rounded"))
                             refreshHomescreen()
                             if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end
                         end,
