@@ -1,5 +1,75 @@
 # Verification and device acceptance
 
+## December 12 — Physical Manga shelf checks
+
+The HiBreak used its existing KOReader installation, reading data and
+2,621-volume Manga folder. The previous local audit build was
+`982a4965f`. The candidate was `c3467d0b3`, tested as a local build
+of 1.6.0-beta.7 with SHA-256
+`1e958e81fc7cc81504498322df053de6bb4b4ae5f6e7e38e79723f30bb141f9c`.
+ADB verified the candidate's 1,999 manifest entries and manifest file.
+No public OTA was made.
+
+### Direct opening
+
+Each trial started a new KOReader process, waited for Home to settle
+and tapped Manga in the dock without opening Library first. The reader
+kept its existing disk caches. OrbitUI timed the first shelf paint, first
+cover and the following tick with tappable content. The panel's physical
+refresh and time spent waiting on Home are outside these measurements.
+
+| Direct run in execution order | First paint and cover | Ready for input |
+| --- | ---: | ---: |
+| Candidate A | 1,083 ms | 1,100 ms |
+| Previous A | 2,225 ms | 2,389 ms |
+| Previous B | 1,690 ms | 1,820 ms |
+| Candidate B | 1,412 ms | 1,541 ms |
+
+The two-run first-paint average fell from 1,957.5 ms to 1,247.5 ms
+(36%). Both candidate runs hit the row cache. Only A logged completed
+idle preparation, so preparation is opportunistic. A separate candidate
+run via Library recorded 415 ms for opening Manga and 170 ms for a
+revisit. Those measurements have a different starting state. One folder
+fetch on the return to page one still took 345 ms even though balancing
+hit its cache. Directory and metadata validation can still affect latency.
+
+The four direct trials all completed. An earlier diagnostic run on an
+intermediate build missed its last scripted shelf switch while staging
+another build. That sequence was excluded from the direct timing trials.
+
+### Behaviour
+
+- On the first two pages, screenshots showed 1–8 and 9–15 of 235.
+  Back returned to 1–8 with the same widths and ornament placements.
+  The visible planner visited 16 entries instead of 84 on this reader.
+- An empty row cache produced a write. Following a restart the first
+  request reused the saved breaks. The final forward, back and reopen
+  sequence recorded four hits and zero row builds. Only the balancing
+  pass is reused. Each page still measures current books, consults the
+  ornament dealer and renders live data.
+- After Home was idle, the cooperative job prepared 2,621 Manga records
+  in about one second of elapsed time including yields, followed by 43
+  other comics records. Low battery, unavailable readings, memory pressure
+  and generation cancellation were exercised with test doubles.
+- A temporary test hook simulated an edited volume number on a copy
+  of one record in the actual 2,621-volume result. One record was
+  resolved, its two-volume section rebuilt and 2,619 rows retained.
+  In this probe the initial implementation spent 84–85 ms resorting the
+  blocks. Binary insertion took 14 ms in the final run. The real metadata
+  store was left untouched. Automated tests exercised actual repository
+  invalidation and checked incremental ordering against a full rebuild.
+
+The full test script passed on the candidate. It checked syntax for
+1,477 Lua files, 142 root Lua test scripts, 684 Bookshelf suites and 13
+SimpleUI scripts. Of 135 Python tests, four optional image comparisons
+were skipped. Six additional Bookshelf suites require KOReader's native
+LuaJIT environment. Two native SQLite supplements also reported skips.
+The runtime ZIP and checksums were verified separately.
+
+These are short checks on one reader. A new library without snapshots,
+heavy extraction, full pagination, other display sizes and real low-battery
+operation can behave differently.
+
 ## December 12 — Manga and reading statistics audit
 
 The local build at `cd90263d5` includes the shelf and statistics changes

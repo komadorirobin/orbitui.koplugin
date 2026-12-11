@@ -197,6 +197,34 @@ queue; suspend/exit flush at most that bounded queue. No absolute per-write
 latency promise is made. Hosted data-generation notifications may not arm
 the deferred whole-page/build-ahead owner; asleep/closed refreshes retire.
 
+December 12 Manga shelf follow-up. A verified walk and metadata map can
+carry a static unfiltered folder order across a known path delta. Rebuild
+the affected folder sections, including loose groups that can merge or
+split, then insert them into the retained ordering. Preserve tree order
+for ties. Retire on unknown changes, map replacement or a different walk,
+scope, sort or collation. A weak member token may retain an index permutation
+only. Always return fresh display records.
+
+Limit only the render window for box-heavy comics views. Keep native
+lookahead, cursor and full pagination. Fall back for insufficient lookahead,
+group continuations, unsupported poses and mixed content. Cache up to 48
+sets of balanced row endings in `orbitui-shelf-rows-v1.json`. Key by the
+numeric inputs to the balancer, including per-row space, run boundaries,
+ornament occupancy, lead widths and forced breaks. Remeasure the current
+items and revalidate the row rules. A new arbitrary acceptance callback
+without a matching constraint description must bypass reuse. Bump the
+cache version if the packing objective changes.
+
+The Home bridge checks the topmost visible widget and waits five seconds
+after input. Manga preparation shares the existing cancellable walk slices
+(64 operations or about 8 ms between yields). No speculative full BIM scan,
+cover decode or reader activation. A single native call such as loading
+the compressed metadata snapshot can exceed the slice budget. Skip in
+responsive mode, on suspend, with a visible reader, without 64 MiB and
+25% available memory, or below 30% battery unless charging. Verify these
+paths with the shelf sort, library performance, upstream series boxes,
+folder order restart and ornament suites.
+
 November 10 approved local series/browse sorting maintenance: prepared series
 orders may reuse only native immutable, cover-free shapes, keyed by native
 group-array identity (weak token), exact pre-sort filtered shape sequence,

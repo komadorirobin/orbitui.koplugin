@@ -7,6 +7,14 @@ device checklist linked below.
 
 ## Unreleased
 
+Manga now measures a short window of series boxes on the visible page.
+The native planner expands to its full window when necessary. Saved row
+breaks include ornament constraints. A metadata-only refresh reuses the
+unaffected sections of a validated static folder query. The Home idle job
+can prepare light records from an existing snapshot when battery and
+memory readings allow it. See the [physical reader tests](TESTING.md)
+and [cache contracts](INTEGRATION_CONTRACTS.md).
+
 The Manga shelf uses KOReader's native archive reader for EPUB metadata
 and keeps a deferred scan snapshot alongside the existing per-book store.
 Each lookup still checks file size and modification time. The snapshot
