@@ -108,11 +108,54 @@ local function actionChoices(draft)
         if action then add(id, action.label) end
     end
     -- Keep custom-screen/gesture actions already in the user's bar selectable.
+    local bookorbit = require("adapters/orbitui_navbar").bookorbit_action
     for _, id in ipairs(draft.original.tabs) do
         local action = Config.ACTION_BY_ID[id]
-        add(id, action and action.label or id)
+        add(id, id == bookorbit and "BookOrbit" or (action and action.label or id))
     end
     return result
+end
+
+local bookorbit_invitation_key = "bookorbit_dock_invitation_v1"
+
+local function offerBookOrbit(owner)
+    if not owner or current_owner ~= owner or not owner._orbitui_setup_alive or owner.ui.document
+            or active or invitation or state:readSetting("setup").status == "pending"
+            or state:readSetting(bookorbit_invitation_key) then return end
+    local nav = require("adapters/orbitui_navbar")
+    if not nav.bookOrbitPlugin() or sui():readSetting("simpleui_bar_enabled") == false then return end
+    local function remember()
+        state:saveSetting(bookorbit_invitation_key, true)
+        state:flush()
+    end
+    if nav.bookOrbitTab(require("infra/sui_config").loadTabConfig()) then
+        remember()
+        return
+    end
+    local dialog
+    local function choose(add)
+        if invitation ~= dialog or current_owner ~= owner then return end
+        invitation = nil
+        remember()
+        if add then
+            -- ConfirmBox closes after invoking its callback. Open the optional
+            -- replacement picker on the following tick so it owns input.
+            ui():nextTick(function()
+                if current_owner == owner and owner._orbitui_setup_alive then
+                    nav.addShortcut(nav.bookorbit_action)
+                end
+            end)
+        end
+    end
+    dialog = require("ui/widget/confirmbox"):new{
+        text = _("Add BookOrbit to the dock?") .. "\n\n"
+            .. _("Open your BookOrbit catalog with one tap. You can also add it later in the dock settings."),
+        ok_text = _("Add to dock"), ok_callback = function() choose(true) end,
+        cancel_text = _("No thanks"), cancel_callback = function() choose(false) end,
+        sui_native = true, _sui_keep_homescreen = true,
+    }
+    invitation = dialog
+    ui():show(dialog)
 end
 
 local function finish(session)
@@ -121,6 +164,7 @@ local function finish(session)
     local children = {}
     for child in pairs(session.children) do children[#children + 1] = child end
     for _, child in ipairs(children) do ui():close(child) end
+    if session.owner then ui():nextTick(function() offerBookOrbit(session.owner) end) end
 end
 
 local function showChild(session, widget)
@@ -451,6 +495,7 @@ local function offerDashboard(owner)
         if invitation ~= dialog or current_owner ~= owner then return end
         invitation = nil
         finishInvitation(enable)
+        ui():nextTick(function() offerBookOrbit(owner) end)
     end
     dialog = require("ui/widget/confirmbox"):new{
         text = _("Add the Reading dashboard to Home?") .. "\n\n"
@@ -470,14 +515,15 @@ function M.started(owner)
     owner._orbitui_setup_alive = true
     if owner.ui.document then return end
     ui():nextTick(function()
-        if not owner._orbitui_setup_alive or current_owner ~= owner or offered or active then return end
+        if not owner._orbitui_setup_alive or current_owner ~= owner or active or invitation then return end
+        if offered then return offerBookOrbit(owner) end
         local show = M.show
         if state:readSetting("setup").status ~= "pending" then
-            if state:readSetting(invitation_key) ~= "eligible" then return end
+            if state:readSetting(invitation_key) ~= "eligible" then return offerBookOrbit(owner) end
             local dashboard = require("adapters/orbitui_dashboard")
             if dashboard.isEnabled() or dashboard.readConfig().unsupported then
                 finishInvitation(false)
-                return
+                return offerBookOrbit(owner)
             end
             show = offerDashboard
         end

@@ -21,6 +21,13 @@ profile, folder, collection or quick action. **Dock & interface > Edit dock**
 lets you change the order. Fresh setups use Home, Library, History and Power.
 Existing setups keep their shortcuts, including Manga.
 
+When KOReader loads the BookOrbit plugin, OrbitUI offers to add its catalog to
+the dock. Choose **Add to dock** or **No thanks**. If the dock is full, select
+the shortcut you want to replace. You can also add BookOrbit later under
+**Dock & interface > Edit dock > Add shortcut**. The icon uses BookOrbit’s
+colors when color rendering is enabled on a color screen and a black-and-white
+version on monochrome screens or in grayscale mode.
+
 Enable **Show dock in BookOrbit** in the dock editor to show your shortcuts the
 next time you open the BookOrbit catalog. Tap a destination to leave the catalog,
 or use BookOrbit’s own Back button to retrace your steps. The setting is off by default.

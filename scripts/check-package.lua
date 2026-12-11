@@ -68,6 +68,7 @@ for _, path in ipairs({
     "assets/ca-bundle.crt", "assets/CA-LICENSE", "assets/CA-NOTICE.txt",
     "assets/material-symbols/MaterialSymbolsRounded.ttf",
     "assets/material-symbols/LICENSE", "assets/material-symbols/NOTICE.txt",
+    "assets/integrations/bookorbit-color.svg", "assets/integrations/bookorbit-mono.svg",
     "assets/material-symbols/generated.json", "assets/material-symbols/selection.json",
     "assets/material-symbols/icons/manga.svg", "assets/material-symbols/icons/comic_bubble.svg",
     "core/orbitui_icons.lua", "core/orbitui_material_catalogue.lua", "adapters/orbitui_icons.lua",

@@ -7,6 +7,9 @@ device checklist linked below.
 
 ## Unreleased
 
+OrbitUI offers a one-time catalog shortcut when it detects the BookOrbit plugin.
+The dock editor also offers the shortcut after dismissal.
+
 The dock editor can keep the dock visible inside BookOrbit’s own KOReader
 catalog. This is opt-in and independent of the Bookshelf dock setting.
 

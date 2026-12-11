@@ -85,4 +85,29 @@ H.test("The BookOrbit shortcut lights up locally and native Close retains its or
     c:onCloseAllMenus()
     H.eq(owner, origin)
 end)
+H.test("built-in BookOrbit shortcut uses the installed catalog and follows the device color setting", function()
+    tabs = { "homescreen", Navbar.bookorbit_action }
+    local c = open()
+    H.eq(c._navbar_bar.active, Navbar.bookorbit_action)
+    dock_target.activate(Navbar.bookorbit_action); H.eq(c.closed, nil)
+    local entry, called, unavailable
+    local bo = { onBookOrbitOpenDashboard = function() called = true end }
+    package.loaded.pluginloader = { getPluginInstance = function() return bo end }
+    package.loaded["infra/sui_store"].readSetting = function() end
+    Navbar.actions({ iterBuiltin = function() return function() end end,
+        register = function(desc) entry = desc end })
+    H.eq(entry.id, Navbar.bookorbit_action); H.eq(entry.label, "BookOrbit"); H.eq(entry.kind, "dialog")
+    entry.execute({}); H.eq(called, true)
+    local function icon(color, enabled, expected)
+        Screen.isColorScreen = function() return color end
+        Screen.isColorEnabled = function() return enabled end
+        local path = entry.get_icon()
+        assert(path:match("bookorbit%-" .. expected .. "%.svg$"))
+        assert(io.open(path, "rb")):close()
+    end
+    icon(true, true, "color"); icon(true, false, "mono"); icon(false, true, "mono")
+    bo = nil
+    entry.execute({ show_unavailable = function(msg) unavailable = msg end })
+    assert(unavailable:find("BookOrbit"))
+end)
 H.finish()

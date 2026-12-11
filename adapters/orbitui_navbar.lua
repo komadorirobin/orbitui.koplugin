@@ -1,6 +1,7 @@
 -- Bookshelf owns its dock tree instead of using SimpleUI's navbar wrapper.
 local M = {}
 local _ = require("core/orbitui_i18n")
+M.bookorbit_action = "orbitui_bookorbit"
 M.bookshelf_action = "orbitui_bookshelf"
 M.default_tabs = { "homescreen", M.bookshelf_action, "history", "power" }
 
@@ -40,8 +41,26 @@ function M.hasAction(id)
     return false
 end
 
+-- KOReader instantiates plugins on FileManager/ReaderUI creation. Read the
+-- live instance after startup so installing or disabling it needs no scan.
+function M.bookOrbitPlugin()
+    local plugin = require("core/orbitui_context").plugin("bookorbit")
+    if plugin and type(plugin.onBookOrbitOpenDashboard) == "function"
+            and require("adapters/orbitui_integrations").bookOrbitEnabled() then return plugin end
+end
+
 function M.actions(QA)
     if not QA.iterBuiltin then return end
+    QA.register{
+        id = M.bookorbit_action, label = "BookOrbit", kind = "dialog",
+        get_icon = function() return require("core/orbitui_icons").bookOrbitIcon() end,
+        execute = function(ctx)
+            local plugin = M.bookOrbitPlugin()
+            if plugin then return plugin:onBookOrbitOpenDashboard() end
+            return (ctx.show_unavailable or require("core/orbitui_context").notify)(
+                _("Enable the BookOrbit plugin and its OrbitUI integration to open the catalog."))
+        end,
+    }
     for action in QA.iterBuiltin() do
         if action.id == "sui_settings" then
             action.label = "OrbitUI"
@@ -62,10 +81,28 @@ local function savedTabs(Config)
     return require("core/orbitui_libraries").copy(tabs)
 end
 
+function M.bookOrbitTab(tabs)
+    for _, id in ipairs(tabs) do
+        if id == M.bookorbit_action then return id end
+        if id:match("^custom_qa_%d+$") then
+            local cfg = require("features/sui_quickactions").getCustomQAConfig(id)
+            if cfg.dispatcher_action == "bookorbit_open_dashboard"
+                    or (cfg.plugin_key == "bookorbit" and (cfg.plugin_method == "browseCatalog"
+                        or cfg.plugin_method == "openCatalogBrowser" or cfg.plugin_method == "onBookOrbitOpenDashboard")) then
+                return id
+            end
+        end
+    end
+end
+
 function M.setAction(id, enabled, replace)
     local Config = require("infra/sui_config")
     local QA = require("features/sui_quickactions")
     local tabs, visible = savedTabs(Config), Config.loadTabConfig()
+    if enabled and id == M.bookorbit_action then
+        if M.bookOrbitTab(tabs) then return true end
+        if not M.bookOrbitPlugin() then return false, "bookorbit_unavailable" end
+    end
     for i, value in ipairs(tabs) do
         if value == id then
             if enabled then return true end
@@ -106,6 +143,7 @@ end
 
 local function dockNotice(reason)
     local messages = {
+        bookorbit_unavailable = "Enable the BookOrbit plugin and its OrbitUI integration to open the catalog.",
         minimum = "Keep at least two dock shortcuts, or one with page arrows.",
         full = "The dock is full. Choose a shortcut to replace.",
     }
@@ -156,6 +194,7 @@ local function dockPicker(replace, back, done)
     local device = require("device")
     local rows, seen, panel = {}, {}, nil
     local function available(id)
+        if id == M.bookorbit_action then return M.bookOrbitPlugin() and not M.bookOrbitTab(Config.loadTabConfig()) end
         if id == "frontlight" then return device:hasFrontlight() end
         if id == "bookshelf_prose" then return profiles.get("prose") ~= nil end
         if id == "bookshelf_comics" then return profiles.get("comics") ~= nil end
@@ -247,7 +286,7 @@ local function dockPicker(replace, back, done)
             end
         end
     end
-    section({ "homescreen", M.bookshelf_action, "history", "collections", "home", "power", "sui_settings" }, "Common shortcuts")
+    section({ "homescreen", M.bookshelf_action, M.bookorbit_action, "history", "collections", "home", "power", "sui_settings" }, "Common shortcuts")
     local library_ids = {}
     for _, profile in ipairs(profiles.list()) do library_ids[#library_ids + 1] = libraries.actionId(profile.key) end
     section(library_ids, "Libraries")
@@ -360,20 +399,6 @@ end
 
 local bookorbit_dock_key = "simpleui_orbitui_show_bookorbit_dock"
 
-local function bookOrbitTab(tabs)
-    local QA = require("features/sui_quickactions")
-    for _, id in ipairs(tabs) do
-        if id:match("^custom_qa_%d+$") then
-            local cfg = QA.getCustomQAConfig(id)
-            if cfg.dispatcher_action == "bookorbit_open_dashboard"
-                    or (cfg.plugin_key == "bookorbit" and (cfg.plugin_method == "browseCatalog"
-                        or cfg.plugin_method == "openCatalogBrowser" or cfg.plugin_method == "onBookOrbitOpenDashboard")) then
-                return id
-            end
-        end
-    end
-end
-
 local function inputOwner()
     for widget in require("ui/uimanager"):topdown_widgets_iter() do
         if not (widget.toast or widget.invisible) then return widget end
@@ -396,7 +421,7 @@ function M.prepareBookOrbitDock(class, attrs, plugin)
     -- Only BookOrbit rebuilds that body and its navigation stack.
     local function mount(self, body)
         local tabs = Config.loadTabConfig()
-        local catalog_tab = bookOrbitTab(tabs)
+        local catalog_tab = M.bookOrbitTab(tabs)
         local function pageState()
             return self.page > 1, self.page < self.page_num
         end
@@ -685,6 +710,10 @@ function M.showTemporaryDock(shelf)
 end
 
 function M.widget(module)
+    local inPlace = module._isSimpleUIInPlaceAction
+    function module:_isSimpleUIInPlaceAction(id)
+        return id == M.bookorbit_action or inPlace(self, id)
+    end
     module.orbitui_start_menu_shortcut = function(self)
         if self._simpleui_hidden_dock_h and not shelfDockVisible() then
             return { type = "action", id = "orbitui_show_dock", internal = "orbitui_show_dock",

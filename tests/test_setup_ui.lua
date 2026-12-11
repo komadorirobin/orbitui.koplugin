@@ -3,6 +3,8 @@ local H = require("tests/helpers")
 local Model = require("core/orbitui_setup")
 local Copy = require("core/orbitui_libraries").copy
 local files, data, settings, books, queue, windows, hosts, redraws
+local bookorbit
+package.loaded.pluginloader = { getPluginInstance = function(_, name) if name == "bookorbit" then return bookorbit end end }
 local function store(values)
     return { data = values, readSetting = function(_, k) return values[k] end,
         saveSetting = function(_, k, v) values[k] = v end, delSetting = function(_, k) values[k] = nil end,
@@ -51,6 +53,8 @@ package.loaded["modules/moduleregistry"] = {
 }
 package.loaded["infra/sui_config"] = {
     loadTabConfig = function() return settings.simpleui_bar_tabs end,
+    isNavpagerEnabled = function() return false end,
+    saveTabConfig = function(tabs) settings.simpleui_bar_tabs = tabs end,
     effectiveMaxTabs = function() return 4 end, invalidateTabsCache = function() end,
     ACTION_BY_ID = { home = { label = "Library" }, homescreen = { label = "Home" }, history = { label = "History" },
         power = { label = "Power" }, sui_settings = { label = "Settings" } },
@@ -68,6 +72,7 @@ local function reset(existing, saved, existing_host, previous_settings)
     books = { orbitui_libraries = { version = 1, sections = {} }, bookshelf_private = "kept" }
     G_reader_settings = store({ home_dir = "/Books", start_with = "last", secret = "kept" })
     package.loaded["infra/sui_store"] = store(settings)
+    package.loaded["infra/sui_store"].get = package.loaded["infra/sui_store"].readSetting
     package.loaded["infra/sui_store"].setNoFlush = function(_, k, v) settings[k] = v end
     package.loaded["adapters/orbitui_setup"] = nil
     local Setup = require("adapters/orbitui_setup")
@@ -362,6 +367,75 @@ H.test("Swedish setup labels translate and other locales use English without cha
     G_reader_settings.data.language = "de_DE"
     host = Setup.show(); H.eq(host.title, "OrbitUI setup")
     H.eq(data.setup.status, "kept")
+end)
+local Nav = require("adapters/orbitui_navbar")
+local bookorbit_key = "bookorbit_dock_invitation_v1"
+local function installed()
+    bookorbit = { onBookOrbitOpenDashboard = function() end }
+    package.loaded["features/sui_quickactions"] = {
+        isRegistered = function(id) return id == Nav.bookorbit_action end,
+        getCustomQAConfig = function() return { dispatcher_action = "bookorbit_open_dashboard" } end,
+        getMenuLabel = function(id) return id end,
+    }
+end
+
+H.test("later BookOrbit installation offers a Swedish shortcut once and remembers a refusal", function()
+    local Setup = upgraded(nil, true)
+    openHome(Setup); H.eq(#windows, 0); H.eq(data[bookorbit_key], nil)
+    installed()
+    Setup = reset(true, Copy(data), true, Copy(settings))
+    G_reader_settings.data.language = "sv_SE"
+    Setup.started({ ui = { document = {} } }); drain(); H.eq(#windows, 0)
+    local owner = openHome(Setup); Setup.started(owner); drain(); H.eq(#windows, 1)
+    H.eq(windows[1].ok_text, "Lägg till i dockan"); H.eq(windows[1].cancel_text, "Nej tack")
+    local before = Copy(settings)
+    windows[1].cancel_callback(); UI:close(windows[1]); drain()
+    H.eq(data[bookorbit_key], true); assert(Model.equal(settings, before))
+    Setup = reset(true, Copy(data), true, Copy(settings))
+    openHome(Setup); H.eq(#windows, 0)
+    assert(Nav.addShortcut(Nav.bookorbit_action))
+    H.eq(settings.simpleui_bar_tabs[4], Nav.bookorbit_action)
+end)
+H.test("BookOrbit follows onboarding, ignores abandoned offers, and adds a shortcut only on acceptance", function()
+    installed()
+    local Setup = reset()
+    local owner = openHome(Setup); H.eq(#hosts, 1); H.eq(#windows, 0)
+    row(hosts[1].item_table, "Skip automatic setup").callback(); drain()
+    H.eq(windows[1].ok_text, "Add to dock")
+    Setup.stopped(owner); windows[1].ok_callback(); drain(); H.eq(data[bookorbit_key], nil)
+    Setup = reset(true, Copy(data), true, Copy(settings))
+    openHome(Setup); local before = Copy(settings.simpleui_bar_tabs)
+    windows[1].ok_callback(); UI:close(windows[1]); drain()
+    before[#before + 1] = Nav.bookorbit_action
+    assert(Model.equal(settings.simpleui_bar_tabs, before)); H.eq(data[bookorbit_key], true)
+    H.eq(settings.simpleui_orbitui_show_bookorbit_dock, nil)
+    Setup = reset(true, Copy(data), true, Copy(settings)); openHome(Setup); H.eq(#windows, 0)
+end)
+H.test("disabled integrations and docks defer the offer and equivalent shortcuts suppress it", function()
+    installed()
+    for _, key in ipairs({ "simpleui_orbitui_bookorbit_enabled", "simpleui_bar_enabled" }) do
+        local Setup = upgraded(nil, true)
+        settings[key] = false
+        openHome(Setup); H.eq(#windows, 0); H.eq(data[bookorbit_key], nil)
+        settings[key] = true
+        openHome(Setup); H.eq(#windows, 1)
+    end
+    for _, id in ipairs({ "custom_qa_4", Nav.bookorbit_action }) do
+        local Setup = upgraded(nil, true)
+        settings.simpleui_bar_tabs[3] = id
+        openHome(Setup); H.eq(#windows, 0); H.eq(data[bookorbit_key], true)
+    end
+end)
+H.test("accepting with a full dock waits for an explicit replacement", function()
+    local Setup = upgraded(nil, true); installed()
+    settings.simpleui_bar_tabs[4] = "history"
+    local before, sheet = Copy(settings.simpleui_bar_tabs)
+    package.loaded["lib/bookshelf_library_modal"] = { showSheet = function(opts) sheet = opts; return opts end }
+    openHome(Setup); windows[1].ok_callback(); UI:close(windows[1]); drain()
+    H.eq(#sheet.rows, 4); assert(Model.equal(settings.simpleui_bar_tabs, before))
+    sheet.rows[2].action()
+    before[2] = Nav.bookorbit_action; assert(Model.equal(settings.simpleui_bar_tabs, before))
+    bookorbit = nil
 end)
 H.test("optional integration inspection works with no plugins and never loads clients or exposes credentials", function()
     reset(true)

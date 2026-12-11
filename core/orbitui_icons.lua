@@ -64,6 +64,13 @@ function M.forWeight(value, weight)
     return by_name[weight][entry.name]
 end
 
+function M.bookOrbitIcon()
+    local screen = require("device").screen
+    local color = screen.isColorScreen and screen:isColorScreen()
+        and screen.isColorEnabled and screen:isColorEnabled()
+    return root .. (color and "/assets/integrations/bookorbit-color.svg" or "/assets/integrations/bookorbit-mono.svg")
+end
+
 function M.imageFile(value)
     local entry = M.entry(value) or VectorIcons.entry(value)
     if entry then return entry.file end
