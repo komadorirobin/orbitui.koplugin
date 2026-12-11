@@ -227,6 +227,41 @@ local function seriesAction(self, box)
     end }
 end
 
+-- A sorted folder block owns a stable books_meta array until any of its
+-- members changes. Keep only the permutation, never a painted box or its
+-- status. A subset, mixed section or rewritten record takes the native path.
+local member_orders = setmetatable({}, { __mode = "k" })
+local function folderSeries(books, title, first, light)
+    local boxes = require("lib/bookshelf_series_boxes")
+    local token = first._orbitui_shelf_sort and first._orbitui_shelf_sort.books_meta
+    if not token or #token ~= #books then return boxes.box(books, title, first, light) end
+    for i, b in ipairs(books) do
+        local rec = token[i]
+        if not b._orbitui_shelf_sort or b._orbitui_shelf_sort.books_meta ~= token
+                or b.filepath ~= rec.filepath or b.title ~= rec.title or b.title_sort ~= rec.title_sort
+                or b.filename ~= rec.filename or b.series_index ~= rec.series_index
+                or b.series_num ~= rec.series_num then
+            return boxes.box(books, title, first, light)
+        end
+    end
+    -- These are already copies of the scoped light records, not file stubs.
+    local order = member_orders[token]
+    if order then
+        local sorted = {}
+        for i, pos in ipairs(order) do sorted[i] = books[pos] end
+        return boxes.box(sorted, title, first, nil, { preserve_order = true })
+    end
+    local box = boxes.box(books, title, first)
+    if box.books and #box.books == #books then
+        local by_path = {}
+        for i, b in ipairs(books) do by_path[b.filepath] = i end
+        order = {}
+        for i, b in ipairs(box.books) do order[i] = by_path[b.filepath] end
+        member_orders[token] = order
+    end
+    return box
+end
+
 -- Only narrow the render pass. Pagination, jumps and the draft keep the
 -- full list. Require a real successor and lookahead beyond the last row,
 -- otherwise retry with the full native window (e.g. thin spines).
@@ -240,7 +275,7 @@ function M.visiblePlan(self, shelf, items, opts)
     local limit = math.max(6, math.ceil(2 * opts.content_w / opts.row_h) * opts.n_rows + 2)
     if #items > limit then
         local spec = shelf.faceOutSpec(opts.face_out)
-        if not (spec.recent and not opts.face_recent_set) and not (spec.flat and next(spec.flat)) then
+        if not (spec.recent and not opts.face_recent_set) and not (type(spec.flat) == "table" and next(spec.flat)) then
             local prefix, boxes = {}, 0
             for i = 1, limit do
                 local item = items[i]
@@ -299,6 +334,7 @@ function M.widget(widget)
         if root then items = M.folderBoxes(items, root, light_meta, folder_name) end
         return require("lib/bookshelf_series_boxes").prepare(items, light_meta, {
             box_paged = not tip(self),
+            group_box = self.profile and self.profile.key == "comics" and folderSeries or nil,
             include_singletons = require("adapters/orbitui_appearance").policy().boxes == "all",
         })
     end

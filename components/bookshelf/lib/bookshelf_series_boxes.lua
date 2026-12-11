@@ -163,7 +163,8 @@ function M.prepare(items, light_meta, opts)
     end
     for _, g in pairs(groups) do
         local only = not (opts and opts.include_singletons) and M.onlyBook(g.books)
-        out[g.at] = only or M.box(g.books, g.title, g.original, light_meta)
+        local box = (opts and opts.group_box) or M.box
+        out[g.at] = only or box(g.books, g.title, g.original, light_meta)
     end
     return out
 end

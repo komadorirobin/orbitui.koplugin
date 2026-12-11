@@ -447,7 +447,7 @@ function M.allowMangaWarm()
     if not free or free < 64 * MiB or free < total * .25 then return false end
     local ok, ready = pcall(function()
         local power = require("device"):getPowerDevice()
-        if power:isCharging() then return true end
+        if power:isCharging() == true then return true end
         local level = power:getCapacity()
         return type(level) == "number" and level >= 30 and level <= 100
     end)

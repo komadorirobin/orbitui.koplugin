@@ -890,7 +890,8 @@ t.test("the reservation is taken off BOTH packers", function()
     local src = io.open("lib/bookshelf_spine_shelf.lua"):read("a")
     assert(src:find("SpineLayout.fillRows(widths, hk.avail", 1, true),
         "fillRows does not pack into the per-row width")
-    assert(src:find("SpineLayout.balanceRows(widths, hk and hk.avail or content_w_books", 1, true),
+    assert(src:find("local balance = opts.orbitui_balance or SpineLayout.balanceRows", 1, true)
+        and src:find("balance(widths, hk and hk.avail or content_w_books", 1, true),
         "balanceRows does not balance into the per-row width")
 end)
 

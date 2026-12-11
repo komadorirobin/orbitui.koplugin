@@ -494,4 +494,82 @@ H.test("metadata replacement and lazy date keys still receive their required fin
     H.eq(Adapter.browseBooks({}, {sort="date_added"}, false, false)[1], b)
     package.loaded["core/orbitui_shelf_query"], package.loaded["lib/bookshelf_book_repository"] = saved_query, saved_repo
 end)
+H.test("metadata edits only resolve affected volumes, retaining other sections and matching a full sort", function()
+    local folders = require("lib/bookshelf_folder_sections")
+    local walk, meta, sources = {}, {}, {}
+    sources[1] = { root = "/lib", walk = walk, metadata = meta }
+    local priority = { {key="series_combined"}, {key="series_index"}, {key="title"} }
+    for i, series in ipairs{"A", "B", "C"} do
+        for vol = 1, 3 do
+            local rec = book(series .. vol, "Title " .. vol, nil, series, vol)
+            rec.filepath = "/lib/" .. series .. "/" .. vol
+            meta[rec.filepath] = rec
+            walk[#walk+1] = rec.filepath
+        end
+    end
+    local function full()
+        local entries = {}
+        for i, section in ipairs(folders.group(walk, "/lib")) do
+            section.order_index = i
+            for _, fp in ipairs(section.fps) do
+                entries[#entries+1] = { rec = meta[fp], section = section }
+            end
+        end
+        return Sort.folderEntries(entries, priority)
+    end
+    local old = folders.ordered(sources, "order", 70, Sort.folderEntries, full)
+    local touched = 0
+    local function patch(rows, dirty)
+        return assert(Sort.patchFolderEntries(rows, dirty, priority, function(row)
+            touched = touched + 1
+            return meta[row.rec.filepath]
+        end))
+    end
+    for i=1,3 do
+        local fp = "/lib/A/" .. i
+        meta[fp] = book("A"..i, "Edited", nil, "Z", 4-i)
+        meta[fp].filepath = fp
+        folders.metadataChanged(70+i, {[fp]=true})
+    end
+    local updated = folders.ordered(sources, "order", 73, Sort.folderEntries, patch)
+    H.eq(touched, 3)
+    for i, expected in ipairs(full()) do
+        H.eq(updated[i].rec, expected.rec)
+        H.eq(updated[i].sort_record.title, expected.sort_record.title)
+    end
+    H.eq(updated[1], old[4])
+    folders.metadataChanged(74, {["/other"]=true})
+    H.eq(folders.ordered(sources, "order", 74, Sort.folderEntries, patch), updated)
+    H.eq(touched, 3)
+    local rebuilt = folders.ordered(sources, "order", 75, Sort.folderEntries, full)
+    assert(rebuilt[1] ~= updated[1])
+end)
+
+H.test("visible Manga window keeps lookahead and falls back for thin spines or complex shelves", function()
+    local plan = require("adapters/orbitui_series_boxes").visiblePlan
+    local items, visits, spec = {}, {}, {}
+    for i=1,84 do items[i] = { _series_box=true, books={} } end
+    local widget = { profile={key="comics"} }
+    local opts = { content_w=1100, row_h=300, n_rows=2 }
+    local next_item = 9
+    local shelf = { faceOutSpec=function() return spec end,
+        plan=function(input)
+            visits[#visits+1] = #input
+            return { next_item = next_item, seen = #input }
+        end }
+    local view = plan(widget, shelf, items, opts)
+    assert(view.seen >= 10 and view.seen < 84)
+    H.eq(#items, 84); H.eq(#visits, 1)
+    next_item = view.seen + 1
+    H.eq(plan(widget, shelf, items, opts).seen, 84); H.eq(#visits, 3)
+    next_item = 9
+    spec.recent = 4
+    H.eq(plan(widget, shelf, items, opts).seen, 84)
+    spec.recent = nil
+    opts.skip = 1
+    H.eq(plan(widget, shelf, items, opts).seen, 84)
+    opts.skip = 0
+    widget.profile.key = "prose"
+    H.eq(plan(widget, shelf, items, opts).seen, 84)
+end)
 H.finish()

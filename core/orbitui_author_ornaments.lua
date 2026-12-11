@@ -297,6 +297,8 @@ function M.fillHooks(native, env)
             local n = ordinary[last] - ordinary[first - 1] + (hooks.row_orn[r] and 1 or 0)
             return n <= 1 and (n == 0 or authors[last] == authors[first - 1])
         end
+        -- These counts fully describe accept(), including reserved row ends.
+        hooks.row_constraints = { ordinary = ordinary, authors = authors, ends = hooks.row_orn }
         return fin_gaps, fin_lead, no_break, fixed, accept
     end
     -- Native final() retains book/bust pairs; bare rows use only regular cards.

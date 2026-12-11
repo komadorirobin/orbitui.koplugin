@@ -86,7 +86,7 @@ t.test("a write that only reached the -wal file moves the fingerprint", function
 end)
 
 t.test("the cache serves stale rows now and schedules the refresh", function()
-    local body = bodyOf("\nlocal function _getLightMetaCache%(home, depth%)\n(.-)\nend\n", "_getLightMetaCache")
+    local body = bodyOf("\nlocal function _getLightMetaCache%(home, depth, snapshot_only%)\n(.-)\nend\n", "_getLightMetaCache")
     assert(body:match("snapshot, fresh = _loadRowSnapshot%(%)"),
         "the loader's fresh flag must be read")
     assert(body:match("if stale then _scheduleLightMetaRefresh%(%) end"),
@@ -100,13 +100,13 @@ t.test("refresh completion saves rows and invalidates derived metadata only", fu
         pcall = pcall,
         _light_meta_cache = { fallback = { map = {} } }, _light_meta_rows_cache = { old = true },
         _lightmeta_refresh = { request = function(opts) requested = opts end, replaceRows = refresh.replaceRows },
-        _bumpDataGeneration = function() end,
         _bimDbFingerprint = function() return "v2:100:5" end,
         _saveRowSnapshot = function(rows, fingerprint)
             assert(fingerprint == "v2:100:5"); saved = rows
         end,
         _invalidateCustomMetaGate = function() gate = gate + 1 end,
-        Repo = { invalidateBookCache = function(reason)
+        Repo = { _metadataGeneration = function(changed) assert(next(changed) == nil) end,
+            invalidateBookCache = function(reason)
             assert(reason == "metadata-refresh"); invalidated = invalidated + 1
         end, invalidateSeriesCache = function() end },
     }
@@ -122,11 +122,11 @@ t.test("a failed snapshot save does not block derived-cache invalidation", funct
     local env = {
         pcall = pcall,
         _lightmeta_refresh = { request = function(opts) requested = opts end, replaceRows = refresh.replaceRows },
-        _bumpDataGeneration = function() end,
         _light_meta_cache = {},
         _saveRowSnapshot = function() error("disk full") end,
         _invalidateCustomMetaGate = function() end,
-        Repo = { invalidateBookCache = function() invalidated = true end,
+        Repo = { _metadataGeneration = function() end,
+            invalidateBookCache = function() invalidated = true end,
             invalidateSeriesCache = function() end },
     }
     compile(sched_body, env)()
@@ -135,7 +135,7 @@ t.test("a failed snapshot save does not block derived-cache invalidation", funct
 end)
 
 t.test("the cache prefers a completed refresh's rows over the disk snapshot", function()
-    local body = bodyOf("\nlocal function _getLightMetaCache%(home, depth%)\n(.-)\nend\n", "_getLightMetaCache")
+    local body = bodyOf("\nlocal function _getLightMetaCache%(home, depth, snapshot_only%)\n(.-)\nend\n", "_getLightMetaCache")
     assert(body:match("if _lightmeta_refresh.rows then"), "the cache must consult the in-memory fresh rows first")
     assert(body:match("if not _lightmeta_refresh.invalidated then"),
         "explicit invalidation must bypass even a matching old snapshot")
@@ -150,7 +150,7 @@ t.test("the refresh is declared AFTER the save it calls", function()
     -- pin the declaration order in the source itself.
     local save_at    = src:find("\nlocal function _saveRowSnapshot%(rows, fingerprint%)")
     local refresh_at = src:find("\nlocal function _scheduleLightMetaRefresh%(%)")
-    local cache_at   = src:find("\nlocal function _getLightMetaCache%(home, depth%)")
+    local cache_at   = src:find("\nlocal function _getLightMetaCache%(home, depth, snapshot_only%)")
     assert(save_at and refresh_at and cache_at, "one of the three functions moved or was renamed")
     assert(save_at < refresh_at, "_saveRowSnapshot must be declared before the refresh that calls it")
     assert(refresh_at < cache_at, "the refresh must be declared before _getLightMetaCache, which calls it")

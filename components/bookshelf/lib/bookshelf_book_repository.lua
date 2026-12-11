@@ -4325,10 +4325,11 @@ function Repo.prewarmFilepaths(roots, opts)
         for _, root in ipairs(roots or {}) do
             if type(root) == "string" and not seen[root] then
                 seen[root] = true
+                local manga = opts.manga_roots and opts.manga_roots[root] and Repo.allowMangaWarm
+                if manga and not Repo.allowMangaWarm() then return end
                 local walk = cachedWalk(root, depth, work, true)
                 coroutine.yield()
-                if opts.manga_roots and opts.manga_roots[root] and Repo.allowMangaWarm
-                        and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
+                if manga and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
                     Repo._warmManga(root, depth, walk, work)
                 end
             end
@@ -4978,7 +4979,8 @@ function Repo._warmManga(root, depth, walk, work)
     local epoch = Repo.cacheEpoch()
     local map = _getLightMetaCache(root, depth, true)
     if not map then return end
-    local stats = { warmed = 0 }
+    local stats = work.stats or { warmed = 0 }
+    work.stats = stats
     Repo._mangaStats = stats
     local next_check = _gettime() + .5
     for i = 1, math.min(4096, #walk) do

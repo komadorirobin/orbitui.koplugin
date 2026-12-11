@@ -136,4 +136,38 @@ H.test("negative sidecar lookup survives restart and a new or edited override wi
     H.eq(cm.find(dir, fs), nil); H.eq(cm.find(dir, fs), nil); H.eq(probes, 6)
     mode = "file"; H.eq(cm.find(dir, fs), dir.."/custom_metadata.lua")
 end)
+H.test("a restart reuses the actual balanced row breaks, never old widgets or changed geometry", function()
+    local layout = require("lib/bookshelf_spine_layout")
+    local native, calls = layout.balanceRows, 0
+    layout.balanceRows = function(...) calls = calls+1; return native(...) end
+    local widths, gaps = {20,18,24,17,18,15}, {0,2,2,2,2,2}
+    local opts = { runs = {1,2,3,4,5,6} }
+    local function plan()
+        package.loaded["core/orbitui_folder_order"] = nil
+        local order = require("core/orbitui_folder_order")
+        local rows = assert(order.balance(widths, function(r) return r==1 and 84 or 90 end,
+            gaps, 6, 2, opts))
+        flush()
+        return rows
+    end
+    local first = plan()
+    local last = first[1].last
+    first[1].last = 100
+    H.eq(plan()[1].last, last); H.eq(calls,1)
+    widths[4]=18; plan(); H.eq(calls,2)
+    gaps[2]=6; plan(); H.eq(calls,3)
+    opts.fixed = {[4]=true}; plan(); H.eq(calls,4)
+    opts.row_accept = function() return true end
+    plan(); H.eq(calls,5)
+    opts.row_accept = nil
+    data["orbitui-shelf-rows-v1.json"] = "incomplete"
+    plan(); H.eq(calls,6)
+    plan(); H.eq(calls,6)
+    opts.row_accept = function() return true end
+    opts.row_constraints = { ordinary={0,0,0,0,0,0}, authors={0,0,0,0,0,0}, ends={} }
+    plan(); plan(); H.eq(calls,7)
+    opts.row_constraints.ends[2] = {}
+    plan(); H.eq(calls,8)
+    layout.balanceRows = native
+end)
 H.finish()

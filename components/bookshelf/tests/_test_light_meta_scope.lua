@@ -19,7 +19,7 @@ local helpers = dofile("tests/_helpers.lua")
 local t = helpers.runner()
 
 local src = io.open("lib/bookshelf_book_repository.lua"):read("*a")
-local fn  = src:match("\nlocal function _getLightMetaCache%(home, depth%)\n(.-)\nend\n")
+local fn  = src:match("\nlocal function _getLightMetaCache%(home, depth, snapshot_only%)\n(.-)\nend\n")
 
 t.test("_getLightMetaCache is still there under that name", function()
     assert(fn, "_getLightMetaCache is gone or its signature changed")

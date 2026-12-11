@@ -144,12 +144,20 @@ end
 local function lookup(layout, widths, space, gaps, count, n, opts)
     local store = pageStore()
     local avail = layout.availFn(space)
-    local parts = { layout.RUN_BREAK_BOOKS, count, n }
-    for r = 0, n do parts[#parts + 1] = avail(r) end
+    local rules = opts.row_accept and opts.row_constraints
+    local parts = { layout.RUN_BREAK_BOOKS, count, n, rules and 1 or 0 }
+    for r = 0, n do
+        parts[#parts + 1] = avail(r)
+        if rules then parts[#parts + 1] = rules.ends[r] and 1 or 0 end
+    end
     for i = 1, count do
         parts[#parts + 1] = widths[i]
         parts[#parts + 1] = gaps[i] or 0
         parts[#parts + 1] = opts.runs[i] or 0
+        if rules then
+            parts[#parts + 1] = rules.ordinary[i]
+            parts[#parts + 1] = rules.authors[i]
+        end
         parts[#parts + 1] = opts.lead and opts.lead[i] or 0
         parts[#parts + 1] = opts.no_break and opts.no_break[i] and 1 or 0
         parts[#parts + 1] = opts.fixed and opts.fixed[i] and 1 or 0
@@ -163,6 +171,10 @@ local function lookup(layout, widths, space, gaps, count, n, opts)
                     table.remove(store.slots, i)
                     return store, key
                 end
+                if opts.row_accept and not opts.row_accept(r, first, last) then
+                    table.remove(store.slots, i)
+                    return store, key
+                end
                 rows[r], first = { first = first, last = last }, last + 1
             end
             return store, key, rows
@@ -173,7 +185,7 @@ end
 
 function M.balance(widths, space, gaps, count, n, opts)
     local layout = require("lib/bookshelf_spine_layout")
-    if opts.row_accept or count > 128 then
+    if (opts.row_accept and not opts.row_constraints) or count > 128 then
         return layout.balanceRows(widths, space, gaps, count, n, opts)
     end
     local ok, store, key, rows = pcall(lookup, layout, widths, space, gaps, count, n, opts)

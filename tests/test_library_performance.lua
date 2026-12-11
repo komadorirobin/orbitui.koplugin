@@ -386,4 +386,37 @@ H.test("the direct light-metadata shortcut expires with its backing map", functi
     assert(repo.lightMetaFor(f.books[1]))
     assert(repo._lm_memo.entry ~= expired)
 end)
+H.test("Manga speculation requires free memory and sufficient battery or charging", function()
+    local old_util, old_device = package.loaded.util, package.loaded.device
+    local power, free, capacity, plugged = {}, 256, 65, false
+    function power:getCapacity() return capacity end
+    function power:isCharging() return plugged end
+    package.loaded.device = { getPowerDevice = function() return power end }
+    package.loaded.util = { calcFreeMem = function() return free*1024*1024, 1024*1024*1024 end }
+    H.eq(Host.allowMangaWarm(), true)
+    capacity = 15; H.eq(Host.allowMangaWarm(), false)
+    plugged = true; H.eq(Host.allowMangaWarm(), true)
+    free = 128; H.eq(Host.allowMangaWarm(), false)
+    free = nil; H.eq(Host.allowMangaWarm(), false)
+    free, plugged, capacity = 350, false, nil; H.eq(Host.allowMangaWarm(), false)
+    package.loaded.util, package.loaded.device = old_util, old_device
+end)
+H.test("Manga idle slices reuse prepared volumes and stop on invalidation", function()
+    local src = H.componentSource(root, "lib/bookshelf_book_repository")
+    local method = assert(src:match("(function Repo%._warmManga.-\nend)"))
+    local n, epoch, ticks = 0, 2, 0
+    local cache = setmetatable({ a={} }, { __index = function(t,k) n=n+1; t[k]={}; return t[k] end })
+    local env = { Repo={cacheEpoch=function() return epoch end,allowMangaWarm=function() return true end},
+        _gettime=function() return 0 end,
+        _getLightMetaCache=function(home,depth,only)
+            assert(only and home=="/manga" and depth==3)
+            return cache
+        end }
+    compile(method, env)
+    env.Repo._warmManga("/manga",3,{"a",{fp="b"},"c","d"},{checkpoint=function()
+        ticks=ticks+1
+        if ticks==3 then epoch=epoch+1 end
+    end})
+    H.eq(n,1); assert(rawget(cache,"b")); H.eq(rawget(cache,"c"),nil)
+end)
 H.finish()

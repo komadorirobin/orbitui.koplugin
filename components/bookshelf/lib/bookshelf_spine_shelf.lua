@@ -5711,7 +5711,8 @@ function SpineShelf.plan(items, opts)
                                              rows[#rows].last, #rows,
                                              { runs = runs,
                                                lead = fin_lead, no_break = fin_nb, fixed = fin_fixed,
-                                               row_accept = fin_accept })
+                                               row_accept = fin_accept,
+                                               row_constraints = hk and hk.row_constraints })
         _t_balance = _gettime() - _tb
         if even then rows = even end
     end

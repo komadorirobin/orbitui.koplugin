@@ -157,6 +157,38 @@ local function mangaWidget(raw)
     return w
 end
 
+H.test("Manga series reuse their volume permutation with fresh members and retire it on a new block", function()
+    local raw = {mangaBook("Run/B.cbz", "Run"), mangaBook("Run/A.cbz", "Run")}
+    local w = mangaWidget(raw)
+    local function bind()
+        local refs = {}
+        for i,b in ipairs(raw) do
+            b._orbitui_shelf_sort = nil
+            refs[i] = Boxes.copy(b)
+            b._orbitui_shelf_sort = { books_meta = refs }
+        end
+    end
+    bind()
+    local first = w:_prepareSpineItems(raw,2)[1]
+    H.eq(first.books[1].filepath,raw[2].filepath)
+    first.books[1].status = "complete"
+    local native = Boxes.box
+    local reused = false
+    Boxes.box = function(a,b,c,d,opts)
+        reused = opts and opts.preserve_order
+        return native(a,b,c,d,opts)
+    end
+    local fresh = w:_prepareSpineItems(raw,2)[1]
+    assert(reused and fresh.books[1] ~= first.books[1])
+    H.eq(fresh.books[1].status,nil)
+    raw[2].series_num = "3"
+    bind()
+    local edited = w:_prepareSpineItems(raw,2)[1]
+    assert(not reused)
+    H.eq(edited.books[1].filepath,raw[1].filepath)
+    Boxes.box = native
+end)
+
 H.test("Oneshots directory matching is component-based scoped and local-only", function()
     for _, fp in ipairs({"/Manga/Oneshots/A.cbz", "/Manga/Oneshots/Title/A.cbz"}) do
         H.eq(Adapter.oneshotsPath(fp, "/Manga/"), "/Manga/Oneshots")
