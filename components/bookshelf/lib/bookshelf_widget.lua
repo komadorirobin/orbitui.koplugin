@@ -949,6 +949,7 @@ function BookshelfWidget:init()
     -- FileChooser:refreshPath wrapper find us without depending on which
     -- plugin context (FM vs Reader) installed the wrapper.
     BookshelfWidget.live = self
+    self._restore_profile_page = self.profile_key
 
     -- Page-flipping swipe gestures (anywhere on the home screen): west = next
     -- page, east = previous page. Bound to a wide screen-zone so users can
@@ -1311,6 +1312,7 @@ function BookshelfWidget:setProfile(profile_key, defer_rebuild)
     if self._selection then self._selection:exitMode() end
     self.profile_key = profile_key
     self.profile = profile
+    self._restore_profile_page = profile_key
     self._drilldown_path = {}
     self._cursor = 1
     self.page = 1
@@ -2582,12 +2584,16 @@ function BookshelfWidget:_rebuild()
         _total_hint = self._draft_items_cache.total_hint
     elseif self:_isSpineMode() then
         all_items, _total_hint = self:_spineCachedFetch(MAX_FETCH)
+        if self._restore_profile_page and self.orbituiRestorePage and not _total_hint then
+            pcall(self.orbituiRestorePage, self, all_items)
+        end
         self._draft_items_cache = { all_items = all_items, total_hint = _total_hint }
     else
         all_items, _total_hint = self:_fetchWithShelfModules(MAX_FETCH)
         all_items = all_items or {}
         self._draft_items_cache = { all_items = all_items, total_hint = _total_hint }
     end
+    self._restore_profile_page = nil
     -- ── The label strip: what the layout assumed vs what the chip holds ──
     -- The rows were sized before the fetch, on _gridDrawsLabels' best guess.
     -- Now the items are known, note the truth for this item set; when the
@@ -3625,6 +3631,7 @@ function BookshelfWidget:_rebuildPrepare()
     -- send a later, unrelated rebuild home.
     if BookshelfWidget.go_home_pending then
         BookshelfWidget.go_home_pending = nil
+        self._restore_profile_page = nil
         self._pending_restore_drill = nil
         self._drilldown_path = {}
         self._cursor = 1
@@ -4879,6 +4886,9 @@ function BookshelfWidget:_fetchChipItems(n, want_all)
         return items, hint
     end
     local fetch_opts = { lazy_cover = true }
+    if Repo.spine_light and self.orbituiWalkChanged and self == BookshelfWidget.live then
+        fetch_opts.shelf_owner = self
+    end
     -- Drill-down: when the path tip is a series, show that series' books
     -- as flat spine widgets. Rebuild from filepaths so each render gets
     -- a fresh cover_bb — the cached Book objects on .books had their
@@ -6511,8 +6521,14 @@ function BookshelfWidget:_buildHero(content_w, hero_cover_w, hero_cover_h, hero_
     -- before giving up. Harmless (only flush() creates a sidecar) but wasted
     -- on every hero render of a feed entry, and the feed record already
     -- carries everything the hero can show for it.
+    self._pending_hero_stats = nil
     if current and not self:_isRemoteRecord(current) then
-        Repo.enrichStats(current)
+        if self.orbituiShelfPainted and not self._first_paint_done and not self._preview_book
+                and current.filepath and Repo.hasCachedStats and not Repo.hasCachedStats(current.filepath) then
+            self._pending_hero_stats = current.filepath
+        else
+            Repo.enrichStats(current)
+        end
     end
     local _perf_t2 = _gettime()
     local device_state = self:_buildDeviceState()
@@ -14197,6 +14213,10 @@ function BookshelfWidget:_refreshSpineSlotInPlace(fp, cover)
         -- recess sits at index 2 whenever there is a ground behind the
         -- shelf). The positional walk stays as the fallback.
         local slots = row and row._slots_by_fp
+        local box = row and row._boxes_by_fp and row._boxes_by_fp[fp]
+        if box and not cover and box:refreshMember(fp) and box.dimen then
+            union = union or box.dimen:copy()
+        end
         local direct = (type(fp) == "string") and slots and slots[fp] or nil
         -- One candidate from the registry, or the whole row if this one was
         -- built before it. Same body either way.

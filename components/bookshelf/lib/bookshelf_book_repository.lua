@@ -4159,7 +4159,7 @@ cachedWalk = function(home, depth, work, read_only)
         -- Nothing in memory: try the previous launch's walk. It is adopted
         -- only as a CANDIDATE -- _dirsChanged below is what accepts or
         -- rejects it, exactly as it does for an in-session entry.
-        local snap = _loadWalkSnapshot(key)
+        local snap = work and work.snapshot or _loadWalkSnapshot(key)
         if snap and (snap.formats or "") ~= formats then
             -- Walked with another plugin format set: not a candidate, and
             -- anything else persisted from that library (the finished count)
@@ -4309,6 +4309,71 @@ cachedWalk = function(home, depth, work, read_only)
     return copy
 end
 
+-- Only a live, local shelf may briefly draw a previous walk. Searches,
+-- imports and sync still use the synchronous, validated view. Keep the
+-- candidate out of _walk_cache (including the sidecar gate) until checked.
+function Repo._shelfWalk(root, depth, owner)
+    if not owner or not owner.orbituiWalkChanged then return cachedWalk(root, depth, nil, true) end
+    local key = root .. ":" .. tostring(depth)
+    local pending = owner._pending_walks or {}
+    owner._pending_walks = pending
+    local job = pending[key]
+    if job and job.generation == _walk_generation and job.prior == _walk_cache[key] then
+        return job.list
+    end
+    local prior = _walk_cache[key]
+    local candidate = prior or _loadWalkSnapshot(key)
+    if not candidate or (candidate.formats or "") ~= _pluginFormatsFingerprint()
+            or not candidate.list[1] or not candidate.dirs[root]
+            or require("libs/libkoreader-lfs").attributes(root, "modification") ~= candidate.dirs[root] then
+        return cachedWalk(root, depth, nil, true)
+    end
+    if prior and prior.validated_at == os.time() then return prior.list end
+    job = { prior = prior, generation = _walk_generation, list = candidate.list }
+    pending[key] = job
+    local ui = require("ui/uimanager")
+    local work = { snapshot = candidate }
+    local deadline
+    work.checkpoint = function() if _gettime() >= deadline then coroutine.yield() end end
+    local co = coroutine.create(function() return cachedWalk(root, depth, work, true) end)
+    local function step()
+        if pending[key] ~= job or owner._closed or job.generation ~= _walk_generation then
+            if pending[key] == job then pending[key] = nil end
+            if work.dir_handle then pcall(function() work.dir_handle:close() end) end
+            return
+        end
+        local busy = owner._inputBusyFor and owner:_inputBusyFor() or 0
+        if busy > 0 then ui:scheduleIn(busy, step); return end
+        deadline = _gettime() + .005
+        local ok, list = coroutine.resume(co)
+        if ok and coroutine.status(co) ~= "dead" then ui:scheduleIn(.02, step); return end
+        pending[key] = nil
+        if not ok then
+            if work.dir_handle then pcall(function() work.dir_handle:close() end) end
+            logger.warn("[bookshelf] walk validation failed", list)
+            return
+        end
+        if job.generation ~= _walk_generation then return end
+        local live = _walk_cache[key]
+        if live and live.list ~= candidate.list then
+            _bumpDataGeneration()
+            owner:orbituiWalkChanged()
+        end
+    end
+    ui:scheduleIn(.25, step)
+    return candidate.list
+end
+
+-- A saved cover hint addresses an entry in the ordinary folder walk.
+-- The hint store only sees matching rows, never the walk itself on disk.
+function Repo.visitCoverHints(wanted, emit)
+    for _, entry in pairs(_walk_cache) do
+        for i, record in ipairs(entry.list) do
+            if wanted[record.fp] then emit(i, record) end
+        end
+    end
+end
+
 -- Schedule bounded Lua work rather than running a recursive scan in one UI
 -- callback. Only complete roots are published; cancellation closes an active
 -- directory iterator and leaves all previous cache entries intact.
@@ -4320,8 +4385,14 @@ function Repo.prewarmFilepaths(roots, opts)
     local generation = _walk_generation
     local cancelled, step
     local operations, deadline = 0, 0
+    local idle = opts.is_active and opts.last_input_at and opts.manga_roots and Repo.shelfWarmBudget
+    local check_at, overruns = 0, 0
     local co = coroutine.create(function()
         local seen = {}
+        if idle and Repo.prepareShelfIdle then
+            Repo.prepareShelfIdle(Repo, work)
+            coroutine.yield()
+        end
         for _, root in ipairs(roots or {}) do
             if type(root) == "string" and not seen[root] then
                 seen[root] = true
@@ -4329,6 +4400,7 @@ function Repo.prewarmFilepaths(roots, opts)
                 if manga and not Repo.allowMangaWarm() then return end
                 local walk = cachedWalk(root, depth, work, true)
                 coroutine.yield()
+                if idle and Repo.prepareShelfCovers then Repo.prepareShelfCovers(walk, work) end
                 if manga and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
                     Repo._warmManga(root, depth, walk, work)
                 end
@@ -4360,7 +4432,14 @@ function Repo.prewarmFilepaths(roots, opts)
             UIManager:scheduleIn(1, step)
             return
         end
-        operations, deadline = 0, _gettime() + 0.008
+        local start = _gettime()
+        if idle and (not work.budget or start >= check_at) then
+            work.budget = idle()
+            if not work.budget then cancel(); return end
+            check_at = start + .5
+        end
+        local slice = work.budget and work.budget.slice or .008
+        operations, deadline = 0, start + slice
         local ok, err = coroutine.resume(co)
         if not ok then
             cancel()
@@ -4370,7 +4449,13 @@ function Repo.prewarmFilepaths(roots, opts)
             cancel()
             if on_done then on_done() end
         else
-            UIManager:scheduleIn(0.01, step)
+            -- A slow device may regularly exceed the slice on a single I/O.
+            -- Back off and limit subsequent speculative work for this job.
+            if idle and _gettime() - start > 2 * slice then
+                overruns = overruns + 1
+                if overruns >= 3 then work.slow = true end
+            end
+            UIManager:scheduleIn(work.slow and .05 or work.budget and work.budget.pause or .01, step)
         end
     end
     UIManager:scheduleIn(0.01, step)
@@ -4985,6 +5070,7 @@ function Repo._warmManga(root, depth, walk, work)
     local next_check = _gettime() + .5
     for i = 1, math.min(4096, #walk) do
         work.checkpoint()
+        if work.budget and (i > work.budget.records or work.slow and i > 512) then return end
         if epoch ~= Repo.cacheEpoch() then return end
         if _gettime() >= next_check then
             if not Repo.allowMangaWarm() then return end
@@ -8187,7 +8273,9 @@ function Repo.getFolderSections(limit, offset, sort_priority_override, scope_or_
                 break
             end
         end
-        sources[i] = { root = section_root, walk = cachedWalk(walk_root, depth, nil, true),
+        local walk = opts and opts.shelf_owner and Repo._shelfWalk(walk_root, depth, opts.shelf_owner)
+            or cachedWalk(walk_root, depth, nil, true)
+        sources[i] = { root = section_root, walk = walk,
             metadata = _getLightMetaCache(walk_root, depth) }
     end
     local mixed = G_reader_settings
@@ -9395,12 +9483,19 @@ function Repo.invalidateStatsCache(filepath)
     else _stats_cache = {} end
 end
 
+function Repo.hasCachedStats(filepath)
+    return _stats_cache[filepath] ~= nil
+end
+
 function Repo.enrichStats(book)
     if not book or not book.filepath then return end
     local now = os.time()
     local cached = _stats_cache[book.filepath]
     if cached then
         for _i, k in ipairs(STATS_FIELDS) do book[k] = cached.fields[k] end
+        -- Idle preparation has no reading position. Always use the actual
+        -- position on the live book, even after a sync.
+        book.book_time_left_minutes = Repo._timeLeft(book.book_pct, cached.pages, cached.capped, cached.seconds)
         return
     end
     -- ReaderStatistics keys books by `partial_md5_checksum` stored in the
@@ -9534,7 +9629,8 @@ function Repo.enrichStats(book)
     -- Snapshot computed fields into the cache.
     local snapshot = {}
     for _i, k in ipairs(STATS_FIELDS) do snapshot[k] = book[k] end
-    _stats_cache[book.filepath] = { fields = snapshot, expires_at = now + STATS_CACHE_TTL }
+    _stats_cache[book.filepath] = { fields = snapshot, expires_at = now + STATS_CACHE_TTL,
+        pages = pages_total, capped = capped_pages, seconds = capped_time }
 end
 end
 

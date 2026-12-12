@@ -399,11 +399,33 @@ function M.shelfMilestones(widget)
     return content, tappable, cover
 end
 
+local function completeHero(widget, ui)
+    local path, card = widget._pending_hero_stats, widget._hero_card
+    widget._pending_hero_stats = nil
+    local function fill()
+        if suspended or widget._closed or widget._hero_card ~= card or widget._preview_book
+                or not card.book or card.book.filepath ~= path or ui:getTopmostVisibleWidget() ~= widget then return end
+        local busy = widget:_inputBusyFor()
+        if busy > 0 then ui:scheduleIn(busy, fill); return end
+        local repo = require("lib/bookshelf_book_repository")
+        if repo.currentFilepath() ~= path then return end
+        repo.enrichStats(card.book)
+        if repo.hasCachedStats(path) then
+            widget:_swapHeroRightColumnInPlace(require("lib/bookshelf_hero_regions").read())
+        end
+    end
+    if card then ui:scheduleIn(.3, fill) end
+end
+
 function M.shelfPainted(widget, stack_top)
+    local ui = package.loaded["ui/uimanager"]
+    if widget and widget._shelf_dims and ui and (not stack_top or stack_top == widget) then
+        require("core/orbitui_folder_order").noteVisible(widget, ui)
+        if widget._pending_hero_stats then completeHero(widget, ui) end
+    end
     local pending = shelf_open
     if not pending then return end
     if pending.profile and widget.profile_key ~= pending.profile then return end
-    local ui = package.loaded["ui/uimanager"]
     local visible = ui and ui.getTopmostVisibleWidget and ui:getTopmostVisibleWidget() or stack_top
     if visible and visible ~= widget then return end
     local time = package.loaded["ui/time"]
@@ -441,17 +463,58 @@ end
 
 -- Only speculate with a positive reading. The Home scheduler also checks
 -- foreground, input and cancellation between slices.
-function M.allowMangaWarm()
-    if not M.allowSpeculation() or readerVisible() then return false end
+function M.shelfWarmBudget()
+    if not M.allowSpeculation() or readerVisible() then return end
     local free, total = memory()
-    if not free or free < 64 * MiB or free < total * .25 then return false end
-    local ok, ready = pcall(function()
+    if not free or free < 64 * MiB or free < total * .25 then return end
+    local ok, level = pcall(function()
         local power = require("device"):getPowerDevice()
-        if power:isCharging() == true then return true end
-        local level = power:getCapacity()
-        return type(level) == "number" and level >= 30 and level <= 100
+        if power:isCharging() == true then return 100 end
+        return power:getCapacity()
     end)
-    return ok and ready == true
+    if not ok or type(level) ~= "number" or not (level >= 30 and level <= 100) then return end
+    if free < 128 * MiB or level < 45 then
+        return { covers = 2, records = 512, slice = .004, pause = .04 }
+    end
+    if free < 256 * MiB or level < 60 then
+        return { covers = 6, records = 2048, slice = .006, pause = .02 }
+    end
+    return { covers = 16, records = 4096, slice = .008, pause = .01 }
+end
+
+function M.allowMangaWarm()
+    return M.shelfWarmBudget() ~= nil
+end
+
+-- Only open local caches. Never construct a second shelf, open a document
+-- or start cover extraction from the idle job. Yield between native calls.
+function M.prepareShelfIdle(repo, work)
+    for _, name in ipairs({ "lib/bookshelf_widget", "lib/bookshelf_spine_shelf",
+            "lib/bookshelf_series_box_widget", "lib/bookshelf_hero_regions" }) do
+        if not package.loaded[name] then pcall(require, name); work.checkpoint() end
+    end
+    local ok, fonts = pcall(require, "lib/bookshelf_fonts")
+    if ok then
+        pcall(fonts.getFace, fonts, "cfont", 16)
+        work.checkpoint()
+        pcall(fonts.getFace, fonts, "cfont", 20, { bold = true })
+        work.checkpoint()
+    end
+    local path = repo.currentFilepath()
+    if type(path) ~= "string" or path:sub(1,1) ~= "/" then return end
+    local cache = require("lib/bookshelf_scaled_cover_cache")
+    cache:has(path)
+    work.checkpoint()
+    local hc = require("lib/bookshelf_hardcover")
+    if hc.isAvailable() then
+        work.checkpoint()
+        hc.getLink(path)
+        work.checkpoint()
+    end
+    if work.budget.covers >= 6 and not repo.hasCachedStats(path) then
+        repo.enrichStats({ filepath = path })
+        work.checkpoint()
+    end
 end
 
 function M.applyMemoryPolicy()

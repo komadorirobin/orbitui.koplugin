@@ -394,6 +394,9 @@ H.test("Manga speculation requires free memory and sufficient battery or chargin
     package.loaded.device = { getPowerDevice = function() return power end }
     package.loaded.util = { calcFreeMem = function() return free*1024*1024, 1024*1024*1024 end }
     H.eq(Host.allowMangaWarm(), true)
+    H.eq(Host.shelfWarmBudget().covers,16)
+    capacity = 40; H.eq(Host.shelfWarmBudget().covers,2)
+    capacity = 55; H.eq(Host.shelfWarmBudget().records,2048)
     capacity = 15; H.eq(Host.allowMangaWarm(), false)
     plugged = true; H.eq(Host.allowMangaWarm(), true)
     free = 128; H.eq(Host.allowMangaWarm(), false)
@@ -441,5 +444,28 @@ H.test("repository metadata completion patches the validated query and exposes t
     assert(before[5].title ~= after[1].title)
     bim.getBookInfo = get
     repo._orderFolderSections, repo.patchShelfSections = build, patch
+end)
+H.test("cold statistics update only the same visible hero after paint", function()
+    local ui = package.loaded["ui/uimanager"]
+    local old,regions=package.loaded["lib/bookshelf_book_repository"],package.loaded["lib/bookshelf_hero_regions"]
+    local visible, queued, calls, painted = nil, {}, 0, 0
+    package.loaded["ui/uimanager"]={getTopmostVisibleWidget=function() return visible end,
+        scheduleIn=function(_,_,cb) queued[#queued+1]=cb end}
+    package.loaded["lib/bookshelf_hero_regions"]={read=function() return {} end}
+    package.loaded["lib/bookshelf_book_repository"]={
+        currentFilepath=function() return "/a" end, hasCachedStats=function() return true end,
+        enrichStats=function() calls=calls+1 end}
+    local w={_shelf_dims={},_hero_card={book={filepath="/a"}},_pending_hero_stats="/a",
+        _inputBusyFor=function() return 0 end,
+        _swapHeroRightColumnInPlace=function() painted=painted+1 end}
+    visible=w
+    Host.shelfPainted(w,w); Host.shelfPainted(w,w)
+    H.eq(#queued,1); H.eq(calls,0)
+    table.remove(queued,1)(); H.eq(calls,1); H.eq(painted,1)
+    w._pending_hero_stats="/a"
+    Host.shelfPainted(w,w); w._hero_card={book={filepath="/b"}}
+    table.remove(queued,1)(); H.eq(calls,1); H.eq(painted,1)
+    package.loaded["ui/uimanager"],package.loaded["lib/bookshelf_book_repository"]=ui,old
+    package.loaded["lib/bookshelf_hero_regions"]=regions
 end)
 H.finish()

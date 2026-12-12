@@ -251,6 +251,26 @@ local function surface(x0,y0,w,h)
 end
 local BASE={w=160,face_h=240,depth=8,h=248,ref_w_dp=22}
 
+H.test("reader return updates only the closed member and its series count",function()
+    local box=Boxes.box(members(4,"Saga"),"Saga")
+    local shape=Boxes.geometry(box,BASE,{content_w=800})
+    local repo, ss = require("lib/bookshelf_book_repository"), require("lib/bookshelf_spine_shelf")
+    local read, invalidate = repo.readProgress, ss.invalidateBook
+    local changed, calls, status = box.books[3].filepath, 0, "finished"
+    repo.readProgress = function() return 0,"unread" end
+    local w=BoxWidget:new{entry={book=box,series_box=shape},width=shape.w,height=300,callbacks={}}
+    local cover = w.art_cover
+    ss.invalidateBook = function(fp) assert(fp == changed) end
+    repo.readProgress = function(fp) assert(fp==changed); calls=calls+1; return 1,status end
+    assert(not w:refreshMember("unrelated") and calls==0)
+    assert(w:refreshMember(changed) and w.read_count==1 and calls==1)
+    assert(w:refreshMember(changed) and w.read_count==1 and calls==2)
+    status="reading"
+    assert(w:refreshMember(changed) and w.read_count==0 and calls==3)
+    assert(w.art_cover==cover and box.books[3].status=="reading")
+    repo.readProgress, ss.invalidateBook = read, invalidate
+end)
+
 H.test("tap and double-tap open the series, hold uses its menu, never opens a book", function()
     local box=Boxes.box(members(4,"Saga"),"Saga")
     local shape=Boxes.geometry(box,BASE,{content_w=800})

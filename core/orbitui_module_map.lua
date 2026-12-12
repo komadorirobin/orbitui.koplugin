@@ -24276,7 +24276,117 @@ function M.balance(widths, space, gaps, count, n, opts)\
     return rows\
 end\
 \
-M._mangaStats = { row_hits = 0, row_builds = 0 }\
+-- The native scaled-cover cache owns the actual pixels and their invalidation.\
+-- Persist at most one screen per profile, using walk positions and digests.\
+-- Never open a file from a saved hint or fall back to a document decode.\
+local function coverKey(row)\
+    return require(\"ffi/sha2\").sha256(table.concat({\
+        row.fp, tostring(row.size), tostring(row.mtime) }, \"\\0\"))\
+end\
+\
+local function coverStore(profile)\
+    local file = require(\"lib/bookshelf_paths\").cacheFile(\"orbitui-visible-\" .. profile .. \"-v1.json\")\
+    return file, require(\"rapidjson\"), require(\"orbitui_bootstrap\")\
+end\
+\
+local function pageKey(widget)\
+    local c = widget._spine_fetch_cache\
+    if not c or not c.key or not c.items_sig or c.paged or widget._spine_fetch_live == false\
+            or #(widget._drilldown_path or {}) > 0 then return end\
+    return require(\"ffi/sha2\").sha256(table.concat({\
+        c.key, widget.width, widget.height, c.items_sig }, \"\\0\"))\
+end\
+\
+function M.restorePage(widget, items)\
+    local profile = widget.profile_key\
+    if (profile ~= \"comics\" and profile ~= \"prose\") or widget._restore_profile_page ~= profile\
+            or widget._cursor ~= 1 or widget._preview_book then return end\
+    local state = read(coverStore(profile))\
+    local cursor = state.cursor\
+    if type(cursor) == \"number\" and cursor > 1 and cursor <= #items and cursor == math.floor(cursor)\
+            and state.key and state.key == pageKey(widget) then\
+        widget._cursor = cursor\
+    end\
+end\
+\
+function M.saveCovers(profile, wanted, repo, widget)\
+    local file, json, boot = coverStore(profile)\
+    local hints = {}\
+    repo.visitCoverHints(wanted, function(index, row)\
+        if #hints < 16 then hints[#hints + 1] = { index, coverKey(row) } end\
+    end)\
+    local key = widget and pageKey(widget)\
+    local cursor = key and widget:_spineSkip() == 0 and widget._cursor or 1\
+    local data = json.encode({ hints = hints, key = key, cursor = cursor })\
+    if boot.read(file, 8192) ~= data then boot.atomicWrite(file, data) end\
+end\
+\
+function M.noteVisible(widget, ui)\
+    local profile = widget.profile_key\
+    if profile ~= \"comics\" and profile ~= \"prose\" then return end\
+    local d, group = widget._shelf_dims, widget._inner_vgroup\
+    if not (group and d and d.shelf_top_idx and ui and ui.scheduleIn) then return end\
+    local first = group[d.shelf_top_idx]\
+    if not first or first._cover_hints_pending or (first._hint_id and first._hint_id == widget._last_hint_id)\
+            or #(widget._drilldown_path or {}) > 0 then return end\
+    first._cover_hints_pending = true\
+    -- Do not retain the widget tree after a page change.\
+    local function remember()\
+        first._cover_hints_pending = nil\
+        if widget._closed or widget.profile_key ~= profile or widget._inner_vgroup ~= group\
+                or group[d.shelf_top_idx] ~= first then return end\
+        if widget._last_hint_id == first._hint_id and first._hint_id then return end\
+        first._hint_id = first._hint_id or {}\
+        widget._last_hint_id = first._hint_id\
+        local wanted = {}\
+        for i = 1, d.n_shelves or 1 do\
+            local row = group[d.shelf_top_idx + 2 * (i - 1)]\
+            for _, tile in pairs(row and row._boxes_by_fp or {}) do\
+                local book = tile.art_book or tile.book.first_book\
+                if book and book.filepath then wanted[book.filepath] = true end\
+            end\
+            for _, tile in pairs(row and row._slots_by_fp or {}) do\
+                local book = tile.art_book or tile.book\
+                if book and book._series_box then book = book.first_book end\
+                if book and book.filepath and not book.is_remote then wanted[book.filepath] = true end\
+            end\
+        end\
+        if next(wanted) then M.saveCovers(profile, wanted, require(\"lib/bookshelf_book_repository\"), widget) end\
+    end\
+    ui:scheduleIn(.45, function() pcall(remember) end)\
+end\
+\
+function M.warmCovers(walk, work)\
+    if not work.hints then\
+        work.hints = {}\
+        for _, name in ipairs({ \"comics\", \"prose\" }) do\
+            local ok, hints = pcall(function() return read(coverStore(name)).hints end)\
+            if ok and type(hints) == \"table\" then\
+                for i = 1, math.min(16, #hints) do\
+                    local h = hints[i]\
+                    if type(h) == \"table\" and type(h[1]) == \"number\" and type(h[2]) == \"string\" then\
+                        work.hints[#work.hints + 1] = h\
+                    end\
+                end\
+            end\
+        end\
+    end\
+    for _, h in ipairs(work.hints) do\
+        local row = walk[h[1]]\
+        if (work.cover_count or 0) >= (work.slow and 2 or work.budget.covers) then return end\
+        if not h.used and type(row) == \"table\" and type(row.fp) == \"string\"\
+                and row.fp:sub(1,1) == \"/\" and coverKey(row) == h[2] then\
+            h.used = true\
+            work.cover_count = (work.cover_count or 0) + 1\
+            if require(\"lib/bookshelf_scaled_cover_cache\"):has(row.fp) then\
+                M._mangaStats.covers = M._mangaStats.covers + 1\
+            end\
+            work.checkpoint()\
+        end\
+    end\
+end\
+\
+M._mangaStats = { row_hits = 0, row_builds = 0, covers = 0 }\
 \
 return M\
 ",

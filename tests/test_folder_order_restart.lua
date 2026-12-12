@@ -170,4 +170,35 @@ H.test("a restart reuses the actual balanced row breaks, never old widgets or ch
     plan(); H.eq(calls,8)
     layout.balanceRows = native
 end)
+H.test("restart reuses only visible scaled covers from matching walks and restores a scoped cursor", function()
+    local order = require("core/orbitui_folder_order")
+    local walk, loaded = {}, {}
+    for i=1,20 do walk[i] = { fp="/vol/"..i, mtime=10, size=i } end
+    local repo = { visitCoverHints=function(wanted, emit)
+        for i,row in ipairs(walk) do if wanted[row.fp] then emit(i,row) end end
+    end }
+    package.loaded["lib/bookshelf_scaled_cover_cache"]={ has=function(_,fp)
+        loaded[#loaded+1]=fp; return true
+    end }
+    local w={profile_key="comics", _restore_profile_page="comics", width=1264,height=1680,
+        _cursor=9, _spineSkip=function() return 0 end,
+        _spine_fetch_cache={key="shelf",items_sig="ordered-members"}}
+    order.saveCovers("comics",{["/vol/9"]=true,["/vol/11"]=true,["/vol/19"]=true},repo,w)
+    w._cursor=1
+    order.restorePage(w,walk)
+    H.eq(w._cursor,9)
+    w._cursor,w.width=1,1680
+    order.restorePage(w,walk); H.eq(w._cursor,1)
+    w.width,w._spine_fetch_cache.key=1264,"other"
+    order.restorePage(w,walk); H.eq(w._cursor,1)
+    w._spine_fetch_cache.key,w._spine_fetch_cache.items_sig="shelf","different"
+    order.restorePage(w,walk); H.eq(w._cursor,1)
+    walk[9].mtime=11
+    local work={budget={covers=1},checkpoint=function() end}
+    order.warmCovers(walk,work); H.eq(#loaded,1); H.eq(loaded[1],"/vol/11")
+    work.budget.covers=16
+    order.warmCovers(walk,work); H.eq(#loaded,2); H.eq(loaded[2],"/vol/19")
+    data["orbitui-visible-comics-v1.json"]="corrupt"
+    order.warmCovers(walk,{budget={covers=6}}); H.eq(#loaded,2)
+end)
 H.finish()

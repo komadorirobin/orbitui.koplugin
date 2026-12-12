@@ -6170,7 +6170,7 @@ function SpineShelf.rowWidget(opts)
     -- Each face-out's opening-pose record (faceout_fx), handed its row, its
     -- widget and its recess column once the row exists.
     local faceout_fxs = {}
-    local slots_by_fp = {}
+    local slots_by_fp, boxes_by_fp = {}, {}
     local gap_ornaments = {}
     -- Pieces that hang from the shelf above: the widget hands them to the row
     -- above, to paint before its plank (BookshelfWidget:_hangUnder), so the
@@ -6689,6 +6689,9 @@ function SpineShelf.rowWidget(opts)
                 -- Each book of a stack by its own stand-in, which the
                 -- selection repaint slides out in place.
                 tile:registerSlots(slots_by_fp)
+            elseif e.series_box and tile.refreshMember then
+                -- A series box has no filepath of its own.
+                for fp in pairs(tile.member_status or {}) do boxes_by_fp[fp] = tile end
             elseif e.book and e.book.filepath and tile then
                 slots_by_fp[e.book.filepath] = tile
             end
@@ -7227,6 +7230,7 @@ function SpineShelf.rowWidget(opts)
     -- bit that needs to move"; the row rebuild this replaced is what the v5
     -- pass removed from paging).
     row_group._slots_by_fp = slots_by_fp
+    row_group._boxes_by_fp = boxes_by_fp
     row_group._shelf_badges = badges
     row_group._hanging, row_group._orn_list = hanging, orn_list
     -- Where the row was last painted ON SCREEN (the group records no

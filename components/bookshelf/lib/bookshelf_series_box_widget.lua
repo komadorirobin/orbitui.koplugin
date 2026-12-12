@@ -94,7 +94,7 @@ end
 -- else the sidecar itself. Parsing every member's sidecar on each build was
 -- most of a box's cost on the first visit to a page (a 10-book series box:
 -- ten dofiles) on the PW5.
-local function finishedCount(books)
+local function finishedCount(books, states)
     local Repo = require("lib/bookshelf_book_repository")
     local SS = require("lib/bookshelf_spine_shelf")
     local done = 0
@@ -116,6 +116,7 @@ local function finishedCount(books)
             -- Kept for next time (status only: the stored page count stays).
             if member.filepath then pcall(SS.persistProgress, member.filepath, nil, status) end
         end
+        if states and member.filepath then states[member.filepath] = { book = member, status = status } end
         if status == "finished" then done = done + 1 end
     end
     return done
@@ -123,11 +124,11 @@ end
 
 -- boxCounts(book) -> finished, total for a box's label. A source's series
 -- that stands on only some of its books (MangaDex) gives its own counts.
-local function boxCounts(book)
+local function boxCounts(book, states)
     if book.source_series and tonumber(book.book_count) then
         return tonumber(book.finished_count) or finishedCount(book.books), tonumber(book.book_count)
     end
-    return finishedCount(book.books), #book.books
+    return finishedCount(book.books, states), #book.books
 end
 
 -- The name's fitting and ink, for a box set laid flat, whose band carries
@@ -167,8 +168,10 @@ function Box:init()
     -- the fade both read them, and a status can mean a sidecar read.
     local done, total
     if not (self.book.source_series and self.book.count_unknown) then
-        done, total = boxCounts(self.book)
+        if not self.book.source_series then self.member_status = {} end
+        done, total = boxCounts(self.book, self.member_status)
     end
+    self.read_count = done
     self.count_text = Box.countText(self.book, done, total)
     -- A box read through fades as a finished book does (#639), on the same
     -- switch: Fade finished books on spine shelves. No setting of its own: a
@@ -177,6 +180,30 @@ function Box:init()
         and Box.allRead(self.book, done, total) or false
     if shape.style == "spines" then return self:_initSpines() end
     return self:_initSlipcase()
+end
+
+-- Update just the member that came back from Reader. The artwork, member
+-- order, measured label and every other member's status still stand.
+function Box:refreshMember(fp)
+    local state = self.member_status and self.member_status[fp]
+    if not state or require("lib/bookshelf_sources").isRemotePath(fp) then return false end
+    local shelf = require("lib/bookshelf_spine_shelf")
+    shelf.invalidateBook(fp)
+    local pct, status = require("lib/bookshelf_book_repository").readProgress(fp)
+    pcall(shelf.persistProgress, fp, nil, status)
+    local done = self.read_count - (state.status == "finished" and 1 or 0)
+        + (status == "finished" and 1 or 0)
+    state.status, state.book.status, state.book.percent_finished = status, status, pct
+    if done ~= self.read_count then
+        self.read_count = done
+        self.count_text = Box.countText(self.book, done, #self.book.books)
+        local old = self.count
+        self.count = TextWidget:new{ text = self.count_text, face = old.face, padding = 0 }
+        if old.free then old:free() end
+        self._faded = require("lib/bookshelf_cover_marks").shown("finished_fade", "spines")
+            and Box.allRead(self.book, done, #self.book.books) or false
+    end
+    return true
 end
 
 -- ── The face-out box set: an open-topped slipcase ──────────────────────────

@@ -325,6 +325,49 @@ local function scheduler()
     return queue, function() assert(table.remove(queue, 1), "no pending tick")() end
 end
 
+t.test("a shelf can paint the saved walk before validating the subfolders", function()
+    setup()
+    assert(#freshRepo().getAllFilepaths() == 2)
+    tree["/home/sub"][4], mtimes["/home/sub"] = "new.epub", 21
+    local queue, tick = scheduler()
+    local owner = { changes = 0, orbituiWalkChanged = function(self) self.changes = self.changes + 1 end }
+    local repo = freshRepo()
+    dir_reads = 0
+    local list = repo._shelfWalk("/home", 3, owner)
+    assert(#list == 2 and dir_reads == 0 and #queue == 1)
+    assert(list == repo._shelfWalk("/home", 3, owner) and #queue == 1)
+    while #queue > 0 do tick() end
+    assert(owner.changes == 1 and #repo.getAllFilepaths() == 3)
+end)
+
+t.test("deferred walks cannot mask a foreground query or republish after invalidation", function()
+    setup()
+    assert(#freshRepo().getAllFilepaths() == 2)
+    tree["/home/sub"][3], mtimes["/home/sub"] = nil, 21
+    local queue, tick = scheduler()
+    local owner = { orbituiWalkChanged = function() error("stale rebuild") end }
+    local repo = freshRepo()
+    assert(#repo._shelfWalk("/home", 3, owner) == 2)
+    assert(#repo.getAllFilepaths() == 1)
+    repo.invalidateWalkCache()
+    local before = disk.saves
+    while #queue > 0 do tick() end
+    assert(disk.saves == before and not next(owner._pending_walks))
+end)
+
+t.test("an unchanged walk never repaints, an absent root never serves a saved page", function()
+    setup()
+    assert(#freshRepo().getAllFilepaths() == 2)
+    local queue, tick = scheduler()
+    local owner = { orbituiWalkChanged = function() error("unnecessary repaint") end }
+    local repo = freshRepo()
+    assert(#repo._shelfWalk("/home", 3, owner) == 2)
+    while #queue > 0 do tick() end
+    tree["/home"], mtimes["/home"] = nil, nil
+    assert(#freshRepo()._shelfWalk("/home", 3, owner) == 0)
+    assert(#queue == 0)
+end)
+
 local function largeTree()
     setup()
     local names = { ".", ".." }

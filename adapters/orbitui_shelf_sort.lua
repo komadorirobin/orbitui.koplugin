@@ -321,7 +321,11 @@ end
 function M.repository(repo)
     require("core/orbitui_host").shareLightMetadata(repo)
     local Sort = require("core/orbitui_shelf_sort")
-    repo.allowMangaWarm = require("core/orbitui_host").allowMangaWarm
+    local host = require("core/orbitui_host")
+    repo.allowMangaWarm = host.allowMangaWarm
+    repo.shelfWarmBudget = host.shelfWarmBudget
+    repo.prepareShelfIdle = host.prepareShelfIdle
+    repo.prepareShelfCovers = require("core/orbitui_folder_order").warmCovers
     repo.orderShelfSections = Sort.folderEntries
     repo.patchShelfSections = function(...)
         if repo.orderShelfSections == Sort.folderEntries then return Sort.patchFolderEntries(...) end
@@ -345,6 +349,16 @@ function M.engine(engine)
 end
 
 function M.widget(widget)
+    function widget:orbituiWalkChanged()
+        self:_expireSpineFetch()
+        local ui = require("ui/uimanager")
+        if ui:getTopmostVisibleWidget() ~= self then
+            self._metadata_dirty_force_full_refresh = true
+            return
+        end
+        self:_rebuild()
+        ui:setDirty(self, "ui")
+    end
     local native = widget._jumpScanList
     if not native then return end
     widget._jumpScanList = function(self)
