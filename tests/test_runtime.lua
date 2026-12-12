@@ -17,6 +17,7 @@ H.test("module map references existing component and explicitly embedded OrbitUI
             or key == "adapters/orbitui_bookorbit_files" or key == "adapters/orbitui_reading_cards"
             or key == "adapters/orbitui_bookorbit_stats"
             or key == "core/orbitui_series_index" or key == "adapters/orbitui_series_check"
+            or key == "adapters/orbitui_series_activity"
             or key == "adapters/orbitui_achievement_medal" or key == "adapters/orbitui_fingertips"
             or key == "adapters/orbitui_ongoing_display")
             and source[key] and path == key .. ".lua"

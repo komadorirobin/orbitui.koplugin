@@ -198,7 +198,8 @@ function M.folders(key)
         function() return M.folderItems(key) end) end
 end
 
-local sourceLabels = { folder = "Folder", latest = "Recently added", authors = "Authors", series = "Series",
+local sourceLabels = { orbitui_smart_manga = "Smart manga shelf",
+    folder = "Folder", latest = "Recently added", authors = "Authors", series = "Series",
     recent = "Recent", favorites = "Favorites", next = "Next unread in series", bookorbit_want = "BookOrbit Want to Read",
     orbitui_epub_tags = "Smart EPUB tag chip" }
 
@@ -362,6 +363,40 @@ local function registeredShelf(key, sources, kind)
     if spec.pick then sources.call(spec, "pick", draft, picked) else picked() end
 end
 
+local modes = {
+    { "to_read", "Still to read" }, { "reading", "In progress" },
+    { "available", "Next volume available" }, { "paused", "Paused series" },
+    { "caught_up", "Caught up" }, { "unstarted", "Not started" },
+}
+
+local function modeItems(key, id)
+    local rows, p = {}, profiles()
+    for _i, pair in ipairs(modes) do
+        local mode, label = pair[1], _(pair[2])
+        rows[#rows+1] = { text = label, radio = true,
+            checked_func = id and function()
+                local c = p.chip(p.get(key, true), id)
+                return c and c.source.mode == mode
+            end or nil,
+            callback = function()
+                if not id then
+                    nameShelf(key, { source = { kind = "orbitui_smart_manga", mode = mode } },
+                        mode == "to_read" and _("Smart manga shelf") or label)
+                else
+                    edit(key, function(section)
+                        local c = p.chip(section, id)
+                        if c and c.source.kind == "orbitui_smart_manga" then c.source.mode = mode end
+                    end)
+                end
+            end }
+    end
+    return rows
+end
+
+function M.smartFilter(key, id)
+    return menu(_("Series filter"), function() return modeItems(key, id) end)
+end
+
 function M.addShelf(key)
     local section = profiles().get(key, true)
     if not section then return end
@@ -379,6 +414,7 @@ function M.addShelf(key)
             end }
         end
     end
+    rows[#rows+1] = { text = _("Smart manga shelf"), sub_item_table = modeItems(key) }
     for _, kind in ipairs(sources.pickerIds()) do
         if kind ~= "folder" then
             rows[#rows + 1] = { text = sources.label(kind) or kind,
@@ -446,6 +482,9 @@ function M.shelfItems(key, id)
         rows[#rows + 1] = { text = _("Folder") .. ": " .. chip.source.id, callback = function()
             folder(chip.source.id, function(path) shelfFolder(key, id, chip.source.id, path) end)
         end }
+    end
+    if kind == "orbitui_smart_manga" then
+        rows[#rows+1] = { text = _("Series filter"), sub_item_table = modeItems(key, id) }
     end
     if chip.source.kind == "orbitui_epub_tags" then
         rows[#rows + 1] = info(require("core/orbitui_shelf_query").tagStatus(chip.source))

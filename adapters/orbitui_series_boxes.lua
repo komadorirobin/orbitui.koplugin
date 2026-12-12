@@ -295,6 +295,31 @@ end
 
 function M.widget(widget)
     widget.planVisibleSpines = M.visiblePlan
+    -- This profile chip owns only the top level. Once a box is tapped,
+    -- Bookshelf handles the drill, page hydration and return as usual.
+    local function smart(self)
+        if not self.profile or tip(self) then return end
+        local chip = self:_profileChip()
+        return chip and chip.source and chip.source.kind == "orbitui_smart_manga" and chip.source
+    end
+    local fetch, empty = widget._fetchChipItems, widget._sourceEmptyText
+    if fetch then widget._fetchChipItems = function(self, n, all)
+        local source = smart(self)
+        if source then return require("adapters/orbitui_series_activity").shelf(self, source, n, all) end
+        return fetch(self, n, all)
+    end end
+    if empty then widget._sourceEmptyText = function(self, ...)
+        if smart(self) then return require("adapters/orbitui_series_activity").shelfMessage(self) end
+        return empty(self, ...)
+    end end
+    local refresh = widget._refreshLibrary
+    if refresh then widget._refreshLibrary = function(self, ...)
+        if smart(self) then
+            require("adapters/orbitui_series_activity").resetShelf(self)
+            return self:_redrawForSource()
+        end
+        return refresh(self, ...)
+    end end
     local buildBar = widget._buildChipBar
     if buildBar then widget._buildChipBar = function(self, args)
         local entry = tip(self)

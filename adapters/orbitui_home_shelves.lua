@@ -139,6 +139,16 @@ function M.install(registry)
         end
         registry.register(descriptor)
     end
+    if not registry._orbitui_since_last then
+        registry._orbitui_since_last = true
+        local descriptor = { id = "orbitui_since_last", name = _("New since last visit"), label = _("New since last visit"),
+            enabled_key = "orbitui_since_last_enabled", default_on = false,
+            category = "books", is_book_mod = true, has_covers = true, text_elems = { "label" } }
+        for _, name in ipairs{ "build", "getHeight", "getLabel", "getGridHeight", "getMenuItems", "updateCovers" } do
+            descriptor[name] = function(...) return require("adapters/orbitui_series_activity").module()[name](...) end
+        end
+        registry.register(descriptor)
+    end
     if not registry._orbitui_next_series then
         registry._orbitui_next_series = true
         -- Register a lazy descriptor, not the cover renderer or a query.
@@ -813,6 +823,12 @@ function M.shelfMenu(widget, chip)
             {{ text = _("Close"), callback = close }},
         },
     }
+    if query and query.source and query.source.kind == "orbitui_smart_manga" then
+        spec.buttons[1] = {{ text = _("Series filter"), callback = function()
+            close()
+            require("adapters/orbitui_library_settings").smartFilter(ref.profile, ref.chip)
+        end }}
+    end
     if query and query.source and query.source.kind == "bookorbit_want" then
         table.insert(spec.buttons, 1, {{ text = _("Browse all books in BookOrbit"), callback = function()
             close()

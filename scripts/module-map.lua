@@ -3,6 +3,7 @@
 -- lazily by the canonical loader. This explicit list also controls export-ignore.
 local embedded_names = {
     "core/orbitui_series_index", "adapters/orbitui_series_check",
+    "adapters/orbitui_series_activity",
     "features/library/sui_group_actions",
     "features/library/sui_recent_hidden",
     "engines/sui_cover_stack",
@@ -117,6 +118,7 @@ local embedded_names = {
 local map = {
     ["core/orbitui_series_index"] = "core/orbitui_series_index.lua",
     ["adapters/orbitui_series_check"] = "adapters/orbitui_series_check.lua",
+    ["adapters/orbitui_series_activity"] = "adapters/orbitui_series_activity.lua",
     ["core/orbitui_folder_order"] = "core/orbitui_folder_order.lua",
     ["core/orbitui_custom_metadata"] = "core/orbitui_custom_metadata.lua",
     ["adapters/orbitui_ongoing_display"] = "adapters/orbitui_ongoing_display.lua",

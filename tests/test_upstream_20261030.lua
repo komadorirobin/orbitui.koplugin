@@ -32,7 +32,7 @@ H.test("all reviewed embedded sources are valid Lua and retain the path-map API"
     local n = 0; for _, path in pairs(map) do H.eq(type(path), "string"); n = n + 1 end
     H.eq(map["lib/bookshelf_hardcover_activity"], "components/bookshelf/lib/bookshelf_hardcover_activity.lua")
     assert(embedded["engines/sui_screen_gestures"])
-    H.eq(n, 520)
+    H.eq(n, 521)
 end)
 H.test("Critter defaults copy only and per-screen picks topics and decorations survive", function()
     local data = { simpleui_hs_critter_pick = "hazel", custom_critter_pick = "suey",

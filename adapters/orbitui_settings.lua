@@ -417,7 +417,7 @@ local nodes = {
     { "home_options", "Wallpaper, presets & behaviour", "home", "home", "bakgrund wallpaper förinställningar beteende fast book closing", screen = "home_screen_settings" },
     { "home_critter", "Tiny Critter", "home", "screens", "kompis följeslagare companion", screen = "critter_settings" },
     { "bookshelf", "Library", nil, "mixed", "bookshelf bibliotek böcker books manga prosa" },
-    { "libraries", "Libraries & shelves", "bookshelf", "mixed", "biblioteksavdelningar profiler profiles mappar folders chip chips filters filter sortering sorting ordna bibliotek order libraries ordna chip order chips placera före place before källa source seriekontroll series check saknade volymer missing volumes dubbletter duplicates" },
+    { "libraries", "Libraries & shelves", "bookshelf", "mixed", "biblioteksavdelningar profiler profiles mappar folders chip chips filters filter sortering sorting ordna bibliotek order libraries ordna chip order chips placera före place before källa source seriekontroll series check saknade volymer missing volumes dubbletter duplicates smart mangahylla smart manga shelf seriefilter" },
     { "book_search", "Search books", "bookshelf", "mixed", "böcker boksökning books library search stavfel typo accent diakritiska" },
     { "tag_index", "Tags and indexing", "bookshelf", "bookshelf", "taggar tags epub indexera indexering indexing omläsning reread uppdatera pause pausa fortsätt resume" },
     { "book_overview", "Book information page", "bookshelf", "navigation", "bokinfo bokinformation boksida luftig klassisk flikar airy classic tabs overview layout" },
