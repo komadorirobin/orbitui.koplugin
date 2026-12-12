@@ -1,5 +1,35 @@
 # Verification and device acceptance
 
+## December 12 — Bookshelf 6.9.0 and SimpleUI
+
+The private runtime ZIP from `ad927fda4` has SHA-256
+`3038436acc78703534a0e10c13cbdd4e522ba81d1e04faa819689424ed45a1c1`.
+Version 1.6.0-beta.7 is unchanged. The subsequent native fixture change
+in `68d127186` only adds test coverage for OrbitUI's binding tint.
+
+- Lua and LuaJIT passed the full test script. Bookshelf ran 701 suites
+  with zero failures on each interpreter. Nine KOReader-only suites ran
+  separately on an emulated Tolino Vision Color. Six covered databases
+  and three covered scaling, tilted covers and row duplication. The
+  tilted renderer matched the reference geometry and alpha in 2,160
+  cases. The largest composite difference was 2.012 out of 255.
+- The packaged plugin in an isolated KOReader profile reopened Home on
+  direct rotation and after rotation handled by FileManager alone.
+  Checked the BookOrbit invitation, catalog, dock, History, Home, Back
+  to the same shelf, page arrows and resizing with fixture data.
+  The test checks the visible window after paint because KOReader's
+  background task trap sets its invisible flag during paint.
+- The three native SQLite supplements passed on macOS, as did all 45
+  translation catalogs. Four optional source-image comparisons were
+  skipped because their original image caches were unavailable.
+- Local upgrades from 1.5.0 and 1.6.0-beta.6 passed extraction, inventory
+  validation, activation, restart, recovery and rollback. The beta.7
+  installer declined the same version as expected.
+
+Physical Bigme rendering, panel sweeps, the auxiliary battery, live
+MangaDex downloads and account sync were not retested. The earlier
+HiBreak timings below predate these two imports.
+
 ## December 12 — First Manga tap on Home
 
 The HiBreak used its existing 2,621-volume Manga folder and on-disk

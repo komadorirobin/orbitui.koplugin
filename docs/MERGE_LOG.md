@@ -4,6 +4,37 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-12 — Bookshelf 6.9.0 and SimpleUI
+
+Starting from the Home and Manga changes at `1ec194422`, merged Bookshelf
+master from `15c84aa0db0c390d267e60e6e46920337a6da435` through
+`49d907172751dd18f816beec8840a0f3fd5dbf0d` in `9aa34322b`, then SimpleUI
+main from `52e2578cd2ff59dda9a22b7dc7964ae96ff9f24b` through
+`f0ef6fdc20ae2f6c88902c6279ac5edf3843ede3` in `e62f81e8f`. Integration
+changes are in `84438e3b1` and `ad927fda4`. No release or version change.
+
+- **C01–C03, C06**. Ported the rotation queue, dispatcher order, temporary
+  folder marker and native bar repaint into the combined patch owner.
+  Kept the shared book helpers, single Home repaint and dock-aware footer.
+  The new animation path retains the anti-ghosting fallback.
+- **C04–C05, C11**. Kept the visible Manga page planner and the idle
+  work budget. The sticker cache accounts for both the MAL rating and
+  the read count. Leaning spines retain the existing shadow geometry,
+  binding tints and ornament sequence. Page history is validated before
+  following a book. Hosted position settings stay in their existing
+  store. No external sync owner changed.
+- **C07, C10**. The Home scrim participates in automatic contrast and
+  partial redraws. Title button opacity remains independent. Added Swedish
+  labels and refreshed search terms. The shelf editor keeps local binding
+  and series controls, and saves the opt-in Untidy shelf mode per profile.
+  MangaDex search is available when its source is enabled.
+- **C08–C09**. Two new Bookshelf helpers use the existing registry.
+  Neither standalone updater runs in OrbitUI. The installer remains at
+  2,000 files including the manifest. No new artwork pack is required.
+
+The [verification record](TESTING.md#december-12--bookshelf-690-and-simpleui)
+covers host and emulator checks, recovery and remaining hardware tests.
+
 ## 2026-12-11 — SimpleUI 3.2.0
 
 Merged SimpleUI main from `d4d0a76def1f3427be125be2ac266a3396192e07`

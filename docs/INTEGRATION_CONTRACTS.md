@@ -24,6 +24,12 @@ Source: `main.lua`, `core/orbitui_plugin.lua`, `core/orbitui_guard.lua`, `core/o
 
 ## C02: Navigation and close ownership
 
+December 12. The combined SimpleUI patch owner keeps pending rotations
+ordered. A screen temporarily moved behind the file manager during a
+dispatcher action returns in its original stack order. A folder-navigation
+marker expires after the next turn unless its consumer has already cleared
+or replaced it. Do not register a second set of standalone patch modules.
+
 Home must honor the priority of active file-manager plugin gestures before
 opening its optional quick controls. A plugin that declines the gesture must
 allow normal child handling and receive that gesture only once. A modal above
@@ -655,6 +661,15 @@ representative one's link or average unrelated ratings.
 Tests: `test_series_rating`, `test_upstream_series_boxes`.
 
 ## C07: Presentation and preferences
+
+December 12. Apply the Home wallpaper scrim once between the tinted
+background and the modules, including partial redraws. Bar-only restores
+use the bare tinted background. Automatic contrast includes the scrim
+and the module fill. Retain the independent title bar button opacity.
+Keep `spine_untidy` optional and scoped to the current shelf profile.
+Reset obsolete back-page boundaries before a follow operation so it
+can record a valid return point. Series sticker shape keys include both
+the read count and the cached MAL label dimensions.
 
 November 11 approved airy book-info page: use a white/black native full-page
 overview as the default for ordinary local book details, with a reversible
@@ -1463,6 +1478,12 @@ Tests: `tests/test_backup.lua`, `test_runtime.lua`, `scripts/check-package.lua`.
 Recovery procedure: `MIGRATION.md`.
 
 ## C09: Reviewed imports and explicit releases
+
+December 12. Bookshelf 6.9 adds `lib/bookshelf_lean` and
+`lib/bookshelf_painted_at` to the canonical lazy registry. Both have
+export exclusions to keep the runtime at 2,000 files including the
+manifest. Standalone updater fixes in the imported history do not
+change OrbitUI's ownership of installation and rollback.
 
 November 15 adds a Turkish Bookshelf catalog. The complete message and
 attribution data lives in the existing generated registry, with the usual

@@ -7,6 +7,14 @@ device checklist linked below.
 
 ## Unreleased
 
+The [December 12 merge](MERGE_LOG.md#2026-12-12--bookshelf-690-and-simpleui)
+brings in Bookshelf 6.9.0 and SimpleUI through `f0ef6fdc2`. Shelf profiles
+store the optional leaning and stack settings independently. Changing
+book size or tilt clears old page boundaries before following a moved book.
+Home and Custom Screens have their own wallpaper opacity control. The
+automatic text color accounts for this layer. The combined patch owner
+handles both direct and FileManager-only rotations.
+
 The first quiet second on Home now lets Manga start preparing cached
 records on readers with sufficient battery and memory. The regular
 five-second job shares that budget and skips completed walks. A first
