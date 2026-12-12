@@ -1,5 +1,26 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.9
+
+Published on 2026-12-12T12:58:05Z from **133152f36**.
+The public ZIP and checksum matched the verified draft.
+ZIP SHA-256 is `f51c5ca2e4581ecdc8a4a5de1995f2860eb10ee5a3a9faaf840fcd2e91787375`.
+
+The preview updater installed beta.9 over both 1.5.0 and 1.6.0-beta.8.
+Both paths passed the restart and rollback checks. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48976380011)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48976419363)
+matched all 2,000 files in the release archive and their executable bits.
+
+An isolated Swedish KOReader profile on the Tolino Vision Color emulator
+ran the release ZIP with sample books. Series check identified a gap and a
+duplicate, then cleared both after a metadata edit. The dashboard showed
+one new volume for two editions, opened the full series and kept the visit
+across a restart. Three smart shelf filters returned the expected series.
+All nine KOReader-only suites passed. Four optional source-image comparisons
+were skipped because their originals were unavailable. This package has
+not been tested on a physical reader.
+
 ## OrbitUI 1.6.0-beta.8
 
 Published on 2026-12-12T10:32:33Z from **2ae3afb74**.
