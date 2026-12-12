@@ -24327,17 +24327,20 @@ function M.noteVisible(widget, ui)\
     local d, group = widget._shelf_dims, widget._inner_vgroup\
     if not (group and d and d.shelf_top_idx and ui and ui.scheduleIn) then return end\
     local first = group[d.shelf_top_idx]\
-    if not first or first._cover_hints_pending or (first._hint_id and first._hint_id == widget._last_hint_id)\
-            or #(widget._drilldown_path or {}) > 0 then return end\
-    first._cover_hints_pending = true\
+    if not first or #(widget._drilldown_path or {}) > 0 then return end\
+    first._hint_id = first._hint_id or {}\
+    local token = first._hint_id\
+    if token == widget._last_hint_id or token == widget._pending_hint_id then return end\
+    widget._pending_hint_id = token\
     -- Do not retain the widget tree after a page change.\
     local function remember()\
-        first._cover_hints_pending = nil\
-        if widget._closed or widget.profile_key ~= profile or widget._inner_vgroup ~= group\
-                or group[d.shelf_top_idx] ~= first then return end\
-        if widget._last_hint_id == first._hint_id and first._hint_id then return end\
-        first._hint_id = first._hint_id or {}\
-        widget._last_hint_id = first._hint_id\
+        if widget._pending_hint_id ~= token then return end\
+        widget._pending_hint_id = nil\
+        local d, group = widget._shelf_dims, widget._inner_vgroup\
+        local current = group and d and group[d.shelf_top_idx]\
+        if widget._closed or widget.profile_key ~= profile or not current or current._hint_id ~= token\
+                or #(widget._drilldown_path or {}) > 0 then return end\
+        widget._last_hint_id = token\
         local wanted = {}\
         for i = 1, d.n_shelves or 1 do\
             local row = group[d.shelf_top_idx + 2 * (i - 1)]\
@@ -24359,6 +24362,7 @@ end\
 function M.warmCovers(walk, work)\
     if not work.hints then\
         work.hints = {}\
+        work.loaded_paths = {}\
         for _, name in ipairs({ \"comics\", \"prose\" }) do\
             local ok, hints = pcall(function() return read(coverStore(name)).hints end)\
             if ok and type(hints) == \"table\" then\
@@ -24374,9 +24378,9 @@ function M.warmCovers(walk, work)\
     for _, h in ipairs(work.hints) do\
         local row = walk[h[1]]\
         if (work.cover_count or 0) >= (work.slow and 2 or work.budget.covers) then return end\
-        if not h.used and type(row) == \"table\" and type(row.fp) == \"string\"\
+        if type(row) == \"table\" and type(row.fp) == \"string\" and not work.loaded_paths[row.fp]\
                 and row.fp:sub(1,1) == \"/\" and coverKey(row) == h[2] then\
-            h.used = true\
+            work.loaded_paths[row.fp] = true\
             work.cover_count = (work.cover_count or 0) + 1\
             if require(\"lib/bookshelf_scaled_cover_cache\"):has(row.fp) then\
                 M._mangaStats.covers = M._mangaStats.covers + 1\

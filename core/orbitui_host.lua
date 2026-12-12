@@ -502,17 +502,24 @@ function M.prepareShelfIdle(repo, work)
     end
     local path = repo.currentFilepath()
     if type(path) ~= "string" or path:sub(1,1) ~= "/" then return end
-    local cache = require("lib/bookshelf_scaled_cover_cache")
-    cache:has(path)
+    pcall(function() require("lib/bookshelf_scaled_cover_cache"):has(path) end)
     work.checkpoint()
-    local hc = require("lib/bookshelf_hardcover")
-    if hc.isAvailable() then
+    local ok_hc, hc = pcall(require, "lib/bookshelf_hardcover")
+    if ok_hc and work.budget.covers >= 6 then
         work.checkpoint()
-        hc.getLink(path)
+        local linked, link = pcall(function() return hc.isAvailable() and hc.getLink(path) end)
         work.checkpoint()
+        -- Opening the rating cache is much more expensive than the link
+        -- lookup. Use only its local readers, never refresh a remote book.
+        if linked and type(link) == "table" and link.book_id then
+            pcall(hc.getCachedRating, link.book_id)
+            work.checkpoint()
+            pcall(hc.getCachedEnrichment, link.book_id, link.edition_id)
+            work.checkpoint()
+        end
     end
     if work.budget.covers >= 6 and not repo.hasCachedStats(path) then
-        repo.enrichStats({ filepath = path })
+        pcall(repo.enrichStats, { filepath = path })
         work.checkpoint()
     end
 end

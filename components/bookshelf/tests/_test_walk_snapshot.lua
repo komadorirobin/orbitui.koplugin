@@ -340,6 +340,18 @@ t.test("a shelf can paint the saved walk before validating the subfolders", func
     assert(owner.changes == 1 and #repo.getAllFilepaths() == 3)
 end)
 
+t.test("a new sidecar alone does not repaint the saved shelf or evict its order", function()
+    setup()
+    assert(#freshRepo().getAllFilepaths() == 2)
+    tree["/home/sub"][4], mtimes["/home/sub"] = "b.sdr", 21
+    local queue, tick = scheduler()
+    local owner = { orbituiWalkChanged = function() error("unnecessary repaint") end }
+    local repo = freshRepo()
+    local list = repo._shelfWalk("/home", 3, owner)
+    while #queue > 0 do tick() end
+    assert(repo._shelfWalk("/home", 3, owner) == list and disk.saves == 2)
+end)
+
 t.test("deferred walks cannot mask a foreground query or republish after invalidation", function()
     setup()
     assert(#freshRepo().getAllFilepaths() == 2)
@@ -479,6 +491,37 @@ t.test("recent input pauses preload until Home becomes idle", function()
     tick()
     assert(dir_reads == 1)
     cancel()
+end)
+
+t.test("idle budgets react to sustained per-record cost, not one-off native calls", function()
+    for _, slow in ipairs({ false, true }) do
+        setup()
+        local clock, old = 10, package.loaded["lib/bookshelf_gettime"]
+        package.loaded["lib/bookshelf_gettime"] = function() return clock end
+        local repo = freshRepo()
+        package.loaded["lib/bookshelf_gettime"] = old
+        local queue, tick = scheduler()
+        local observed
+        repo.shelfWarmBudget = function() return { slice = .008, pause = .01 } end
+        repo.allowMangaWarm = function() return true end
+        repo.prepareShelfIdle = function(_, work)
+            for i = 1, 4 do clock = clock + .05; work.checkpoint() end
+        end
+        repo._warmManga = function(_, _, _, work)
+            assert(not work.slow)
+            for i = 1, 64 do
+                clock = clock + (slow and .004 or .0002)
+                work.checkpoint()
+            end
+            observed = work.slow == true
+        end
+        repo.prewarmFilepaths({ "/home" }, {
+            is_active = function() return true end, last_input_at = function() return 0 end,
+            manga_roots = { ["/home"] = true },
+        })
+        while #queue > 0 do tick() end
+        assert(observed == slow)
+    end
 end)
 
 t.test("a matching SimpleUI index avoids another walk and keeps extra formats", function()

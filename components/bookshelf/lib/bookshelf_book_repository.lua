@@ -2869,9 +2869,21 @@ function Repo.onDataGeneration(owner, fn) Repo._gen_listeners[owner] = fn end
 Repo._cache_epoch = 0
 function Repo.cacheEpoch() return Repo._cache_epoch end
 
-local function _bumpDataGeneration()
-    _data_generation = _data_generation + 1
+function Repo._advanceCacheEpoch(progress_only)
     Repo._cache_epoch = Repo._cache_epoch + 1
+    -- A single progress edit resets the shared record in place. Only
+    -- unfiltered, static folder sorts are retained by FolderSections.
+    if progress_only then
+        local sections = package.loaded["lib/bookshelf_folder_sections"]
+        if type(sections) == "table" and sections.metadataChanged then
+            sections.metadataChanged(Repo._cache_epoch, {})
+        end
+    end
+end
+
+local function _bumpDataGeneration(progress_only)
+    _data_generation = _data_generation + 1
+    Repo._advanceCacheEpoch(progress_only)
     for owner, fn in pairs(Repo._gen_listeners) do pcall(fn, owner) end
 end
 
@@ -3284,7 +3296,7 @@ local function _resetLightMetaProgress(rec)
 end
 
 function Repo.invalidateProgressCache(filepath)
-    _bumpDataGeneration()
+    _bumpDataGeneration(type(filepath) == "string")
     -- The Pages sort remembers the counts it looked up.
     if SortEngine.clearPageCountMemo then SortEngine.clearPageCountMemo() end
     -- And the Time left sort its minutes: a book marked finished has none.
@@ -4229,17 +4241,20 @@ cachedWalk = function(home, depth, work, read_only)
         -- but the underlying set of book files is unchanged. In that
         -- case we keep the downstream caches valid and just refresh
         -- the dirs map. Only an actual add/remove cascades.
-        local files_changed = true
+        local files_changed, identical = true, false
         if entry and entry.list and stale_reason ~= "miss" then
             files_changed = false
             if #entry.list ~= #fresh then
                 files_changed = true
             else
+                identical = true
                 local old_set = {}
                 for i = 1, #entry.list do old_set[entry.list[i].fp] = entry.list[i] end
                 for i = 1, #fresh do
                     local current = fresh[i]
                     local previous = old_set[current.fp]
+                    if previous ~= entry.list[i] or previous.mtime ~= current.mtime
+                            or previous.size ~= current.size then identical = false end
                     if not previous or (Repo.orbitui_comic_metadata and current.fp:sub(-4):lower():match("^%.cb[zr7t]$")
                             and (previous.mtime ~= current.mtime or previous.size ~= current.size)) then
                         files_changed = true; break
@@ -4247,6 +4262,9 @@ cachedWalk = function(home, depth, work, read_only)
                 end
             end
         end
+        -- A newly created sidecar often changes only the directory stamp.
+        -- Keep the validated order and avoid a second shelf paint in that case.
+        if identical and not files_changed then fresh = entry.list end
         entry = {
             list = fresh,
             dirs = dirs,
@@ -4402,7 +4420,9 @@ function Repo.prewarmFilepaths(roots, opts)
                 coroutine.yield()
                 if idle and Repo.prepareShelfCovers then Repo.prepareShelfCovers(walk, work) end
                 if manga and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
+                    work.measuring = true
                     Repo._warmManga(root, depth, walk, work)
+                    work.measuring = nil
                 end
             end
         end
@@ -4449,11 +4469,15 @@ function Repo.prewarmFilepaths(roots, opts)
             cancel()
             if on_done then on_done() end
         else
-            -- A slow device may regularly exceed the slice on a single I/O.
-            -- Back off and limit subsequent speculative work for this job.
-            if idle and _gettime() - start > 2 * slice then
-                overruns = overruns + 1
-                if overruns >= 3 then work.slow = true end
+            -- Measure sustained cost during the walk, not one-off native
+            -- calls to open databases, load modules and read snapshots.
+            if idle and operations > 0 and not work.slow and work.measuring then
+                if operations < 8 and _gettime() >= deadline then
+                    overruns = overruns + 1
+                    if overruns >= 3 then work.slow = true end
+                else
+                    overruns = 0
+                end
             end
             UIManager:scheduleIn(work.slow and .05 or work.budget and work.budget.pause or .01, step)
         end
@@ -5070,7 +5094,7 @@ function Repo._warmManga(root, depth, walk, work)
     local next_check = _gettime() + .5
     for i = 1, math.min(4096, #walk) do
         work.checkpoint()
-        if work.budget and (i > work.budget.records or work.slow and i > 512) then return end
+        if work.budget and (stats.warmed >= work.budget.records or work.slow and stats.warmed >= 512) then break end
         if epoch ~= Repo.cacheEpoch() then return end
         if _gettime() >= next_check then
             if not Repo.allowMangaWarm() then return end
@@ -9476,7 +9500,7 @@ function Repo._bookPace(md5)
 end
 
 function Repo.invalidateStatsCache(filepath)
-    _bumpDataGeneration()
+    _bumpDataGeneration(type(filepath) == "string")
     -- The Time left sort remembers its minutes per book and per record.
     Repo._dropTimeLeft()
     if filepath then _stats_cache[filepath] = nil
@@ -10927,7 +10951,9 @@ SortEngine.setTimeLeftResolver(function(fp) return Repo.timeLeftMinutes(fp) end)
     for name, fn in pairs(Repo) do
         if type(fn) == "function" and (name:match("^invalidate") or name == "forgetBook") then
             Repo[name] = function(...)
-                Repo._cache_epoch = Repo._cache_epoch + 1
+                Repo._advanceCacheEpoch(name == "invalidateReadStateCache" or
+                    ((name == "invalidateStatsCache" or name == "invalidateProgressCache")
+                    and type((...)) == "string"))
                 return fn(...)
             end
         end

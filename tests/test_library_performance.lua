@@ -135,9 +135,17 @@ H.test("validated folder walks reuse sorted pages until the repository changes",
     assert(first[1].filepath ~= other[1].filepath)
     first[1].title = "changed on screen"
     assert(page(0)[1].title ~= first[1].title)
-    repo.invalidateWalkCache()
+    repo.invalidateStatsCache(first[1].filepath)
+    repo.invalidateProgressCache(first[1].filepath)
+    repo.invalidateReadStateCache()
+    H.eq(page(0)[1].filepath, first[1].filepath)
+    H.eq(builds, 1)
+    repo.invalidateProgressCache()
     page(0)
     H.eq(builds, 2)
+    repo.invalidateWalkCache()
+    page(0)
+    H.eq(builds, 3)
     repo._orderFolderSections = native
 end)
 
@@ -444,6 +452,34 @@ H.test("repository metadata completion patches the validated query and exposes t
     assert(before[5].title ~= after[1].title)
     bim.getBookInfo = get
     repo._orderFolderSections, repo.patchShelfSections = build, patch
+end)
+H.test("preparing the current book reads only local caches and respects a small budget", function()
+    local keys = { "bookshelf_hardcover", "bookshelf_scaled_cover_cache", "bookshelf_fonts",
+        "bookshelf_widget", "bookshelf_spine_shelf", "bookshelf_series_box_widget", "bookshelf_hero_regions" }
+    local old, calls = {}, {}
+    for _, name in ipairs(keys) do
+        local key = "lib/" .. name
+        old[key] = package.loaded[key]
+        package.loaded[key] = {}
+    end
+    local function hit(v) calls[#calls+1] = v end
+    package.loaded["lib/bookshelf_hardcover"] = {
+        isAvailable = function() return true end,
+        getLink = function(fp) hit(fp); return { book_id = 14, edition_id = 28 } end,
+        getCachedRating = function(id) hit(id) end,
+        getCachedEnrichment = function(id, edition) hit(id); hit(edition) end,
+        refreshBook = function() hit("remote") end,
+    }
+    package.loaded["lib/bookshelf_scaled_cover_cache"].has = function(_,fp) hit(fp) end
+    local r = { currentFilepath = function() return "/hero" end,
+        hasCachedStats = function() return false end, enrichStats = function(book) hit(book.filepath) end }
+    local work = { checkpoint = function() end, budget = { covers = 16 } }
+    Host.prepareShelfIdle(r, work)
+    H.eq(table.concat(calls, ","), "/hero,/hero,14,14,28,/hero")
+    calls, work.budget.covers = {}, 2
+    Host.prepareShelfIdle(r, work)
+    H.eq(table.concat(calls, ","), "/hero")
+    for _, name in ipairs(keys) do package.loaded["lib/"..name] = old["lib/"..name] end
 end)
 H.test("cold statistics update only the same visible hero after paint", function()
     local ui = package.loaded["ui/uimanager"]

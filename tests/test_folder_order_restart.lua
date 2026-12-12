@@ -175,7 +175,7 @@ H.test("restart reuses only visible scaled covers from matching walks and restor
     local walk, loaded = {}, {}
     for i=1,20 do walk[i] = { fp="/vol/"..i, mtime=10, size=i } end
     local repo = { visitCoverHints=function(wanted, emit)
-        for i,row in ipairs(walk) do if wanted[row.fp] then emit(i,row) end end
+        for i,row in ipairs(walk) do if wanted[row.fp] then emit(i,row); emit(i,row) end end
     end }
     package.loaded["lib/bookshelf_scaled_cover_cache"]={ has=function(_,fp)
         loaded[#loaded+1]=fp; return true
