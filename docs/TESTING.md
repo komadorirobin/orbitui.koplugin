@@ -1,5 +1,81 @@
 # Verification and device acceptance
 
+## December 12 — First Manga tap on Home
+
+The HiBreak used its existing 2,621-volume Manga folder and on-disk
+caches. The control was `79c2118ff` from the previous test below.
+The final local build was `6cdb5b56f`, version 1.6.0-beta.7, ZIP
+SHA-256 `79c2b1911ecc6dfc37472a9214adc3b14fc6586f7f8104df716313d88db672e8`.
+ADB verified the manifest and all 1,999 files in each temporary slot.
+
+Each run started a fresh KOReader process. The test hook armed after
+four seconds and the script tapped Manga immediately after its readiness
+signal and a foreground check. There was no ten-second idle wait.
+The times in milliseconds start at the dock action. Paint includes a
+visible cover. Ready measures the next UI tick with a tappable book.
+Application startup, Android input dispatch and physical panel refresh
+are outside these measurements. Runs are listed in order within each
+build. We repeated control runs between candidate builds and after the
+first final run. This was a small, unblinded test on one reader.
+
+| Run | Prior paint | Prior ready | New paint | New ready |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,939 | 1,965 | 580 | 625 |
+| 2 | 1,242 | 1,387 | 406 | 424 |
+| 3 | 1,240 | 1,387 | 341 | 350 |
+| 4 | 1,723 | 1,761 | 432 | 441 |
+| 5 | 785 | 919 | 343 | 352 |
+| 6 | 1,261 | 1,411 | 357 | 366 |
+
+Median time to input fell from 1,399 to 395 ms (71.8%). Five of six
+candidate runs took less than 500 ms. The slowest recorded no warmed
+records or covers. The other five had prepared at least 2,621 records.
+Every run reused the saved row breaks. Fresh installations without
+snapshots, real battery pressure and simultaneous library scans remain
+untested on the physical reader.
+
+### Diagnostic checks
+
+The control spent 714 ms ordering a folder in one trace. Sampling caught
+directory enumeration during lookups for custom metadata before walk
+validation completed. Another trace hit a 130 ms garbage collection
+between paint and input. A line probe on the intermediate build
+`7194cd875` measured 82 ms resolving custom metadata for the current
+book. This led to using KOReader's direct lookup for a single cold book.
+Instrumented traces and intermediate builds are excluded from the table.
+
+A separate probe waited for Home to be topmost and then armed after
+180 ms. The candidate took 493 ms to accept input. The early pass had
+already prepared 652 records by the time the tap was processed.
+Suppressing just the first idle callback in a separate four-second
+trial gave 645 ms. A tap scheduled before Home was ready opened the
+dock menu and produced no sample. It was excluded. No settings were
+selected in that menu.
+
+On the Library → Manga → Library → Manga route the two Manga switches
+took 195 and 171 ms to accept input. Screenshots confirmed 1–8, 9–15
+and 1–8 of 235, with the same covers, hero, shelf decorations and
+box widths on return. The shelf reused the stored breaks four times.
+The early and regular jobs shared 16 cover hits. The second pass skipped
+the completed 2,621- and 43-record walks. A simulated one-volume edit
+resolved one record and kept all 2,619 rows outside its two-volume
+section. The test did not edit the actual book.
+
+The complete test script passed, including syntax checks on 1,477 Lua
+files, 142 root scripts, 684 Bookshelf suites and 13 SimpleUI scripts.
+The six additional native database suites passed separately in the
+Tolino Vision Color emulator (213 checks). Native SQLite supplements
+for the EPUB tag index, series and finish forecast passed under LuaJIT.
+The 142 root scripts, 684 standalone Bookshelf suites and 13 SimpleUI
+scripts also passed under LuaJIT.
+Of 135 Python tests, 131 passed and four optional comparisons lacked
+the original image caches.
+
+After testing, the original active and fallback selector matched the
+saved bytes. All four temporary versions, the QA hook and its working
+directory were removed. KOReader restarted on the original Swedish
+Home screen with the same book and 37% progress. No OTA was published.
+
 ## December 12 — Follow-up on opening Manga
 
 The local build at `79c2118ff` retained version 1.6.0-beta.7. Its ZIP
