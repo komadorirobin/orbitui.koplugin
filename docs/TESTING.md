@@ -1,5 +1,32 @@
 # Verification and device acceptance
 
+## Unreleased series check
+
+The private ZIP from `03c56a801` has SHA-256
+`97de179f930116f66a2d2dc07b986dea160e0c0d68e8eb304e9073be15bb0056`.
+The published beta and its version remain unchanged.
+
+- Lua and LuaJIT exercised internal gaps, repeated numbers, zero and
+  fractional volumes, title variations, overlapping folders, interrupted
+  scans, unavailable metadata, account changes and English and Swedish labels.
+- An isolated Swedish KOReader profile on an emulated Tolino Vision Color
+  used six sample EPUBs. Opened the library check, inspected the volumes
+  around a gap and opened the duplicate in Book information. Changing the
+  second volume 3 to 2 through KOReader's metadata setter cleared the gap
+  and duplicate on recheck. The unrelated invalid index and spelling
+  variant remained. The quick action opened the library picker and the
+  selected check could be cancelled.
+- A separate in-memory fixture on the emulator exercised 3,200 volumes
+  across 160 series. The index reported the expected 160 gaps, 160 repeated
+  numbers and 1,600 missing local links. This exercises the review logic
+  only. Physical scan time, memory use on a large library and real
+  BookOrbit matches still need a device check.
+- The full host script passed. After the singular label changes the
+  root tests ran again. Bookshelf passed 701 host suites and nine
+  KOReader-only suites in the emulator. The three local SQLite supplements
+  and all 45 translation catalogs passed. Four unrelated source-image
+  comparisons were skipped because the original images were unavailable.
+
 ## December 12 — Bookshelf 6.9.0 and SimpleUI
 
 The private runtime ZIP from `ad927fda4` has SHA-256
