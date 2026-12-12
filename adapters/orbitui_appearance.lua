@@ -83,14 +83,24 @@ local function visibleWallpaper(wp, surface, night)
         gain = gain * (1 - Model.NIGHT_BACKDROP)
         offset = offset + (255 - offset) * Model.NIGHT_BACKDROP
     end
+    -- The Home scrim is painted after the wallpaper tint and before the card.
+    local home = wp.getHomeStrength and wp.getHomeStrength() or 0
     local r, g, b = offset, offset, offset
+    if home > 0 then
+        local alpha = home / 100
+        local fill = require("features/sui_style").COLOR.surface:getColorRGB32()
+        gain = gain * (1 - alpha)
+        r = r + (fill.r - r) * alpha
+        g = g + (fill.g - g) * alpha
+        b = b + (fill.b - b) * alpha
+    end
     if surface and surface.strength > 0 then
         local alpha = surface.strength / 100
         local fill = surface.color:getColorRGB32()
         gain = gain * (1 - alpha)
-        r = offset + (fill.r - offset) * alpha
-        g = offset + (fill.g - offset) * alpha
-        b = offset + (fill.b - offset) * alpha
+        r = r + (fill.r - r) * alpha
+        g = g + (fill.g - g) * alpha
+        b = b + (fill.b - b) * alpha
     end
     if night then return -gain, 255 - r, 255 - g, 255 - b end
     return gain, r, g, b

@@ -17,7 +17,8 @@ local function fixture()
 end
 package.loaded.datastorage = { getSettingsDir = function() return "/settings" end }
 package.loaded["libs/libkoreader-lfs"] = {
-    attributes = function(path)
+    attributes = function(path, field)
+        if field == "modification" then return (files[path] or dirs[path]) and 100 or nil end
         if files[path] then return "file" end
         if dirs[path] then return "directory" end
     end,

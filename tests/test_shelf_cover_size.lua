@@ -137,11 +137,13 @@ H.test("size persists independently for Library and Manga and survives reloading
     Profiles.saveShelfSettings(Profiles.get("prose"), "profile_fiction",
         { spine_cover_size_pct = 120, spine_rows = 2 })
     Profiles.saveShelfSettings(Profiles.get("comics"), "profile_manga",
-        { spine_cover_size_pct = 90 })
+        { spine_cover_size_pct = 90, spine_untidy = "both" })
     package.loaded["lib/bookshelf_profiles"] = nil
     Profiles = require("lib/bookshelf_profiles")
     H.eq(Profiles.shelfSettings(Profiles.get("prose"), "profile_fiction").spine_cover_size_pct, 120)
     H.eq(Profiles.shelfSettings(Profiles.get("comics"), "profile_manga").spine_cover_size_pct, 90)
+    H.eq(Profiles.shelfSettings(Profiles.get("comics"), "profile_manga").spine_untidy, "both")
+    H.eq(Profiles.shelfSettings(Profiles.get("prose"), "profile_fiction").spine_untidy, nil)
     H.eq(Profiles.shelfSettings(Profiles.get("prose"), "profile_poetry").spine_cover_size_pct, nil)
     Profiles.saveShelfSettings(Profiles.get("prose"), "profile_fiction", { spine_rows = 2 })
     H.eq(Profiles.shelfSettings(Profiles.get("prose"), "profile_fiction").spine_cover_size_pct, nil)

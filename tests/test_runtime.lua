@@ -145,7 +145,7 @@ H.test("updaters are resolved through OrbitUI even after cache eviction", functi
     local paths = require("lib/bookshelf_paths")
     H.eq(type(paths.hideFromGallery), "function")
     H.eq(paths, require("adapters/orbitui_bookshelf_storage").paths)
-    H.eq(updater.getInstalledVersion(), "6.8.0")
+    H.eq(updater.getInstalledVersion(), "6.9.0")
     H.eq(updater.getAvailableUpdate(), nil)
     package.loaded["infra/sui_updater"] = nil
     local sui = require("infra/sui_updater")

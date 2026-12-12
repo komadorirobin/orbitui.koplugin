@@ -253,6 +253,7 @@ local map = {
     ["lib/bookshelf_kindle_source"] = "components/bookshelf/lib/bookshelf_kindle_source.lua",
     ["lib/bookshelf_kobo_source"] = "components/bookshelf/lib/bookshelf_kobo_source.lua",
     ["lib/bookshelf_lang"] = "components/bookshelf/lib/bookshelf_lang.lua",
+    ["lib/bookshelf_lean"] = "components/bookshelf/lib/bookshelf_lean.lua",
     ["lib/bookshelf_library_modal"] = "components/bookshelf/lib/bookshelf_library_modal.lua",
     ["lib/bookshelf_lightmeta_refresh"] = "components/bookshelf/lib/bookshelf_lightmeta_refresh.lua",
     ["lib/bookshelf_line_editor"] = "components/bookshelf/lib/bookshelf_line_editor.lua",
@@ -323,6 +324,7 @@ local map = {
     ["lib/bookshelf_page_wipe"] = "components/bookshelf/lib/bookshelf_page_wipe.lua",
     ["lib/bookshelf_pagemap_probe"] = "components/bookshelf/lib/bookshelf_pagemap_probe.lua",
     ["lib/bookshelf_pagination"] = "components/bookshelf/lib/bookshelf_pagination.lua",
+    ["lib/bookshelf_painted_at"] = "components/bookshelf/lib/bookshelf_painted_at.lua",
     ["lib/bookshelf_paths"] = "components/bookshelf/lib/bookshelf_paths.lua",
     ["lib/bookshelf_perf"] = "components/bookshelf/lib/bookshelf_perf.lua",
     ["lib/bookshelf_picker_cell"] = "components/bookshelf/lib/bookshelf_picker_cell.lua",
@@ -3152,6 +3154,17 @@ function FlatStack.limit(row_h)\
     return SpineLayout.spineHeight(row_h, SpineLayout.DEFAULT_ASPECT)\
 end\
 \
+-- stackLimit(row_h) -> px: the tallest a loose stack of laid-flat books may\
+-- pile on a row: the row's whole height. A stack never lifts when one of\
+-- its books is picked, so it needs none of the strip above the row that a\
+-- lifted spine rises into, and it may stand as tall as the tallest spine\
+-- (and a little over), not only as a spine of the default shape. A series\
+-- box keeps limit(): its books are a box's, sized as one.\
+function FlatStack.stackLimit(row_h)\
+    row_h = math.floor(tonumber(row_h) or 0)\
+    return (row_h > 0) and row_h or 1\
+end\
+\
 -- faceOf(e) -> px: the top face a book shows lying on top of a stack, its\
 -- cover width (from its look's aspect) foreshortened by the camera.\
 function FlatStack.faceOf(e)\
@@ -3345,6 +3358,35 @@ function FlatStack.bookSpans(stack, w, drawn)\
     return out\
 end\
 \
+-- posedSpans(stack, w, drawn, poses) -> { { x, w, pose, at } ... }: bookSpans\
+-- with each posed book's span (poses[i], a turnPose or a twist) its outline\
+-- as drawn: x = floor(at + xl), w = ceil(at + xr) - x, where at = sp.x +\
+-- pose.dx is where the pose's frame starts (its unturned spine's left end,\
+-- moved). The books not in poses keep their spans.\
+function FlatStack.posedSpans(stack, w, drawn, poses)\
+    local out = FlatStack.bookSpans(stack, w, drawn)\
+    for i, sp in ipairs(out) do\
+        local P = poses and poses[i]\
+        if P then\
+            local at = sp.x + (P.dx or 0)\
+            local x = math.floor(at + P.xl)\
+            out[i] = { x = x, w = math.ceil(at + P.xr) - x, pose = P, at = at }\
+        end\
+    end\
+    return out\
+end\
+\
+-- spineOf(sp) -> l, r: the columns [l, r) a span's spine is drawn over: a\
+-- posed one's turned spine as the painter lays its runs (from pose.X0, its\
+-- length times cos), else the span itself.\
+local function spineOf(sp)\
+    local P = sp.pose\
+    if not P then return sp.x, sp.x + sp.w end\
+    local l = sp.at + math.floor(P.X0 + 0.5)\
+    return l, l + math.max(1, math.floor(P.L * P.c + 0.5))\
+end\
+FlatStack.spineOf = spineOf\
+\
 -- faces(stack, w, drawn) -> { { i, x, L, h, spans = { { x, w } ... } } ...\
 -- }: the books whose own top face shows, bottom first, over each book's\
 -- span (bookSpans, so a face spans exactly its painted spine; L is that\
@@ -3403,67 +3445,118 @@ FlatStack.TURN_DEG = 10\
 -- book (the bottom one over the plank's edge: it lasts one frame).\
 FlatStack.OPEN_SLIDE_DP = 12\
 \
+-- _frame(L, D, deg) -> c, s, p, X0, X1, xl, xr: the turned outline's corners\
+-- (turnPose's), without the closures, for a fit that tries many angles.\
+local function _frame(L, D, deg)\
+    local th = math.rad(deg)\
+    local c, s = math.cos(th), math.sin(th)\
+    local p = deg < 0 and 0 or L\
+    local X0, X1 = p * (1 - c), p + (L - p) * c\
+    return c, s, p, X0, X1, math.min(X0, X0 - D * s), math.max(X1, X1 - D * s)\
+end\
+\
 -- turnPose(L, t, D, deg) -> pose: the book's faces turned by deg, in px from\
--- its unturned spine's top left corner (X right, Y down):\
---   pose.X0          the spine's left edge, turned (L (1 - cos))\
---   pose.xl          the page block's back edge (X0 - D sin), the leftmost\
+-- its unturned spine's top left corner (X right, Y down). A positive deg\
+-- turns it about its right front corner (its left end comes out), a\
+-- negative one about its left front corner (its right end comes out): the\
+-- mirror of the positive turn about the book's middle, every edge at L - X,\
+-- but the spine and cover never mirrored (a cover point keeps its x).\
+--   pose.p           the pivot's x: L, or 0 for a negative deg\
+--   pose.X0          the spine's left edge, turned (p (1 - cos))\
+--   pose.X1          the spine's right edge, turned (p + (L - p) cos: L, or\
+--                    L cos for a negative deg)\
+--   pose.Xe          the edge of the end that comes forward (X0, or X1)\
+--   pose.xl          the leftmost the book reaches (the page block's back\
+--                    edge, X0 - D sin, for a positive deg)\
+--   pose.xr          the rightmost (L for a positive deg, X1 + D |sin| for\
+--                    a negative one)\
+--   pose.below       the lowest it is drawn: the forward end's drop\
 --   pose.dx          how far the whole pose is moved right (fitPose; 0)\
 --   pose.dy          how far it is moved down, slid toward the viewer (0)\
---   pose.drop(xc)    how far spine column xc (0..L) is drawn down\
---   pose.frontAt(X)  the spine's rows at X: top, or nil\
---   pose.endTop(z)   the page block's top edge at depth z (its X: X0 - z sin)\
---   pose.topAt(X)    the highest row the book shows at X (its skyline), nil\
+-- and its methods (shared, so making a pose makes no closures: a page of\
+-- twisted stacks makes dozens, and each one built in a loop stopped the\
+-- loop compiling):\
+--   pose:drop(xc)    how far spine column xc (0..L) is drawn down\
+--   pose:frontAt(X)  the spine's rows at X: top, or nil\
+--   pose:endTop(z)   the end face's top edge at depth z (its X: Xe - z sin)\
+--   pose:topAt(X)    the highest row the book shows at X (its skyline), nil\
 --                    off it\
---   pose.bottomAt(X) the lowest\
---   pose.contains(X, Y) true on any of its faces\
---   pose.coverAt(X, Y) -> xc, z on the cover (nil off it)\
+--   pose:bottomAt(X) the lowest\
+--   pose:contains(X, Y) true on any of its faces; false wherever pose.clip\
+--                    ({ y, x0, x1 }, set by the painter) cuts it away: the\
+--                    rows above y over the columns x0 <= X < x1\
+--   pose:coverAt(X, Y) -> xc, z on the cover (nil off it)\
 -- All linear: the painter maps each face a column (or row) of pixels at a\
--- time (lib/bookshelf_flat_stack_widget).\
+-- time (lib/bookshelf_flat_stack_widget). A copy keeps them with\
+-- setmetatable(copy, getmetatable(pose)).\
+local Pose = {}\
+Pose.__index = Pose\
+FlatStack.Pose = Pose\
+\
+-- A book point (xc from its left end, z back) lands at\
+-- X = p + (xc - p) cos - z sin, Y = -((xc - p) sin + z cos) v.\
+function Pose:drop(xc) return (self.p - xc) * self.s * self.v end\
+function Pose:endTop(z) return self.L * math.abs(self.s) * self.v - z * self.c * self.v end\
+function Pose:frontAt(X)\
+    if X < self.X0 or X >= self.X1 then return nil end\
+    return self:drop((X - self.X0) / self.c)\
+end\
+function Pose:coverAt(X, Y)\
+    local c, s, v = self.c, self.s, self.v\
+    local dx, dy = X - self.X0, Y - self.p * s * v\
+    local xc = dx * c - s * dy / v\
+    local z = -(c * dy + s * v * dx) / v\
+    if xc < 0 or xc >= self.L or z < 0 or z >= self.D then return nil end\
+    return xc, z\
+end\
+function Pose:topAt(X)\
+    if X < self.xl or X >= self.xr then return nil end\
+    local c, s, v, D, p = self.c, self.s, self.v, self.D, self.p\
+    -- Unturned, the cover's back edge is level across the book.\
+    if s == 0 then return -D * c * v end\
+    -- The cover's highest point here: the furthest back it reaches.\
+    local zhi = math.min(D, (p - X) / s)\
+    local zlo = math.max(0, (self.Xe - X) / s)\
+    if zhi >= zlo then\
+        local xc = (X - self.X0 + zhi * s) / c\
+        return (p - xc) * s * v - zhi * c * v\
+    end\
+    return self:frontAt(X)\
+end\
+-- _inEnd(P, X): X over the end face (left of the spine for a positive\
+-- turn, right of it for a negative one; none unturned).\
+local function _inEnd(P, X)\
+    local s = P.s\
+    if s > 0 then return X >= P.xl and X < P.X0 end\
+    if s < 0 then return X >= P.X1 and X < P.xr end\
+    return false\
+end\
+function Pose:bottomAt(X)\
+    if X < self.xl or X >= self.xr then return nil end\
+    if not _inEnd(self, X) then return self:frontAt(X) + self.t end\
+    return self:endTop((self.Xe - X) / self.s) + self.t\
+end\
+function Pose:contains(X, Y)\
+    local clip = self.clip\
+    if clip and Y < clip.y and X >= clip.x0 and X < clip.x1 then return false end\
+    local f = self:frontAt(X)\
+    local t = self.t\
+    if f and Y >= f and Y < f + t then return true end\
+    if _inEnd(self, X) then\
+        local top = self:endTop((self.Xe - X) / self.s)\
+        if Y >= top and Y < top + t then return true end\
+    end\
+    return self:coverAt(X, Y) ~= nil\
+end\
+\
 function FlatStack.turnPose(L, t, D, deg)\
-    local th = math.rad(deg or FlatStack.TURN_DEG)\
-    local c, s, v = math.cos(th), math.sin(th), SpineLayout.VIEW_SIN\
-    local P = { L = L, t = t, D = D, c = c, s = s, v = v, deg = deg, dx = 0, dy = 0 }\
-    P.X0 = L * (1 - c)\
-    P.xl = P.X0 - D * s\
-    function P.drop(xc) return (L - xc) * s * v end\
-    function P.endTop(z) return L * s * v - z * c * v end\
-    function P.frontAt(X)\
-        if X < P.X0 or X >= L then return nil end\
-        return P.drop((X - P.X0) / c)\
-    end\
-    function P.coverAt(X, Y)\
-        -- X = X0 + xc cos - z sin; Y = (L - xc) sin v - z cos v\
-        local dx, dy = X - P.X0, Y - L * s * v\
-        local xc = dx * c - s * dy / v\
-        local z = -(c * dy + s * v * dx) / v\
-        if xc < 0 or xc >= L or z < 0 or z >= D then return nil end\
-        return xc, z\
-    end\
-    function P.topAt(X)\
-        if X < P.xl or X >= L then return nil end\
-        -- The cover's highest point here: the furthest back it reaches.\
-        local zhi = math.min(D, (L - X) / s)\
-        local zlo = math.max(0, (P.X0 - X) / s)\
-        if zhi >= zlo then\
-            local xc = (X - P.X0 + zhi * s) / c\
-            return (L - xc) * s * v - zhi * c * v\
-        end\
-        return P.frontAt(X)\
-    end\
-    function P.bottomAt(X)\
-        if X < P.xl or X >= L then return nil end\
-        if X >= P.X0 then return P.frontAt(X) + t end\
-        return P.endTop((P.X0 - X) / s) + t\
-    end\
-    function P.contains(X, Y)\
-        local f = P.frontAt(X)\
-        if f and Y >= f and Y < f + t then return true end\
-        if X >= P.xl and X < P.X0 then\
-            local top = P.endTop((P.X0 - X) / s)\
-            if Y >= top and Y < top + t then return true end\
-        end\
-        return P.coverAt(X, Y) ~= nil\
-    end\
+    local v = SpineLayout.VIEW_SIN\
+    local c, s, p, X0, X1, xl, xr = _frame(L, D, deg or FlatStack.TURN_DEG)\
+    local P = setmetatable({ L = L, t = t, D = D, c = c, s = s, v = v, deg = deg, dx = 0, dy = 0,\
+                             p = p, X0 = X0, X1 = X1, xl = xl, xr = xr }, Pose)\
+    -- The end that comes forward: the left one for a positive turn.\
+    P.Xe = (s >= 0) and X0 or X1\
+    P.below = L * math.abs(s) * v\
     return P\
 end\
 \
@@ -3478,33 +3571,120 @@ end\
 -- narrower than its outline it turns less, a half degree at a time, down to\
 -- MIN_DEG, and below that only as far as it must.\
 FlatStack.MIN_DEG = 5\
+-- _fit(L, t, D, a, x, lo, hi) -> pose | nil: fitPose's try at angle a.\
+local function _fit(L, t, D, a, x, lo, hi)\
+    local P = FlatStack.turnPose(L, t, D, a)\
+    -- Centered where it lies: the outline's middle, (xl + L) / 2, on\
+    -- the book's own, L / 2.\
+    local dx = math.floor(-P.xl / 2 + 0.5)\
+    if x + dx + P.xl < lo or x + dx + L > hi then\
+        if hi - lo < L - P.xl then return nil end\
+        dx = math.floor((lo + hi) / 2 - (x + (P.xl + L) / 2) + 0.5)\
+        if x + dx + P.xl < lo then dx = math.ceil(lo - x - P.xl) end\
+        if x + dx + L > hi then dx = math.floor(hi - x - L) end\
+        if x + dx + P.xl < lo then return nil end\
+    end\
+    P.dx = dx\
+    return P\
+end\
 function FlatStack.fitPose(L, t, D, deg, x, w, room_left, room_right)\
     local lo = room_left and -room_left or -math.huge\
     local hi = room_right and (w + room_right) or math.huge\
-    local function fit(a)\
-        local P = FlatStack.turnPose(L, t, D, a)\
-        -- Centered where it lies: the outline's middle, (xl + L) / 2, on\
-        -- the book's own, L / 2.\
-        local dx = math.floor(-P.xl / 2 + 0.5)\
-        if x + dx + P.xl < lo or x + dx + L > hi then\
-            if hi - lo < L - P.xl then return nil end\
-            dx = math.floor((lo + hi) / 2 - (x + (P.xl + L) / 2) + 0.5)\
-            if x + dx + P.xl < lo then dx = math.ceil(lo - x - P.xl) end\
-            if x + dx + L > hi then dx = math.floor(hi - x - L) end\
-            if x + dx + P.xl < lo then return nil end\
-        end\
-        P.dx = dx\
-        return P\
-    end\
     local a = deg\
     while a > 0 do\
-        local P = fit(a)\
+        local P = _fit(L, t, D, a, x, lo, hi)\
         if P then return P end\
         a = a - 0.5\
     end\
     local P = FlatStack.turnPose(L, t, D, 0)\
     P.dx = 0\
     return P\
+end\
+\
+-- ── A twisted stack's books ─────────────────────────────────────────────────\
+-- On an Untidy shelf every book of a loose stack rests a little askew on the\
+-- one under it: turned about the upright either way (turnPose's own\
+-- geometry, a small signed angle) and slid along the row, each by its own\
+-- amount, the same every time for the same book.\
+FlatStack.TWIST_MIN_DEG = 0.8\
+FlatStack.TWIST_MAX_DEG = 2.0\
+FlatStack.TWIST_SLIDE_DP = 4\
+\
+-- Park-Miller over the path's bytes, as SpineShelf.randomPick and Lean.pick\
+-- (lib/bookshelf_lean.lua) hash a book's path: copied here so the geometry\
+-- needs neither module. Its own seed, and its sign taken after more rounds\
+-- than Lean.pick's, so a book's twist and its lean go the same way about\
+-- half the time, not mostly.\
+local PM_M = 2147483647\
+local TWIST_SEED = 0x54575354\
+local function _pmStep(h) return (h * 48271) % PM_M end\
+\
+-- twistOf(key) -> deg, slide_dp: the twist a book rests at, from its pose key\
+-- (SpineShelf.poseKey): deg signed, TWIST_MIN_DEG..TWIST_MAX_DEG either way;\
+-- slide_dp signed, up to TWIST_SLIDE_DP either way (0 allowed). nil, 0 for a\
+-- key that is not a string. Looked up on the module at call time, so tests\
+-- and rig drivers can pin it.\
+function FlatStack.twistOf(key)\
+    if type(key) ~= \"string\" then return nil, 0 end\
+    local h = TWIST_SEED % PM_M + 1\
+    for i = 1, #key do h = (h * 131 + key:byte(i)) % PM_M end\
+    for _i = 1, 7 do h = _pmStep(h) end\
+    local sign = (h % 2 == 0) and 1 or -1\
+    h = _pmStep(h)\
+    local lo, hi = FlatStack.TWIST_MIN_DEG, FlatStack.TWIST_MAX_DEG\
+    local deg = sign * (lo + (hi - lo) * ((h % 1201) / 1200))\
+    h = _pmStep(h)\
+    local slide_sign = (h % 2 == 0) and 1 or -1\
+    h = _pmStep(h)\
+    return deg, slide_sign * (FlatStack.TWIST_SLIDE_DP * ((h % 401) / 400))\
+end\
+\
+-- twistPose(L, t, D, deg, slide, x, w, room_left, room_right) -> pose: a\
+-- turnPose for a book lying at x in a stack w wide, turned by deg and slid\
+-- slide px (pose.dx, whole px), its outline (xl..xr) kept inside the room:\
+-- room_left px past the stack's left, room_right past its right, each side\
+-- on its own (nil: no limit there). Where the outline will not fit, the\
+-- angle gives way first, a tenth of a degree at a time down to square, then\
+-- the slide, and at the slide kept the largest angle that still fits. Square\
+-- and unslid always fits a stack's own book; a drawn spine wider than the\
+-- stack (_standHeight's rounding) with no room lies square and unslid.\
+-- pose.twist = true, pose.deg the angle used (signed, 0 square).\
+-- _holds(L, D, a, d, x, lo, hi): twistPose's outline at angle a, slid d,\
+-- inside lo..hi.\
+local function _holds(L, D, a, d, x, lo, hi)\
+    local _, _, _, _, _, xl, xr = _frame(L, D, a)\
+    return d >= math.ceil(lo - x - xl) and d <= math.floor(hi - x - xr)\
+end\
+local function _twisted(L, t, D, a, d)\
+    local P = FlatStack.turnPose(L, t, D, a)\
+    P.twist, P.deg, P.dx = true, a, d\
+    return P\
+end\
+function FlatStack.twistPose(L, t, D, deg, slide, x, w, room_left, room_right)\
+    local lo = room_left and -room_left or -math.huge\
+    local hi = room_right and (w + room_right) or math.huge\
+    -- The angles to try, largest first: k / 10 (a repeated a - 0.1 drifts\
+    -- to 0.99999999999999922 and 1.4e-16), then square.\
+    local mag = math.abs(deg or 0)\
+    local sign = (deg or 0) < 0 and -1 or 1\
+    local angles = { sign * mag }\
+    for k = math.ceil(10 * mag - 1e-9) - 1, 1, -1 do angles[#angles + 1] = sign * k / 10 end\
+    angles[#angles + 1] = 0\
+    local want = math.floor((slide or 0) + 0.5)\
+    for _, a in ipairs(angles) do\
+        if _holds(L, D, a, want, x, lo, hi) then return _twisted(L, t, D, a, want) end\
+    end\
+    -- No angle fits the whole slide: the slide gives way, to the nearest\
+    -- that square fits, and then the largest angle at that slide.\
+    local _, _, _, _, _, xl0, xr0 = _frame(L, D, 0)\
+    local dlo = math.max(math.ceil(lo - x - xl0), math.min(0, want))\
+    local dhi = math.min(math.floor(hi - x - xr0), math.max(0, want))\
+    if dlo > dhi then return _twisted(L, t, D, 0, 0) end\
+    local d = (want < 0) and dlo or dhi\
+    for _, a in ipairs(angles) do\
+        if _holds(L, D, a, d, x, lo, hi) then return _twisted(L, t, D, a, d) end\
+    end\
+    return _twisted(L, t, D, 0, 0)\
 end\
 \
 -- ── Taps ────────────────────────────────────────────────────────────────────\
@@ -3546,7 +3726,7 @@ function FlatStack.bookAt(stack, y, x, w, drawn, turned, strict)\
             local sp = spans_of[i]\
             local pose = turned[i]\
             if pose then\
-                if pose.contains(x - sp.x - (pose.dx or 0), y - top[i] - (pose.dy or 0)) then return i end\
+                if pose:contains(x - sp.x - (pose.dx or 0), y - top[i] - (pose.dy or 0)) then return i end\
             else\
                 local f = face_of[i]\
                 if f and y >= top[i] - f.h and y < top[i] then\
@@ -3571,8 +3751,216 @@ function FlatStack.bookAt(stack, y, x, w, drawn, turned, strict)\
     return nil\
 end\
 \
--- shadowColumns(stack, x, foot_h) -> cols: the stack's outline as the\
--- row's recess columns ({ x, w, h, foot = 0, top }, the shape\
+-- ── Shadows ─────────────────────────────────────────────────────────────────\
+\
+-- _clippedTop(P, U) -> Y | nil: the highest row a posed book is drawn at U\
+-- in its frame (pose.topAt), its clip cut away (the rows above clip.y over\
+-- its columns, where the book on it covers it); nil where none of it is.\
+local function _clippedTop(P, U)\
+    local Y = P:topAt(U)\
+    if not Y then return nil end\
+    local c = P.clip\
+    if c and Y < c.y and U >= c.x0 and U < c.x1 then\
+        if P:bottomAt(U) <= c.y then return nil end\
+        Y = c.y\
+    end\
+    return Y\
+end\
+\
+-- _drawnAt(b, X) -> top, bottom | nil: how high over the stack's foot book\
+-- b (posedColumns' record of it) is drawn in the pixel column X (from the\
+-- stack's left), its top and its lowest, or nil where none of it is (its\
+-- centre off the book): a posed book's skyline with its clip cut away, the\
+-- top the lowest it stands anywhere across the pixel (a slanted end rises\
+-- some rows across one, and the painted pixel may show only the lower of\
+-- them), the bottom at its centre; a square one's lying span and face.\
+local function _drawnAt(b, X)\
+    local P = b.P\
+    if not P then\
+        if X < b.x0 or X >= b.x1 then return nil end\
+        return b.base + b.fh, b.under\
+    end\
+    local U = X + 0.5 - b.at\
+    local Y = _clippedTop(P, U)\
+    if not Y then return nil end\
+    local Yl, Yr = _clippedTop(P, U - 0.5), _clippedTop(P, U + 0.5 - 1e-6)\
+    if Yl and Yl > Y then Y = Yl end\
+    if Yr and Yr > Y then Y = Yr end\
+    return b.base - Y, b.base - P:bottomAt(U)\
+end\
+\
+-- posedColumns(stack, x, foot_h, without, spans): shadowColumns for books\
+-- drawn posed (spans: FlatStack.posedSpans). One pixel column at a time,\
+-- from what is drawn there (each X read at its centre):\
+--   the column's top is the book drawn highest of those it stands for (an\
+--   upper one where two are as high), its height that book's skyline with\
+--   its clip cut away, rounded down, and each run of one height under one\
+--   book a column, so no column stands higher than the book under it;\
+--   a column stands only over a spine (a book's lying or turned body, which\
+--   rests on the books or the foot below it, or overhangs a shorter one:\
+--   pockets), as high as the books from that spine down are drawn, and\
+--   higher only where a book above comes down onto them (an end face that\
+--   meets the book under it). An end face alone, or one over a gap, is\
+--   drawn in the air: the open strip under it is the wall, which the wedge\
+--   beside the pile runs in under, and its top gets a halo of its own\
+--   (cols.halos, { x, w, h }), as the pile's top does;\
+--   spine is the uppermost book whose spine is under the column (a book\
+--   above it may show higher there: an end face rising behind it), so a\
+--   pocket under an overhang is found by the spine that overhangs;\
+--   touching columns under one posed book carry posed (the same token, so\
+--   ShadowAssets.paintRow casts no wedge between them), and at its pivot end\
+--   the outermost column carries the steps its slanted end is drawn in\
+--   (stairs_r for a positive turn, stairs_l for a negative one: { h, d }\
+--   from that column inward, d how far each step's outer edge stands from\
+--   its own), the corner's height as that side's left_h / right_h (the\
+--   other side its own h), and the steps below the corner slant (no halo:\
+--   the side's wedge runs up it instead).\
+local function posedColumns(stack, x, foot_h, without, spans)\
+    local thick = stack.thick or {}\
+    local n = #(stack.lengths or {})\
+    local recs, by_index = {}, {}\
+    local lo, hi = math.huge, -math.huge\
+    local base = foot_h or 0\
+    -- The book left out: where its spine lay and the top it lay up to.\
+    local gone\
+    for k = 1, n do\
+        local under = base\
+        base = base + (thick[k] or 0)\
+        local sp = spans[k]\
+        if k == without and sp and sp.w > 0 then\
+            local sl, sr = spineOf(sp)\
+            gone = { sl = sl, sr = sr, top = base }\
+        end\
+        if k ~= without and sp and sp.w > 0 then\
+            local sl, sr = spineOf(sp)\
+            local b = { k = k, base = base, under = under, x0 = sp.x, x1 = sp.x + sp.w,\
+                        sl = sl, sr = sr, P = sp.pose, at = sp.at, fh = faceHeight(stack, k),\
+                        tok = sp.pose and ((stack.books and stack.books[k]) or {}) or nil }\
+            recs[#recs + 1] = b\
+            by_index[k] = b\
+            if sp.x < lo then lo = sp.x end\
+            if sp.x + sp.w > hi then hi = sp.x + sp.w end\
+        end\
+    end\
+    local cols, halos = {}, {}\
+    cols.halos = halos\
+    local floor = math.floor\
+    local last, last_halo\
+    for X = lo, hi - 1 do\
+        -- The uppermost and the lowest book with a spine here (recs run\
+        -- bottom first).\
+        local spine_top, spine_low\
+        for j = 1, #recs do\
+            local b = recs[j]\
+            if X >= b.sl and X < b.sr then\
+                spine_low = spine_low or b\
+                spine_top = b\
+            end\
+        end\
+        -- The column: the highest drawn of the books from that spine down\
+        -- (an upper one where two are as high), then each book above whose\
+        -- drawing comes down onto it (an end face that meets it). An end\
+        -- face that does not, or one with no spine under it, is drawn in\
+        -- the air: no column, the halo over it alone.\
+        local h, top, float_h\
+        if spine_top then\
+            for j = 1, #recs do\
+                local b = recs[j]\
+                if b.k > spine_top.k then break end\
+                if X >= b.x0 and X < b.x1 then\
+                    local bh = _drawnAt(b, X)\
+                    if bh and (not h or bh >= h - 1e-9) then h, top = bh, b end\
+                end\
+            end\
+        end\
+        for j = 1, #recs do\
+            local b = recs[j]\
+            if (not spine_top or b.k > spine_top.k) and X >= b.x0 and X < b.x1 then\
+                local bh, blo = _drawnAt(b, X)\
+                if bh then\
+                    if h and blo <= h + 0.5 then\
+                        if bh >= h - 1e-9 then h, top = bh, b end\
+                    elseif not float_h or bh > float_h then\
+                        float_h = bh\
+                    end\
+                end\
+            end\
+        end\
+        if h then\
+            local ch = floor(h + 1e-6)\
+            -- Raised only over where the left out book lay under them: an\
+            -- overhang past it runs down to the shelf as it always does.\
+            local foot = (gone and spine_low.k > without and X >= gone.sl and X < gone.sr)\
+                         and gone.top or 0\
+            if last and last.h == ch and last.top == top.k and last.foot == foot\
+                    and last.spine == spine_top.k and last.x + last.w == x + X then\
+                last.w = last.w + 1\
+            else\
+                last = { x = x + X, w = 1, h = ch, foot = foot, top = top.k, spine = spine_top.k,\
+                         raised = foot > 0 or nil, posed = top.tok }\
+                cols[#cols + 1] = last\
+            end\
+        else\
+            last = nil\
+        end\
+        if float_h and (not h or float_h > h) then\
+            local fh_ = floor(float_h + 1e-6)\
+            if last_halo and last_halo.h == fh_ and last_halo.x + last_halo.w == x + X then\
+                last_halo.w = last_halo.w + 1\
+            else\
+                last_halo = { x = x + X, w = 1, h = fh_ }\
+                halos[#halos + 1] = last_halo\
+            end\
+        else\
+            last_halo = nil\
+        end\
+    end\
+    -- A posed book's pivot end: its cover's end runs back from the pivot\
+    -- corner to the back corner (turnPose's p - D sin), a slant the\
+    -- columns draw in steps.\
+    for ci = 1, #cols do\
+        local c = cols[ci]\
+        local b = c.posed and by_index[c.top]\
+        local P = b and b.P\
+        if P and P.s ~= 0 then\
+            local corner = x + b.at + P.p - P.D * P.s\
+            local right = P.s > 0\
+            local nb = right and cols[ci + 1] or cols[ci - 1]\
+            local outer = not (nb and nb.posed == c.posed\
+                and (right and nb.x == c.x + c.w or (not right and nb.x + nb.w == c.x)))\
+            local edge = right and (c.x + c.w) or c.x\
+            if outer and ((right and edge > corner + 0.5) or (not right and edge < corner - 0.5)) then\
+                local stairs, k, prev = {}, ci, nil\
+                while true do\
+                    local s_ = cols[k]\
+                    if prev and (s_.posed ~= c.posed or s_.h <= prev.h) then break end\
+                    if prev and (right and s_.x + s_.w ~= prev.x or (not right and s_.x ~= prev.x + prev.w)) then break end\
+                    stairs[#stairs + 1] = { h = s_.h, d = (right and (s_.x + s_.w) or s_.x) - edge }\
+                    -- The column the back corner stands in is the last.\
+                    if (right and s_.x <= corner) or (not right and s_.x + s_.w >= corner) then break end\
+                    prev = s_\
+                    k = right and (k - 1) or (k + 1)\
+                    if not cols[k] then break end\
+                end\
+                if #stairs >= 2 then\
+                    local top_h = stairs[#stairs].h\
+                    if right then\
+                        c.stairs_r, c.right_h, c.left_h = stairs, top_h, c.h\
+                    else\
+                        c.stairs_l, c.left_h, c.right_h = stairs, top_h, c.h\
+                    end\
+                    for m = 0, #stairs - 2 do\
+                        cols[right and (ci - m) or (ci + m)].slant = true\
+                    end\
+                end\
+            end\
+        end\
+    end\
+    return cols\
+end\
+\
+-- shadowColumns(stack, x, foot_h, without, spans) -> cols: the stack's\
+-- outline as the row's recess columns ({ x, w, h, foot = 0, top }, the shape\
 -- series_boxes.shadowColumns gives), its books centered on the longest one\
 -- at x. The skyline: wherever a shorter book sits on a longer one the step\
 -- is a column of its own, as high as the top of the uppermost book there\
@@ -3585,10 +3973,16 @@ end\
 -- flat box set's name band), counted into every column.\
 -- without (optional): a book left out (a turned one, which casts nothing),\
 -- the others where they lie: no column where none of them is, and where the\
--- lowest of them lies on it, foot is how far over the stack's foot that\
--- lowest one lies (and raised is set): the shelf under it is as it is\
--- where no book lies.\
-function FlatStack.shadowColumns(stack, x, foot_h, without)\
+-- lowest of them lies over it, foot is how far over the stack's foot the\
+-- left out book's top was (and raised is set): the shelf under it is as it\
+-- is where no book lies. Past the left out book's ends (a book above\
+-- overhanging it) the column runs down as it does with every book in.\
+-- spans (optional, FlatStack.posedSpans, from the left of the same frame\
+-- as x): books drawn posed, their columns following what is drawn\
+-- (posedColumns) and the halo over an end face no column stands under in\
+-- cols.halos.\
+function FlatStack.shadowColumns(stack, x, foot_h, without, spans)\
+    if spans then return posedColumns(stack, x, foot_h, without, spans) end\
     local lengths, thick = stack.lengths or {}, stack.thick or {}\
     local n = #lengths\
     local w = stackWidth(stack)\
@@ -3619,7 +4013,11 @@ function FlatStack.shadowColumns(stack, x, foot_h, without)\
                 low = i\
             end\
         end\
-        local foot = (without and low and spans[low][4] > (foot_h or 0)) and spans[low][4] or 0\
+        -- Raised only over where the left out book lay under them: an\
+        -- overhang past it runs down to the shelf as it always does.\
+        local g = without and spans[without]\
+        local foot = (g and low and low > without and g[1] <= a and g[2] >= b)\
+                     and g[4] + thick[without] or 0\
         local last = cols[#cols]\
         if without and not top then\
             -- No book here but the left out one: no column.\
@@ -3635,43 +4033,66 @@ function FlatStack.shadowColumns(stack, x, foot_h, without)\
     return cols\
 end\
 \
--- pockets(stack, w, drawn) -> { { i, x, w } ... }: the open wall a pile\
--- leaves beside a shorter book that has a longer one over it. The row's\
--- recess cuts its shadow out of the pile's whole skyline (shadowColumns, a\
--- column per step, from the foot up to the uppermost book there), and a\
--- column steps only where a book ends; under the overhang the book below\
--- stops short, so those rows hold neither a book nor the recess's shading\
--- and showed the bare wall, a bright strip down the pile's side (2 px where\
--- the lengths differ by 4), and a painted spine a pixel or two short of its\
--- length leaves the same at its own ends. x is from the stack's left, as bookSpans gives\
--- it, w the pocket's width; i is the shorter book, one pocket for each end\
+-- _pocketBefore(a, b): pockets' order, bottom book first, left to right.\
+local function _pocketBefore(a, b)\
+    if a.i ~= b.i then return a.i < b.i end\
+    return a.x < b.x\
+end\
+\
+-- pockets(stack, w, drawn, spans) -> { { i, x, w, left } ... }: the open\
+-- wall a pile leaves beside a shorter book that has a longer one over it.\
+-- The row's recess cuts its shadow out of the pile's whole skyline\
+-- (shadowColumns, a column per step, from the foot up to the uppermost book\
+-- there), and a column steps only where a book ends; under the overhang the\
+-- book below stops short, so those rows hold neither a book nor the\
+-- recess's shading and showed the bare wall, a bright strip down the pile's\
+-- side (2 px where the lengths differ by 4), and a painted spine a pixel or\
+-- two short of its length leaves the same at its own ends. x is from the\
+-- stack's left, as bookSpans gives it, w the pocket's width, left set for\
+-- the one before the book; i is the shorter book, one pocket for each end\
 -- of it, bottom book first, left end before right.\
-function FlatStack.pockets(stack, w, drawn)\
-    local spans = FlatStack.bookSpans(stack, w, drawn)\
+-- spans (optional, FlatStack.posedSpans): books drawn posed, the columns\
+-- theirs (posedColumns) and each pocket flush to the shorter book's spine\
+-- as drawn (its end face, which rises off it, stands over the pocket).\
+-- cols, cols_x0 (optional, with spans): those columns already worked out\
+-- (shadowColumns over the same spans, no book left out) with the stack's\
+-- left at cols_x0, read in place of working them out again.\
+function FlatStack.pockets(stack, w, drawn, spans, cols, cols_x0)\
+    local sp_of = spans or FlatStack.bookSpans(stack, w, drawn)\
     w = w or stackWidth(stack)\
     local out = {}\
     -- What the recess cut out over book i: the columns topped by a book from\
     -- i up (shadowColumns, by the lengths, not the painted widths), centered\
     -- in w as bookSpans centers.\
-    local cols = FlatStack.shadowColumns(stack, math.floor((w - stackWidth(stack)) / 2))\
+    local x0 = 0\
+    if spans and cols then\
+        x0 = cols_x0 or 0\
+    elseif spans then\
+        cols = FlatStack.shadowColumns(stack, 0, nil, nil, spans)\
+    else\
+        cols = FlatStack.shadowColumns(stack, math.floor((w - stackWidth(stack)) / 2))\
+    end\
+    -- Posed, a pocket is where a book above it has its spine (an overhang:\
+    -- the column's spine), whatever shows highest there; a book's own\
+    -- columns stand over its spine and its end faces that meet the books\
+    -- under it, never over open wall.\
     local lo, hi\
-    for i = #spans, 1, -1 do\
+    for i = #sp_of, 1, -1 do\
         for _, c in ipairs(cols) do\
-            if c.top and c.top >= i then\
-                lo = lo and math.min(lo, c.x) or c.x\
-                hi = hi and math.max(hi, c.x + c.w) or (c.x + c.w)\
+            local by = spans and c.spine or c.top\
+            if by and by >= i + (spans and 1 or 0) then\
+                local cx = c.x - x0\
+                lo = lo and math.min(lo, cx) or cx\
+                hi = hi and math.max(hi, cx + c.w) or (cx + c.w)\
             end\
         end\
-        local s = spans[i]\
-        if lo < s.x then out[#out + 1] = { i = i, x = lo, w = s.x - lo } end\
-        if hi > s.x + s.w then\
-            out[#out + 1] = { i = i, x = s.x + s.w, w = hi - (s.x + s.w) }\
+        local l, r = spineOf(sp_of[i])\
+        if lo and lo < l then out[#out + 1] = { i = i, x = lo, w = l - lo, left = true } end\
+        if hi and hi > r then\
+            out[#out + 1] = { i = i, x = r, w = hi - r }\
         end\
     end\
-    table.sort(out, function(a, b)\
-        if a.i ~= b.i then return a.i < b.i end\
-        return a.x < b.x\
-    end)\
+    table.sort(out, _pocketBefore)\
     return out\
 end\
 \
@@ -3784,11 +4205,60 @@ local function _facePut(key, bb)\
     end\
 end\
 \
+-- ── A twist's parts, across rebuilds ────────────────────────────────────────\
+-- A page turn builds new widgets, and a twisted stack's every book makes\
+-- its parts again (its sheared cover J and its edges, its end face, its\
+-- spine's runs), though none of them depends on the widget: only on the\
+-- book's cover and tone, its size and twist, the book on it (its clip),\
+-- night and ground. Kept here under all of that (_twistKey), FIFO-bounded;\
+-- the cache owns the buffers (a widget's own copy of the spine, rec.bb, is\
+-- never in it: the spine's runs are, and paint reads the widget's spine).\
+-- An evicted entry is marked dead before its buffers are freed, and a\
+-- widget that kept its parts makes them again (_turnedParts checks), so\
+-- an eviction never pulls a buffer out from under a paint.\
+local TWIST_PARTS_MAX = 48\
+local _twparts, _twparts_order = {}, {}\
+\
+local function _twistDrop(key)\
+    local e = _twparts[key]\
+    _twparts[key] = nil\
+    if not e then return end\
+    e.dead = true\
+    if e.top then _free(e.top.buf) end\
+    if e.ends then _free(e.ends.buf) end\
+end\
+\
+local function _twistPut(key, e)\
+    if _twparts[key] then\
+        _twistDrop(key)\
+        for i = #_twparts_order, 1, -1 do\
+            if _twparts_order[i] == key then table.remove(_twparts_order, i) end\
+        end\
+    end\
+    _twparts[key] = e\
+    _twparts_order[#_twparts_order + 1] = key\
+    while #_twparts_order > TWIST_PARTS_MAX do\
+        _twistDrop(table.remove(_twparts_order, 1))\
+    end\
+end\
+\
 -- The darker edge round each face's visible part: what the face shows there,\
 -- darkened (lightened in a night frame, whose invert turns it dark), 1px.\
 local EDGE_STRENGTH = 0.45\
 \
 local function _edgePx() return math.max(1, Screen:scaleBySize(1)) end\
+\
+-- _edgeTone(fill, night) -> ColorRGB32: a face's own colour darkened by hand\
+-- (lightened in a night frame, whose invert turns it dark), as the edge is\
+-- where there is no blender: a coverless square face's, and every twisted\
+-- face drawn in its tone.\
+local function _edgeV(v, night)\
+    if night then return math.floor(v + (255 - v) * EDGE_STRENGTH) end\
+    return math.floor(v * (1 - EDGE_STRENGTH))\
+end\
+local function _edgeTone(fill, night)\
+    return Blitbuffer.ColorRGB32(_edgeV(fill.r, night), _edgeV(fill.g, night), _edgeV(fill.b, night), 0xFF)\
+end\
 \
 -- _shadeEdges(bb, rects, night, fill): darken each { x, y, w, h } of an edge.\
 local function _shadeEdges(bb, rects, night, fill)\
@@ -3798,12 +4268,7 @@ local function _shadeEdges(bb, rects, night, fill)\
                      and Wallpaper.shadeRect(bb, r[1], r[2], r[3], r[4], EDGE_STRENGTH, night)\
         if not done and fill and fill.r then\
             -- No blender: a coverless face's own colour, darkened by hand.\
-            local k = night and EDGE_STRENGTH or 0\
-            local function c(v)\
-                return math.floor(night and (v + (255 - v) * k) or (v * (1 - EDGE_STRENGTH)))\
-            end\
-            bb:paintRectRGB32(r[1], r[2], r[3], r[4],\
-                              Blitbuffer.ColorRGB32(c(fill.r), c(fill.g), c(fill.b), 0xFF))\
+            bb:paintRectRGB32(r[1], r[2], r[3], r[4], _edgeTone(fill, night))\
         end\
     end\
 end\
@@ -3834,6 +4299,11 @@ local Stack = InputContainer:extend{\
                        -- the gap before it, the margin at a row's start): a\
                        -- turned book may reach that far, never further\
     room_right = nil,  -- the same right of it (nil, either: no limit)\
+    twist      = nil,  -- true: a loose stack rests untidy, each book a\
+                       -- little turned and slid (FlatStack.twistOf); never\
+                       -- a box set\
+    twist_room_left  = nil,  -- the room a resting twist may reach into\
+    twist_room_right = nil,  -- either side (nil: room_left, room_right)\
 }\
 \
 -- A turned book casts no shadow (the shelf under and beside it is as where\
@@ -3864,27 +4334,30 @@ function Stack:init()\
     end\
     self._drop = math.max(1, Screen:scaleBySize(DROP_DP))\
     self._side = Screen:scaleBySize(_shadowDP().side or 16)\
-    -- The widget and what a turned book reaches past it: its page block and\
-    -- cover out to the left, a bottom book's left end below, the\
-    -- side wedges either side. What the selection repaint refreshes (the\
+    -- The widget and what a turned or twisted book reaches past it: its page\
+    -- block and cover out to either side, a bottom book's forward end below,\
+    -- the side wedges either side. What the selection repaint refreshes (the\
     -- proxies' dimen), the same for every book of the stack, so a repaint\
     -- that sets one down and turns another covers both.\
     local left, right, below = 0, 0, 0\
     if not self._box and self:_stack() then\
         for i, p in ipairs(self:_layout().books) do\
-            local pose = self:_poseOf(i)\
-            if pose then\
-                left = math.max(left, math.ceil(-(p.x + pose.dx + pose.xl)))\
-                right = math.max(right, math.ceil(p.x + pose.dx + pose.L - self.width))\
-                if i == 1 then below = math.ceil(pose.drop(0)) end\
+            for _, pose in ipairs({ self:_poseOf(i) or false, self:_twistOf(i) or false }) do\
+                if pose then\
+                    left = math.max(left, math.ceil(-(p.x + pose.dx + pose.xl)))\
+                    right = math.max(right, math.ceil(p.x + pose.dx + pose.xr - self.width))\
+                    if i == 1 then below = math.max(below, math.ceil(pose.below)) end\
+                end\
             end\
         end\
         left, right, below = left + self._side, right + self._side, below + self._drop\
     end\
     self._left, self._right = left, right\
     self._reach = Geom:new{ w = self.width + left + right, h = self.height + below }\
+    -- A twisted stack's books reach past its box as they rest, so taps\
+    -- there are asked too (and fall through off the books: _hit).\
     local function range()\
-        if self._swung_fp then return self._reach end\
+        if self._swung_fp or self:_twisted() then return self._reach end\
         return self.dimen\
     end\
     self.ges_events = {\
@@ -3904,13 +4377,20 @@ function Stack:_stack()\
     return e and (e.stack or (e.series_box and e.series_box.stack))\
 end\
 \
--- _poseOf(i, deg) -> FlatStack.turnPose | nil: book i turned by deg\
--- (default TURN_DEG), as painted (its drawn spine once built), its cover's\
--- depth the one its face is drawn at. Kept per book and turn.\
-function Stack:_poseOf(i, deg)\
+-- _twisted() -> true for a loose stack resting untidy (twist; never a box\
+-- set): every book posed at its twist.\
+function Stack:_twisted()\
+    return (self.twist and not self._box) and true or false\
+end\
+\
+-- _lieOf(i) -> L, t, fh, D, x | nil: book i as it lies, for a pose: its\
+-- length and thickness as painted (its drawn spine once built), its face\
+-- height, the cover depth its face is drawn at, and its x in the widget (the\
+-- built one, re-centred on its drawn spine, once built). nil when there is\
+-- no such book or too little of it to turn.\
+function Stack:_lieOf(i)\
     local st = self:_stack()\
     if not (st and i and st.books and st.books[i]) then return nil end\
-    deg = deg or FlatStack.TURN_DEG\
     local rec = self._built and self._built.books[i]\
     local L = (rec and rec.bb and rec.bb:getWidth()) or (st.lengths and st.lengths[i]) or 0\
     local t = (rec and rec.bb and rec.bb:getHeight()) or (st.thick and st.thick[i]) or 0\
@@ -3919,6 +4399,16 @@ function Stack:_poseOf(i, deg)\
               or (st.depths and st.depths[i]) or L\
     if L < 2 or t < 1 then return nil end\
     local x = (rec and rec.x) or self:_layout().books[i].x\
+    return L, t, fh, D, x\
+end\
+\
+-- _poseOf(i, deg) -> FlatStack.turnPose | nil: book i turned by deg\
+-- (default TURN_DEG), as painted (its drawn spine once built), its cover's\
+-- depth the one its face is drawn at. Kept per book and turn.\
+function Stack:_poseOf(i, deg)\
+    local L, t, fh, D, x = self:_lieOf(i)\
+    if not L then return nil end\
+    deg = deg or FlatStack.TURN_DEG\
     self._poses = self._poses or {}\
     local key = table.concat({ i, deg, L, t, fh, x }, \":\")\
     local P = self._poses[key]\
@@ -3928,6 +4418,70 @@ function Stack:_poseOf(i, deg)\
         self._poses[key] = P\
     end\
     return P\
+end\
+\
+-- _twistOf(i) -> FlatStack.twistPose | nil: book i resting twisted on an\
+-- untidy stack: its own twist and slide (FlatStack.twistOf, from its pose\
+-- key), kept to the twist room. nil unless the stack is twisted (never a box\
+-- set) and book i can be posed. A book fitted square and unslid still gets\
+-- its pose, so its whole face is drawn under a twisted or slid book. Its\
+-- clip cuts its face and end rows that rise above the book on it, over\
+-- that book's twisted outline: square paint shows none of them there, and\
+-- taps agree. Worked out from the built spines once built; kept per book\
+-- while it and the book on it lie as they did (a build that draws them\
+-- as laid out keeps init's).\
+function Stack:_twistOf(i)\
+    if not self:_twisted() then return nil end\
+    local L, t, fh, D, x = self:_lieOf(i)\
+    if not L then return nil end\
+    self._twists = self._twists or {}\
+    local st = self:_stack()\
+    -- The book on it, whose outline clips this one.\
+    local nL, nt, nfh, nx\
+    if i < #st.books then nL, nt, nfh, nx = self:_lieOf(i + 1) end\
+    local got = self._twists[i]\
+    if got and got.L == L and got.t == t and got.fh == fh and got.x == x\
+            and got.nL == nL and got.nt == nt and got.nfh == nfh and got.nx == nx then\
+        return got.pose\
+    end\
+    local deg, slide_dp = FlatStack.twistOf(_shelf().poseKey(st.books[i].book))\
+    if not deg then deg, slide_dp = 0, 0 end\
+    -- scaleBySize rounds up: scaled unsigned, so a slide either way is as\
+    -- long.\
+    local slide = (slide_dp < 0 and -1 or 1) * Screen:scaleBySize(math.abs(slide_dp))\
+    local room_l, room_r = self.twist_room_left, self.twist_room_right\
+    if room_l == nil then room_l = self.room_left end\
+    if room_r == nil then room_r = self.room_right end\
+    local P = FlatStack.twistPose(L, t, D, deg, slide, x, self.width, room_l, room_r)\
+    P.fh = fh\
+    local Q = (i < #st.books) and self:_twistOf(i + 1)\
+    if Q then\
+        -- The book on it, in this book's frame: its twisted outline, its\
+        -- face top over its thickness.\
+        local _, _, fh_n, _, x_n = self:_lieOf(i + 1)\
+        local base = x + P.dx\
+        P.clip = { y = -((st.thick and st.thick[i + 1] or 0) + fh_n),\
+                   x0 = math.floor(x_n + Q.dx + Q.xl - base),\
+                   x1 = math.ceil(x_n + Q.dx + Q.xr - base) }\
+    end\
+    self._twists[i] = { L = L, t = t, fh = fh, x = x, nL = nL, nt = nt, nfh = nfh, nx = nx, pose = P }\
+    return P\
+end\
+\
+-- _posesNow() -> { [i] = pose }: every book drawn posed now: the one turned\
+-- out (_turned) with its turn, every other book of a twisted stack with its\
+-- twist. Empty for a square stack with nothing turned.\
+function Stack:_posesNow()\
+    local out = {}\
+    local ti, tpose = self:_turned()\
+    if self:_twisted() then\
+        local st = self:_stack()\
+        for i = 1, #((st and st.books) or {}) do\
+            if i ~= ti then out[i] = self:_twistOf(i) end\
+        end\
+    end\
+    if ti then out[ti] = tpose end\
+    return out\
 end\
 \
 -- _turned() -> i, pose | nil: the book drawn turned and its pose: the one\
@@ -3940,7 +4494,7 @@ function Stack:_turned()\
     if not pose then return nil end\
     if self._opening then\
         -- The same turn and place, slid out toward the viewer.\
-        local slid = {}\
+        local slid = setmetatable({}, getmetatable(pose))\
         for k, val in pairs(pose) do slid[k] = val end\
         slid.dy = self:_slideOf(i, pose)\
         pose = slid\
@@ -3956,10 +4510,10 @@ function Stack:_slideOf(_i, _pose)\
     return math.max(0, Screen:scaleBySize(FlatStack.OPEN_SLIDE_DP))\
 end\
 \
--- _turnMap() -> { [i] = pose } | nil: as FlatStack.bookAt takes it.\
+-- _turnMap() -> { [i] = pose }: every book drawn posed now (_posesNow), as\
+-- FlatStack.bookAt takes it, so a tap finds each where it is drawn.\
 function Stack:_turnMap()\
-    local i, pose = self:_turned()\
-    return i and { [i] = pose } or nil\
+    return self:_posesNow()\
 end\
 \
 -- _indexOf(fp) -> i | nil: where a book lies in the stack, bottom first.\
@@ -4095,7 +4649,9 @@ end\
 \
 -- _paintHalo(bb, x, y, night): the halo over each column the row paints for\
 -- this stack, as ShadowAssets.paintRow paints it for any other (it skips\
--- these); none over a turned book.\
+-- these); none over a turned book. A twisted stack's: none over the steps\
+-- of a slanted end (its side's wedge runs up them), and one over each end\
+-- face no column stands under (_halos).\
 -- Where the row paints mask shadows only (shadowAssets): without them, or\
 -- when the masks do not load, its banded painter draws its own.\
 function Stack:_paintHalo(bb, x, y, night)\
@@ -4114,7 +4670,12 @@ function Stack:_paintHalo(bb, x, y, night)\
         local stand = self.height\
         local x0 = self._recess_x0\
         for _, c in ipairs(cols) do\
-            ShadowAssets.top(bb, a, x + c.x - x0, c.w, y + stand - math.min(c.h, stand))\
+            if not c.slant then\
+                ShadowAssets.top(bb, a, x + c.x - x0, c.w, y + stand - math.min(c.h, stand))\
+            end\
+        end\
+        for _, r in ipairs(self._halos or {}) do\
+            ShadowAssets.top(bb, a, x + r.x - x0, r.w, y + stand - math.min(r.h, stand))\
         end\
     end)\
 end\
@@ -4124,7 +4685,9 @@ end\
 -- it out: the first column's replace, the others' empty), so the recess\
 -- paints the empty shelf wherever the turned book uncovers where it lay or\
 -- reaches out over the wall beside the pile, and the turned book casts no\
--- shadow of its own; set down, the columns paint as they are.\
+-- shadow of its own; set down, the columns paint as they are. A twisted\
+-- stack's columns always stand in, the posed ones (_posedRecess), the\
+-- turned book left out of them as ever.\
 function Stack:_syncRecess()\
     local cols = self._recess\
     if not cols then return end\
@@ -4134,10 +4697,110 @@ function Stack:_syncRecess()\
         c.replace = nil\
         if not first or c.x < first.x then first = c end\
     end\
+    self._halos = nil\
+    -- With spine shadows off (Performance tweaks) no recess, halo or\
+    -- pocket is painted: nothing to work out.\
+    local posed = first and self:_twisted() and _shelf().shadowsEnabled()\
+                  and self:_posedRecess(i, first.x)\
+    if posed then\
+        for _, c in ipairs(cols) do c.replace = (c == first) and posed.cols or {} end\
+        self._halos = posed.cols.halos\
+        return\
+    end\
     if not (i and first) then return end\
     local others = FlatStack.shadowColumns(self:_stack(), first.x, nil, i)\
     for _, c in ipairs(others) do c.no_halo = true end\
     for _, c in ipairs(cols) do c.replace = (c == first) and others or {} end\
+end\
+\
+-- A twisted pile's posed columns and pockets, across rebuilds: keyed on\
+-- everything they are worked out from (_recessKey), FIFO-bounded. Plain\
+-- tables, nothing to free.\
+local RECESS_MAX = 16\
+local _recess, _recess_order = {}, {}\
+\
+-- _recessKey(st, spans, w, x0, i) -> string: a pile's posed columns' inputs:\
+-- where it stands, the book left out, and each book's span, thickness,\
+-- face and pose (its size, twist, slide and clip).\
+local function _recessKey(st, spans, w, x0, i)\
+    local out = { w, x0, i or \"-\" }\
+    for k, sp in ipairs(spans) do\
+        local P = sp.pose\
+        out[#out + 1] = table.concat({ sp.x, sp.w, (st.thick or {})[k] or 0,\
+            (st.face_hs and st.face_hs[k]) or (k == #spans and st.face_h) or 0,\
+            P and P.L or \"\", P and P.t or \"\", P and P.D or \"\", P and P.deg or \"\", P and P.dx or \"\",\
+            sp.at or \"\", P and P.clip and P.clip.y or \"\", P and P.clip and P.clip.x0 or \"\",\
+            P and P.clip and P.clip.x1 or \"\" }, \",\")\
+    end\
+    return table.concat(out, \"|\")\
+end\
+\
+-- dropRecessCache(): forget the kept posed columns (tests).\
+function Stack.dropRecessCache()\
+    _recess, _recess_order = {}, {}\
+end\
+\
+-- _posedRecess(i, x0) -> { cols, pockets } | nil: a twisted stack's recess\
+-- columns (FlatStack.shadowColumns over its posed spans, from x0, book i\
+-- turned out and left out; cols.halos the halo over an end face no column\
+-- stands under) and its pockets (FlatStack.pockets over the twists: with\
+-- none turned, from these same columns; with one turned, the ones worked\
+-- out with none turned, the turned book where it lay). Worked out once per\
+-- build, the none-turned result kept beside the turned one, so a select\
+-- works out one set of columns and a set-down none; never per paint. nil\
+-- when no book rests posed, and before the first build: the twists then\
+-- are the laid-out ones, which the build replaces at once (readyRecess\
+-- builds before the row's recess reads the columns), so working them out\
+-- would be thrown away.\
+function Stack:_posedRecess(i, x0)\
+    local built = self._built\
+    if not built then return nil end\
+    local key = i or false\
+    local kept = self._posed\
+    if not (kept and kept.built == built and kept.x0 == x0) then\
+        kept = { built = built, x0 = x0 }\
+        self._posed = kept\
+    end\
+    local got = kept[key]\
+    if got ~= nil then return got or nil end\
+    local none = i and self:_posedRecess(nil, x0) or nil\
+    -- Every book at its twist (not its turn: the turned one is left out).\
+    local st, drawn = self:_stack(), self:_drawn()\
+    local twists, any = {}, false\
+    for k = 1, #st.books do\
+        local P = k ~= i and self:_twistOf(k)\
+        if P then twists[k], any = P, true end\
+    end\
+    if not any then kept[key] = false; return nil end\
+    local spans = FlatStack.posedSpans(st, self.width, drawn, twists)\
+    -- The same pile in the same place worked out before (a page turned\
+    -- back to, a rebuild): read, never changed, so shared.\
+    local rk = _recessKey(st, spans, self.width, x0, i)\
+    got = _recess[rk]\
+    if not got then\
+        local cols = FlatStack.shadowColumns(st, x0, nil, i, spans)\
+        for _, c in ipairs(cols) do c.no_halo = true end\
+        -- The pockets read the pile's columns with every book in: these,\
+        -- when none is turned out.\
+        local pockets = none and none.pockets\
+            or FlatStack.pockets(st, self.width, drawn, spans, (not i) and cols or nil, x0)\
+        got = { cols = cols, pockets = pockets }\
+        _recess[rk] = got\
+        _recess_order[#_recess_order + 1] = rk\
+        while #_recess_order > RECESS_MAX do _recess[table.remove(_recess_order, 1)] = nil end\
+    end\
+    kept[key] = got\
+    return got\
+end\
+\
+-- readyRecess(): the row's recess paints before the books, from the columns\
+-- this stack hands it; a twisted stack's follow its spines as built\
+-- (_posedRecess), so before the recess reads them the stack builds them\
+-- now if they are stale (as its own paint would, just after), and the\
+-- build re-syncs the columns. Nothing for a square stack, whose columns are\
+-- its lengths'.\
+function Stack:readyRecess()\
+    if self._recess and self:_twisted() then self:_ready() end\
 end\
 \
 -- _proxy(fp) -> the stand-in for one book of the stack in the row's\
@@ -4185,7 +4848,10 @@ function Stack.lyingRect(rec, x0, y0)\
 end\
 \
 -- _lyingRect(fp) -> Geom | nil: that book as last painted (laid out, before\
--- the first paint), unturned.\
+-- the first paint), unturned; on a twisted stack moved by its slide (the\
+-- twist's dx), not boxed round its twisted outline, which overlaps the\
+-- books beside it. The book drawn turned (_turned) is drawn from where it\
+-- lies: its turn replaces its twist, slide and all, so no dx.\
 function Stack:_lyingRect(fp)\
     local i = self:_indexOf(fp)\
     if not (i and self.dimen.x) then return end\
@@ -4194,8 +4860,11 @@ function Stack:_lyingRect(fp)\
     if got and got.bb then\
         rec = { x = got.x, y = got.y, w = got.bb:getWidth(), h = got.bb:getHeight() }\
     else\
-        rec = self:_layout().books[i]\
+        local p = self:_layout().books[i]\
+        rec = { x = p.x, y = p.y, L = p.L, t = p.t }\
     end\
+    local tw = self:_twistOf(i)\
+    if tw and self:_turned() ~= i then rec.x = rec.x + tw.dx end\
     return Stack.lyingRect(rec, self.dimen.x, self.dimen.y)\
 end\
 \
@@ -4208,8 +4877,8 @@ function Stack:_openRect(i, pose)\
     local rec = self._built.books[i]\
     local pad = Screen:scaleBySize(12)\
     local left = math.max(self._left, math.ceil(-(rec.x + pose.dx + pose.xl)) + self._side)\
-    local right = math.max(self._right, math.ceil(rec.x + pose.dx + pose.L - self.width) + self._side)\
-    local bottom = math.max(self.height, math.ceil(rec.y + rec.bb:getHeight() + pose.drop(0) + pose.dy))\
+    local right = math.max(self._right, math.ceil(rec.x + pose.dx + pose.xr - self.width) + self._side)\
+    local bottom = math.max(self.height, math.ceil(rec.y + rec.bb:getHeight() + pose.below + pose.dy))\
     return Geom:new{ x = x0 - left, y = y0 - pad, w = self.width + left + right,\
                      h = bottom + self._drop + pad }\
 end\
@@ -4297,8 +4966,13 @@ function Stack:_layout()\
     local st = self:_stack()\
     local w = self.width\
     local y = self.height - (self._band or 0)\
+    -- Read, never changed: kept for the stack and box it was made for\
+    -- (each book's twist asks it, and the one on it, before the build).\
+    local got = self._lay\
+    if got and got.st == st and got.w == w and got.y == y then return got end\
     local depths = st.depths or {}\
-    local out = { books = {} }\
+    local out = { books = {}, st = st, w = w, y = y }\
+    self._lay = out\
     for i, be in ipairs(st.books) do\
         local L, t = st.lengths[i], st.thick[i]\
         y = y - t\
@@ -4617,6 +5291,14 @@ function Stack.dropFaces(fp)\
             _faceDrop(key)\
         end\
     end\
+    -- A twist's parts are keyed from its face's key, so they go with it.\
+    for i = #_twparts_order, 1, -1 do\
+        local key = _twparts_order[i]\
+        if key:sub(1, #prefix) == prefix then\
+            table.remove(_twparts_order, i)\
+            _twistDrop(key)\
+        end\
+    end\
 end\
 \
 -- _build(night, see, bulk, bulk_key) -> the turned spines (each with the\
@@ -4658,7 +5340,7 @@ function Stack:_build(night, see, bulk, bulk_key)\
             stand.look = flat\
         end\
         local rec = { x = p.x, y = p.y, L = p.L, t = p.t, D = p.D, book = be.book,\
-                      look = be.look }\
+                      look = be.look, binding = be.binding }\
         local ok, err = pcall(function()\
             local face, owned\
             if art then\
@@ -4704,7 +5386,9 @@ function Stack:_build(night, see, bulk, bulk_key)\
     local top = built.books[#built.books]\
     if self._box and top then top.face_book = self:_boxFace() end\
     self._built = built\
-    -- The poses and the turned columns follow the spines as drawn now.\
+    -- The poses and the turned columns follow the spines as drawn now. A\
+    -- twist is kept where its book and the one on it lie as before\
+    -- (_twistOf checks), so init's is not worked out again.\
     self._poses = nil\
     self:_syncRecess()\
     return built\
@@ -4736,24 +5420,40 @@ function Stack:_faceOf(rec, fw, fh, turn, night)\
         end\
         if mapped then return mapped end\
     end\
-    if not rec.fill then\
-        -- Its spine's own color (a box member's may be its series' look).\
-        local look = rec.look or _shelf().shownLook(rec.book) or {}\
-        local r, g, b = look.r or 128, look.g or 128, look.b or 128\
-        if night then r, g, b = 255 - r, 255 - g, 255 - b end\
-        rec.fill = Blitbuffer.ColorRGB32(r, g, b, 0xFF)\
-    end\
+    if not rec.fill then rec.fill = self:_toneOf(rec, night) end\
     return nil, rec.fill\
+end\
+\
+-- _toneOf(rec, night) -> ColorRGB32: a book's tone, its spine's own color (a\
+-- box member's may be its series' look), inverted at night: its face where it\
+-- has no cover, and a twisted face no faces() span decodes. Never decodes.\
+function Stack:_toneOf(rec, night)\
+    local look = rec.look or _shelf().shownLook(rec.book) or {}\
+    local r, g, b = look.r or 128, look.g or 128, look.b or 128\
+    if night then r, g, b = 255 - r, 255 - g, 255 - b end\
+    return Blitbuffer.ColorRGB32(r, g, b, 0xFF)\
 end\
 \
 function Stack:_dropBuilt()\
     local b = self._built\
     if not b then return end\
     for _, rec in ipairs(b.books or {}) do\
-        for _, parts in pairs(rec.poses or {}) do\
-            for _, part in pairs(parts) do\
-                -- The page block's columns come straight from end_bb.\
-                if part.buf and part.buf ~= rec.end_bb then _free(part.buf) end\
+        for _, degs in pairs(rec.poses or {}) do\
+            for _, slot in pairs(degs) do\
+                for _, parts in pairs(slot) do\
+                    if parts.shared then\
+                        -- A twist's: the cache owns its cover and end face;\
+                        -- only a scaled spine is this build's.\
+                        local fb = parts.front and parts.front.buf\
+                        if fb and fb ~= rec.bb then _free(fb) end\
+                    else\
+                        for _, part in pairs(parts) do\
+                            -- The page block's columns come straight from\
+                            -- end_bb, and a twist's spine runs from the spine.\
+                            if part.buf and part.buf ~= rec.end_bb and part.buf ~= rec.bb then _free(part.buf) end\
+                        end\
+                    end\
+                end\
             end\
         end\
         rec.poses = nil\
@@ -4761,30 +5461,44 @@ function Stack:_dropBuilt()\
         _free(rec.end_bb); rec.end_bb = nil\
     end\
     self._built = nil\
+    self._posed = nil\
+end\
+\
+-- _ready() -> built, night, see: the turned spines for the night state,\
+-- ground and bulk marks of this paint, built again if they were made for\
+-- others.\
+function Stack:_ready()\
+    local night = _night()\
+    local see = _shelf().seeThrough() and true or false\
+    local bulk, bulk_key = self:_bulk()\
+    local built = self._built\
+    if not (built and built.night == night and built.see == see and built.bulk == bulk_key) then\
+        built = self:_build(night, see, bulk, bulk_key)\
+    end\
+    return built, night, see\
 end\
 \
 function Stack:paintTo(bb, x, y)\
     self.dimen.x, self.dimen.y = x, y\
     self._reach.x, self._reach.y = x - (self._left or 0), y\
-    local SpineShelf = _shelf()\
-    local night = _night()\
-    local see = SpineShelf.seeThrough() and true or false\
-    local bulk, bulk_key = self:_bulk()\
-    if self._box then self:_paintBand(bb, x, y, night) end\
-    local built = self._built\
-    if not (built and built.night == night and built.see == see and built.bulk == bulk_key) then\
-        built = self:_build(night, see, bulk, bulk_key)\
-    end\
-    local faces = {}\
-    for _, f in ipairs(FlatStack.faces(self:_stack(), self.width, self:_drawn())) do\
-        faces[f.i] = f\
+    if self._box then self:_paintBand(bb, x, y, _night()) end\
+    local built, night, see = self:_ready()\
+    -- The faces follow the spines as built: worked out once a build.\
+    local faces = built.faces\
+    if not faces then\
+        faces = {}\
+        for _, f in ipairs(FlatStack.faces(self:_stack(), self.width, self:_drawn())) do\
+            faces[f.i] = f\
+        end\
+        built.faces = faces\
     end\
     self:_paintHalo(bb, x, y, night)\
     self:_paintPockets(bb, x, y, night)\
-    -- The selected (or opening) book, turned toward the viewer.\
-    local ti, pose = self:_turned()\
+    -- The selected (or opening) book turned toward the viewer, and on a\
+    -- twisted stack every other book at its twist.\
+    local poses = self:_posesNow()\
     for i = 1, #built.books do\
-        self:_paintBook(bb, x, y, i, (i == ti) and pose or nil, faces[i], night, see)\
+        self:_paintBook(bb, x, y, i, poses[i], faces[i], night, see)\
     end\
 end\
 \
@@ -4801,7 +5515,9 @@ end\
 -- sliver there and left the rest of the strip white.\
 -- Before any book paints, so what covers the strip still does. A turned\
 -- book casts nothing: none beside it, and none under it (no column of the\
--- books still lying ends there).\
+-- books still lying ends there). A twisted stack's pockets are its posed\
+-- ones (_posedRecess), each flush to the shorter book's spine as drawn; at\
+-- a slanted end the wedge outside stands on its corner (left_h / right_h).\
 function Stack:_paintPockets(bb, x, y, night)\
     local P = self.plank\
     local built = self._built\
@@ -4816,21 +5532,29 @@ function Stack:_paintPockets(bb, x, y, night)\
         if not a then return end\
         local floor = y + self.height\
         local stack, drawn = self:_stack(), self:_drawn()\
-        local spans = FlatStack.bookSpans(stack, self.width, drawn)\
         local ti = self:_turned()\
         local cols, x0 = self:_columns(), self._recess_x0 or 0\
-        if not cols then cols, x0 = FlatStack.shadowColumns(stack, 0, nil, ti), 0 end\
-        for _, p in ipairs(FlatStack.pockets(stack, self.width, drawn)) do\
+        local posed = self:_twisted() and self:_posedRecess(ti, cols and x0 or 0)\
+        local pockets\
+        if posed then\
+            if not cols then cols, x0 = posed.cols, 0 end\
+            pockets = posed.pockets\
+        else\
+            if not cols then cols, x0 = FlatStack.shadowColumns(stack, 0, nil, ti), 0 end\
+            pockets = FlatStack.pockets(stack, self.width, drawn)\
+        end\
+        for _, p in ipairs(pockets) do\
             local rec = p.i ~= ti and built.books[p.i]\
             if rec then\
-                local s_ = spans[p.i]\
-                local left = p.x < s_.x\
+                local left = p.left == true\
                 local edge = left and p.x or (p.x + p.w)\
                 local h, raise\
                 for _, c in ipairs(cols) do\
                     local cx = c.x - x0\
-                    if (left and cx == edge) or (not left and cx + c.w == edge) then\
-                        h, raise = c.h, c.foot or 0\
+                    if left and cx == edge then\
+                        h, raise = c.left_h or c.h, c.foot or 0\
+                    elseif not left and cx + c.w == edge then\
+                        h, raise = c.right_h or c.h, c.foot or 0\
                     end\
                 end\
                 if h and ShadowAssets.edgeFill then\
@@ -4845,20 +5569,19 @@ end\
 \
 -- _paintBook(bb, x, y, i, pose, f, night, see): one book of the stack at the\
 -- widget's corner x, y, f its face as FlatStack.faces gives it (nil: none\
--- shows). pose (FlatStack.turnPose): turned, drawn by _paintTurned instead.\
+-- shows). pose (FlatStack.turnPose, or a twist): posed, drawn by\
+-- _paintTurned instead, which f tells whether its cover is decoded.\
 function Stack:_paintBook(bb, x, y, i, pose, f, night, see)\
     local built = self._built\
     local rec = built and built.books[i]\
     if not rec then return end\
-    if pose and rec.bb then return self:_paintTurned(bb, x, y, i, pose, night, see) end\
+    if pose and rec.bb then return self:_paintTurned(bb, x, y, i, pose, night, see, f) end\
     local SeeThrough = require(\"lib/bookshelf_see_through\")\
     local strength = require(\"lib/bookshelf_cover_progress\").FADE_STRENGTH\
-    local function fade_take(rx, ry, rw, rh)\
-        if rec.faded then return SeeThrough.take(bb, rx, ry, rw, rh) end\
-    end\
+    local faded = rec.faded\
     if rec.bb then\
         local w, h = rec.bb:getWidth(), rec.bb:getHeight()\
-        local keep = fade_take(x + rec.x, y + rec.y, w, h)\
+        local keep = faded and SeeThrough.take(bb, x + rec.x, y + rec.y, w, h)\
         if see and bb.alphablitFrom then\
             bb:alphablitFrom(rec.bb, x + rec.x, y + rec.y, 0, 0, w, h)\
         else\
@@ -4872,7 +5595,7 @@ function Stack:_paintBook(bb, x, y, i, pose, f, night, see)\
         for _, sp in ipairs(f.spans) do\
             if sp.w > 0 then\
                 local fx = x + sp.x\
-                local keep = fade_take(fx, y + fy, sp.w, f.h)\
+                local keep = faded and SeeThrough.take(bb, fx, y + fy, sp.w, f.h)\
                 if mapped then\
                     bb:blitFrom(mapped, fx, y + fy, sp.x - f.x, 0, sp.w, f.h)\
                 elseif fill then\
@@ -4900,123 +5623,502 @@ local function _scaledCopy(src, w, h)\
     return out\
 end\
 \
--- _turnedParts(i, pose, night) -> parts: book i's three faces turned to pose,\
--- made once a pose (rec.poses): each a source buffer and the blits that lay\
--- it down, { sx, sy, w, h, dx, dy } in px from the unturned spine's top left\
--- corner. Everything a column or a row at a time, never a pixel:\
+-- LAP rows more of a top face's front row under the spine (which paints over\
+-- them): rounding left a dashed gap of wall along the edge.\
+local LAP = 2\
+\
+-- _faceShear(pose, Wf, fh) -> sh: how a top face Wf wide and fh rows deep\
+-- lies turned to pose, turnPose's map split into two shears: face row r\
+-- goes to the rows jr of J where r = floor(jr cos), moved right by\
+-- floor(r sh.shift - sh.m + 0.5) (its depth times sin, left for a negative\
+-- turn); then J's columns move down, in runs (sh.runs, { sx, sy, w, h, dx,\
+-- dy } from J to the pose's frame). J is sh.Jw x (sh.Jh + LAP). Each J\
+-- column's rows shown (sh.j0, sh.j1) and its drop (sh.A) are kept, indexed\
+-- Xi + 1, for the edges. A column shows only rows J holds there, so a run\
+-- never shows a pixel J leaves empty: a turn's, the rows whose unrounded\
+-- shift reaches it (as it always has); a twist's, every row J holds (its\
+-- rounded shift), pose.coverAt's pixel centres. Unturned (s = 0) it is one\
+-- run of the whole face. No closures: the column loop runs for every\
+-- posed book of a page and stays compiled.\
+local function _faceShear(pose, Wf, fh)\
+    local floor, ceil, min, max = math.floor, math.ceil, math.min, math.max\
+    local c, s, v, p = pose.c, pose.s, pose.v, pose.p or pose.L\
+    local twist = pose.twist == true\
+    local shift = s / v\
+    local m = min(0, fh * shift)\
+    local Jh = max(1, floor(fh / c + 0.5))\
+    local Jw = Wf + ceil(math.abs(fh * shift)) + 1\
+    local Xl_true = pose.X0 - max(0, (fh / v) * s)\
+    local Xl = floor(Xl_true + 0.5)\
+    -- A twist's rows sit where they truly are against the pixel grid (its\
+    -- end face columns read true centres): d, how far Xl rounded right.\
+    local d = twist and (Xl - Xl_true) or 0\
+    local runs, J0, J1, As = {}, {}, {}, {}\
+    local n, last = 0, nil\
+    for Xi = 0, Jw - 1 do\
+        -- The face rows whose shifted row reaches column Xi.\
+        local rlo, rhi\
+        if s == 0 then\
+            rlo, rhi = 0, (Xi < Wf) and (fh - 1) or -1\
+        elseif twist then\
+            -- A twist shows every row J holds here (its rounded shift\
+            -- reaches Xi): the pixel centres pose.coverAt puts on the\
+            -- cover, so no bare pixel opens between it and the end face.\
+            local a, b = (Xi + 0.5 + m + d) / shift, (Xi - Wf + 0.5 + m + d) / shift\
+            if shift > 0 then\
+                rlo, rhi = max(0, ceil(b)), min(fh - 1, ceil(a) - 1)\
+            else\
+                rlo, rhi = max(0, floor(a) + 1), min(fh - 1, floor(b))\
+            end\
+        else\
+            local a, b = (Xi + m) / shift, (Xi + m - Wf + 1) / shift\
+            rlo = max(0, ceil(min(a, b)))\
+            rhi = min(fh - 1, floor(max(a, b)))\
+        end\
+        if rhi >= rlo then\
+            local j0 = max(0, ceil(rlo / c))\
+            local j1 = min(Jh - 1, floor((rhi + 1) / c) - 1)\
+            if rhi == fh - 1 then j1 = Jh - 1 + LAP end\
+            if j1 >= j0 then\
+                local A = floor(p * s * v - fh * c - (Xi + m) * s * v / c + 0.5)\
+                J0[Xi + 1], J1[Xi + 1], As[Xi + 1] = j0, j1, A\
+                if last and last.sy == j0 and last.h == j1 - j0 + 1 and last.dy == A + j0\
+                        and last.sx + last.w == Xi then\
+                    last.w = last.w + 1\
+                else\
+                    last = { sx = Xi, sy = j0, w = 1, h = j1 - j0 + 1, dx = Xl + Xi, dy = A + j0 }\
+                    n = n + 1\
+                    runs[n] = last\
+                end\
+            end\
+        end\
+    end\
+    return { Jw = Jw, Jh = Jh, Xl = Xl, shift = shift, m = m, d = d, runs = runs, j0 = J0, j1 = J1, A = As }\
+end\
+\
+-- _edgeAdd(out, sh, posed, Xi, ja, jb): J column Xi's rows ja..jb onto a\
+-- face's edge list, joined to the last rect where they continue it.\
+local function _edgeAdd(out, sh, posed, Xi, ja, jb)\
+    local h = jb - ja + 1\
+    local last = out[#out]\
+    if posed then\
+        local x, y = sh.Xl + Xi, sh.A[Xi + 1] + ja\
+        if last and last.dx + last.w == x and last.dy == y and last.h == h then\
+            last.w = last.w + 1\
+        else\
+            out[#out + 1] = { sx = 0, sy = 0, w = 1, h = h, dx = x, dy = y }\
+        end\
+    elseif last and last[1] + last[3] == Xi and last[2] == ja and last[4] == h then\
+        last[3] = last[3] + 1\
+    else\
+        out[#out + 1] = { Xi, ja, 1, h }\
+    end\
+end\
+\
+-- _faceEdges(sh, posed, px) -> rects: a sheared face's darker edge, px\
+-- (_edgePx()) thick as the square face's edge is, round what shows: its\
+-- back rows (face rows 0 to px - 1) and both slanted ends (the px pixels\
+-- at each end of what each J column shows), not its front (under the\
+-- spine). In J ({ x, y, w, h }) for a cover baked into J; posed: as runs\
+-- in the pose's frame ({ sx, sy, w, h, dx, dy }) for a tone face.\
+local function _faceEdges(sh, posed, px)\
+    px = math.max(1, px or 1)\
+    local J0, J1, Jw = sh.j0, sh.j1, sh.Jw\
+    local huge = math.huge\
+    local out = {}\
+    for k = 1, Jw do\
+        local a, b = J0[k], J1[k]\
+        if a then\
+            -- A row is an end where a column within px beside does not show\
+            -- it (or there is none): above the lowest first row of those,\
+            -- or below the highest last row.\
+            local hi, lo = -huge, huge\
+            for n = k - px, k + px do\
+                if n ~= k then\
+                    local na, nb = J0[n], J1[n]\
+                    if not na then hi, lo = huge, -huge; break end\
+                    if na > hi then hi = na end\
+                    if nb < lo then lo = nb end\
+                end\
+            end\
+            local T = math.min(b, hi - 1)\
+            local B = math.max(a, lo + 1)\
+            -- The back rows, wherever this column shows them.\
+            if a < px then T = math.max(T, math.min(b, px - 1)) end\
+            if T >= B - 1 then\
+                _edgeAdd(out, sh, posed, k - 1, a, b)\
+            else\
+                if T >= a then _edgeAdd(out, sh, posed, k - 1, a, T) end\
+                if B <= b then _edgeAdd(out, sh, posed, k - 1, B, b) end\
+            end\
+        end\
+    end\
+    return out\
+end\
+\
+-- _clipRuns(runs, clip) -> runs: a twist's runs (pose frame) with the rows\
+-- above clip.y left out over the columns clip.x0 <= X < clip.x1 (a run that\
+-- crosses x0 or x1 split there): the book on it covers them, and square\
+-- paint shows none of them there. Made once with the parts, so paint does\
+-- no more and agrees with pose.contains.\
+local function _clipRuns(runs, clip)\
+    if not clip then return runs end\
+    local out = {}\
+    for _, r in ipairs(runs) do\
+        local x0, x1 = r.dx, r.dx + r.w\
+        if r.dy >= clip.y or x1 <= clip.x0 or x0 >= clip.x1 then\
+            out[#out + 1] = r\
+        else\
+            local a, b = math.max(x0, clip.x0), math.min(x1, clip.x1)\
+            local cut = clip.y - r.dy\
+            for _, piece in ipairs({ { x0, a, 0 }, { a, b, cut }, { b, x1, 0 } }) do\
+                local pa, pb, d = piece[1], piece[2], piece[3]\
+                if pb > pa and d < r.h then\
+                    out[#out + 1] = { sx = r.sx + (pa - x0), sy = r.sy + d, w = pb - pa, h = r.h - d,\
+                                      dx = pa, dy = r.dy + d }\
+                end\
+            end\
+        end\
+    end\
+    return out\
+end\
+\
+-- ── A twist's end face ──────────────────────────────────────────────────────\
+-- At a twist's small angle the end face climbs many rows a column (c v /\
+-- |s|: 6 at 2 deg, 15 at 0.8), so the page block's 1-2 px stripes, a\
+-- column of it per screen column, land out of step from one column to the\
+-- next and read as a checker, and its boards (the dark lips across its top\
+-- and bottom) as dashes. A twist's end face is its own small buffer, made\
+-- once with its parts: each screen column the page block's column there,\
+-- its paper the mean of that column's paper, its boards kept and run on\
+-- half the step to meet the next column's, so each lip is one line, as a\
+-- steep edge is drawn a column at a time. The same end face, where it is,\
+-- only not aliased. A turn's (about 1 row a column) keeps the page block's\
+-- stripes as ever.\
+\
+-- _rgba(bb, x, y) -> r, g, b, alpha: a pixel as 8-bit channels.\
+local function _rgba(bb, x, y)\
+    local c = bb:getPixel(x, y)\
+    if c and c.getColorRGB32 then c = c:getColorRGB32() end\
+    if type(c) ~= \"table\" and type(c) ~= \"cdata\" then return 0, 0, 0, 0 end\
+    return c.r or 0, c.g or 0, c.b or 0, c.alpha or c.a or 0xFF\
+end\
+\
+-- _boardRun(bb, k, h, from, step) -> n: how many rows of column k, from row\
+-- from going step, are the colour of the first: that end's board. At most a\
+-- third of the column.\
+local function _boardRun(bb, k, h, from, step)\
+    local r0, g0, b0, a0 = _rgba(bb, k, from)\
+    local n, limit = 1, math.floor(h / 3)\
+    while n < limit do\
+        local r, g, b, a = _rgba(bb, k, from + n * step)\
+        if r ~= r0 or g ~= g0 or b ~= b0 or a ~= a0 then break end\
+        n = n + 1\
+    end\
+    return n, Blitbuffer.ColorRGB32(r0, g0, b0, a0)\
+end\
+\
+-- _neighbours(dys, k) -> up, down: the steps from column k (1-based) to\
+-- the neighbour drawn higher (up, >= 0) and the one drawn lower (down).\
+local function _neighbours(dys, k)\
+    local dy = dys[k]\
+    local hi, lo = dy, dy\
+    local a, b = dys[k - 1], dys[k + 1]\
+    if a and a < hi then hi = a end\
+    if b and b < hi then hi = b end\
+    if a and a > lo then lo = a end\
+    if b and b > lo then lo = b end\
+    return dy - hi, lo - dy\
+end\
+\
+-- _twistEnds(src, runs, h) -> part: a twist's end face (see above) from the\
+-- page block src and the runs a turn would lay from it (one column each,\
+-- h rows): its own buffer, a column per run, and the runs from it. Each\
+-- board runs half the step toward each neighbour's (a steep line drawn a\
+-- column at a time): the top one down over its column's paper toward the\
+-- lower neighbour and up past its top toward the higher one, the bottom\
+-- one the other way, so the halves meet and each lip is one line.\
+local function _twistEnds(src, runs, h)\
+    local n = #runs\
+    local dys = {}\
+    for k = 1, n do dys[k] = runs[k].dy end\
+    local smooth = h >= 3 and src.getPixel and true or false\
+    local up_max, down_max = 0, 0\
+    local ups, downs = {}, {}\
+    for k = 1, n do\
+        local su, sd = _neighbours(dys, k)\
+        ups[k], downs[k] = smooth and math.floor(su / 2) or 0, smooth and math.ceil(sd / 2) or 0\
+        if ups[k] > up_max then up_max = ups[k] end\
+        if downs[k] > down_max then down_max = downs[k] end\
+    end\
+    local buf = Blitbuffer.new(n, up_max + h + down_max, src:getType())\
+    local out = {}\
+    for k = 1, n do\
+        buf:blitFrom(src, k - 1, up_max, runs[k].sx, 0, 1, h)\
+        out[k] = { sx = k - 1, sy = up_max - ups[k], w = 1, h = ups[k] + h + downs[k],\
+                   dx = runs[k].dx, dy = dys[k] - ups[k] }\
+    end\
+    if not (smooth and buf.getPixel and buf.paintRectRGB32) then return { buf = buf, runs = out } end\
+    -- Each page block column's boards and paper mean, read once (a book's\
+    -- end face shows a few of them), then filled a run at a time.\
+    local looks = {}\
+    for k = 1, n do\
+        local x, y0, ce = k - 1, up_max, runs[k].sx\
+        local lk = looks[ce]\
+        if lk == nil then\
+            local bt, top_c = _boardRun(buf, x, h, y0, 1)\
+            local bb_, bot_c = _boardRun(buf, x, h, y0 + h - 1, -1)\
+            lk = false\
+            if bt + bb_ < h then\
+                local sr, sg, sb, sa, m = 0, 0, 0, 0, 0\
+                for r = y0 + bt, y0 + h - 1 - bb_ do\
+                    local cr, cg, cb, ca = _rgba(buf, x, r)\
+                    sr, sg, sb, sa, m = sr + cr, sg + cg, sb + cb, sa + ca, m + 1\
+                end\
+                lk = { bt = bt, bb = bb_, top = top_c, bot = bot_c,\
+                       mean = Blitbuffer.ColorRGB32(math.floor(sr / m + 0.5), math.floor(sg / m + 0.5),\
+                                                    math.floor(sb / m + 0.5), math.floor(sa / m + 0.5)) }\
+            end\
+            looks[ce] = lk\
+        end\
+        if lk then\
+            local bt, bb_ = lk.bt, lk.bb\
+            local p0, p1 = y0 + bt, y0 + h - 1 - bb_   -- the paper's rows\
+            -- The paper: one tone, the mean of the column's.\
+            buf:paintRectRGB32(x, p0, 1, p1 - p0 + 1, lk.mean)\
+            -- The boards, half a step on toward each neighbour: the top one\
+            -- up past the column's top and down over its paper, the bottom\
+            -- one the other way.\
+            local su, sd = _neighbours(dys, k)\
+            if ups[k] > 0 then buf:paintRectRGB32(x, y0 - ups[k], 1, ups[k], lk.top) end\
+            local te = math.min(p1, y0 + math.ceil(sd / 2) - 1)\
+            if te >= p0 then buf:paintRectRGB32(x, p0, 1, te - p0 + 1, lk.top) end\
+            local bs = math.max(p0, y0 + h - math.floor(su / 2))\
+            if bs <= p1 then buf:paintRectRGB32(x, bs, 1, p1 - bs + 1, lk.bot) end\
+            if downs[k] > 0 then buf:paintRectRGB32(x, y0 + h, 1, downs[k], lk.bot) end\
+        end\
+    end\
+    return { buf = buf, runs = out }\
+end\
+\
+-- _posesSlot(rec, twist, deg) -> slot: where rec's parts for a turn or a\
+-- twist (twist) to deg keep, by source (\"c\" its cover, \"f\" its tone):\
+-- rec.poses[kind][deg].\
+local function _posesSlot(rec, twist, deg)\
+    local kinds = rec.poses\
+    if not kinds then kinds = {}; rec.poses = kinds end\
+    local kind = twist and \"w\" or \"t\"\
+    local degs = kinds[kind]\
+    if not degs then degs = {}; kinds[kind] = degs end\
+    local slot = degs[deg]\
+    if not slot then slot = {}; degs[deg] = slot end\
+    return slot\
+end\
+\
+-- dropTwistParts(): forget every kept twist's parts (tests, and a stack\
+-- that wants its parts made afresh).\
+function Stack.dropTwistParts()\
+    for i = #_twparts_order, 1, -1 do _twistDrop(_twparts_order[i]) end\
+    _twparts_order = {}\
+end\
+\
+-- _turnedParts(i, pose, night, f) -> parts: book i's three faces turned to\
+-- pose (the selected book's turn, or a resting twist), made once a pose\
+-- (rec.poses, _posesSlot): each a source buffer and the blits that lay it down, { sx,\
+-- sy, w, h, dx, dy } in px from the unturned spine's top left corner.\
+-- Everything a column or a row at a time, never a pixel:\
 --   front  the spine scaled by cos (its length turned), its columns in runs\
---          of one drop (pose.drop);\
+--          of one drop (pose.drop); at a twist's small angle, where the\
+--          length turns to the same pixel, straight from the spine;\
 --   top    the cover (the stack's mapped face) scaled by cos, each row moved\
---          left by its depth (z sin), the rows scaled by 1 / cos, then its\
+--          along by its depth (z sin), the rows scaled by 1 / cos, then its\
 --          columns moved down (an affine map split into two shears), in runs;\
---   ends   the page block (renderSpineTop, turned with the book) a column per\
---          screen column, each at the end face's height there.\
-function Stack:_turnedParts(i, pose, night)\
+--   ends   the end face that comes forward (renderSpineTop's page block,\
+--          turned with the book), a column per screen column, each at the\
+--          end face's height there.\
+-- f: the book's faces() entry (nil: none shows square). A turn maps its\
+-- cover as it always has. A twist decodes no more than the square stack:\
+-- with f its cover (already mapped under the same key), its edge baked in;\
+-- without f, or with no cover, its tone: no buffer, its runs and its edge\
+-- painted (part.tone, part.edge, part.edges). A twist's top and ends leave\
+-- out what its clip cuts.\
+function Stack:_turnedParts(i, pose, night, f)\
     local built = self._built\
     local rec = built.books[i]\
-    rec.poses = rec.poses or {}\
-    local key = pose.deg\
-    if rec.poses[key] then return rec.poses[key] end\
-    local L, t, c, s, v = pose.L, pose.t, pose.c, pose.s, pose.v\
+    local twist = pose.twist == true\
+    local tone_only = twist and not f\
+    -- Kept apart by kind, angle and source (a turn and a twist can share an\
+    -- angle), in nested tables: a paint's lookup makes nothing.\
+    local slot = _posesSlot(rec, twist, pose.deg)\
+    local key = (tone_only or rec.no_cover) and \"f\" or \"c\"\
+    local hit = slot[key]\
+    if hit and not (hit.shared and hit.shared.dead) then return hit end\
+    if hit then\
+        -- Its kept parts went (dead): the scaled spine was this build's own.\
+        local fb = hit.front and hit.front.buf\
+        if fb and fb ~= rec.bb then _free(fb) end\
+        slot[key] = nil\
+    end\
+    local L, t, c, s = pose.L, pose.t, pose.c, pose.s\
+    local H = rec.bb:getHeight()\
+    local Wc = math.max(1, math.floor(L * c + 0.5))\
+    local same = twist and Wc == rec.bb:getWidth()\
+    local ck\
+    if twist then\
+        -- Kept across builds (_twparts): its cover's kind decides the key,\
+        -- so find it first (the faces cache's, as the build would).\
+        local fh_ = pose.fh or 0\
+        if fh_ > 0 and key == \"c\" and not self:_faceOf(rec, L, fh_, built.turn, night) then key = \"f\" end\
+        ck = self:_twistKey(rec, pose, night, key)\
+        local e = _twparts[ck]\
+        if e then\
+            local parts = { top = e.top, shared = e,\
+                            ends = e.ends or (rec.end_bb and { buf = rec.end_bb, runs = {} }),\
+                            front = { buf = same and rec.bb or _scaledCopy(rec.bb, Wc, H), runs = e.fruns } }\
+            slot[key] = parts\
+            return parts\
+        end\
+    end\
     local parts = {}\
     -- The spine.\
-    local Wc = math.max(1, math.floor(L * c + 0.5))\
-    local front = { buf = _scaledCopy(rec.bb, Wc, rec.bb:getHeight()), runs = {} }\
+    local front = { buf = same and rec.bb or _scaledCopy(rec.bb, Wc, H), runs = {} }\
     local X0 = math.floor(pose.X0 + 0.5)\
     for k = 0, Wc - 1 do\
-        local dy = math.floor(pose.drop(k / c) + 0.5)\
+        local dy = math.floor(pose:drop(k / c) + 0.5)\
         local last = front.runs[#front.runs]\
         if last and last.dy == dy and last.sx + last.w == k then last.w = last.w + 1\
-        else front.runs[#front.runs + 1] = { sx = k, sy = 0, w = 1, h = rec.bb:getHeight(), dx = X0 + k, dy = dy } end\
+        else front.runs[#front.runs + 1] = { sx = k, sy = 0, w = 1, h = H, dx = X0 + k, dy = dy } end\
     end\
     parts.front = front\
     -- The cover.\
     local fh = pose.fh or 0\
     if fh > 0 then\
-        local mapped, fill = self:_faceOf(rec, L, fh, built.turn, night)\
-        local src = mapped\
-        if not src and fill then\
-            src = Blitbuffer.new(L, fh, rec.bb:getType())\
-            src:paintRectRGB32(0, 0, L, fh, fill)\
-        end\
-        if src then\
-            local Wf = math.max(1, math.floor(src:getWidth() * c + 0.5))\
-            local Hs = _scaledCopy(src, Wf, fh)\
-            if src ~= mapped then _free(src) end\
-            local shift = s / v                    -- px left per face row\
-            local Jh = math.max(1, math.floor(fh / c + 0.5))\
-            local Jw = Wf + math.ceil(fh * shift) + 1\
-            -- LAP rows more of the front row under the spine (which paints\
-            -- over them): rounding left a dashed gap of wall along the edge.\
-            local LAP = 2\
-            local J = Blitbuffer.new(Jw, Jh + LAP, Hs:getType())\
-            for jr = 0, Jh + LAP - 1 do\
-                local r = math.min(fh - 1, math.floor(jr * c))\
-                J:blitFrom(Hs, math.floor(r * shift + 0.5), jr, 0, r, Wf, 1)\
+        local mapped, fill\
+        if not tone_only then mapped, fill = self:_faceOf(rec, L, fh, built.turn, night) end\
+        if not mapped then key = \"f\" end\
+        if twist and not mapped then\
+            -- Its tone, painted: what is never decoded makes no buffer.\
+            local Wf = math.max(1, math.floor(L * c + 0.5))\
+            local sh = _faceShear(pose, Wf, fh)\
+            local tone = self:_toneOf(rec, night)\
+            parts.top = { tone = tone, edge = _edgeTone(tone, night),\
+                          runs = _clipRuns(sh.runs, pose.clip),\
+                          edges = _clipRuns(_faceEdges(sh, true, _edgePx()), pose.clip) }\
+        else\
+            local src = mapped\
+            if not src and fill then\
+                src = Blitbuffer.new(L, fh, rec.bb:getType())\
+                src:paintRectRGB32(0, 0, L, fh, fill)\
             end\
-            _free(Hs)\
-            local top = { buf = J, runs = {} }\
-            local Xl = math.floor(pose.X0 - (fh / v) * s + 0.5)\
-            for Xi = 0, Jw - 1 do\
-                -- The rows of face row r whose shifted column reaches Xi.\
-                local rlo = math.max(0, math.ceil((Xi - Wf + 1) / shift))\
-                local rhi = math.min(fh - 1, math.floor(Xi / shift))\
-                if rhi >= rlo then\
-                    local j0 = math.max(0, math.ceil(rlo / c))\
-                    local j1 = math.min(Jh - 1, math.floor((rhi + 1) / c) - 1)\
-                    if rhi == fh - 1 then j1 = Jh - 1 + LAP end\
-                    if j1 >= j0 then\
-                        local A = math.floor(L * s * v - fh * c - Xi * s * v / c + 0.5)\
-                        local last = top.runs[#top.runs]\
-                        if last and last.sy == j0 and last.h == j1 - j0 + 1 and last.dy == A + j0\
-                                and last.sx + last.w == Xi then\
-                            last.w = last.w + 1\
-                        else\
-                            top.runs[#top.runs + 1] = { sx = Xi, sy = j0, w = 1, h = j1 - j0 + 1,\
-                                                        dx = Xl + Xi, dy = A + j0 }\
-                        end\
-                    end\
+            if src then\
+                local Wf = math.max(1, math.floor(src:getWidth() * c + 0.5))\
+                -- A twist whose face keeps its width reads the mapped face\
+                -- itself (the cache's: read, never freed).\
+                local Hs = src\
+                if not (twist and Wf == src:getWidth()) then\
+                    Hs = _scaledCopy(src, Wf, fh)\
+                    if src ~= mapped then _free(src) end\
                 end\
+                local sh = _faceShear(pose, Wf, fh)\
+                local shift, m = sh.shift, sh.m\
+                local J = Blitbuffer.new(sh.Jw, sh.Jh + LAP, Hs:getType())\
+                for jr = 0, sh.Jh + LAP - 1 do\
+                    local r = math.min(fh - 1, math.floor(jr * c))\
+                    J:blitFrom(Hs, math.floor(r * shift - m - sh.d + 0.5), jr, 0, r, Wf, 1)\
+                end\
+                if Hs ~= mapped then _free(Hs) end\
+                if twist then\
+                    -- Its darker edge, as the square face has, baked in once.\
+                    _shadeEdges(J, _faceEdges(sh, false, _edgePx()), night)\
+                end\
+                parts.top = { buf = J, runs = twist and _clipRuns(sh.runs, pose.clip) or sh.runs }\
             end\
-            parts.top = top\
         end\
     end\
-    -- The page block at the left end: column 0 of it the far side for the\
-    -- usual turn (its top went left when turned), the near side otherwise.\
+    -- The end that comes forward: column 0 of its page block the far side\
+    -- for the usual turn (its top went left when turned), the near side\
+    -- otherwise, at either end (depth runs the same way at both).\
     if rec.end_bb then\
-        local E, H = rec.end_bb:getWidth(), rec.end_bb:getHeight()\
+        local E, EH = rec.end_bb:getWidth(), rec.end_bb:getHeight()\
         local D = pose.D\
         local far_left = built.turn ~= 270\
         local ends = { buf = rec.end_bb, runs = {} }\
-        for X = math.ceil(pose.xl), math.floor(pose.X0 + 0.5) - 1 do\
-            local z = math.max(0, math.min(D, (pose.X0 - X - 0.5) / s))\
+        local h = math.min(EH, t)\
+        -- A twist's: every column whose centre is on the end face, as its\
+        -- cover's runs, its shadow columns (FlatStack.shadowColumns) and\
+        -- taps (pose:contains) read it; a turn's as it always was.\
+        local X0, X1, Xs\
+        if s >= 0 then\
+            X0 = twist and math.ceil(pose.xl - 0.5) or math.ceil(pose.xl)\
+            X1 = math.floor(pose.X0 + 0.5) - 1\
+        else\
+            X0 = math.floor(pose.X1 + 0.5)\
+            X1 = twist and (math.ceil(pose.xr - 0.5) - 1) or (math.floor(pose.xr) - 1)\
+        end\
+        for X = X0, X1 do\
+            local z\
+            if s >= 0 then Xs = (pose.X0 - X - 0.5) / s else Xs = (X - pose.X1 + 0.5) / -s end\
+            z = math.max(0, math.min(D, Xs))\
             local u = z / D\
             local ce = math.min(E - 1, math.max(0, math.floor((far_left and (1 - u) or u) * E)))\
-            ends.runs[#ends.runs + 1] = { sx = ce, sy = 0, w = 1, h = math.min(H, t), dx = X,\
-                                          dy = math.floor(pose.endTop(z) + 0.5) }\
+            ends.runs[#ends.runs + 1] = { sx = ce, sy = 0, w = 1, h = h, dx = X,\
+                                          dy = math.floor(pose:endTop(z) + 0.5) }\
         end\
+        if twist and #ends.runs > 0 then ends = _twistEnds(rec.end_bb, ends.runs, h) end\
+        if twist then ends.runs = _clipRuns(ends.runs, pose.clip) end\
         parts.ends = ends\
     end\
-    rec.poses[key] = parts\
+    if ck then\
+        -- The cache frees what it holds, so it holds only buffers made for\
+        -- it: an end face with no columns is still the stack's own end_bb.\
+        local ends = parts.ends\
+        if ends and ends.buf == rec.end_bb then ends = nil end\
+        local e = { top = parts.top, ends = ends, fruns = parts.front.runs }\
+        _twistPut(ck, e)\
+        parts.shared = e\
+    end\
+    slot[key] = parts\
     return parts\
 end\
 \
--- _paintTurned(bb, x, y, i, pose, night, see): book i turned to pose, back\
--- to front: its cover, its page block, its spine; no shadow. The books\
--- above it paint over it after (they stay put).\
-function Stack:_paintTurned(bb, x, y, i, pose, night, see)\
+-- _twistKey(rec, pose, night, kind) -> string: what a twist's parts depend\
+-- on (_twparts): its face's key (book, cover, size, turn, night, boost)\
+-- first, so dropFaces finds it; its kind (cover or tone), tone, size,\
+-- twist and clip; its spine's and page block's sizes, the ground (the\
+-- page block's corners show it) and the edge's width.\
+function Stack:_twistKey(rec, pose, night, kind)\
+    local built = self._built\
+    local src = rec.face_book or rec.book\
+    local tone = self:_toneOf(rec, night)\
+    local clip = pose.clip\
+    local e = rec.end_bb\
+    return table.concat({ _faceKey(src, pose.L, pose.fh or 0, built.turn, night), kind,\
+        pose.t, pose.D, pose.deg, clip and clip.y or \"\", clip and clip.x0 or \"\", clip and clip.x1 or \"\",\
+        tone.r, tone.g, tone.b, rec.bb:getWidth(), rec.bb:getHeight(),\
+        e and e:getWidth() or \"\", e and e:getHeight() or \"\", built.see and \"s\" or \"o\",\
+        tostring(rec.binding), _edgePx() }, \"|\")\
+end\
+\
+-- _paintTurned(bb, x, y, i, pose, night, see, f): book i posed, back to\
+-- front: its cover, its end face, its spine; no shadow. The books above it\
+-- paint over it after. A tone face is painted (opaque, as a square face\
+-- span is); every blit blends over a wallpaper (see).\
+function Stack:_paintTurned(bb, x, y, i, pose, night, see, f)\
     local rec = self._built.books[i]\
-    local parts = self:_turnedParts(i, pose, night)\
+    local parts = self:_turnedParts(i, pose, night, f)\
     local ox, oy = x + rec.x + pose.dx, y + rec.y + pose.dy\
     local SeeThrough = require(\"lib/bookshelf_see_through\")\
     local keep\
     if rec.faded then\
-        keep = SeeThrough.take(bb, ox + math.floor(pose.xl), oy + math.floor(pose.endTop(pose.D)),\
-                               math.ceil(pose.L - pose.xl), math.ceil(pose.drop(0) + pose.t - pose.endTop(pose.D)))\
+        -- A twist's cover rises highest at its pivot's back corner; the\
+        -- turn keeps the rect it has always faded.\
+        local top = pose.twist and -pose.D * pose.c * pose.v or pose:endTop(pose.D)\
+        keep = SeeThrough.take(bb, ox + math.floor(pose.xl), oy + math.floor(top),\
+                               math.ceil(pose.xr - pose.xl), math.ceil(pose.below + pose.t - top))\
     end\
     for _, name in ipairs({ \"top\", \"ends\", \"front\" }) do\
         local part = parts[name]\
-        if part then\
+        if part and part.buf then\
             local buf = part.buf\
             for _, r in ipairs(part.runs) do\
                 if see and bb.alphablitFrom then\
@@ -5024,6 +6126,13 @@ function Stack:_paintTurned(bb, x, y, i, pose, night, see)\
                 else\
                     bb:blitFrom(buf, ox + r.dx, oy + r.dy, r.sx, r.sy, r.w, r.h)\
                 end\
+            end\
+        elseif part and part.tone then\
+            for _, r in ipairs(part.runs) do\
+                bb:paintRectRGB32(ox + r.dx, oy + r.dy, r.w, r.h, part.tone)\
+            end\
+            for _, r in ipairs(part.edges) do\
+                bb:paintRectRGB32(ox + r.dx, oy + r.dy, r.w, r.h, part.edge)\
             end\
         end\
     end\
@@ -5061,6 +6170,7 @@ function Stack:_paintBand(bb, x, y, night)\
 end\
 \
 Stack._mapFace, Stack._faceKey, Stack._frontArt, Stack._relief = _mapFace, _faceKey, _frontArt, relief\
+Stack._faceShear, Stack._faceEdges, Stack._twistEnds = _faceShear, _faceEdges, _twistEnds\
 \
 function Stack:free()\
     self:_dropBuilt()\
@@ -5069,6 +6179,848 @@ function Stack:free()\
 end\
 \
 return Stack\
+",
+    ["lib/bookshelf_lean"] = "-- bookshelf_lean.lua\
+-- Untidy shelf, Spines: now and then a standing spine leans over\
+-- onto its neighbour, the way books do on a shelf that is not quite full.\
+-- This module is the geometry and the drawing; the planner decides where the\
+-- room goes and the spine slot paints with it.\
+--\
+-- ── THE MODEL ───────────────────────────────────────────────────────────────\
+--\
+--   wish    <- a hash of the book's path: about one book in ONE_IN wishes to\
+--              lean, to one side, by MIN_DEG..MAX_DEG. The path alone, so a\
+--              book leans the same way on every page and after a restart.\
+--              At the end of a run more of them do (pickEnd), inward.\
+--   lean    <- the shelf order grants a wish or not (resolve): a book leans\
+--              only onto a standing spine or a face-out beside it on its\
+--              row, one that is not leaning itself.\
+--   room    <- real contact. A book tipped by angle a about its foot on the\
+--              lean side moves its top over by h * sin(a). Against a taller\
+--              support the top corner meets its face, so that is the gap;\
+--              against a shorter one its face rests on the support's top\
+--              corner, h_support * tan(a) out. An existing gap (a group's or a\
+--              face-out's) is bridged by the angle that spans it exactly.\
+--   paint   <- a true rotation of the upright render about the pivot corner,\
+--              which stays on the plank; edges are soft, and nothing is\
+--              invented around the book (no shadow of its own).\
+\
+local Lean = {}\
+\
+-- About one book in ONE_IN wishes to lean.\
+Lean.ONE_IN = 3\
+-- At the end of a run (pickEnd), one in END_ONE_IN of the rest as well.\
+Lean.END_ONE_IN = 2\
+-- Degrees: the range a wish is drawn from. An existing gap may be bridged\
+-- from BRIDGE_MIN_DEG up to MAX_DEG, so a narrow gap still gets its lean.\
+Lean.MIN_DEG = 1.5\
+Lean.MAX_DEG = 3.5\
+Lean.BRIDGE_MIN_DEG = 0.8\
+\
+-- ── wish ────────────────────────────────────────────────────────────────────\
+\
+-- The hash SpineShelf.randomPick uses (Park-Miller over the path's bytes),\
+-- kept below 2^53 at every step so LuaJIT's doubles and Lua 5.3's integers\
+-- agree. It starts from its own seed and runs one round more, so a face-out\
+-- \"random\" pick with the same one_in does not pick the same books: those\
+-- would all be face-outs, which never lean, and leave no spine wishing to.\
+local PM_M = 2147483647\
+local LEAN_SEED = 0x4C45414E\
+local function _pmStep(h) return (h * 48271) % PM_M end\
+\
+local function _hash(fp)\
+    local h = LEAN_SEED % PM_M + 1\
+    for i = 1, #fp do h = (h * 131 + fp:byte(i)) % PM_M end\
+    for _i = 1, 4 do h = _pmStep(h) end\
+    return h\
+end\
+\
+-- _deg(h) -> the side and the degrees a wish drawn at h leans by.\
+local function _deg(h)\
+    h = _pmStep(h)\
+    local sign = (h % 2 == 0) and 1 or -1\
+    h = _pmStep(h)\
+    return sign, Lean.MIN_DEG + (Lean.MAX_DEG - Lean.MIN_DEG) * ((h % 1201) / 1200)\
+end\
+\
+-- pick(fp) -> signed degrees (negative leans left, its top to the left), or\
+-- nil for a book that stands upright (and for a path that is not a string).\
+function Lean.pick(fp)\
+    if type(fp) ~= \"string\" then return nil end\
+    local h = _hash(fp)\
+    if h % Lean.ONE_IN ~= 0 then return nil end\
+    local sign, d = _deg(h)\
+    return sign * d\
+end\
+\
+-- pickEnd(fp) -> degrees (positive), or nil: the wish of a book standing at\
+-- the end of a run (the planner's leanRows says which those are), which\
+-- leans inward, onto the one neighbour that holds it up, whichever side it\
+-- wished. Every book pick() leans wishes here too, by its own angle; of the\
+-- rest, one in END_ONE_IN, drawn further along the same hash. The path\
+-- alone, as pick's.\
+function Lean.pickEnd(fp)\
+    if type(fp) ~= \"string\" then return nil end\
+    local h = _hash(fp)\
+    if h % Lean.ONE_IN ~= 0 then\
+        h = _pmStep(_pmStep(_pmStep(h)))\
+        if h % Lean.END_ONE_IN ~= 0 then return nil end\
+    end\
+    local _sign, d = _deg(h)\
+    return d\
+end\
+\
+-- ── contact ─────────────────────────────────────────────────────────────────\
+\
+-- gap(h_lean, h_support, deg) -> px between the leaning book's foot and its\
+-- support (the side of deg does not matter). Which contact holds turns on\
+-- where the top corner is: at height h_lean * cos(a), below the support's\
+-- top it touches the face, above it the face rests on the support's corner.\
+-- The two agree where they meet, so the room never jumps.\
+function Lean.gap(h_lean, h_support, deg)\
+    local a = math.rad(math.abs(deg))\
+    if h_support >= h_lean * math.cos(a) then\
+        return h_lean * math.sin(a)\
+    end\
+    return h_support * math.tan(a)\
+end\
+\
+-- _solve(gap, h_lean, h_support) -> degrees (positive) at which the lean\
+-- spans exactly `gap`, or nil when no angle can. The top corner against the\
+-- face first; if at that angle the corner is still above the support, the\
+-- face rests on the support's corner instead. gap() grows with the angle,\
+-- so only one of the two can be right.\
+local function _solve(gap, h_lean, h_support)\
+    if not (gap > 0 and h_lean > 0 and h_support > 0) or gap > h_lean then return nil end\
+    local a = math.asin(gap / h_lean)\
+    if h_support < h_lean * math.cos(a) then\
+        a = math.atan(gap / h_support)\
+    end\
+    return math.deg(a)\
+end\
+\
+-- solveDeg(gap, h_lean, h_support) -> degrees (positive) that bridge exactly\
+-- `gap`, or nil when that angle is outside BRIDGE_MIN_DEG..MAX_DEG.\
+function Lean.solveDeg(gap, h_lean, h_support)\
+    local d = _solve(tonumber(gap) or 0, tonumber(h_lean) or 0, tonumber(h_support) or 0)\
+    if d and d >= Lean.BRIDGE_MIN_DEG and d <= Lean.MAX_DEG then return d end\
+    return nil\
+end\
+\
+-- ── which wishes the shelf grants ───────────────────────────────────────────\
+\
+-- What a book may lean on: a standing spine or a face-out. Never a lay-flat\
+-- stack, a series box, a group or an ornament, and never the bare plank.\
+local SUPPORTS = { spine = true, face = true }\
+\
+-- _lean(seq, i, j, d) -> the lean of seq[i] onto seq[j] at the wished d, or\
+-- nil when the support or the geometry will not have it.\
+local function _lean(seq, i, j, d)\
+    local e, s = seq[i], seq[j]\
+    if not (s and SUPPORTS[s.kind]) then return nil end\
+    local h_lean, h_sup = tonumber(e.h) or 0, tonumber(s.h) or 0\
+    if h_lean <= 0 or h_sup <= 0 then return nil end\
+    -- The gap already between the two: before the support for a right lean,\
+    -- before the leaner for a left one (never the gap on the far side).\
+    local existing\
+    if j > i then existing = s.gap_before else existing = e.gap_before end\
+    existing = tonumber(existing) or 0\
+    local a, room, bridged\
+    if existing > 0 then\
+        -- Bridge it at whatever angle spans it, adding no room of its own.\
+        a = Lean.solveDeg(existing, h_lean, h_sup)\
+        room, bridged = existing, true\
+    else\
+        -- Room comes in whole pixels; the angle is nudged to the room so the\
+        -- corner meets the support rather than stopping short of it or\
+        -- sinking into it. Under a pixel of room is no lean at all.\
+        room = math.floor(Lean.gap(h_lean, h_sup, d) + 0.5)\
+        if room < 1 then return nil end\
+        a = _solve(room, h_lean, h_sup)\
+        bridged = false\
+    end\
+    if not a then return nil end\
+    -- Resting on a shorter book: the top must not tip past its far edge.\
+    if h_lean * math.sin(math.rad(a)) > room + (tonumber(s.w) or 0) + 1e-9 then return nil end\
+    return { deg = d > 0 and a or -a, gap = bridged and 0 or room, support = j, bridged = bridged }\
+end\
+\
+-- onto(seq, i, j, d) -> the lean of seq[i] onto its neighbour seq[j] at the\
+-- wished d (signed toward j), as resolve grants one ({ deg, gap, support,\
+-- bridged }), or nil when the support or the geometry will not have it.\
+-- seq as resolve's (only i and j are read). For the planner's run ends,\
+-- which it settles itself (SpineShelf.leanRows).\
+function Lean.onto(seq, i, j, d)\
+    return _lean(seq, i, j, d)\
+end\
+\
+-- resolve(seq) -> leans: seq[i] = { fp, w, h, kind, gap_before } in shelf\
+-- order (kind \"spine\", \"face\", \"flat\", \"box\", \"group\" or \"ornament\";\
+-- gap_before the room already before the entry); leans[i] = { deg, gap,\
+-- support, bridged } for each entry that leans, gap the room to add before\
+-- the support (right lean) or before the leaner (left lean), 0 with bridged\
+-- when an existing gap is used. Rows are not known here: Lean.trim drops the\
+-- leans whose support lands on another row once the rows are filled.\
+--\
+-- One at a time: no book rests on a leaning book, a support may hold one\
+-- from each side, and where two neighbours wish to lean onto each other the\
+-- earlier in shelf order wins.\
+--\
+-- Not the last word on the shelf: the planner (SpineShelf.leanBase) keeps\
+-- a lean granted here only where its support does not itself wish to lean\
+-- the same way. Along a line of books all wishing one way, which of them\
+-- this grants depends on where the list starts, and the page map plans the\
+-- whole shelf while the render plans from the page's first book: unless\
+-- every kept lean is settled by its two books alone, the two break pages in\
+-- different places. That cut is what keeps them agreeing; it is not\
+-- something to fold away here.\
+function Lean.resolve(seq)\
+    local n = #seq\
+    local wish = {}\
+    for i = 1, n do\
+        -- Asked through the module table, so a rig or a test can force wishes.\
+        if seq[i].kind == \"spine\" then wish[i] = Lean.pick(seq[i].fp) end\
+    end\
+    local leans = {}\
+    -- Right leans first, from the far end: a book can rest on its right-hand\
+    -- neighbour only if that one is not leaning right itself. A neighbour\
+    -- wishing left, back onto it, loses to the earlier book, so it does not\
+    -- count here (it is turned down below if this lean stands).\
+    for i = n, 1, -1 do\
+        local d = wish[i]\
+        if d and d > 0 and not leans[i + 1] then leans[i] = _lean(seq, i, i + 1, d) end\
+    end\
+    -- Then left leans in shelf order, with the left-hand neighbour already\
+    -- settled: a book leaning either way is no support.\
+    for i = 1, n do\
+        local d = wish[i]\
+        if d and d < 0 and i > 1 and not leans[i - 1] then leans[i] = _lean(seq, i, i - 1, d) end\
+    end\
+    return leans\
+end\
+\
+-- trim(seq, leans, first, last) -> px of room removed: drops (in place) the\
+-- leans of entries first..last whose support is outside that row. Done after\
+-- the fill, so a row only gets shorter and nothing has to be laid out again.\
+function Lean.trim(seq, leans, first, last)\
+    local room = 0\
+    for i = first, math.min(last, #seq) do\
+        local l = leans[i]\
+        if l and (l.support < first or l.support > last) then\
+            room = room + (l.gap or 0)\
+            leans[i] = nil\
+        end\
+    end\
+    return room\
+end\
+\
+-- ── outline ─────────────────────────────────────────────────────────────────\
+\
+-- corners(w, h, deg) -> where the leaned book's corners are, and how its\
+-- sides slope: { pivot, foot, far_top, near_top, shear }, each corner\
+-- { x = , y = } in the frame outline() uses (x from the upright book's left\
+-- edge, y down from its upright top, the plank at h). The pivot is the foot\
+-- on the lean side, which stays where it was; foot is the other one, lifted\
+-- off the plank; near_top is the top corner over the room it leans across,\
+-- far_top the one over its far side. shear is how far its sides stand over\
+-- for each pixel of height, tan of the angle, signed as deg: the shelf's\
+-- shadow follows the sides with it (lib/bookshelf_shadow_assets).\
+function Lean.corners(w, h, deg)\
+    local a = math.rad(math.abs(deg))\
+    local s, c = math.sin(a), math.cos(a)\
+    -- A right lean; a left one is its mirror image.\
+    local k = {\
+        pivot    = { x = w, y = h },\
+        foot     = { x = w - w * c, y = h - w * s },\
+        far_top  = { x = w - w * c + h * s, y = h - w * s - h * c },\
+        near_top = { x = w + h * s, y = h - h * c },\
+    }\
+    if deg < 0 then\
+        for _, p in pairs(k) do p.x = w - p.x end\
+    end\
+    k.shear = (deg < 0 and -1 or 1) * s / c\
+    return k\
+end\
+\
+-- outline(w, h, deg, gap) -> function(x) -> top_y or nil: the top of the\
+-- leaned book's silhouette in pixel column x, for the shelf's shadow, over\
+-- every column it reaches: the far side, where the rotation uncovers a sliver\
+-- of the slot the upright book stood in, the book's own columns, and the\
+-- room it leans across. x is counted from the upright book's left edge (the\
+-- frame paint() draws in), so the room is columns w .. w+gap-1 for a right\
+-- lean and -gap .. -1 for a left one; top_y counts down from the upright\
+-- book's top, the plank at h. gap is the room actually there, an existing\
+-- gap's when the lean bridges one; past it is the support. nil where the\
+-- book does not reach.\
+function Lean.outline(w, h, deg, gap)\
+    local a = math.rad(math.abs(deg))\
+    local s, c = math.sin(a), math.cos(a)\
+    local right = deg > 0\
+    -- The leaned book's upper edge, from its far side over to the support,\
+    -- heights above the plank, d measured from the pivot toward the support:\
+    -- its lifted foot (x1, y1) up the far side to the top's far corner (x2,\
+    -- y2), across the top to the corner nearest the support (x3, y3). A thin\
+    -- book shows its far side in the room too; a wider one only its top.\
+    local x1, y1 = -w * c, w * s\
+    local x2, y2 = -w * c + h * s, w * s + h * c\
+    local x3, y3 = h * s, h * c\
+    return function(x)\
+        local d = right and (x + 0.5 - w) or -(x + 0.5)\
+        if d <= x1 or d > x3 or (d > 0 and d >= gap) then return nil end\
+        local top\
+        if d <= x2 then\
+            top = y1 + (y2 - y1) * (d - x1) / (x2 - x1)\
+        else\
+            top = y2 + (y3 - y2) * (d - x2) / (x3 - x2)\
+        end\
+        return h - top\
+    end\
+end\
+\
+-- ── paint ───────────────────────────────────────────────────────────────────\
+--\
+-- Three shears make a rotation (Paeth): x by -tan(t/2), y by sin(t), x by\
+-- -tan(t/2) again. Each moves whole rows (or columns) of the stage before by\
+-- a fraction of a pixel, which blitbuffer can do in bulk: a copy at the whole\
+-- part and a mix (addblit) of the copy one further on by the fraction.\
+--\
+-- The shears run on premultiplied colour, every byte of a pixel alike: each\
+-- pane is looked at as plain bytes (a grey view as many bytes wide as its\
+-- rows), so the bulk mix mixes alpha with the colour, and a linear mix of\
+-- premultiplied bytes is exact for both. The ends of each line and any\
+-- see-through pixels inside the book (the notch between a spine top's ears\
+-- in a see-through render) then need no pixel of their own: nothing is read\
+-- or set one pixel at a time.\
+--\
+-- The sprite is wanted straight (not premultiplied), so it can go over\
+-- anything at the end with one alphablitFrom, ground or wallpaper, in day or\
+-- night (an inverted target inverts a straight colour correctly; a\
+-- premultiplied one it does not). Only partly covered pixels differ between\
+-- the two, and those lie near the book's edge (a see-through render's open\
+-- pixels are in its top and bottom rows): so the colour is divided by the\
+-- alpha again in a band along the edge only, from Lean._unpm_out px outside\
+-- the book's outline to Lean._unpm_in px inside its solid part. Inside that\
+-- the book is solid, where premultiplied and straight are the same bytes;\
+-- outside it nothing is. Alpha comes out exactly as a straight mix would\
+-- give it, colour within a level of it (two rounds, not one).\
+\
+-- Shifts are taken to a sixteenth of a pixel (finer than e-ink's sixteen\
+-- greys can show an edge move), so neighbouring lines share one and move\
+-- together in a single blit: a row's shift changes by only tan(t/2) a row.\
+local SUBPX = 16\
+local function _q(off) return math.floor(off * SUBPX + 0.5) / SUBPX end\
+\
+local floor, ceil, abs, min, max = math.floor, math.ceil, math.abs, math.min, math.max\
+\
+-- The unpremultiply band, px inside the solid part and outside the outline\
+-- (read per call; the tests widen them to cover the whole sprite, which must\
+-- give the same bytes), and whether to call the C blitter straight. Below 3\
+-- and 2 a sharp lean can leave a partly covered pixel outside the band.\
+Lean._unpm_in = 3\
+Lean._unpm_out = 2\
+Lean._direct = true\
+-- A see-through render's open pixels sit in its top and bottom rows; up to\
+-- CAP rows of them at either end keep the band narrow down the sides.\
+local CAP = 8\
+\
+-- ── platform seam ──\
+-- Set up on the first render, not at load: the planner's tests load this\
+-- module with no blitbuffer at all. BB is ffi/blitbuffer (or a test's\
+-- stand-in, with bytes in a 0-based table); the rest is only there under\
+-- LuaJIT with KOReader's blitbuffer loaded.\
+local BB, ffi, CBB, PBB, U8P, MEMCMP\
+local function _seam()\
+    if BB then return end\
+    BB = require(\"ffi/blitbuffer\")\
+    local ok_ffi, f = pcall(require, \"ffi\")\
+    if not ok_ffi then return end\
+    ffi = f\
+    U8P = ffi.typeof(\"uint8_t *\")\
+    -- KOReader declares memcmp already (ffi/posix_h); a second cdef throws.\
+    pcall(ffi.cdef, \"int memcmp(const void *s1, const void *s2, size_t n);\")\
+    MEMCMP = pcall(function() return ffi.C.memcmp end)\
+    -- Only with KOReader's blitbuffer cdefs loaded, not under a stand-in.\
+    local okp, p = pcall(ffi.typeof, \"BlitBuffer *\")\
+    if okp and ffi.loadlib then\
+        local okl, lib = pcall(ffi.loadlib, \"blitbuffer\")\
+        if okl and lib then CBB, PBB = lib, p end\
+    end\
+end\
+-- A buffer's bytes, indexed from 0.\
+local function _bytes(bb)\
+    if ffi and type(bb.data) == \"cdata\" then return ffi.cast(U8P, bb.data) end\
+    return bb.data\
+end\
+-- A grey view of a pane bpp times as wide, over the same bytes.\
+local function _view(pane, bpp)\
+    return BB.new(pane:getWidth() * bpp, pane:getHeight(), BB.TYPE_BB8, pane.data, pane.stride)\
+end\
+-- n bytes from base[off] all 0xFF.\
+local function _all255(base, off, n)\
+    if base[off] ~= 255 then return false end\
+    if n == 1 then return true end\
+    if MEMCMP and type(base) == \"cdata\" then return ffi.C.memcmp(base + off, base + off + 1, n - 1) == 0 end\
+    for i = off + 1, off + n - 1 do if base[i] ~= 255 then return false end end\
+    return true\
+end\
+-- Whether blitbuffer uses its C blitter, and whether to call it straight.\
+local function _cbb() return BB:getUseCBB() and true or false end\
+local function _direct() return (CBB and Lean._direct and _cbb()) and true or false end\
+-- A call straight into C skips blitbuffer's clipping: only when it is all\
+-- inside both buffers.\
+local function _inside(d, s, dx, dy, sx, sy, w, h)\
+    return dx >= 0 and dy >= 0 and sx >= 0 and sy >= 0 and w > 0 and h > 0\
+       and dx + w <= d.w and dy + h <= d.h and sx + w <= s.w and sy + h <= s.h\
+end\
+local function _cp(d, s, pd, ps, dx, dy, sx, sy, w, h)\
+    if pd and _inside(d, s, dx, dy, sx, sy, w, h) then CBB.BB_blit_to(ps, pd, dx, dy, sx, sy, w, h)\
+    else d:blitFrom(s, dx, dy, sx, sy, w, h) end\
+end\
+-- The mix as a byte, f8: addblitFrom turns intensity * 255 into a byte by\
+-- truncation, and the half keeps it on f8 through any rounding on the way.\
+local function _add(d, s, pd, ps, dx, dy, sx, sy, w, h, f8)\
+    if pd and _inside(d, s, dx, dy, sx, sy, w, h) then CBB.BB_add_blit_from(pd, ps, dx, dy, sx, sy, w, h, f8)\
+    else d:addblitFrom(s, dx, dy, sx, sy, w, h, (f8 + 0.5) / 255) end\
+end\
+\
+-- ── where the book is solid ──\
+-- _scanDepth(base, stride, x0, w, h, bpp) -> how far in (px, +1) the book's\
+-- deepest not-solid pixel lies, every pixel read: the exact fallback.\
+local function _scanDepth(base, stride, x0, w, h, bpp)\
+    local depth = 0\
+    for y = 0, h - 1 do\
+        local i0 = y * stride + x0 * bpp + bpp - 1\
+        for x = 0, w - 1 do\
+            if base[i0 + x * bpp] ~= 255 then\
+                local d = min(x, w - 1 - x, y, h - 1 - y) + 1\
+                if d > depth then depth = d end\
+            end\
+        end\
+    end\
+    return depth\
+end\
+-- _margins(book, bx, w, h, ty, rgb, bpp) -> mT, mB, mL, mR: the book less\
+-- these is solid; 0, 0, 0, 0 for a wholly solid one. With the C blitter: a\
+-- copy of the book with its colour made white, keeping its alpha, is all\
+-- 0xFF bytes where it is solid, so whole rows compare at once.\
+local function _margins(book, bx, w, h, ty, rgb, bpp)\
+    if _cbb() then\
+        local tmp = BB.new(w, h, ty)\
+        tmp:blitFrom(book, 0, 0, bx, 0, w, h)\
+        local white = BB.new(w, h, BB.TYPE_BB8)\
+        white:fill(BB.COLOR_WHITE)\
+        if rgb then tmp:alphablitFrom(white, 0, 0, 0, 0, w, h)\
+        else tmp:blitFrom(white, 0, 0, 0, 0, w, h) end\
+        white:free()\
+        -- Rows are stride bytes apart; each row's w * bpp bytes are compared.\
+        local base, row, stride = _bytes(tmp), w * bpp, tonumber(tmp.stride)\
+        local function rows(y, n)\
+            if stride == row then return _all255(base, y * stride, n * row) end\
+            for r = y, y + n - 1 do\
+                if not _all255(base, r * stride, row) then return false end\
+            end\
+            return true\
+        end\
+        if rows(0, h) then\
+            tmp:free()\
+            return 0, 0, 0, 0\
+        end\
+        local t, b = 0, 0\
+        while t < CAP and t < h and not rows(t, 1) do t = t + 1 end\
+        while b < CAP and t + b < h and not rows(h - 1 - b, 1) do b = b + 1 end\
+        local solid = t + b < h and rows(t, h - t - b)\
+        tmp:free()\
+        if solid then return t, b, 0, 0 end\
+    end\
+    local d = _scanDepth(_bytes(book), tonumber(book.stride), bx, w, h, bpp)\
+    return d, d, d, d\
+end\
+\
+-- ── straight colour again, in the band ──\
+-- _quad(...) -> the book's rectangle (columns bx..bx+w, rows OY-h..OY, in by\
+-- eL, eT, eR, eB; a negative inset grows it) through the three shears, a\
+-- rotated rectangle: { y0, y1, aL, bL, aR, bR, ymin, ymax }, its sides\
+-- x = a + b * y spanning rows y0..y1 and the whole of it ymin..ymax. nil\
+-- when the insets leave nothing.\
+local function _quad(bx, OY, w, h, eL, eT, eR, eB, kx, ky, OX)\
+    if eL + eR >= w or eT + eB >= h then return nil end\
+    local x1, x2, x3, x4 = bx + eL, bx + w - eR, bx + w - eR, bx + eL\
+    local y1, y2, y3, y4 = OY - h + eT, OY - h + eT, OY - eB, OY - eB\
+    local function shear(x, y)\
+        x = x + kx * (y - OY)\
+        y = y + ky * (x - OX)\
+        return x + kx * (y - OY), y\
+    end\
+    x1, y1 = shear(x1, y1)\
+    x2, y2 = shear(x2, y2)\
+    x3, y3 = shear(x3, y3)\
+    x4, y4 = shear(x4, y4)\
+    local bl = (x4 - x1) / (y4 - y1)\
+    local br = (x3 - x2) / (y3 - y2)\
+    return { max(y1, y2), min(y3, y4), x1 - bl * y1, bl, x2 - br * y2, br, min(y1, y2), max(y3, y4) }\
+end\
+-- Colour bytes before each alpha byte from i0 to i1 (every bpp), divided by it.\
+local function _unpmSpan(base, i0, i1, bpp)\
+    if bpp == 2 then\
+        for i = i0, i1, 2 do\
+            local al = base[i]\
+            if al ~= 0 and al ~= 255 then\
+                local v = floor(base[i - 1] * 255 / al + 0.5); if v > 255 then v = 255 end\
+                base[i - 1] = v\
+            end\
+        end\
+    else\
+        for i = i0, i1, 4 do\
+            local al = base[i]\
+            if al ~= 0 and al ~= 255 then\
+                local v = floor(base[i - 3] * 255 / al + 0.5); if v > 255 then v = 255 end\
+                base[i - 3] = v\
+                v = floor(base[i - 2] * 255 / al + 0.5); if v > 255 then v = 255 end\
+                base[i - 2] = v\
+                v = floor(base[i - 1] * 255 / al + 0.5); if v > 255 then v = 255 end\
+                base[i - 1] = v\
+            end\
+        end\
+    end\
+end\
+-- Rows r0..r1, columns x0..x1: on each side from the outer quad's edge to\
+-- the core's; the whole row where the core does not reach it; nothing in\
+-- rows outside the outer quad.\
+local function _unpmRows(base, stride, bpp, r0, r1, x0, x1, cq, oq)\
+    local AL = bpp - 1\
+    for yy = r0, r1 do\
+        local y = yy + 0.5\
+        if y >= oq[7] and y <= oq[8] then\
+            local v0, v1 = x0, x1\
+            if y >= oq[1] and y <= oq[2] then\
+                v0 = max(x0, floor(oq[3] + oq[4] * y))\
+                v1 = min(x1, ceil(oq[5] + oq[6] * y))\
+            end\
+            local rb = yy * stride + AL\
+            if cq and y >= cq[1] and y <= cq[2] then\
+                local a1 = min(v1, ceil(cq[3] + cq[4] * y - 0.5) - 1)\
+                local b0 = max(v0, a1 + 1, floor(cq[5] + cq[6] * y - 0.5) + 1)\
+                _unpmSpan(base, rb + v0 * bpp, rb + a1 * bpp, bpp)\
+                _unpmSpan(base, rb + b0 * bpp, rb + v1 * bpp, bpp)\
+            else\
+                _unpmSpan(base, rb + v0 * bpp, rb + v1 * bpp, bpp)\
+            end\
+        end\
+    end\
+end\
+\
+-- ── each line's shift, and the sprite's box ──\
+-- Reused arrays (no garbage a render): a line's shift by its index, and the\
+-- spans the box is worked out from.\
+local S1, S2, S3 = {}, {}, {}\
+local TOP, BOT, LEFT, RGT = {}, {}, {}, {}\
+local SL, SH, CL, CH = {}, {}, {}, {}\
+-- _sweep(into, lo, hi, from, to, step) -> p0, p1: lines from..to hold the\
+-- shape at lo[k]..hi[k]; into[p] gets the first line (in the sweep's order)\
+-- that reaches position p. Shears of a rectangle are convex and their\
+-- neighbouring lines overlap, so the lines reaching any one position are a\
+-- run and the positions seen so far stay one interval: each position is\
+-- met once, rather than every pixel.\
+local function _sweep(into, lo, hi, from, to, step)\
+    local u0, u1\
+    for k = from, to, step do\
+        local l, h = lo[k], hi[k]\
+        if l then\
+            if not u0 then\
+                for p = l, h do into[p] = k end\
+                u0, u1 = l, h\
+            else\
+                for p = l, u0 - 1 do into[p] = k end\
+                for p = u1 + 1, h do into[p] = k end\
+                if l < u0 then u0 = l end\
+                if h > u1 then u1 = h end\
+            end\
+        end\
+    end\
+    return u0, u1\
+end\
+-- _span(lo, hi, off, size) -> first, last: pixels lo..hi of a line moved\
+-- by off cover first..last (one more when the move has a fraction),\
+-- clipped to the pane; nil when none of it is on the pane.\
+local function _span(lo, hi, off, size)\
+    local n = floor(off)\
+    local first, last = lo + n, hi + n\
+    if floor((off - n) * 255 + 0.5) ~= 0 then last = last + 1 end\
+    if first < 0 then first = 0 end\
+    if last > size - 1 then last = size - 1 end\
+    if first > last then return nil end\
+    return first, last\
+end\
+-- _box(w, h, PW, PH, OY) -> x0, x1, r0, r_last: the sprite's box in the\
+-- last pane, from the spans alone (stage 1 rows, stage 2 columns, stage 3\
+-- rows), never from the pixels: a see-through row at its edge stays in.\
+local function _box(w, h, PW, PH, OY)\
+    for j = 0, h - 1 do\
+        local r = OY - h + j\
+        SL[r], SH[r] = _span(0, w - 1, S1[j], PW)\
+    end\
+    local c0, c1 = _sweep(TOP, SL, SH, OY - h, OY - 1, 1)\
+    _sweep(BOT, SL, SH, OY - 1, OY - h, -1)\
+    for j = 0, h - 1 do SL[OY - h + j], SH[OY - h + j] = nil, nil end\
+    for x = c0, c1 do CL[x], CH[x] = _span(TOP[x], BOT[x], S2[x], PH) end\
+    local r0, r1 = _sweep(LEFT, CL, CH, c0, c1, 1)\
+    _sweep(RGT, CL, CH, c1, c0, -1)\
+    for x = c0, c1 do CL[x], CH[x] = nil, nil end\
+    local x0, x1 = math.huge, -math.huge\
+    for r = r0, r1 do\
+        local a, b = _span(LEFT[r], RGT[r], S3[r], PW)\
+        if a then\
+            if a < x0 then x0 = a end\
+            if b > x1 then x1 = b end\
+        end\
+    end\
+    return x0, x1, r0, min(r1, OY - 1)\
+end\
+\
+-- ── the shears ──\
+-- _rows(inv, outv, pin, pout, bpp, i0, o0, count, lo, hi, S, sk, base)\
+-- -> leftmost, rightmost written: rows i0.. of byte view inv into rows o0..\
+-- of outv, row k (0-based) moved by S[k + sk] - base px: one copy for each\
+-- run of rows with the same whole shift, one mix for each with the same\
+-- shift. lo..hi (px) is the span read, see-through at both ends.\
+local function _rows(inv, outv, pin, pout, bpp, i0, o0, count, lo, hi, S, sk, base)\
+    local len = (hi - lo + 1) * bpp\
+    local wl, wr = math.huge, -math.huge\
+    local k = 0\
+    while k < count do\
+        local n = floor(S[k + sk] - base)\
+        local e = k + 1\
+        while e < count and floor(S[e + sk] - base) == n do e = e + 1 end\
+        _cp(outv, inv, pout, pin, (lo + n) * bpp, o0 + k, lo * bpp, i0 + k, len, e - k)\
+        if lo + n < wl then wl = lo + n end\
+        if hi + n > wr then wr = hi + n end\
+        k = e\
+    end\
+    k = 0\
+    while k < count do\
+        local off = S[k + sk] - base\
+        local e = k + 1\
+        while e < count and S[e + sk] - base == off do e = e + 1 end\
+        local n = floor(off)\
+        local f8 = floor((off - n) * 255 + 0.5)\
+        if f8 > 0 then\
+            _add(outv, inv, pout, pin, (lo + n + 1) * bpp, o0 + k, lo * bpp, i0 + k, len, e - k, f8)\
+            if hi + n + 1 > wr then wr = hi + n + 1 end\
+        end\
+        k = e\
+    end\
+    return wl, wr\
+end\
+\
+-- shape(x, w, h, deg) -> what the recess shadow needs of a book leaning by\
+-- deg whose upright slot starts at x (row px): { dir, shear, near_h, far_h,\
+-- halo } (lib/bookshelf_shadow_assets, paintRow), or nil for an upright\
+-- book. near_h / far_h: its top corners' heights over the plank, toward the\
+-- lean and away from it. halo: runs { x, w, h } of the columns its sloped\
+-- top crosses, h the top's height over each, in whole px, so the halo over\
+-- the top steps with it.\
+-- feet: runs { x, w, h } under its lifted bottom edge, h the gap between\
+-- that edge and the plank over each column, in whole px (none where it\
+-- rounds to 0): the shade the book casts into that gap.\
+function Lean.shape(x, w, h, deg)\
+    if not deg or deg == 0 or w <= 0 or h <= 0 then return nil end\
+    local k = Lean.corners(w, h, deg)\
+    local top = Lean.outline(w, h, deg, math.huge)\
+    local lo = math.min(k.far_top.x, k.near_top.x)\
+    local hi = math.max(k.far_top.x, k.near_top.x)\
+    local halo = {}\
+    for px = math.ceil(lo - 0.5), math.floor(hi - 0.5) do\
+        local y = top(px)\
+        if y then\
+            local hh = math.floor(h - y + 0.5)\
+            local r = halo[#halo]\
+            if r and r.h == hh and r.x + r.w == x + px then\
+                r.w = r.w + 1\
+            else\
+                halo[#halo + 1] = { x = x + px, w = 1, h = hh }\
+            end\
+        end\
+    end\
+    -- The bottom edge rises from the pivot to the lifted foot, by the sine\
+    -- for each px across.\
+    local feet, sn = {}, math.sin(math.rad(math.abs(deg)))\
+    for px = 0, w - 1 do\
+        local d = (deg > 0) and (w - px - 0.5) or (px + 0.5)\
+        local hh = math.floor(d * sn + 0.5)\
+        if hh > 0 then\
+            local r = feet[#feet]\
+            if r and r.h == hh and r.x + r.w == x + px then\
+                r.w = r.w + 1\
+            else\
+                feet[#feet + 1] = { x = x + px, w = 1, h = hh }\
+            end\
+        end\
+    end\
+    return { dir = (deg > 0) and \"right\" or \"left\", shear = k.shear,\
+             near_h = math.floor(h - k.near_top.y + 0.5),\
+             far_h = math.floor(h - k.far_top.y + 0.5), halo = halo, feet = feet }\
+end\
+\
+-- render(src, w, h, deg) -> sprite, ox, oy: the upright w x h book standing\
+-- at the foot of its render src (the slot's render, which may be taller than\
+-- the book; whatever is above the book is left out), tipped by deg about its\
+-- foot on the lean side, alone in a buffer of its own: straight alpha, see-\
+-- through wherever the leaned book is not (grey with alpha, or RGB32 for a\
+-- colour render). (ox, oy) is where the sprite's top-left goes from the\
+-- render's own top-left, left of it or above it as the book leans; nothing\
+-- goes below the plank. The caller owns the sprite. nil for an upright book,\
+-- a missing buffer or one with nothing to show.\
+--\
+-- A sprite rather than a paint so the slot can keep it: the rotation is the\
+-- dear part, and with it kept a repaint of the book itself is one alpha blit\
+-- (the slot also copies what the lean covers, for the opening tilt, and the\
+-- recess shadow lays its slanted side wedges in bands, a few dozen blits a\
+-- leaning book). The rotation itself is a few dozen bulk blits too, on\
+-- premultiplied bytes, with no pixel read or set one at a time (above).\
+-- The leaned book cannot be painted into a see-through buffer and blitted on\
+-- later instead: alphablitFrom keeps the target's alpha, so on a see-through\
+-- target the book would come out see-through too.\
+function Lean.render(src, w, h, deg)\
+    deg = tonumber(deg)\
+    if not (src and deg and deg ~= 0 and w and h and w >= 1 and h >= 1) then return nil end\
+    _seam()\
+    local t = math.rad(deg)\
+    local kx, ky = -math.tan(t / 2), math.sin(t)\
+    local right = deg > 0\
+    local slot_h = src:getHeight()\
+    -- The panes share one frame, the pivot (the plank line under the foot on\
+    -- the lean side) at (OX, OY): the book on one side of it, room on the\
+    -- other for the top to swing into, and above it for the foot to lift.\
+    local reach = ceil(h * abs(ky)) + 3\
+    local lift = ceil(w * abs(ky)) + 3\
+    local PW, PH = w + reach + 3, h + lift + 2\
+    local OX = right and (w + 2) or (reach + 1)\
+    local OY = h + lift\
+    local rgb = src:isRGB()\
+    local ty = rgb and BB.TYPE_BBRGB32 or BB.TYPE_BB8A\
+    local bpp = rgb and 4 or 2\
+    local bx = OX - (right and w or 0)\
+    -- Every line's shift, once.\
+    for j = 0, h - 1 do S1[j] = _q(bx + kx * (j + 0.5 - h)) end\
+    for x = 0, PW - 1 do S2[x] = _q(ky * (x + 0.5 - OX)) end\
+    for r = 0, PH - 1 do S3[r] = _q(kx * (r + 0.5 - OY)) end\
+\
+    -- The book and the three stages, each its own buffer (calloc'd, so\
+    -- see-through): a shear can't work in place, as each line it writes may\
+    -- still be needed to make the next.\
+    local book = BB.new(PW, h, ty)\
+    local sa = BB.new(PW, PH, ty)\
+    local sb = BB.new(PW, PH, ty)\
+    local sc = BB.new(PW, PH, ty)\
+    -- The book in the panes' own type (addblit will not mix two), and solid\
+    -- wherever its render has no alpha: a copy into grey+alpha from a plain\
+    -- grey buffer keeps the alpha already there.\
+    book:paintRect(bx, 0, w, h, BB.Color8A(0, 0xFF))\
+    book:blitFrom(src, bx, 0, 0, slot_h - h, w, h)\
+    -- Premultiplied: only a render with alpha can have pixels that are not\
+    -- solid, and only a book that has some needs it.\
+    local mT, mB, mL, mR = 0, 0, 0, 0\
+    local sty = src:getType()\
+    if sty == BB.TYPE_BB8A or sty == BB.TYPE_BBRGB32 then\
+        mT, mB, mL, mR = _margins(book, bx, w, h, ty, rgb, bpp)\
+        if mT + mB + mL + mR > 0 then\
+            if _cbb() then\
+                -- Colour to black keeping the alpha, then the render over it.\
+                local zero = BB.new(w, h, BB.TYPE_BB8)\
+                if rgb then book:alphablitFrom(zero, bx, 0, 0, 0, w, h)\
+                else book:blitFrom(zero, bx, 0, 0, 0, w, h) end\
+                zero:free()\
+                book:alphablitFrom(src, bx, 0, 0, slot_h - h, w, h)\
+            else\
+                local base, st = _bytes(book), tonumber(book.stride)\
+                for y = 0, h - 1 do\
+                    local i0 = y * st + bx * bpp + bpp - 1\
+                    for i = i0, i0 + (w - 1) * bpp, bpp do\
+                        local a = base[i]\
+                        if a < 255 then\
+                            for c = i - bpp + 1, i - 1 do base[c] = floor(base[c] * a / 255 + 0.5) end\
+                        end\
+                    end\
+                end\
+            end\
+        end\
+    end\
+    local bv, av, bvv, cv = _view(book, bpp), _view(sa, bpp), _view(sb, bpp), _view(sc, bpp)\
+    local pbv, pav, pbvv, pcv\
+    if _direct() then\
+        pbv, pav, pbvv, pcv = ffi.cast(PBB, bv), ffi.cast(PBB, av), ffi.cast(PBB, bvv), ffi.cast(PBB, cv)\
+    end\
+    -- 1: rows across, by -tan(t/2) times their height over the pivot (the\
+    -- span read: the book and a see-through px either side).\
+    local c0, c1 = _rows(bv, av, pbv, pav, bpp, 0, OY - h, h, bx - 1, bx + w, S1, 0, bx)\
+    if c0 < 0 then c0 = 0 end\
+    if c1 > PW - 1 then c1 = PW - 1 end\
+    -- 2: columns down, by sin(t) times their distance from the pivot, as\
+    -- runs of columns with the same shift (the span read: the book's rows\
+    -- and a px more either end).\
+    local rlo, rhi = OY - h - 1, OY\
+    local rlen = rhi - rlo + 1\
+    local r0, r1 = math.huge, -math.huge\
+    local x = c0\
+    while x <= c1 do\
+        local n = floor(S2[x])\
+        local e = x + 1\
+        while e <= c1 and floor(S2[e]) == n do e = e + 1 end\
+        _cp(bvv, av, pbvv, pav, x * bpp, rlo + n, x * bpp, rlo, (e - x) * bpp, rlen)\
+        if rlo + n < r0 then r0 = rlo + n end\
+        if rhi + n > r1 then r1 = rhi + n end\
+        x = e\
+    end\
+    x = c0\
+    while x <= c1 do\
+        local off = S2[x]\
+        local e = x + 1\
+        while e <= c1 and S2[e] == off do e = e + 1 end\
+        local n = floor(off)\
+        local f8 = floor((off - n) * 255 + 0.5)\
+        if f8 > 0 then\
+            _add(bvv, av, pbvv, pav, x * bpp, rlo + n + 1, x * bpp, rlo, (e - x) * bpp, rlen, f8)\
+            if rhi + n + 1 > r1 then r1 = rhi + n + 1 end\
+        end\
+        x = e\
+    end\
+    if r0 < 0 then r0 = 0 end\
+    if r1 > PH - 1 then r1 = PH - 1 end\
+    -- 3: rows across again (the span read: the columns stage 2 filled).\
+    _rows(bvv, cv, pbvv, pcv, bpp, r0, r0, r1 - r0 + 1, c0, c1, S3, r0, 0)\
+    -- Down to the plank and no further, copied out (alpha and all: the two\
+    -- buffers are one type) so the panes can go.\
+    local x0, x1, y0, y1 = _box(w, h, PW, PH, OY)\
+    local out\
+    if x0 <= x1 and y0 <= y1 then\
+        local base, stride = _bytes(sc), tonumber(sc.stride)\
+        local e_in, e_out = Lean._unpm_in, Lean._unpm_out\
+        _unpmRows(base, stride, bpp, y0, y1, x0, x1,\
+                  _quad(bx, OY, w, h, mL + e_in, mT + e_in, mR + e_in, mB + e_in, kx, ky, OX),\
+                  _quad(bx, OY, w, h, -e_out, -e_out, -e_out, -e_out, kx, ky, OX))\
+        out = BB.new(x1 - x0 + 1, y1 - y0 + 1, ty)\
+        out:blitFrom(sc, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1)\
+    end\
+    book:free(); sa:free(); sb:free(); sc:free()\
+    if not out then return nil end\
+    -- The pivot is the render's foot corner on the lean side, (OX, OY) here.\
+    return out, (right and w or 0) + x0 - OX, slot_h + y0 - OY\
+end\
+\
+-- paint(dst, dx, dy, src, w, h, deg) -> true when painted: render()'s book\
+-- drawn into dst over whatever is there, (dx, dy) being the upright slot's\
+-- top-left on dst. Pixels outside the leaned book are left as they were.\
+-- false (and nothing drawn) for an upright book or a missing buffer.\
+function Lean.paint(dst, dx, dy, src, w, h, deg)\
+    if not dst then return false end\
+    local sp, ox, oy = Lean.render(src, w, h, deg)\
+    if not sp then return false end\
+    dst:alphablitFrom(sp, dx + ox, dy + oy, 0, 0, sp:getWidth(), sp:getHeight())\
+    sp:free()\
+    return true\
+end\
+\
+return Lean\
 ",
     ["lib/bookshelf_manga"] = "-- lib/bookshelf_manga.lua\
 -- Books that read right to left (manga), drawn the way such a book is made:\
@@ -5098,11 +7050,22 @@ local M = {}\
 \
 M.SETTING = \"manga_detect\"\
 \
+-- No closure per call: this runs for every book a spine page lays out, and a\
+-- function made on each call is garbage, and a trace the JIT gives up on.\
 function M.enabled()\
-    local ok, on = pcall(function()\
-        return require(\"lib/bookshelf_settings_store\").nilOrTrue(M.SETTING)\
-    end)\
-    return ok and on or false\
+    local ok, Store = pcall(require, \"lib/bookshelf_settings_store\")\
+    if not (ok and type(Store) == \"table\" and Store.nilOrTrue) then return false end\
+    local ok_on, on = pcall(Store.nilOrTrue, M.SETTING)\
+    return ok_on and on or false\
+end\
+\
+-- published(book) -> lib/bookshelf_published's rtl(book), or nil when it fails.\
+local function published(book)\
+    local ok, P = pcall(require, \"lib/bookshelf_published\")\
+    if not (ok and type(P) == \"table\" and P.rtl) then return nil end\
+    local ok_r, r = pcall(P.rtl, book)\
+    if ok_r then return r end\
+    return nil\
 end\
 \
 -- A series box has no file of its own: it reads right to left when most of\
@@ -5115,10 +7078,7 @@ local function boxRtl(book)\
         local d\
         if type(m) == \"table\" then\
             d = m.reads_rtl\
-            if d == nil then\
-                local ok, r = pcall(function() return require(\"lib/bookshelf_published\").rtl(m) end)\
-                if ok then d = r end\
-            end\
+            if d == nil then d = published(m) end\
         end\
         if d == true then yes = yes + 1 elseif d == false then no = no + 1 end\
     end\
@@ -5130,8 +7090,7 @@ function M.rtl(book)\
     if type(book) ~= \"table\" or not M.enabled() then return false end\
     if book.reads_rtl ~= nil then return book.reads_rtl == true end\
     if book._series_box and type(book.books) == \"table\" then return boxRtl(book) end\
-    local ok, r = pcall(function() return require(\"lib/bookshelf_published\").rtl(book) end)\
-    return ok and r == true\
+    return published(book) == true\
 end\
 \
 return M\
@@ -6715,9 +8674,11 @@ on_progress = function(fraction, text), prepare = function(args) }. `kind`\
 names a worker in lib/bookshelf_mangadex_work; the child runs\
 Work[kind](args, progress) and whatever it returns comes back as `result`\
 (plain data only). `reply.auth` carries tokens the child refreshed, success\
-or not. `prepare` runs just before the task starts (not when it is queued),\
-for what must be current then: the sign-in, a wait that depends on what\
-ran before it.\
+or not; `reply.detail` the worker's third value, what more it had to say\
+about its error (a download's folder that could not be made, and why).\
+`prepare` runs just before the task starts (not when it is queued), for\
+what must be current then: the sign-in, a wait that depends on what ran\
+before it.\
 \
 If a child dies without a result (a crash in LuaSocket's SSL on some builds),\
 the task is tried once more with curl as the transport, and curl is kept for\
@@ -6775,16 +8736,16 @@ local function runTask(kind, args, write, transport, pace_file)\
         write(\"P\\t\" .. tostring(fraction or \"\") .. \"\\t\"\
               .. tostring(text or \"\"):gsub(\"[\\t\\n]\", \" \") .. \"\\n\")\
     end\
-    local ok, result, err\
+    local ok, result, err, detail\
     if type(worker) ~= \"function\" then\
         ok, err = true, \"no worker \" .. tostring(kind)\
     else\
-        ok, result, err = pcall(worker, args or {}, progress)\
+        ok, result, err, detail = pcall(worker, args or {}, progress)\
     end\
     if not ok then\
-        result, err = nil, tostring(result)\
+        result, err, detail = nil, tostring(result), nil\
     end\
-    write(\"R\\t\" .. Serial.encode({ result = result, err = err,\
+    write(\"R\\t\" .. Serial.encode({ result = result, err = err, detail = detail,\
                                    auth = type(args) == \"table\" and args._auth_update or nil,\
                                    -- What MangaDex refused, for the log (work.lua's note).\
                                    diag = type(args) == \"table\" and args._diag or nil }) .. \"\\n\")\
@@ -8288,7 +10249,53 @@ function M.changed(background)\
     UI:scheduleIn(M.CHANGED_DELAY_S, settle)\
 end\
 \
-local function notify(text)\
+-- notify(text, opts) -- a note to the reader, a toast. With opts.stay, a\
+-- message that wraps and stays until tapped instead, for what must be read\
+-- whole: a folder that could not be made, and why, which a toast (one\
+-- line, cut to the screen's width, gone in two seconds) would never show.\
+-- Only the caller asks for one, never the text itself: a chapter title or\
+-- a server's reply can hold a line break too, and MangaDex's data must not\
+-- decide what goes over the screen. The next such message replaces the\
+-- last, so a batch of downloads failing the same way leaves one to read,\
+-- not one per chapter. While a book is on screen, a stay note is a toast\
+-- of opts.brief, the caller's note without the folder and reason (the whole\
+-- text when there is none): a message over the page would take the\
+-- reader's next tap or page turn key, and a batch failing would put one up\
+-- every few seconds. What it leaves out is the caller's to log\
+-- (queueDownload logs every failed download's folder and reason).\
+local _long_note = nil\
+\
+-- readerOpen() -> true while KOReader's reader has a book on screen. A\
+-- reader parked under the shelf (hot parking keeps its book open for a\
+-- while after the reader goes back to the shelf) does not count: the shelf\
+-- is in front. The park module is only asked when it is loaded.\
+local function readerOpen()\
+    local ReaderUI = package.loaded[\"apps/reader/readerui\"]\
+    local reader = type(ReaderUI) == \"table\" and ReaderUI.instance\
+    if not (type(reader) == \"table\" and reader.document ~= nil) then return false end\
+    local Park = package.loaded[\"lib/bookshelf_reader_park\"]\
+    return not (type(Park) == \"table\" and Park.isParked and Park.isParked())\
+end\
+\
+local function notify(text, opts)\
+    if type(opts) == \"table\" and opts.stay and type(text) == \"string\" then\
+        if readerOpen() then\
+            if type(opts.brief) == \"string\" then text = opts.brief end\
+        else\
+            local shown = pcall(function()\
+                local UIManager = require(\"ui/uimanager\")\
+                local InfoMessage = require(\"ui/widget/infomessage\")\
+                if _long_note then UIManager:close(_long_note) end\
+                local msg\
+                msg = InfoMessage:new{ text = text, dismiss_callback = function()\
+                    if _long_note == msg then _long_note = nil end\
+                end }\
+                _long_note = msg\
+                UIManager:show(msg)\
+            end)\
+            if shown then return end\
+        end\
+    end\
     local ok = pcall(function()\
         local Notification = require(\"ui/widget/notification\")\
         require(\"ui/uimanager\"):show(Notification:new{ text = text })\
@@ -8302,8 +10309,18 @@ local function notify(text)\
 end\
 M.notify = notify\
 \
--- errorText(err) -> what to tell the reader when a request failed.\
-function M.errorText(err)\
+-- logWarn(...) -- a line in KOReader's log, which a report's crash.log\
+-- carries: for what a note on screen leaves out.\
+local function logWarn(...)\
+    local ok, logger = pcall(require, \"logger\")\
+    if ok and type(logger) == \"table\" and logger.warn then logger.warn(\"[bookshelf] mangadex:\", ...) end\
+end\
+\
+-- errorText(err, detail) -> what to tell the reader when a request failed.\
+-- detail is the worker's (reply.detail): for \"no_dir\", { dir, reason }, the\
+-- folder that could not be made and the system's reason, put on a line of\
+-- their own after the usual words.\
+function M.errorText(err, detail)\
     if err == \"offline\" then return _(\"Could not reach MangaDex. Check the Wi-Fi connection.\") end\
     if err == \"ratelimited\" then return _(\"MangaDex asked us to slow down. Try again in a minute.\") end\
     if err == \"auth\" then return _(\"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Settings > MangaDex.\") end\
@@ -8311,7 +10328,16 @@ function M.errorText(err)\
     if err == \"not_found\" then return _(\"MangaDex could not find that.\") end\
     if err == \"no_pages\" then return _(\"This chapter has no pages on MangaDex.\") end\
     if err == \"format\" then return _(\"This chapter's pages are in a format KOReader cannot show.\") end\
-    if err == \"no_dir\" then return _(\"Could not create the download folder.\") end\
+    if err == \"no_dir\" then\
+        local text = _(\"Could not create the download folder.\")\
+        if type(detail) == \"table\" and type(detail.dir) == \"string\" and detail.dir ~= \"\" then\
+            text = text .. \"\\n\" .. detail.dir\
+            if type(detail.reason) == \"string\" and detail.reason ~= \"\" then\
+                text = text .. \": \" .. detail.reason\
+            end\
+        end\
+        return text\
+    end\
     if err == \"no_zip\" then return _(\"This KOReader cannot write CBZ files. Please update KOReader.\") end\
     if err == \"cancelled\" then return _(\"Download stopped.\") end\
     return T(_(\"Something went wrong with MangaDex (%1). Try again later.\"), tostring(err or \"?\"))\
@@ -9677,8 +11703,10 @@ local function hooks(key, opts, stored)\
     Jobs.enqueue(\"download\", {\
         key = key, kind = \"noop\",\
         on_progress = opts.on_progress and function(fr) opts.on_progress(fr) end or nil,\
-        on_done = function(res, err)\
-            if opts.on_done then opts.on_done(type(res) == \"table\" and res.path or nil, err) end\
+        on_done = function(res, err, reply)\
+            if opts.on_done then\
+                opts.on_done(type(res) == \"table\" and res.path or nil, err, type(reply) == \"table\" and reply.detail or nil)\
+            end\
         end,\
     })\
 end\
@@ -9714,7 +11742,7 @@ local function queueDownload(key, kind, args, label, title_text, at_home_calls, 
             end\
             downloadsProgress(t, fraction)\
         end,\
-        on_done = function(res, err)\
+        on_done = function(res, err, reply)\
             _queued_paths[dest] = nil\
             local ok, e = pcall(function()\
                 if type(res) == \"table\" and res.path then\
@@ -9727,7 +11755,23 @@ local function queueDownload(key, kind, args, label, title_text, at_home_calls, 
                         notify(T(_(\"Downloaded %1, %2\"), title_text, label))\
                     end\
                 elseif err ~= \"cancelled\" then\
-                    notify(T(_(\"%1: %2\"), label, M.errorText(err)))\
+                    local detail = type(reply) == \"table\" and reply.detail or nil\
+                    -- The folder and the reason go to the log, in this\
+                    -- process, so crash.log has them (what a report brings)\
+                    -- even when the note on screen is the one-line toast.\
+                    if type(detail) == \"table\" and detail.dir then\
+                        logWarn(kind, \"failed:\", tostring(err), tostring(detail.dir) .. \":\",\
+                                tostring(detail.reason or \"no reason given\"))\
+                    end\
+                    -- A message that stays only for a folder that could not\
+                    -- be made for a download the reader started; one the\
+                    -- \"ahead\" setting started is the one-line toast it\
+                    -- always was, as is every other failure.\
+                    -- With a book on screen, notify gives brief as a toast.\
+                    local stay = err == \"no_dir\" and not opts.auto\
+                    local brief = T(_(\"%1: %2\"), label, M.errorText(err))\
+                    notify(stay and T(_(\"%1: %2\"), label, M.errorText(err, detail)) or brief,\
+                           stay and { stay = true, brief = brief } or nil)\
                 end\
                 -- Stopped or failed: back to a plain cloud.\
                 if not (type(res) == \"table\" and res.path) then Store.bump(); M.changed() end\
@@ -9786,8 +11830,12 @@ end\
 -- (opts.on_done), anything else just lands on the shelf.\
 --   opts.quiet        no \"Downloading…\" note (a batch says it once)\
 --   opts.front        ahead of the queue (the one the reader is waiting on)\
---   opts.on_done      function(path | nil, err), when it lands or fails\
+--   opts.on_done      function(path | nil, err, detail), when it lands or\
+--                     fails; detail is for errorText(err, detail)\
 --   opts.on_progress  function(fraction)\
+--   opts.auto         nobody asked for it (the \"ahead\" setting): a folder\
+--                     that cannot be made is a toast, not a message that\
+--                     stays over the page until tapped\
 --   opts.reading      it is being opened: the title counts as Reading\
 --   opts.in_front     the reader watches its own progress bar (no status line)\
 function M.download(chapter_id, manga_id, opts)\
@@ -10232,13 +12280,13 @@ local function downloadAhead(book)\
             v = M.nextVolume(book.md_manga, v)\
             if not v then break end\
             if not Store.volumeDownload(book.md_manga, v) then\
-                M.downloadVolume(book.md_manga, v, { quiet = true })\
+                M.downloadVolume(book.md_manga, v, { quiet = true, auto = true })\
             end\
         end\
         return\
     end\
     for _i, ch in ipairs(M.nextChapters(book.md_manga, book.md_chapter, ahead)) do\
-        if not Store.download(ch.id) then M.download(ch.id, book.md_manga, { quiet = true }) end\
+        if not Store.download(ch.id) then M.download(ch.id, book.md_manga, { quiet = true, auto = true }) end\
     end\
 end\
 M.downloadAhead = downloadAhead\
@@ -10727,6 +12775,7 @@ function M.spec()\
         local_detail = function(book, ctx) return UI().localDetail(book, ctx) end,\
         shelf_name = function(source) return UI().shelfName(source) end,\
         search = function(source, ctx) return UI().openSearch(source, ctx) end,\
+        search_anywhere = function(query, ctx) return UI().searchAnywhere(query, ctx) end,\
         folder_info = function(rec, ctx) return UI().folderDialog(rec, ctx) end,\
         refresh = function(source, drill, done) return M.refresh(source, drill, done) end,\
         pick = function(draft, done) return UI().pick(draft, done) end,\
@@ -13915,6 +15964,31 @@ end\
 \
 return Style\
 ",
+    ["lib/bookshelf_painted_at"] = "-- paintedAt(row) -> row in a wrapper that remembers where it was last painted,\
+-- in its own dimen, so a later in-place swap can refresh exactly that\
+-- rectangle. A VerticalGroup on its own keeps no position: refreshing \"where\
+-- the old row was\" fell back to the whole window, once a second while a\
+-- library job or a MangaDex queue ran its status line, and on a colour panel\
+-- each of those was a flash (maintainer, Kobo Libra Colour).\
+--\
+-- Used for the status line in the shelf's micro page header and expanded\
+-- strip (BookshelfWidget:_swapHeroStatusStrip) and in the full-screen module\
+-- view (MicroFullscreen:refreshStatus).\
+local Class\
+return function(row)\
+    if not Class then\
+        local Geom = require(\"ui/geometry\")\
+        Class = require(\"ui/widget/container/widgetcontainer\"):extend{}\
+        function Class:getSize() return self[1]:getSize() end\
+        function Class:paintTo(bb, x, y)\
+            local s = self[1]:getSize()\
+            self.dimen = Geom:new{ x = x, y = y, w = s.w, h = s.h }\
+            self[1]:paintTo(bb, x, y)\
+        end\
+    end\
+    return Class:new{ row }\
+end\
+",
     ["lib/bookshelf_mangadex_txt"] = "--[[\
 bookshelf_mangadex_txt.lua -- mangadex.txt in Bookshelf's settings folder\
 (settings/bookshelf/mangadex.txt): MangaDex settings a person writes by hand,\
@@ -15096,7 +17170,7 @@ function M.downloadAndOpen(book, open)\
             on_progress = function(fraction)\
                 if state.foreground then pcall(function() bar:reportProgress(math.floor((fraction or 0) * 100)) end) end\
             end,\
-            on_done = function(path, err)\
+            on_done = function(path, err, detail)\
                 if not state.foreground then\
                     if path then Src.notify(T(_(\"Downloaded %1\"), name)) end\
                     return\
@@ -15108,7 +17182,16 @@ function M.downloadAndOpen(book, open)\
                     Src.downloadAhead(book)\
                     if open then open(path) end\
                 elseif err ~= \"cancelled\" then\
-                    Src.notify(T(_(\"%1: %2\"), name, Src.errorText(err)))\
+                    -- The reader is waiting on this one: a folder that could\
+                    -- not be made stays up, with which folder and why (with\
+                    -- a book on screen, the brief note as a toast).\
+                    local brief = T(_(\"%1: %2\"), name, Src.errorText(err))\
+                    if err == \"no_dir\" then\
+                        Src.notify(T(_(\"%1: %2\"), name, Src.errorText(err, detail)),\
+                                   { stay = true, brief = brief })\
+                    else\
+                        Src.notify(brief)\
+                    end\
                 end\
             end,\
         })\
@@ -15211,6 +17294,13 @@ function M.openSearch(_source, ctx)\
     UIManager():show(dlg)\
     dlg:onShowKeyboard()\
     return true\
+end\
+\
+-- searchAnywhere(query, ctx) -> true. \"Search MangaDex\" in the library search\
+-- on any shelf, MangaDex shelf or not: the same results list as the search\
+-- on a MangaDex shelf, opened on the shelf on screen.\
+function M.searchAnywhere(query, ctx)\
+    return openList(ctx, query, { list = \"search\", query = query })\
 end\
 \
 -- How a title is related, in the order a reader wants them: the story's own\
@@ -16123,9 +18213,10 @@ return M\
     ["lib/bookshelf_mangadex_work"] = "--[[\
 bookshelf_mangadex_work.lua -- the work a MangaDex task does, run inside a\
 forked child by lib/bookshelf_mangadex_jobs. Each worker is\
-  Work.<kind>(args, progress) -> result, err\
+  Work.<kind>(args, progress) -> result, err, detail\
 blocking, plain data in and out. progress(fraction, text) reports back to\
-the UI process.\
+the UI process. detail, when there is one, says more about err for the\
+reader (a download's \"no_dir\": the folder that could not be made, and why).\
 \
 Signed-in work carries args.auth = { client_id, client_secret, refresh,\
 access, access_exp }. A worker refreshes an expired access token itself and\
@@ -16657,18 +18748,46 @@ function W.imageKind(path)\
     return nil\
 end\
 \
+-- mkdir(path) -> true, or nil, the folder that could not be made, and the\
+-- system's reason (lfs.mkdir's, e.g. \"Read-only file system\"). The folder\
+-- and its missing parents are made top down. Each folder is still tried\
+-- when a parent failed, as it always was, but the one named is the first\
+-- that could not be made: an SD card that is not mounted, or mounted\
+-- read-only, reads as the card's folder, not as the title folder that\
+-- failed after it for want of a parent. A folder that is there after its\
+-- mkdir failed (another task made it meanwhile) counts as made. Without\
+-- lfs, mkdir -p says nothing back: the folder asked for, and no reason.\
 local function mkdir(path)\
+    -- Trailing slashes off (the root kept): a home folder set by hand can\
+    -- end in one, which leaves a \"//\" in the download folder's path, and the\
+    -- parent match below finds no parent for a level ending in \"/\". The\
+    -- climb would stop there and name that level, not the first one missing\
+    -- above it (an SD card's mount point).\
+    path = path:gsub(\"(.)/+$\", \"%1\")\
     local ok, lfs = pcall(require, \"libs/libkoreader-lfs\")\
     if ok and lfs then\
         if lfs.attributes(path, \"mode\") == \"directory\" then return true end\
         local parent = path:match(\"^(.*)/[^/]+$\")\
-        if parent and parent ~= \"\" then mkdir(parent) end\
-        return lfs.mkdir(path) and true or false\
+        local made_parent, failed, why = true, nil, nil\
+        if parent and parent ~= \"\" then made_parent, failed, why = mkdir(parent) end\
+        local made, err = lfs.mkdir(path)\
+        if made or lfs.attributes(path, \"mode\") == \"directory\" then return true end\
+        if not made_parent then return nil, failed, why end\
+        return nil, path, err\
     end\
     local rc = os.execute(\"mkdir -p \" .. require(\"lib/bookshelf_http\").shellQuote(path))\
-    return rc == 0 or rc == true   -- 5.1 gives the status, 5.2+ true\
+    if rc == 0 or rc == true then return true end   -- 5.1 gives the status, 5.2+ true\
+    return nil, path\
 end\
 W._mkdir = mkdir\
+\
+-- madeDir(path) -> true, or nil, \"no_dir\" and what the reader is told about\
+-- it: { dir = the folder that could not be made, reason = the system's }.\
+local function madeDir(path)\
+    local ok, failed, why = mkdir(path)\
+    if ok then return true end\
+    return nil, \"no_dir\", { dir = failed or path, reason = why }\
+end\
 \
 local function rmtree(dir)\
     local ok, lfs = pcall(require, \"libs/libkoreader-lfs\")\
@@ -16818,9 +18937,11 @@ end\
 function W.download(args, progress)\
     local ch, manga = args.chapter or {}, args.manga or {}\
     if (args.at_home_wait or 0) > 0 then Net._sleep(args.at_home_wait) end\
-    if not mkdir(args.dir) then return nil, \"no_dir\" end\
+    local made, err, detail = madeDir(args.dir)\
+    if not made then return nil, err, detail end\
     local work = args.dir .. \"/.mangadex-\" .. tostring(ch.id) .. \".part\"\
-    if not mkdir(work) then return nil, \"no_dir\" end\
+    made, err, detail = madeDir(work)\
+    if not made then return nil, err, detail end\
     local files, calls = fetchPages(ch, work, \"\", args.data_saver, function(i, n)\
         if progress then progress(0.95 * i / n, ch.id) end\
     end)\
@@ -16845,9 +18966,11 @@ function W.download_volume(args, progress)\
     local manga, chapters = args.manga or {}, args.chapters or {}\
     if #chapters == 0 then return nil, \"no_pages\" end\
     if (args.at_home_wait or 0) > 0 then Net._sleep(args.at_home_wait) end\
-    if not mkdir(args.dir) then return nil, \"no_dir\" end\
+    local made, err, detail = madeDir(args.dir)\
+    if not made then return nil, err, detail end\
     local work = args.dir .. \"/.mangadex-vol-\" .. tostring(manga.id) .. \"-\" .. tostring(args.volume) .. \".part\"\
-    if not mkdir(work) then return nil, \"no_dir\" end\
+    made, err, detail = madeDir(work)\
+    if not made then return nil, err, detail end\
     local total = 0\
     for _i, ch in ipairs(chapters) do total = total + math.max(1, tonumber(ch.pages) or 1) end\
     local done_before = 0\
@@ -19166,10 +21289,8 @@ local Device          = require(\"device\")\
 local Font            = require(\"ui/font\")\
 local RoundedFrame    = require(\"infra/sui_backdrop\").RoundedFrame\
 local Geom            = require(\"ui/geometry\")\
-local GestureRange    = require(\"ui/gesturerange\")\
 local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
 local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
-local InputContainer  = require(\"ui/widget/container/inputcontainer\")\
 local TextWidget      = require(\"ui/widget/textwidget\")\
 local VerticalGroup   = require(\"ui/widget/verticalgroup\")\
 local VerticalSpan    = require(\"ui/widget/verticalspan\")\
@@ -19580,15 +21701,7 @@ function M.show(opts)\
                         and day_num == yest_t.day\
                     local on_tap = is_yesterday_cell and promptUseFreezeForYesterday or explainFreezeMechanic\
 \
-                    local tappable = InputContainer:new{\
-                        dimen = cell_widget:getSize(),\
-                        [1]   = cell_widget,\
-                    }\
-                    tappable.ges_events = {\
-                        Tap = { GestureRange:new{ ges = \"tap\", range = function() return tappable.dimen end } },\
-                    }\
-                    function tappable:onTap() on_tap(); return true end\
-                    cell_widget = tappable\
+                    cell_widget = SUIWindow.Input.tapable(cell_widget, { on_tap = on_tap })\
                 end\
 \
                 cur_row[#cur_row + 1] = cell_widget\
@@ -19720,10 +21833,8 @@ local Font            = require(\"ui/font\")\
 local FrameContainer  = require(\"ui/widget/container/framecontainer\")\
 local RoundedFrame    = require(\"infra/sui_backdrop\").RoundedFrame\
 local Geom            = require(\"ui/geometry\")\
-local GestureRange    = require(\"ui/gesturerange\")\
 local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
 local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
-local InputContainer  = require(\"ui/widget/container/inputcontainer\")\
 local LineWidget      = require(\"ui/widget/linewidget\")\
 local TextWidget      = require(\"ui/widget/textwidget\")\
 local VerticalGroup   = require(\"ui/widget/verticalgroup\")\
@@ -19801,6 +21912,8 @@ end\
 function M.buildScreen(ctx, book, stats, opts)\
     opts = opts or {}\
     local inner_w = ctx.inner_w\
+    -- Makes a widget a tap and D-pad target of the window.\
+    local tapable = require(\"engines/sui_window\").Input.tapable\
     -- Recompute the date-range-dependent aggregates (days, avg/day,\
     -- avg/page, total time, pages read) whenever the user has edited the\
     -- start/end date on this book. `stats` (the full-history fetch) is the\
@@ -19906,21 +22019,9 @@ function M.buildScreen(ctx, book, stats, opts)\
     local tappable_title\
     if fp then\
         local ta_h = title_author_group:getSize().h\
-        local ic = InputContainer:new{\
-            dimen = Geom:new{ w = inner_w, h = ta_h },\
-            title_author_group,\
-        }\
-        ic.ges_events = {\
-            Tap = { GestureRange:new{\
-                ges   = \"tap\",\
-                range = function() return ic.dimen end,\
-            }},\
-        }\
-        function ic:onTap()\
-            _openBookFromStats(fp)\
-            return true\
-        end\
-        tappable_title = ic\
+        tappable_title = tapable(title_author_group,\
+            { on_tap = function() _openBookFromStats(fp) end },\
+            Geom:new{ w = inner_w, h = ta_h })\
     else\
         tappable_title = title_author_group\
     end\
@@ -19991,15 +22092,8 @@ function M.buildScreen(ctx, book, stats, opts)\
             row_content,\
         }\
         if not on_tap then return padded end\
-        local ic = InputContainer:new{\
-            dimen = Geom:new{ w = inner_w, h = ROW_H },\
-            padded,\
-        }\
-        ic.ges_events = {\
-            Tap = { GestureRange:new{ ges = \"tap\", range = function() return ic.dimen end }},\
-        }\
-        function ic:onTap() on_tap(); return true end\
-        return ic\
+        return tapable(padded, { on_tap = on_tap },\
+            Geom:new{ w = inner_w, h = ROW_H })\
     end\
 \
     local function makeRowSep()\
@@ -20048,24 +22142,23 @@ function M.buildScreen(ctx, book, stats, opts)\
             }\
         end\
 \
-        local function wrapTap(widget, w, on_tap)\
-            if not on_tap then return widget end\
-            local ic = InputContainer:new{\
-                dimen = Geom:new{ w = w, h = ROW_H },\
+        -- Each half takes the space around it (the row's side padding and\
+        -- the gap to the divider), so the focus frame of a tappable half\
+        -- sits in that space, clear of its label and value, as on full rows.\
+        local function wrapTap(widget, w, pad_left, pad_right, on_tap)\
+            local padded = FrameContainer:new{\
+                bordersize = 0, padding = 0,\
+                padding_left = pad_left, padding_right = pad_right,\
+                dimen = Geom:new{ w = pad_left + w + pad_right, h = ROW_H },\
                 widget,\
             }\
-            ic.ges_events = {\
-                Tap = { GestureRange:new{\
-                    ges   = \"tap\",\
-                    range = function() return ic.dimen end,\
-                }},\
-            }\
-            function ic:onTap() on_tap(); return true end\
-            return ic\
+            if not on_tap then return padded end\
+            return tapable(padded, { on_tap = on_tap },\
+                Geom:new{ w = pad_left + w + pad_right, h = ROW_H })\
         end\
 \
-        local half1 = wrapTap(makeHalf(icon1, label1, value1, half_w1), half_w1, on_tap1)\
-        local half2 = wrapTap(makeHalf(icon2, label2, value2, half_w2), half_w2, on_tap2)\
+        local half1 = wrapTap(makeHalf(icon1, label1, value1, half_w1), half_w1, PAD_H, sep_gap, on_tap1)\
+        local half2 = wrapTap(makeHalf(icon2, label2, value2, half_w2), half_w2, sep_gap, PAD_H, on_tap2)\
 \
         local separator = CenterContainer:new{\
             dimen = Geom:new{ w = sep_w, h = ROW_H },\
@@ -20075,21 +22168,11 @@ function M.buildScreen(ctx, book, stats, opts)\
             },\
         }\
 \
-        local row_content = HorizontalGroup:new{\
+        return HorizontalGroup:new{\
             align = \"center\",\
             half1,\
-            HorizontalSpan:new{ width = sep_gap },\
             separator,\
-            HorizontalSpan:new{ width = sep_gap },\
             half2,\
-        }\
-\
-        return FrameContainer:new{\
-            bordersize    = 0, padding = 0,\
-            padding_left  = PAD_H,\
-            padding_right = PAD_H,\
-            dimen         = Geom:new{ w = inner_w, h = ROW_H },\
-            row_content,\
         }\
     end\
 \
@@ -20145,7 +22228,8 @@ function M.buildScreen(ctx, book, stats, opts)\
             ctx.repaint()\
         end,\
         ctx.SZ,\
-        opened.status\
+        opened.status,\
+        tapable\
     )\
 \
     local block_gap = VerticalSpan:new{ width = ctx.SZ(Screen:scaleBySize(10)) }\
@@ -20497,9 +22581,7 @@ local Device          = require(\"device\")\
 local Font            = require(\"ui/font\")\
 local RoundedFrame    = require(\"infra/sui_backdrop\").RoundedFrame\
 local Geom            = require(\"ui/geometry\")\
-local GestureRange    = require(\"ui/gesturerange\")\
 local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
-local InputContainer  = require(\"ui/widget/container/inputcontainer\")\
 local TextWidget      = require(\"ui/widget/textwidget\")\
 local Screen          = Device.screen\
 local _               = require(\"infra/sui_i18n\").translate\
@@ -20704,9 +22786,11 @@ end\
 --   on_end_saved      – function(new_date) called after a valid end edit or reset\
 --   reset_status      – status the book had before it got an end date, restored\
 --                       when the end date is reset to none (original_end_str \"–\")\
+--   tapable           – function(widget, handlers, dimen) of the window, which\
+--                       makes a widget a tap and D-pad target\
 --\
--- Returns a FrameContainer with each date half wrapped in its own\
--- InputContainer.  Tapping opens the text prompt with Cancel / Reset / Save.\
+-- Returns a FrameContainer with each date half its own tap and D-pad target,\
+-- which opens the text prompt with Cancel / Reset / Save.\
 -- SZ is threaded in by the caller (ctx.SZ) since this is a standalone helper,\
 -- not itself a screen builder with ctx in scope; falls back to UI.SZ if ever\
 -- called without one (identical value during a synchronous window build).\
@@ -20714,7 +22798,7 @@ local function _makeDateCard(inner_w, PAD_H,\
                              date_start_str, date_end_str,\
                              original_start_str, original_end_str,\
                              filepath,\
-                             on_start_saved, on_end_saved, SZ, reset_status)\
+                             on_start_saved, on_end_saved, SZ, reset_status, tapable)\
     SZ = SZ or UI.SZ\
     local face_date  = Font:getFace(SUIStyle.FACE_REGULAR, SZ(SUIStyle.FS_BODY))\
     local face_arrow = Font:getFace(SUIStyle.FACE_ICONS,   SZ(SUIStyle.FS_BODY))\
@@ -20774,25 +22858,15 @@ local function _makeDateCard(inner_w, PAD_H,\
             tw,\
         }\
         if not filepath then return cc end\
-        local ic = InputContainer:new{\
-            dimen = Geom:new{ w = date_third, h = date_row_h },\
-            cc,\
-        }\
-        ic.ges_events = {\
-            Tap = { GestureRange:new{\
-                ges   = \"tap\",\
-                range = function() return ic.dimen end,\
-            }},\
-        }\
         -- has_custom: the displayed value differs from the DB fallback, meaning\
         -- a sidecar value is in effect and Reset makes sense.\
         local has_custom = (display_str ~= original_str)\
-        function ic:onTap()\
-            openDateDialog(title_str, display_str, write_fn, delete_fn,\
-                           original_str, has_custom, on_saved_cb)\
-            return true\
-        end\
-        return ic\
+        return tapable(cc, {\
+            on_tap = function()\
+                openDateDialog(title_str, display_str, write_fn, delete_fn,\
+                               original_str, has_custom, on_saved_cb)\
+            end,\
+        }, Geom:new{ w = date_third, h = date_row_h })\
     end\
 \
     local start_widget = makeSideTappable(\
@@ -33308,17 +35382,33 @@ A micro-module's render runs on every menu open. Two cheap protections:\
     paint-pass segfault (or a render hard-crash safeText didn't prevent) kills\
     the app before the clear, the marker survives on disk and the next open\
     detects it and comes up in SAFE MODE (all modules suppressed) so the user\
-    can still get in. Two writes per open, total.\
+    can still get in. The marker is a 0-byte file, as the hero's is below: it\
+    was a key in the settings file, and arming and clearing it rewrote the\
+    whole file twice on every open (dump's sorted serialisation of every\
+    key, which on a PW5 also kept LuaJIT compiling traces for it).\
 \
-The store is injected (read/save/delete, matching lib/bookshelf_settings_store)\
-so the logic is unit-testable without KOReader's LuaSettings.\
+The store is injected (read/delete, matching lib/bookshelf_settings_store)\
+for the marker an earlier version kept there, and the marker's path can be\
+injected, so the logic is unit-testable without KOReader.\
 ]]\
 \
 local M = {}\
 \
--- \"An open is in progress and hasn't completed a paint yet.\" Survives a crash\
--- because the real store flushes on save.\
+-- \"An open is in progress and hasn't completed a paint yet.\" The settings\
+-- key an earlier version kept it in: still read once, then removed.\
 M.OPEN_KEY = \"start_menu_open_inflight\"\
+\
+-- openMarkerPath() -> the marker file's path, or nil without DataStorage\
+-- (the standalone test runner).\
+local _open_marker\
+function M.openMarkerPath()\
+    if _open_marker then return _open_marker end\
+    local ok, DataStorage = pcall(require, \"datastorage\")\
+    if ok and DataStorage then\
+        _open_marker = require(\"lib/bookshelf_paths\").cacheFile(\"start_menu_inflight\")\
+    end\
+    return _open_marker\
+end\
 \
 -- Run a module render under pcall. Returns (true, result) or (false, err).\
 -- No store access: the hot path stays off disk.\
@@ -33329,29 +35419,35 @@ function M.guard(fn)\
 end\
 \
 -- Mark that an open is in progress (before the menu is shown). Durable: the\
--- real store flushes, so it survives a crash before the first paint.\
-function M.armOpen(store)\
-    store.save(M.OPEN_KEY, true)\
+-- file survives a crash before the first paint. path: the marker's (tests);\
+-- by default openMarkerPath(). The old settings key goes, if it is there\
+-- (one settings write, once).\
+function M.armOpen(store, path)\
+    if store and store.read(M.OPEN_KEY) ~= nil then store.delete(M.OPEN_KEY) end\
+    M.armFile(path or M.openMarkerPath())\
 end\
 \
--- Clear the open marker once the first paint has succeeded.\
-function M.endOpen(store)\
-    store.delete(M.OPEN_KEY)\
+-- Clear the open marker once the first paint has succeeded. No settings write.\
+function M.endOpen(_store, path)\
+    M.endFile(path or M.openMarkerPath())\
 end\
 \
 -- True if an open armed but never completed a paint (it crashed). Read at the\
--- start of the next open, BEFORE armOpen re-arms it.\
-function M.openCrashed(store)\
-    return store.read(M.OPEN_KEY) == true\
+-- start of the next open, BEFORE armOpen re-arms it. The old settings key\
+-- counts too: a crash just before an upgrade still opens in safe mode.\
+function M.openCrashed(store, path)\
+    if M.fileCrashed(path or M.openMarkerPath()) then return true end\
+    return store ~= nil and store.read(M.OPEN_KEY) == true\
 end\
 \
 --[[\
 Light-touch crash marker for the HOME-SCREEN hero micro-module grid.\
 \
 The hero repaints on every shelf render - far more often than the start menu\
-opens - so the start-menu marker (a key in the 100KB+ settings store, flushed\
-to e-ink on every save) is too heavy here. The hero marker is instead a 0-byte\
-sentinel FILE: arming creates it, surviving the paint removes it. That's a\
+opens - so a key in the 100KB+ settings store, flushed to e-ink on every save,\
+is too heavy here (the start menu's marker has since become a file too). The\
+hero marker is a 0-byte sentinel FILE: arming creates it, surviving the paint\
+removes it. That's a\
 directory-entry write, not a settings flush, and it's just as durable against a\
 segfault (the kernel keeps buffered writes across a process crash; only a power\
 cut would lose them, which this doesn't defend against).\
@@ -33370,10 +35466,20 @@ function M.heroMarkerPath()\
     return nil\
 end\
 \
--- Create the sentinel (arm). No-op if the path is unavailable.\
+-- Create the sentinel (arm). No-op if the path is unavailable. Its folder is\
+-- made again when it has gone (the cache cleared while KOReader runs): the\
+-- paths module makes a folder only on its first use, so without this every\
+-- arm after the clear failed quietly and the crash net was off until restart.\
 function M.armFile(path)\
     if not path then return end\
     local f = io.open(path, \"w\")\
+    if not f then\
+        local dir = path:match(\"^(.*)/[^/]+$\")\
+        local ok, fs = pcall(require, \"lib/bookshelf_fs\")\
+        if dir and ok and fs and fs.ensureDir and fs.ensureDir(dir) then\
+            f = io.open(path, \"w\")\
+        end\
+    end\
     if f then f:close() end\
 end\
 \
@@ -34270,12 +36376,13 @@ return M\
     ["lib/bookshelf_scale"] = "-- lib/bookshelf_scale.lua\
 -- Scale.cover(src, w, h) -> a new w x h copy of a cover; src is untouched.\
 --\
--- Two scalers, each cheaper for a different job. Blitbuffer:scale is a\
--- per-pixel Lua loop: its cost follows the OUTPUT (on a PW5 ~0.4 us a pixel,\
--- 40 ms for a 259x390 shelf cover). MuPDF's follows the SOURCE (10-14 ms for\
--- a 597x901 cover, whatever the target). So MuPDF for a downscale to more\
--- than a twentieth of the source, the Lua loop for a small thumbnail -- and\
--- for every upscale, the direction MuPDF is documented to corrupt on Kindle.\
+-- Two scalers, each cheaper for a different job. Nearest neighbour\
+-- (M.nearest below) costs by the OUTPUT; MuPDF's follows the SOURCE (10-14 ms\
+-- for a 597x901 cover, whatever the target). So MuPDF for a downscale to more\
+-- than a twentieth of the source, nearest neighbour for a small thumbnail --\
+-- and for every upscale, the direction MuPDF is documented to corrupt on\
+-- Kindle. (The crossover was measured against Blitbuffer:scale's Lua loop,\
+-- ~0.4 us an output pixel on a PW5; M.nearest is cheaper still.)\
 local M = {}\
 \
 -- MuPDF once the output is more than 1/RATIO of the source (the measured\
@@ -34297,8 +36404,113 @@ function M.cover(src, w, h)\
             if ok and out then return out end\
         end\
     end\
+    return M.nearest(src, w, h)\
+end\
+\
+-- Scale.nearest(src, w, h) -> exactly what src:scale(w, h) returns, built\
+-- from the C blitter instead of Blitbuffer:scale's per-pixel Lua loop.\
+--\
+-- Nearest neighbour picks source column floor(x * sw / w) for output column\
+-- x (and the same for rows), so the output is runs of whole source columns\
+-- and rows: each run of output columns that reads consecutive source\
+-- columns is one blitFrom of a rectangle, and so is each run of rows. A\
+-- repeated row (an upscale) is a plain copy of the finished row before it.\
+--\
+-- Falls back on src:scale whenever the C blitter would not give the same\
+-- bytes: no C blitter, an inverted source (Android's C blit ignores the\
+-- invert flag that Blitbuffer:scale honours), a type this has not been\
+-- checked against, or anything that is not a real blitbuffer.\
+local BB, ffi -- nil = not tried, false = unavailable\
+local NEAREST_TYPES -- types checked byte for byte against Blitbuffer:scale\
+\
+local function _cblit()\
+    if BB == nil then\
+        local ok_b, b = pcall(require, \"ffi/blitbuffer\")\
+        local ok_f, f = pcall(require, \"ffi\")\
+        if ok_b and ok_f and type(b) == \"table\" and b.has_cblitbuffer\
+                and b.TYPE_BB8 and b.TYPE_BB8A and b.TYPE_BBRGB24 and b.TYPE_BBRGB32 then\
+            BB, ffi = b, f\
+            NEAREST_TYPES = { [b.TYPE_BB8] = 1, [b.TYPE_BB8A] = 2,\
+                              [b.TYPE_BBRGB24] = 3, [b.TYPE_BBRGB32] = 4 }\
+        else\
+            BB = false\
+        end\
+    end\
+    return BB\
+end\
+\
+-- First output index of each run whose source indexes are consecutive:\
+-- calls fn(out_start, src_start, run_length) once per run.\
+local function _runs(n_out, n_src, fn)\
+    local i = 0\
+    while i < n_out do\
+        local s = math.floor(i * n_src / n_out)\
+        local j = i + 1\
+        while j < n_out and math.floor(j * n_src / n_out) == s + (j - i) do\
+            j = j + 1\
+        end\
+        fn(i, s, j - i)\
+        i = j\
+    end\
+end\
+\
+local function _nearest(src, w, h)\
+    local sw, sh = src:getWidth(), src:getHeight()\
+    local ty = src:getType()\
+    local bpp = NEAREST_TYPES[ty]\
+    if h >= sh then\
+        -- Columns into a w x sh buffer (straight into the output when the\
+        -- height stays), then each output row is a copy of its source row.\
+        local dst = BB.new(w, h, ty)\
+        local cols = (h == sh) and dst or BB.new(w, sh, ty)\
+        _runs(w, sw, function(x, sx, n)\
+            cols:blitFrom(src, x, 0, sx, 0, n, sh)\
+        end)\
+        if cols ~= dst then\
+            local row = w * bpp\
+            local dp = ffi.cast(\"uint8_t *\", dst.data)\
+            local cp = ffi.cast(\"uint8_t *\", cols.data)\
+            local ds, cs = tonumber(dst.stride), tonumber(cols.stride)\
+            for y = 0, h - 1 do\
+                ffi.copy(dp + y * ds, cp + math.floor(y * sh / h) * cs, row)\
+            end\
+            cols:free()\
+        end\
+        return dst\
+    end\
+    -- A shorter output: rows first (fewer of them to carry through the\
+    -- column pass), straight into the output when the width stays.\
+    local dst = BB.new(w, h, ty)\
+    local rows = (w == sw) and dst or BB.new(sw, h, ty)\
+    _runs(h, sh, function(y, sy, n)\
+        rows:blitFrom(src, 0, y, 0, sy, sw, n)\
+    end)\
+    if rows ~= dst then\
+        _runs(w, sw, function(x, sx, n)\
+            dst:blitFrom(rows, x, 0, sx, 0, n, h)\
+        end)\
+        rows:free()\
+    end\
+    return dst\
+end\
+\
+function M.nearest(src, w, h)\
+    if type(src) == \"cdata\" and _cblit() and type(w) == \"number\" and type(h) == \"number\"\
+            and w >= 1 and h >= 1 and w == math.floor(w) and h == math.floor(h) then\
+        local ok_c, usable = pcall(function()\
+            return src:canUseCbb() and src:getInverse() == 0\
+                and NEAREST_TYPES[src:getType()] ~= nil\
+                and src:getWidth() >= 1 and src:getHeight() >= 1\
+        end)\
+        if ok_c and usable then\
+            local ok, out = pcall(_nearest, src, w, h)\
+            if ok and out then return out end\
+        end\
+    end\
+    M._fallbacks = M._fallbacks + 1\
     return src:scale(w, h)\
 end\
+M._fallbacks = 0 -- for the tests: how often nearest fell back on the Lua loop\
 \
 return M\
 ",
@@ -43238,14 +45450,10 @@ function BookshelfWidget:_curatedStandPiece(fp, entry)\
     return made\
 end\
 \
--- _shelfPos(fp) -> the book's place in the spine shelf's whole list, pinned\
--- pieces counted (the units of _cursor), and that list; nil when it is not\
--- on the shelf. A book standing in a group's run is at the run's place (a\
--- piece stands after the whole run). A book on two sub-shelves of a shelf\
--- of shelves stands twice: the copy on the page on screen is the one meant.\
-function BookshelfWidget:_shelfPos(fp)\
-    if not (fp and self._spineCachedFetch) then return nil end\
-    local items = self:_spineCachedFetch(100000) or {}\
+-- posIn(self, items, fp, base) -> the book's place in a list whose first\
+-- item stands at place `base` of the shelf (_cursor's units), the copy on\
+-- the page on screen first; nil when the list does not hold it.\
+local function posIn(self, items, fp, base)\
     local cursor, shown = self._cursor or 1, self._spine_shown or 0\
     local first\
     local function holds(it)\
@@ -43257,11 +45465,23 @@ function BookshelfWidget:_shelfPos(fp)\
     end\
     for i, it in ipairs(items) do\
         if type(it) == \"table\" and not it.shelf_module and holds(it) then\
-            if i >= cursor and i < cursor + shown then return i, items end\
-            first = first or i\
+            local p = base + i - 1\
+            if p >= cursor and p < cursor + shown then return p end\
+            first = first or p\
         end\
     end\
-    return first, items\
+    return first\
+end\
+\
+-- _shelfPos(fp) -> the book's place in the spine shelf's whole list, pinned\
+-- pieces counted (the units of _cursor), and that list; nil when it is not\
+-- on the shelf. A book standing in a group's run is at the run's place (a\
+-- piece stands after the whole run). A book on two sub-shelves of a shelf\
+-- of shelves stands twice: the copy on the page on screen is the one meant.\
+function BookshelfWidget:_shelfPos(fp)\
+    if not (fp and self._spineCachedFetch) then return nil end\
+    local items = self:_spineCachedFetch(100000) or {}\
+    return posIn(self, items, fp, 1), items\
 end\
 \
 -- _shelfBookPlace(fp) -> the book's place among the things on this shelf's\
@@ -43305,42 +45525,70 @@ function BookshelfWidget:_shelfStandPiece(fp, entry)\
     return made\
 end\
 \
--- followBook(self, fp): a book pushed off the page on screen, followed a\
--- page at a time as a swipe turns them (_spineStep), so the page starts where\
--- the shelf's own pages break, partway through a group's run included (an\
--- item index alone, as the page map has it, cannot say that). Two turns at\
--- most: a look or a piece moves a book a page at most.\
-local function followBook(self, fp)\
-    if not self._spineStep then return end\
-    local pos, items = self:_shelfPos(fp)\
-    if not pos then return end\
+-- _followWhere(follow, items, base) -> where what a compose follows\
+-- (_spineFollowPage) stands on the shelf, and which way from the page on\
+-- screen it lies (1 on, -1 back); nil when the list does not hold it. items\
+-- is the list the compose fetched, its first item at place `base`: read as\
+-- handed, never fetched again (a window would be fetched anew). A book\
+-- stands at its run's place; one in the run the page starts partway\
+-- through, among the books the page before showed, lies back.\
+function BookshelfWidget:_followWhere(follow, items, base)\
+    if type(follow) ~= \"table\" or type(items) ~= \"table\" then return nil end\
     local cursor = self._cursor or 1\
+    if follow.piece ~= nil then\
+        for i, it in ipairs(items) do\
+            if type(it) == \"table\" and type(it.shelf_module) == \"table\" and it.shelf_module.id == follow.piece then\
+                local p = base + i - 1\
+                return p, (p < cursor) and -1 or 1\
+            end\
+        end\
+        return nil\
+    end\
+    local fp = follow.fp\
+    local pos = fp and posIn(self, items, fp, base)\
+    if not pos then return nil end\
     local dir = 1\
     if pos < cursor then\
         dir = -1\
     elseif pos == cursor then\
-        -- In the page's first item, a run the page before began: its books\
-        -- up to the page's skip stand there.\
         local skip = self._spineSkip and self:_spineSkip() or 0\
-        for k, b in ipairs(runOf(items[pos]) or {}) do\
+        for k, b in ipairs(runOf(items[pos - base + 1]) or {}) do\
             if type(b) == \"table\" and b.filepath == fp then\
                 if k <= skip then dir = -1 end\
                 break\
             end\
         end\
     end\
-    for _n = 1, 2 do\
-        self:_spineStep(dir)\
-        if self._syncPageFromCursor then pcall(self._syncPageFromCursor, self) end\
-        self:_curatedRedraw()\
-        if self:_bookOnPage(fp) then return end\
-    end\
+    return pos, dir\
 end\
 \
--- _curatedShow(fp): the shelf redrawn on the page that holds the book, with\
--- the book picked out.\
-function BookshelfWidget:_curatedShow(fp)\
+-- _planHolds(plan, follow) -> true when the page a plan lays out shows what\
+-- is followed: the book among the records it draws (_planPageBooks, what\
+-- _bookOnPage reads once it is drawn), the piece among its entries.\
+function BookshelfWidget:_planHolds(plan, follow)\
+    if not (plan and plan.rows and follow) then return false end\
+    if follow.piece ~= nil then\
+        local last = plan.rows[#plan.rows] and plan.rows[#plan.rows].last or 0\
+        for i = 1, last do\
+            local e = plan.entries[i]\
+            if e and type(e.shelf_module) == \"table\" and e.shelf_module.id == follow.piece then return true end\
+        end\
+        return false\
+    end\
+    for _i, b in ipairs((self:_planPageBooks(plan))) do\
+        if b.filepath == follow.fp then return true end\
+    end\
+    return false\
+end\
+\
+-- _curatedShow(fp[, follow]): the shelf redrawn on the page that holds the\
+-- book, with the book picked out; on the page that holds follow instead\
+-- when one is given (a piece just stood beside the book).\
+function BookshelfWidget:_curatedShow(fp, follow)\
     local at = self:_curatedPlace(fp)\
+    -- The list was fetched again just now (the edge rule below): the\
+    -- redraw takes it as it is.\
+    local fetched = false\
     if at then\
         local pos = at\
         pcall(function()\
@@ -43363,7 +45611,9 @@ function BookshelfWidget:_curatedShow(fp)\
                 local from = pos\
                 self._spine_keep_cursor = true\
                 if self._expireSpineFetch then self:_expireSpineFetch() end\
-                if self._spineCachedFetch then pcall(self._spineCachedFetch, self, 400) end\
+                if self._spineCachedFetch then\
+                    fetched = pcall(self._spineCachedFetch, self, 400)\
+                end\
                 self._spine_keep_cursor = nil\
                 local ok, firsts = pcall(self._spinePageFirsts, self, true)\
                 if ok and type(firsts) == \"table\" then\
@@ -43382,14 +45632,12 @@ function BookshelfWidget:_curatedShow(fp)\
         if self._syncPageFromCursor then pcall(self._syncPageFromCursor, self) end\
     end\
     self._tap_selected_fp = fp\
-    self:_curatedRedraw()\
     -- A look changed (a book faced out, laid flat or stood up again), or a\
     -- piece stood beside it, moves where pages break on any Spines shelf,\
-    -- sorted ones too (no place above): a book pushed off the page on\
-    -- screen is followed to the page that now holds it.\
-    if fp and self._isSpineMode and self:_isSpineMode() and not self:_bookOnPage(fp) then\
-        followBook(self, fp)\
-    end\
+    -- sorted ones too (no place above): the one redraw turns to the page\
+    -- that now holds the book (or the piece), as a swipe turns\
+    -- (_spineFollowPage).\
+    self:_curatedRedraw(follow or (fp and { fp = fp }) or nil, fetched)\
 end\
 \
 -- _curatedPieces() -> the shelf's module list, its pieces put back beside\
@@ -43412,13 +45660,16 @@ function BookshelfWidget:_curatedPieces(mods)\
     return mods\
 end\
 \
--- _curatedRedraw(): the shelf's rows again, and only them: the top panel and\
--- the menu over it are as they were, so nothing else is rebuilt or flashed\
--- (a whole rebuild per step was most of a step's 300 ms on a PW5).\
-function BookshelfWidget:_curatedRedraw()\
+-- _curatedRedraw([follow, fresh]): the shelf's rows again, and only them:\
+-- the top panel and the menu over it are as they were, so nothing else is\
+-- rebuilt or flashed (a whole rebuild per step was most of a step's 300 ms\
+-- on a PW5). follow: what the page must show ({ fp = ... } or { piece =\
+-- ... }), the page turned to it in this one compose (_spineFollowPage).\
+-- fresh: the list was just fetched again, so it is not expired once more.\
+function BookshelfWidget:_curatedRedraw(follow, fresh)\
     -- A spine shelf keeps its own list for 30 seconds, keyed on the shelf\
     -- and its pieces: a book moved past a book changes neither.\
-    if self._expireSpineFetch then self:_expireSpineFetch() end\
+    if not fresh and self._expireSpineFetch then self:_expireSpineFetch() end\
     -- And composed pages for page turns, under a key that knows nothing of\
     -- which books are turned spine out: a turn was drawn from the picture\
     -- before it.\
@@ -43429,12 +45680,14 @@ function BookshelfWidget:_curatedRedraw()\
     -- book (_anchorSpineCursor): one place off, after a step over a page's\
     -- end.\
     self._spine_keep_cursor = true\
+    self._spine_follow = follow\
     if self._swapShelvesInPlace then\
         self:_swapShelvesInPlace()\
     else\
         self:_rebuild()\
         UIManager:setDirty(self, \"ui\")\
     end\
+    self._spine_follow, self._spine_plan_handoff = nil, nil\
     self._spine_keep_cursor = nil\
 end\
 \
@@ -43559,6 +45812,28 @@ function BookshelfWidget:_curatedPoseChips(fp, on_change)\
     return chips\
 end\
 \
+-- _arrangeOpen() -> true when the shelf must be drawn again: an Arrange\
+-- menu (a book's, or a pinned piece's) opens, and the books stand upright\
+-- while one is open (_spineLean). Already open, one Arrange menu handing\
+-- over to the other, they stand already (_spineLean is false): nothing\
+-- changes, so the books do not shift under the reader between the two.\
+function BookshelfWidget:_arrangeOpen()\
+    local lean = self._spineLean and self:_spineLean() or false\
+    self._arranging = true\
+    return lean\
+end\
+\
+-- _arrangeClose() -> true when the shelf must be drawn again: Arrange is\
+-- left for anything but the other Arrange menu, and the books lean again if\
+-- the shelf has them lean. Every way out of either menu comes through here\
+-- (a page dialog's on_close runs only when it closes itself), or the shelf\
+-- would plan its books upright for as long as the widget lives.\
+function BookshelfWidget:_arrangeClose()\
+    if not self._arranging then return false end\
+    self._arranging = nil\
+    return self._spineLean and self:_spineLean() or false\
+end\
+\
 -- _curatedMoveMenu(book): arranging a shelf, on the shelf. Any Spines shelf\
 -- (_poseShelf): each book faced out, turned spine out or laid flat, and\
 -- ornaments stood beside it. A hand-ordered one (a collection in its own\
@@ -43594,6 +45869,21 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- title bar cuts a long one at its end.\
     local function titleText() return require(\"ffi/util\").template(_(\"Arrange: %1\"), title) end\
     local function close() if d then UIManager:close(d) end end\
+    -- putDown(redraw, taken): Arrange left by anything but the piece's menu\
+    -- (_arrangeClose), the shelf drawn again once for that and for a caller\
+    -- with its own reason to. The books leaning again, a page holds fewer of\
+    -- them than it did with them standing: the book picked up, set down in a\
+    -- place only the standing page had, is over the page's end, and the one\
+    -- redraw that leans them turns to the page that holds it, as a swipe\
+    -- would (_spineFollowPage). Not one taken off the shelf (taken), nor one\
+    -- the page on screen did not show.\
+    local function putDown(redraw, taken)\
+        local shown = not taken and fp and bw:_bookOnPage(fp)\
+        local lean = bw:_arrangeClose()\
+        if lean or redraw then bw:_curatedRedraw((lean and shown) and { fp = fp } or nil) end\
+    end\
+    -- Handed over to a pinned piece's menu (onTapPiece): Arrange goes on.\
+    local handing = false\
     local function after(moved)\
         if not moved then return end\
         bw:_curatedShow(fp)\
@@ -43606,8 +45896,8 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         local _l, tab = bw:_curatedList()\
         local gone = bw:_curatedTakeOff(fp)\
         bw._tap_selected_fp = nil\
+        putDown(gone, gone)\
         if gone then\
-            bw:_curatedRedraw()\
             -- It leaves at once, with no question asked: say what happened\
             -- and where, so a slip is seen and can be put right.\
             pcall(function()\
@@ -43643,6 +45933,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             actions = {\
                 { label = _(\"Edit shelf\"), callback = function()\
                     close()\
+                    putDown()\
                     local t2 = TabModel().getById(bw.chip)\
                     if t2 then\
                         require(\"lib/bookshelf_chip_editor\"):editTab(t2.id, { bw = bw, on_change = function(info) bw:_afterChipEdit(info) end })\
@@ -43650,6 +45941,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
                 end },\
                 { icon = \"\\xEE\\x9E\\xBD\", label = _(\"Edit\"), callback = function()   -- book-open-variant\
                     close()\
+                    putDown()\
                     bw:_showBookDetail(book_now(), { active = \"edit\" })\
                 end },\
             } } }\
@@ -43660,11 +45952,10 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             pick = function(entry)\
                 local made = bw:_shelfStandPiece(fp, entry)\
                 if made then\
-                    bw:_curatedShow(fp)\
                     -- Beside a page's last book it can go over the page's\
-                    -- end: the page that holds it, as pinning a dealt\
-                    -- ornament turns to (_pinOrnament).\
-                    if bw._spineShowModule then pcall(bw._spineShowModule, bw, made.id) end\
+                    -- end: drawn once, on the page that holds it, as\
+                    -- pinning a dealt ornament is (_pinOrnament).\
+                    bw:_curatedShow(fp, { piece = made.id })\
                     if d then d:refresh() end\
                 end\
             end,\
@@ -43762,15 +46053,19 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         return { strip = strip(), blocks = blocks }\
     end\
     bw._tap_selected_fp = fp\
+    -- The books stand upright while one is arranged among them; drawn again\
+    -- anyway, to lift the book.\
+    bw:_arrangeOpen()\
     bw:_curatedRedraw()\
     d = require(\"lib/bookshelf_page_dialog\").show{\
         title = titleText,\
         page = page,\
         on_close = function()\
-            if bw._tap_selected_fp == fp then\
-                bw._tap_selected_fp = nil\
-                bw:_curatedRedraw()\
-            end\
+            -- The book put down; handed to the piece's menu, the books stay\
+            -- upright under it.\
+            local down = bw._tap_selected_fp == fp\
+            if down then bw._tap_selected_fp = nil end\
+            if not handing then putDown(down) elseif down then bw:_curatedRedraw() end\
         end,\
         anchor = function()\
             local cw = d and d.frame and d.frame:getSize().w\
@@ -43839,8 +46134,10 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         if frame and ges.pos:intersectWith(frame) then return false end\
         local piece = bw:_shelfPieceAt(ges.pos)\
         if not piece then return false end\
+        handing = true\
         d:_dismiss()\
-        bw:_spineModuleMenu(piece)\
+        -- Not opened after all (the piece gone meanwhile): Arrange is left.\
+        if not bw:_spineModuleMenu(piece) then putDown() end\
         return true\
     end\
     -- A hold on a pinned piece: the book and the piece trade places\
@@ -43878,9 +46175,8 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         elseif bw._paginatePrev then\
             bw:_paginatePrev()\
         end\
-        -- A page turn drops the shelf's own selection: the book is still up.\
-        bw._tap_selected_fp = fp\
-        if bw:_bookOnPage(fp) then bw:_curatedRedraw() end\
+        -- The turn keeps the book lifted while arranging (_paginateNext),\
+        -- so the page turned to is drawn once, with it up when it is there.\
         return true\
     end\
     local handle = d.handleEvent\
@@ -49945,9 +52241,10 @@ local function openSettings(touch_menu)\
     win:show()\
 end\
 \
--- The row for a panel `width` wide, nil when it is off. Registers its tap\
--- target in `refs.buttons` and its focus stop in `refs.focus_rows`.\
-function M.build(touch_menu, refs, width)\
+-- The row for a panel `width` wide, nil when it is off. `landscape_factor`\
+-- overrides the module's landscape reduction. Registers its tap target in\
+-- `refs.buttons` and its focus stop in `refs.focus_rows`.\
+function M.build(touch_menu, refs, width, landscape_factor)\
     M.release(touch_menu)\
     if not M.isEnabled() then return nil end\
 \
@@ -49957,6 +52254,7 @@ function M.build(touch_menu, refs, width)\
     local cell\
     local row = Critter.build(width, {\
         pfx         = PFX,\
+        landscape_factor = landscape_factor,\
         stats       = stats or {},\
         stats_stale = stats == nil,\
         open_fn     = function(filepath) openBook(touch_menu, filepath) end,\
@@ -54515,7 +56813,7 @@ return setmetatable(map, { orbitui_embedded = embedded, orbitui_bookshelf_locale
 msgid \"\"\
 msgstr \"\"\
 \"Report-Msgid-Bugs-To: \\n\"\
-\"POT-Creation-Date: 2026-12-06 17:38+0000\\n\"\
+\"POT-Creation-Date: 2026-12-11 20:05+0000\\n\"\
 \"Language: tr\\n\"\
 \"MIME-Version: 1.0\\n\"\
 \"Content-Type: text/plain; charset=UTF-8\\n\"\
@@ -54632,6 +56930,9 @@ msgstr \"Kobo kitaplığı\"\
 \
 msgid \"MangaDex\"\
 msgstr \"MangaDex\"\
+\
+msgid \"Search MangaDex\"\
+msgstr \"MangaDex'te ara\"\
 \
 #, lua-format\
 msgid \"Edit selected (%d)\"\
@@ -55159,6 +57460,15 @@ msgstr \"Eşit yükseklik\"\
 msgid \"Same\"\
 msgstr \"Aynı\"\
 \
+msgid \"Untidy shelf\"\
+msgstr \"Dağınık raf\"\
+\
+msgid \"Stacks\"\
+msgstr \"Yığınlar\"\
+\
+msgid \"Both\"\
+msgstr \"İkisi de\"\
+\
 msgid \"Book binding\"\
 msgstr \"Kitap cildi\"\
 \
@@ -55194,6 +57504,9 @@ msgstr \"eşit yükseklikte kitaplar\"\
 \
 msgid \"same size books\"\
 msgstr \"aynı boyutta kitaplar\"\
+\
+msgid \"untidy shelf\"\
+msgstr \"dağınık raf\"\
 \
 msgid \"paperbacks\"\
 msgstr \"karton kapaklar\"\
@@ -56790,9 +59103,6 @@ msgstr \"Takip edilen mangalar\"\
 msgid \"Manga\"\
 msgstr \"Manga\"\
 \
-msgid \"Search MangaDex\"\
-msgstr \"MangaDex'te ara\"\
-\
 msgid \"A MangaDex list\"\
 msgstr \"Bir MangaDex listesi\"\
 \
@@ -58117,9 +60427,6 @@ msgstr \"Duraklatma rozeti\"\
 msgid \"Faded cover\"\
 msgstr \"Soluk kapak\"\
 \
-msgid \"Both\"\
-msgstr \"İkisi de\"\
-\
 msgid \"Pause badge + faded cover\"\
 msgstr \"Duraklatma rozeti + soluk kapak\"\
 \
@@ -58758,8 +61065,8 @@ msgstr \"Hızlı\"\
 msgid \"Normal\"\
 msgstr \"Normal\"\
 \
-msgid \"Slow\"\
-msgstr \"Yavaş\"\
+msgid \"Smooth\"\
+msgstr \"Akıcı\"\
 \
 msgid \"Currently reading\"\
 msgstr \"Şu an okunan\"\
@@ -58818,14 +61125,26 @@ msgstr \"Çubuk çizilmez ama düğmeleri yerlerinde çalışmaya devam eder: k�
 msgid \"Page turn animation\"\
 msgstr \"Sayfa çevirme animasyonu\"\
 \
-msgid \"Animate shelf page turns and shelf-menu paging with a wipe effect. E-ink only (the effect relies on the panel's refresh, so it does nothing on LCD screens). Fast / Medium / Slow trade snappiness for smoothness. Slow looks smoothest but takes longer on older panels.\"\
-msgstr \"Raf sayfası çevirmeyi ve raf menüsü sayfalamasını silme efektiyle canlandırır. Yalnızca E-mürekkep (efekt panelin yenilemesine dayanır, LCD ekranlarda bir şey yapmaz). Hızlı / Orta / Yavaş, çeviklikle akıcılık arasında denge kurar. Yavaş en akıcı görünür ama eski panellerde daha uzun sürer.\"\
+msgid \"Animate shelf page turns and shelf-menu paging with a wipe effect. E-ink only (the effect relies on the panel's refresh, so it does nothing on LCD screens). Fast / Normal / Smooth trade snappiness for smoothness. Smooth takes longer on older panels.\"\
+msgstr \"Raf sayfası çevirmeyi ve raf menüsü sayfalamasını silme efektiyle canlandırır. Yalnızca E-mürekkep (efekt panelin yenilemesine dayanır, LCD ekranlarda bir şey yapmaz). Hızlı / Normal / Akıcı, çeviklikle akıcılık arasında denge kurar. Akıcı eski panellerde daha uzun sürer.\"\
 \
 msgid \"Start menu animation\"\
 msgstr \"Başlangıç menüsü animasyonu\"\
 \
 msgid \"Animate the start menu opening and closing. Separate from the page-turn wipe, so you can keep one and turn off the other - the menu reveal repaints a taller area and can look choppy on some screens, particularly while reading. E-ink only.\"\
 msgstr \"Başlangıç menüsünün açılıp kapanmasını canlandırır. Sayfa çevirme silmesinden ayrıdır, böylece birini tutup diğerini kapatabilirsiniz; menünün açılışı daha uzun bir alanı yeniden çizer ve bazı ekranlarda, özellikle okurken, kesik kesik görünebilir. Yalnızca E-mürekkep.\"\
+\
+msgid \"Full screen animation\"\
+msgstr \"Tam ekran animasyonu\"\
+\
+msgid \"Animate full screen shelves coming on and off: the shelf wipes up over the top panel's space, and the panel wipes back down over it. E-ink only.\"\
+msgstr \"Tam ekran rafların gelişini ve gidişini canlandırır: raf, üst panelin yerinin üzerine silinerek çıkar, panel de onun üzerine geri silinerek iner. Yalnızca E-mürekkep.\"\
+\
+msgid \"Use the screen's own sweep\"\
+msgstr \"Ekranın kendi kaydırmasını kullan\"\
+\
+msgid \"A patch on this device lets the screen sweep pages across by itself, and the animations above use it. Turn this off to see the software wipe that devices without the patch use. Night mode keeps the software wipe.\"\
+msgstr \"Bu cihazdaki bir yama, ekranın sayfaları kendi başına kaydırmasını sağlar ve yukarıdaki animasyonlar bunu kullanır. Yama olmayan cihazların kullandığı yazılımsal silmeyi görmek için bunu kapatın. Gece modu yazılımsal silmeyi korur.\"\
 \
 msgid \"Closing book notification\"\
 msgstr \"Kitap kapatma bildirimi\"\
@@ -59180,8 +61499,8 @@ msgstr \"Raflar sığmadığında tek satır sayfa çevirir. İki ya da üç sat
 msgid \"Rounded corners\"\
 msgstr \"Yuvarlak köşeler\"\
 \
-msgid \"Rounds the shelf menu's corners. A selected currently reading or micro modules button keeps its corner square. Drilled into a shelf, the left end of the breadcrumb is rounded.\"\
-msgstr \"Raf menüsünün köşelerini yuvarlar. Seçili şu an okunan ya da mikro modüller düğmesinin köşesi kare kalır. Bir rafın içine inildiğinde gezinme yolunun sol ucu yuvarlanır.\"\
+msgid \"Rounds the shelf menu's corners. A selected currently reading or micro modules button keeps its top corner square. Drilled into a shelf, the left end of the breadcrumb is rounded.\"\
+msgstr \"Raf menüsünün köşelerini yuvarlar. Seçili şu an okunan ya da mikro modüller düğmesinin üst köşesi kare kalır. Bir rafın içine inildiğinde gezinme yolunun sol ucu yuvarlanır.\"\
 \
 msgid \"Tap a shelf to edit it. Long-press to show or hide it.\"\
 msgstr \"Düzenlemek için bir rafa dokunun. Göstermek ya da gizlemek için uzun basın.\"\
@@ -61906,6 +64225,15 @@ msgstr \"%1 dk önce güncellendi\"\
 \
 msgid \"Updated %1h ago\"\
 msgstr \"%1 sa önce güncellendi\"\
+\
+#~ msgid \"Slow\"\
+#~ msgstr \"Yavaş\"\
+\
+#~ msgid \"Animate shelf page turns and shelf-menu paging with a wipe effect. E-ink only (the effect relies on the panel's refresh, so it does nothing on LCD screens). Fast / Medium / Slow trade snappiness for smoothness. Slow looks smoothest but takes longer on older panels.\"\
+#~ msgstr \"Raf sayfası çevirmeyi ve raf menüsü sayfalamasını silme efektiyle canlandırır. Yalnızca E-mürekkep (efekt panelin yenilemesine dayanır, LCD ekranlarda bir şey yapmaz). Hızlı / Orta / Yavaş, çeviklikle akıcılık arasında denge kurar. Yavaş en akıcı görünür ama eski panellerde daha uzun sürer.\"\
+\
+#~ msgid \"Rounds the shelf menu's corners. A selected currently reading or micro modules button keeps its corner square. Drilled into a shelf, the left end of the breadcrumb is rounded.\"\
+#~ msgstr \"Raf menüsünün köşelerini yuvarlar. Seçili şu an okunan ya da mikro modüller düğmesinin köşesi kare kalır. Bir rafın içine inildiğinde gezinme yolunun sol ucu yuvarlanır.\"\
 \
 #~ msgid \"Choose for each book\"\
 #~ msgstr \"Her kitap için seç\"\

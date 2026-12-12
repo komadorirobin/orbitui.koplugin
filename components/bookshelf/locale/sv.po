@@ -124,3 +124,33 @@ msgstr "Serie"
 
 msgid "(trans.)"
 msgstr "(övers.)"
+
+msgid "Search MangaDex"
+msgstr "Sök på MangaDex"
+
+msgid "Untidy shelf"
+msgstr "Oordnad hylla"
+
+msgid "untidy shelf"
+msgstr "oordnad hylla"
+
+msgid "Spines"
+msgstr "Bokryggar"
+
+msgid "Stacks"
+msgstr "Staplar"
+
+msgid "Both"
+msgstr "Båda"
+
+msgid "Animate shelf page turns and shelf-menu paging with a wipe effect. E-ink only (the effect relies on the panel's refresh, so it does nothing on LCD screens). Fast / Normal / Smooth trade snappiness for smoothness. Smooth takes longer on older panels."
+msgstr "Använd en svepeffekt när du bläddrar i hyllan och hyllmenyn. Effekten fungerar bara på e-pappersskärmar. Välj Snabb, Normal eller Mjuk. Mjuk tar längre tid på äldre skärmar."
+
+msgid "Animate full screen shelves coming on and off: the shelf wipes up over the top panel's space, and the panel wipes back down over it. E-ink only."
+msgstr "Låt hyllan svepa upp över den övre panelen när du öppnar helskärmsläget och panelen svepa ned när du lämnar det. Gäller bara e-pappersskärmar."
+
+msgid "A patch on this device lets the screen sweep pages across by itself, and the animations above use it. Turn this off to see the software wipe that devices without the patch use. Night mode keeps the software wipe."
+msgstr "En patch på enheten gör att skärmen kan visa svepeffekten själv. Stäng av för att använda programmets svepeffekt, som alltid används i nattläge."
+
+msgid "Rounds the shelf menu's corners. A selected currently reading or micro modules button keeps its top corner square. Drilled into a shelf, the left end of the breadcrumb is rounded."
+msgstr "Rundar hyllmenyns hörn. Den valda knappen för pågående läsning eller mikromoduler behåller sitt raka övre hörn. Inuti en hylla rundas sökvägens vänstra kant."

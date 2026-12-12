@@ -127,6 +127,7 @@
 /components/bookshelf/lib/bookshelf_file_facts.lua export-ignore
 /components/bookshelf/lib/bookshelf_flat_stack.lua export-ignore
 /components/bookshelf/lib/bookshelf_flat_stack_widget.lua export-ignore
+/components/bookshelf/lib/bookshelf_lean.lua export-ignore
 /components/bookshelf/lib/bookshelf_manga.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_account.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_api.lua export-ignore
@@ -138,6 +139,7 @@
 /components/bookshelf/lib/bookshelf_mangadex_source.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_store.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_style.lua export-ignore
+/components/bookshelf/lib/bookshelf_painted_at.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_txt.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_ui.lua export-ignore
 /components/bookshelf/lib/bookshelf_mangadex_work.lua export-ignore

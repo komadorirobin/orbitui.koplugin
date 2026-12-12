@@ -45,6 +45,7 @@ local Widget = Integration.wrap("lib/bookshelf_widget", {
     _spineFaceRecent = widgetMethod("_spineFaceRecent"),
     _spinePlanBase = widgetMethod("_spinePlanBase"),
     _spineSameSize = function() return nil end,
+    _spineLean = function() return false end,
     _spineInSeries = function() return false end,
     _seriesBoxStyle = function() return nil end,
     _layoutPrimitives = function() return {} end,
@@ -85,7 +86,10 @@ H.test("shared render/pagination options keep margins and density but use all co
     H.eq(opts.group_gap, 24)
     H.eq(opts.thickness_pct, 120)
     H.eq(opts.cover_size_pct, 130)
-    for _, name in ipairs({ "_buildSpineRows", "_spineFirstsOf" }) do
+    H.eq(opts.lean, false)
+    local build = assert(widget_source:match("function BookshelfWidget:_buildSpineRows%((.-)\nend\n"))
+    assert(build:find("self:_spinePagePlan(", 1, true))
+    for _, name in ipairs({ "_spinePagePlan", "_spineFirstsOf" }) do
         local _, body = widget_source:match(
             "\nfunction BookshelfWidget:" .. name .. "%((.-)%)\n(.-)\nend\n")
         assert(body and body:find("self:_spinePlanBase(", 1, true),

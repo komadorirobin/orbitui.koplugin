@@ -273,7 +273,7 @@ end
 -- Mirror the native rounded count notch for an optional host-owned label
 -- at the top-left. With no label, the original sticker outline is unchanged.
 local function stickerSpan(w, h, r, nw, nh, row, lnw, lnh)
-    local left = w - stickerRightEdge(w, h, r, lnw, lnh, row)
+    local left = w - stickerRightEdge(w, h, r, lnw or 0, lnh or 0, row)
     return left, math.max(left, stickerRightEdge(w, h, r, nw, nh, row))
 end
 

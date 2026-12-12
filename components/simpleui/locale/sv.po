@@ -9907,3 +9907,21 @@ msgid "READ %d MINUTE AGO"
 msgid_plural "READ %d MINUTES AGO"
 msgstr[0] "LÄST FÖR %d MINUT SEDAN"
 msgstr[1] "LÄST FÖR %d MINUTER SEDAN"
+
+msgid "Scrim over the wallpaper on the Home Screen and Custom Screens. 0% shows the wallpaper, 100% hides it."
+msgstr "Täckskikt framför bakgrunden på hemskärmen och egna skärmar. 0% visar bakgrunden, 100% döljer den."
+
+msgid "Highlight styles"
+msgstr "Markeringsstilar"
+
+msgid "Invert"
+msgstr "Invertera"
+
+msgid "Strikethrough"
+msgstr "Genomstrykning"
+
+msgid "Underline"
+msgstr "Understrykning"
+
+msgid "No highlights match the selected styles."
+msgstr "Inga markeringar matchar de valda stilarna."

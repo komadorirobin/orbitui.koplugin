@@ -86,4 +86,18 @@ t.test("the outline is the per-row spans, as the paint used them", function()
     end
 end)
 
+t.test("cached edges follow the MAL label as well as the read count", function()
+    local plain = Box._stickerOutline(120, 90, 8, 1, 25, 16)
+    local rated = Box._stickerOutline(120, 90, 8, 1, 25, 16, 36, 12)
+    assert(rated ~= plain and rated[1] > plain[1])
+    assert(rated ~= Box._stickerOutline(120, 90, 8, 1, 25, 16, 36, 14))
+    assert(rated ~= Box._stickerOutline(120, 90, 8, 1, 25, 16, 37, 12))
+    for row = 1, 88 do
+        local left = Box._stickerSpan(120, 90, 8, 25, 16, row, 36, 12)
+        local inside = Box._stickerSpan(118, 88, 7, 25, 16, row - 1, 36, 12)
+        eq(rated[row*4+1], left)
+        eq(rated[row*4+3], inside + 1)
+    end
+end)
+
 t.done()

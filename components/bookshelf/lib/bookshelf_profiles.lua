@@ -24,6 +24,7 @@ local SHELF_FIELDS = {
     "spine_thickness_pct",
     "spine_cover_size_pct",
     "spine_same_size",
+    "spine_untidy",
     "spine_face_out",
     "series_boxes",
     "spine_show_author",

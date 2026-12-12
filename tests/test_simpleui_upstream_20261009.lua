@@ -305,7 +305,10 @@ H.test("paginated grid erasers restore module backdrop over the wallpaper", func
         paintBackdrop = function(_, _, _, _, _, strength)
             calls[#calls + 1] = "backdrop:" .. strength
         end }
-    run(method(wallpaper, "function M.paintEraser("), {
+    M.isWallpaperShownOnHome = function() return true end
+    M.paintHomeScrim = function() calls[#calls + 1] = "home" end
+    run(method(wallpaper, "local function _blitWallpaperRect(")
+        .. method(wallpaper, "function M.paintEraser("), {
         M = M, STRENGTH_MIN = 0, STRENGTH_MAX = 100,
         Backdrop = { clampBackdropStrength = function(n) return n end, paintBackdrop = M.paintBackdrop },
         _styleGetBgWidget = function() return true end,
@@ -313,7 +316,7 @@ H.test("paginated grid erasers restore module backdrop over the wallpaper", func
     })
     local bb = { blitFrom = function() calls[#calls + 1] = "wallpaper" end }
     M.paintEraser(bb, 0, 0, 10, 10, 40, 0)
-    H.eq(table.concat(calls, ","), "wallpaper,tint,backdrop:40")
+    H.eq(table.concat(calls, ","), "wallpaper,tint,home,backdrop:40")
     calls = {}; M.paintEraser(bb, 0, 0, 10, 10, 100, 0)
     H.eq(table.concat(calls, ","), "backdrop:100")
 end)

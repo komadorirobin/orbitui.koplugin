@@ -21,7 +21,8 @@ return function(owner, draft)
             return require(n)
         end,
     }, {__index=_G})
-    local fn = assert(load("return function(self,draft,on_change,chrome)\n"..body.."\nend", "view page", "t", env))()
+    local untidy = assert(src:match("(function Editor%._untidyMode.-function Editor%._setUntidy.-\nend\n)"))
+    local fn = assert(load(untidy.."return function(self,draft,on_change,chrome)\n"..body.."\nend", "view page", "t", env))()
     fn(owner or {}, draft, function() applied=applied+1 end)
     return {
         control=function(label)

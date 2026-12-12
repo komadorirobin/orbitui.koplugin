@@ -9825,7 +9825,8 @@ end
 -- (_arranging, set by _arrangeOpen).
 function BookshelfWidget:_spineLean()
     if self._arranging then return false end
-    local tab = require("lib/bookshelf_tab_model").getById(self.chip)
+    local tab = (self._profileShelfSettings and self:_profileShelfSettings())
+        or require("lib/bookshelf_tab_model").getById(self.chip)
     return require("lib/bookshelf_spine_shelf").leanFor(tab)
 end
 
@@ -9840,7 +9841,8 @@ end
 -- out.
 function BookshelfWidget:_spineTwistStacks()
     if self:_inBoxSet() then return false end
-    local tab = require("lib/bookshelf_tab_model").getById(self.chip)
+    local tab = (self._profileShelfSettings and self:_profileShelfSettings())
+        or require("lib/bookshelf_tab_model").getById(self.chip)
     return require("lib/bookshelf_spine_shelf").twistFor(tab)
 end
 

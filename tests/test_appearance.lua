@@ -235,6 +235,14 @@ H.test("Home ink follows local brightness and tint, respects explicit fills and 
     H.eq(A.wallpaperInk(wp, nil, 1, 0, 1, 1), "white")
     H.eq(A.wallpaperInk(wp, nil, 2, 0, 1, 1), "black")
     H.eq(A.wallpaperInk(wp, { strength = 100 }), nil)
+    local style = package.loaded["features/sui_style"]
+    local function fill(n) return {getColorRGB32=function() return {r=n,g=n,b=n} end} end
+    package.loaded["features/sui_style"] = {COLOR={surface=fill(255)}}
+    wp.getHomeStrength = function() return 75 end
+    H.eq(A.wallpaperInk(wp, nil, 1, 0, 1, 1), "black")
+    H.eq(A.wallpaperInk(wp, {strength=60, color=fill(0)}, 1, 0, 1, 1), "white")
+    wp.getHomeStrength = nil
+    package.loaded["features/sui_style"] = style
     prefs.simpleui_orbitui_soften_wallpaper, prefs.simpleui_style_wallpaper_opacity = true, 80
     H.eq(A.wallpaperInk(wp, nil, 1, 0, 1, 1), "black")
     local rows = A.wallpaperTextMenu(function() refreshed = refreshed + 1 end).sub_item_table
@@ -243,7 +251,7 @@ H.test("Home ink follows local brightness and tint, respects explicit fills and 
     local fg, _, outline = A.wallpaperInk(wp); H.eq(fg, "white"); H.eq(outline, "black")
     package.loaded.device.screen.night_mode = true
     H.eq(A.wallpaperInk(wp), "black")
-    H.eq(samples, 3, "manual colours and opaque surfaces skip sampling")
+    H.eq(samples, 5, "manual colours and opaque surfaces skip sampling")
     package.loaded.device, package.loaded["infra/sui_store"], package.loaded["ffi/blitbuffer"] = old_device, old_store, old_bb
 end)
 H.finish()

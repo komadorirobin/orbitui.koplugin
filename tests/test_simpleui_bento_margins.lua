@@ -62,6 +62,7 @@ local Config = {
 }
 local ScreenWidget = {}
 local env = setmetatable({
+    SUIWallpaper = { barsRevealWallpaper = function() return false end },
     modCtxSnapshot = function(ctx) return { col_w = ctx.col_w } end,
     ScreenWidget = ScreenWidget, Config = Config, MOD_GAP = 10, SIDE_PAD = 0,
     VerticalGroup = V, HorizontalGroup = HG, VerticalSpan = VS,
