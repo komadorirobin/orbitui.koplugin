@@ -63,6 +63,7 @@ local H_ = BB and fn("return function(Blitbuffer)\n"
     .. block("local function _doublable(", "\nend\n")
     .. block("local function _fillDown(", "\nend\n")
     .. block("local function _fillRight(", "\nend\n")
+    .. block("local function _bindingTint(", "\nend\n")
     .. block("local function _tintColor(", "\nend\n")
     .. "return _doublable, _fillDown, _fillRight, _tintColor\nend", "helpers")
 local _doublable, _fillDown, _fillRight, _tintColor
@@ -106,6 +107,7 @@ end
 
 local LOOKS = {
     { r = 180, g = 90, b = 40 },
+    { r = 160, g = 77, b = 20, binding_skin = { shade = 0.6, lighten = 0.25 } },
     { r = 250, g = 240, b = 230, binding_skin = { shade = 0.4 } },
 }
 local RECTS = {
