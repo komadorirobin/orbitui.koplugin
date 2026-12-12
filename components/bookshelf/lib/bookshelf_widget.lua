@@ -9540,6 +9540,16 @@ function BookshelfWidget:_spinePagePlan(items, content_w, shelf_h, n_rows)
     -- face-outs chosen from the chip's WHOLE list, not the page drawn here.
     local opts = self:_spinePlanBase(content_w, shelf_h,
         (self._draft_items_cache and self._draft_items_cache.all_items) or items)
+    -- Invalidate old boundaries BEFORE following a book onto the next page.
+    -- The rows use the handed-off plan and must keep the new back swipe.
+    if self._spine_hist_chip ~= self.chip
+            or (self._spine_hist_lean or false) ~= (opts.lean or false)
+            or self._spine_hist_cover_size ~= (opts.cover_size_pct or 100) then
+        self._spine_hist = {}
+        self._spine_hist_chip = self.chip
+        self._spine_hist_lean = opts.lean
+        self._spine_hist_cover_size = opts.cover_size_pct or 100
+    end
     opts.n_rows     = n_rows
     -- Resume inside an item. A group bigger than a page is ONE item, so the
     -- cursor alone cannot say "start at its 53rd book".
@@ -9633,14 +9643,6 @@ function BookshelfWidget:_buildSpineRows(items, content_w, shelf_h, PAD, n_rows)
     local page_books
     page_books, self._spine_books_shown = self:_planPageBooks(plan)
     self._spine_page_books = page_books
-    -- Page history is per chip: stepping back retraces the pages the reader
-    -- actually saw. A chip switch or cover resize invalidates old boundaries.
-    if self._spine_hist_chip ~= self.chip
-            or self._spine_hist_cover_size ~= (opts.cover_size_pct or 100) then
-        self._spine_hist = {}
-        self._spine_hist_chip = self.chip
-        self._spine_hist_cover_size = opts.cover_size_pct or 100
-    end
     -- The empty strip above each row, which a selected book may rise into
     -- rather than shrinking to fit its own slot (user ruling: "we can go
     -- into/overlap the padding for this selection effect"). Row 1 has the

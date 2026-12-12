@@ -190,6 +190,11 @@ H.test("resizing forgets old back-page boundaries without moving the current boo
     compile(block, env)()
     H.eq(#shelf._spine_hist, 0)
     H.eq(shelf._spine_hist_cover_size, 100)
+    shelf._spine_hist[1] = {c=12}
+    env.opts.lean = true
+    compile(block, env)()
+    H.eq(#shelf._spine_hist, 0)
+    H.eq(shelf._cursor, 20)
 end)
 
 H.test("the size setting has a Swedish label without overriding KOReader gettext", function()
