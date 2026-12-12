@@ -75,8 +75,8 @@ See the December 12 measurements in [TESTING.md](TESTING.md).
 OrbitUI offers a one-time catalog shortcut when it detects the BookOrbit plugin.
 The dock editor also offers the shortcut after dismissal.
 
-The dock editor can keep the dock visible inside BookOrbit’s own KOReader
-catalog. This is opt-in and independent of the Bookshelf dock setting.
+In beta.8 and beta.9, the dock editor offered an opt-in dock inside
+BookOrbit’s KOReader catalog, independent of the Bookshelf dock setting.
 
 SimpleUI 3.2.0 adds an optional Cover Stack module, configurable library
 search, page counts in the tabs title bar, and a battery icon with an optional

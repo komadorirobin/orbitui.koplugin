@@ -1,5 +1,32 @@
 # Verification and device acceptance
 
+## Unreleased BookOrbit dock and return navigation
+
+The private runtime ZIP from `edee83866` has SHA-256
+`d713cb45ea68dfd228017805852a94c77ae1442aabfc8832d5dd4f461120a24d`.
+The published beta.9 archive remains unchanged.
+
+- In KOReader v2026.07.1 with BookOrbit 2.6.0 on an emulated Tolino Vision
+  Color, beta.9 opened the catalog without a dock. Closing the catalog
+  directly kept Home. Opening BookOrbit’s menu sheet first removed Home,
+  so the sheet’s exit action exposed the file manager.
+- With the candidate, tapping the shortcut selected BookOrbit, reserved
+  dock space and kept the native catalog footer above it. Tapping the
+  selected shortcut left the catalog open. Tested a nested on-device list,
+  Back, direct close, the menu’s exit action, and navigation from Manga
+  through the catalog to Home. Exit preserved the original Home or Manga
+  instance and the shelf position. A hidden dock retained the full height
+  and the return path. Also checked the default without a BookOrbit shortcut
+  and the global dock switch with the shortcut installed.
+- The test used the native offline catalog with login and networking
+  bypassed. A physical reader and live BookOrbit account remain untested.
+  Lua and LuaJIT checked the dock editor, both language searches and the
+  window hooks. All 45 translation catalogs and the archive checks passed.
+  The host suite passed with four source-art checks skipped. The three
+  native SQLite supplements passed separately on macOS. Bookshelf reported
+  701 suites with zero failures. All nine suites skipped on the host passed
+  in the emulator (286 assertions).
+
 ## Unreleased series activity
 
 The private runtime ZIP from `c3b9427eb` has SHA-256
