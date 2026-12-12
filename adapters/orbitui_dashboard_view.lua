@@ -406,7 +406,7 @@ function M.content(widget, p, ctx, data)
         return image
     end
     local function title(label, r, dark)
-        text(label, r.x + p.pad, r.y + p.pad, r.w - p.pad * 2, 13, true, dark and paper or ink)
+        return text(label, r.x + p.pad, r.y + p.pad, r.w - p.pad * 2, 13, true, dark and paper or ink)
     end
     local function heading(key, fallback)
         return Model.heading(data.headings, key, fallback)
@@ -1131,7 +1131,9 @@ function M.content(widget, p, ctx, data)
             else
             local card_background = box(area, nil, nil, entry.id).background
             local show_heading = Sources.moduleHeadingVisible(entry)
-            if show_heading then title(entry.label or entry.ref, area) end
+            local label = entry.label or entry.ref
+            local heading_widget = show_heading and title(label, area)
+            local suffix = ""
             local inset, top = p.pad, show_heading and math.max(px(32), p.pad * 2) or p.pad
             local w, h = math.max(1, area.w - inset * 2), math.max(1, area.h - top - inset)
             local args, pending, building, index, clip, def, regions, refreshModule
@@ -1154,6 +1156,11 @@ function M.content(widget, p, ctx, data)
                 building = true
                 local child, child_args
                 child, def, regions, child_args = Sources.buildModule(selected, w, h, args)
+                local next_suffix = child_args and child_args.orbitui_heading_suffix or ""
+                if heading_widget and suffix ~= next_suffix then
+                    suffix = next_suffix
+                    UI.updateColoredText(heading_widget, label .. suffix)
+                end
                 building = false
                 local fallback = UI.makeTextBox{ text = selected.kind == "action" and def and _("Tap to open")
                         or (def and def.is_book_mod and _("No books to show yet."))
@@ -1172,14 +1179,17 @@ function M.content(widget, p, ctx, data)
                 require("ui/uimanager"):nextTick(function()
                     pending = false
                     if not widget:modulesVisible(generation) then return end
-                    local previous = clip
+                    local previous, old_suffix = clip, suffix
                     clip = makeClip()
                     clip.overlap_offset = { area.x + inset, area.y + top }
                     root[index] = clip
                     previous:free()
                     local d = widget.dimen
+                    local include_heading = old_suffix ~= suffix
                     require("ui/uimanager"):setDirty(ctx._screen_widget or widget, "ui",
-                        Geom:new{ x = (d.x or 0) + area.x + inset, y = (d.y or 0) + area.y + top, w = w, h = h })
+                        Geom:new{ x = (d.x or 0) + area.x + inset,
+                            y = (d.y or 0) + area.y + (include_heading and inset or top),
+                            w = w, h = include_heading and area.h - 2 * inset or h })
                 end)
             end
             clip = makeClip()

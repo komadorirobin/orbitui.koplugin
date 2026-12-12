@@ -168,6 +168,9 @@ H.test("Next registration is lazy, opt-in and preserves Home layouts, settings a
     reset(); saved.simpleui_layout = { "unchanged" }; local registry = {}
     local R = { register = function(m) registry[m.id] = m end }
     Shelves.install(R); Shelves.install(R)
+    local arrivals = assert(registry.orbitui_since_last)
+    H.eq(arrivals.default_on, false); H.eq(arrivals.name, "New since last visit")
+    H.eq(package.loaded["adapters/orbitui_series_activity"], nil)
     local def = assert(registry.orbitui_next_series)
     H.eq(def.name, "Next in series"); H.eq(def.default_on, false); H.eq(def.category, "books")
     H.eq(def.has_covers, true); H.eq(def.is_book_mod, true)

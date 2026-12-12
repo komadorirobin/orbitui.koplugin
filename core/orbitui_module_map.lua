@@ -836,6 +836,8 @@ local function list(items, row, start)\
     return result\
 end\
 \
+M.menuRows = list\
+\
 local function seriesLabel(group)\
     return group.name .. (group.author ~= \"\" and \" · \" .. group.author or \"\")\
 end\
@@ -1019,20 +1021,25 @@ local function readSnapshot(state)\
 end\
 local function saveSnapshot(state)\
     local data = state.result.snapshot\
-    if data == state.previous then return true end\
+    -- previous stays fixed through refreshes within a visit, saved tracks\
+    -- the last successful write (including a change that was undone).\
+    if data == state.saved then return true end\
     local path = cacheFile(state)\
     local tmp = path .. \".tmp\"\
     local f = io.open(tmp, \"wb\")\
     if not f then return false end\
     local written = f:write(digest(data), \"\\n\", data)\
-    if f:close() and written and os.rename(tmp, path) then return true end\
+    if f:close() and written and os.rename(tmp, path) then\
+        state.saved = data\
+        return true\
+    end\
     os.remove(tmp)\
     return false\
 end\
 \
 local function visible(owner)\
     local UI = ui()\
-    return owner and not owner._closed and not owner._parked and not owner._suspended\
+    return owner and not owner._closed and not owner._parked and not owner._suspended and not owner._orbitui_suspended\
         and not require(\"device\").screen_saver_mode and UI:isWidgetShown(owner)\
         and UI:getTopmostVisibleWidget() == owner\
 end\
@@ -1057,7 +1064,10 @@ local function scan(state)\
     local groups = Index.activity(index, repo.readProgress, work.checkpoint)\
     local result\
     if state.pfx then\
-        if not state.loaded then state.previous, state.loaded = readSnapshot(state), true end\
+        if not state.loaded then\
+            state.previous = readSnapshot(state)\
+            state.saved, state.loaded = state.previous, true\
+        end\
         result = Index.arrivals(groups, Index.previous(state.previous), state.all, digest, work.checkpoint)\
     else\
         result = groups\
@@ -1282,6 +1292,24 @@ local function openSeries(state, item, profile)\
     end)\
 end\
 \
+-- The dashboard can fit fewer covers than the grid. Its heading opens the\
+-- full list, with the same bounded menu pages as Series check.\
+local function showArrivals(state, result, profile)\
+    local menus = require(\"lib/bookshelf_menu_host\")\
+    local host\
+    local rows = require(\"adapters/orbitui_series_check\").menuRows(result.files, function(file)\
+        local item = result.by_file[file]\
+        local group = item.group\
+        return { text = group.name .. \"  #\" .. item.book.number\
+                .. (group.author ~= \"\" and \" · \" .. group.author or \"\"),\
+            callback = function()\
+                menus.close(host)\
+                if state.current() and state.result == result then openSeries(state, item, profile) end\
+            end }\
+    end)\
+    host = menus.show{ title = _(\"New since last visit\") .. \" (\" .. #result.files .. \")\", item_table = rows }\
+end\
+\
 local module\
 function M.module()\
     if module then return module end\
@@ -1309,6 +1337,14 @@ function M.module()\
         local result = state and state.result\
         local widget\
         if result then\
+            if ctx.orbitui_dashboard_hosted and #result.files > 0 then\
+                ctx.orbitui_heading_suffix = \" (\" .. #result.files .. \") ›\"\
+                ctx._orbitui_show_arrivals = function()\
+                    if state.child == widget and state.current() and visible(owner) and state.result == result then\
+                        showArrivals(state, result, profile)\
+                    end\
+                end\
+            end\
             local child = {}\
             for k, v in pairs(ctx) do child[k] = v end\
             child._orbitui_arrivals, child[\"_row_fps_\" .. ID] = result, nil\
@@ -1347,7 +1383,8 @@ function M.module()\
             if not result.queued then\
                 result.queued = true\
                 ui():nextTick(function()\
-                    if not state.current() or state.result ~= result or not visible(owner) then\
+                    if not state.current() or state.result ~= result or not visible(owner)\
+                            or state.epoch ~= repository().cacheEpoch() then\
                         result.queued = nil\
                         return\
                     end\

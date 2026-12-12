@@ -10,7 +10,13 @@ device checklist linked below.
 [Series check](FEATURES.md#series-check) builds a temporary index from
 validated Bookshelf walks only when requested. It groups primary series
 by author, keeps raw spelling variants separate and hands metadata edits
-to KOReader. Both new modules are embedded in the API 1 registry.
+to KOReader. [New since last visit](FEATURES.md#new-since-last-visit)
+and [Smart manga shelf](FEATURES.md#smart-manga-shelf) use the same
+index and local progress to group editions. The optional card and shelf
+scan in short slices while visible. Only a completed, displayed card
+updates the checksummed volume snapshot for that screen and library.
+The activity and review adapters and index are embedded in the API 1
+registry. Plain shelves and module pickers do not start a scan.
 
 ## OrbitUI 1.6.0-beta.8
 

@@ -378,6 +378,46 @@ to refresh the report. The check shares Bookshelf's local library folders,
 scan depth and metadata. Files without a series or a volume marker are
 listed separately so standalone books don't count as errors.
 
+## New since last visit
+
+Long-press a Reading dashboard card and choose **Replace module… →
+Home modules (SimpleUI) → New since last visit**. You can also add it
+from Home's Books module picker. Select the library in the module menu.
+OrbitUI starts with Manga when available, otherwise the first enabled library.
+
+The first visit records the numbered volumes already on your device.
+Later visits show newly added, unread volumes in series you have started.
+Enable **Include series I haven't started** to see new series too.
+Tap a cover to open its series box. On the dashboard, tap the heading
+with the count to see the full list when only a few covers fit.
+
+The card compares series, author and volume number. A renamed file or
+another edition of an existing volume won't count twice. The comparison
+updates after a complete scan appears on screen. Previews and interrupted
+scans leave it alone. Use **Refresh new volumes** to check again. Clearing
+the cache or changing the library folders or scan depth starts a new baseline.
+
+## Smart manga shelf
+
+Open **Libraries & shelves → your library → Add shelf → Smart manga shelf**.
+Choose a filter and name the shelf. Long-press its tab and choose
+**Series filter** to change it later. You can add several filtered shelves.
+
+- **Still to read** includes unstarted series, reading in progress and
+  series with another volume ready.
+- **In progress** shows series with an active volume.
+- **Next volume available** shows series with a completed volume and
+  an unread one on the device, with no active or paused volume.
+- **Paused series** includes paused or abandoned volumes when no volume
+  is in progress.
+- **Caught up** means every volume on this device is finished. More may
+  exist elsewhere.
+- **Not started** shows series with no reading activity.
+
+Both features are optional and work offline. They use local series metadata
+and reading status. Finishing one edition counts for that volume, and all
+editions stay accessible in the box. Viewing a box leaves reading status alone.
+
 ## Next in series
 
 Add **Next in series / Nästa i serien** from Home's Books module picker, or

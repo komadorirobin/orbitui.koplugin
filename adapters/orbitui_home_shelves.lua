@@ -143,7 +143,10 @@ function M.install(registry)
         registry._orbitui_since_last = true
         local descriptor = { id = "orbitui_since_last", name = _("New since last visit"), label = _("New since last visit"),
             enabled_key = "orbitui_since_last_enabled", default_on = false,
-            category = "books", is_book_mod = true, has_covers = true, text_elems = { "label" } }
+            category = "books", is_book_mod = true, has_covers = true, text_elems = { "label" },
+            on_tap = function(ctx)
+                if ctx and ctx._orbitui_show_arrivals then ctx._orbitui_show_arrivals() end
+            end }
         for _, name in ipairs{ "build", "getHeight", "getLabel", "getGridHeight", "getMenuItems", "updateCovers" } do
             descriptor[name] = function(...) return require("adapters/orbitui_series_activity").module()[name](...) end
         end

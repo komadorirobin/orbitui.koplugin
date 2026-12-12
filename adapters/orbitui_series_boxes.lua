@@ -308,6 +308,17 @@ function M.widget(widget)
         if source then return require("adapters/orbitui_series_activity").shelf(self, source, n, all) end
         return fetch(self, n, all)
     end end
+    -- Bookshelf retains recent spine lists across chip switches. A placeholder
+    -- from a cancelled scan must not look like a real empty shelf on return.
+    local cachedFetch = widget._spineCachedFetch
+    if cachedFetch then widget._spineCachedFetch = function(self, n)
+        local items, hint = cachedFetch(self, n)
+        local state = self._orbitui_activity
+        if state and state.phase == "loading" and self._spine_fetch_cache and smart(self) then
+            self._spine_fetch_cache.at = 0
+        end
+        return items, hint
+    end end
     if empty then widget._sourceEmptyText = function(self, ...)
         if smart(self) then return require("adapters/orbitui_series_activity").shelfMessage(self) end
         return empty(self, ...)

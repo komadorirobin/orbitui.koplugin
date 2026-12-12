@@ -110,6 +110,25 @@ H.test("adding, renaming and removing a shelf keeps other shelf IDs and settings
     H.eq(#shelf.item_table, 0)
 end)
 
+H.test("smart shelf creation and filter changes stay in the selected library", function()
+    Settings.addShelf("section_1")
+    local choices = find(hosts[#hosts].item_table, "Smart manga shelf").sub_item_table
+    H.eq(#choices, 6)
+    find(choices, "Still to read").callback(); submit("My manga")
+    local function chip() return P.get("section_1").chips[2] end
+    H.eq(chip().source.mode, "to_read")
+    H.eq(chip().source.kind, "orbitui_smart_manga")
+    local shelf = Settings.shelf("section_1", chip().key)
+    local filters = find(shelf.item_table, "Series filter").sub_item_table
+    find(filters, "Paused series").callback()
+    H.eq(chip().source.mode, "paused")
+    H.eq(chip().label, "My manga")
+    H.eq(find(filters, "Paused series").checked_func(), true)
+    find(shelf.item_table, "Remove shelf").callback()
+    shown[#shown].ok_callback()
+    H.eq(#P.get("section_1").chips, 1)
+end)
+
 H.test("disabling and re-enabling a section is non-destructive", function()
     local host = Settings.section("section_1")
     find(host.item_table, "Enabled").callback()

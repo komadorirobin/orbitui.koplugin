@@ -89,6 +89,8 @@ local function list(items, row, start)
     return result
 end
 
+M.menuRows = list
+
 local function seriesLabel(group)
     return group.name .. (group.author ~= "" and " · " .. group.author or "")
 end
