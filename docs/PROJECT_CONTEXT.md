@@ -5,6 +5,13 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Unreleased
+
+[Series check](FEATURES.md#series-check) builds a temporary index from
+validated Bookshelf walks only when requested. It groups primary series
+by author, keeps raw spelling variants separate and hands metadata edits
+to KOReader. Both new modules are embedded in the API 1 registry.
+
 ## OrbitUI 1.6.0-beta.8
 
 The [December 12 merge](MERGE_LOG.md#2026-12-12--bookshelf-690-and-simpleui)

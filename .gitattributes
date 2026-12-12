@@ -31,6 +31,8 @@
 /components/simpleui/modules/cover_stack/sui_module_cover_stack.lua export-ignore
 /components/simpleui/screens/sui_topbar_battery.lua export-ignore
 /adapters/orbitui_fingertips.lua export-ignore
+/core/orbitui_series_index.lua export-ignore
+/adapters/orbitui_series_check.lua export-ignore
 /components/simpleui/infra/sui_compat_check.lua export-ignore
 /components/simpleui/infra/sui_updater.lua export-ignore
 /adapters/orbitui_achievement_medal.lua export-ignore

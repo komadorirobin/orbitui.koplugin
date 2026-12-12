@@ -8,8 +8,10 @@ local map = {
     ["adapters/orbitui_ongoing_display"] = "adapters/orbitui_ongoing_display.lua",
     ["adapters/orbitui_reading_cards"] = "adapters/orbitui_reading_cards.lua",
     ["adapters/orbitui_reading_log"] = "adapters/orbitui_reading_log.lua",
+    ["adapters/orbitui_series_check"] = "adapters/orbitui_series_check.lua",
     ["core/orbitui_custom_metadata"] = "core/orbitui_custom_metadata.lua",
     ["core/orbitui_folder_order"] = "core/orbitui_folder_order.lua",
+    ["core/orbitui_series_index"] = "core/orbitui_series_index.lua",
     ["engines/sui_action_sheet"] = "components/simpleui/engines/sui_action_sheet.lua",
     ["engines/sui_asset_browser"] = "components/simpleui/engines/sui_asset_browser.lua",
     ["engines/sui_bento_preview"] = "components/simpleui/engines/sui_bento_preview.lua",
@@ -520,6 +522,378 @@ local map = {
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["core/orbitui_series_index"] = "-- Per-scan primary series index. Never add fields to Bookshelf's shared\
+-- records, keep covers, or use a spelling heuristic to join real series.\
+local M = {}\
+local lower = require(\"core/orbitui_search\").lower\
+\
+local function clean(value)\
+    if type(value) == \"string\" then return value:match(\"^%s*(.-)%s*$\") end\
+    return type(value) == \"number\" and tostring(value) or \"\"\
+end\
+\
+local function number(raw)\
+    if not (raw:match(\"^%d+$\") or raw:match(\"^%d+%.%d+$\")) then return end\
+    local n = tonumber(raw)\
+    -- Avoid rounding huge identifiers into duplicate volume numbers.\
+    if n and n < 9007199254740992 then return n end\
+end\
+\
+local function less(a, b)\
+    if a.number ~= b.number then return (a.number or math.huge) < (b.number or math.huge) end\
+    return a.filepath < b.filepath\
+end\
+\
+-- Only an explicit, isolated volume marker is evidence. Never infer a\
+-- number from a year, chapter, ISBN, directory or a multi-volume range.\
+local function volumeHint(path)\
+    local stem = path:match(\"([^/]+)%.[^./]+$\") or \"\"\
+    local s = stem:lower():gsub(\"volume\", \"vol\"):gsub(\"volym\", \"vol\")\
+    local digits, rest = s:match(\"%f[%a]vol%.?%s*#?%s*(%d+)(.*)$\")\
+    if digits and (rest:match(\"^%s*$\") or rest:find(\"^%s*[%[(]\"))\
+            and not rest:find(\"%f[%a]vol\") then\
+        return number(digits)\
+    end\
+end\
+\
+function M.new()\
+    return { series = {}, files = {}, count = 0, by_name = {} }\
+end\
+\
+function M.add(index, path, meta)\
+    if type(path) ~= \"string\" or path:sub(1,1) ~= \"/\" or index.files[path] then return end\
+    meta = meta or {}\
+    if meta.is_remote then return end\
+    local name, author, raw = clean(meta.series_name), clean(meta.author), clean(meta.series_num)\
+    local book = { filepath = path, title = clean(meta.title), name = name,\
+        author = author, raw = raw, number = number(raw), hint = volumeHint(path) }\
+    index.files[path] = book\
+    index.count = index.count + 1\
+    if name == \"\" then return book end\
+    local authors = index.by_name[name]\
+    if not authors then authors = {}; index.by_name[name] = authors end\
+    local key = lower(author)\
+    local group = authors[key]\
+    if not group then\
+        group = { name = name, author = author, sort = lower(name), books = {} }\
+        authors[key] = group\
+        index.series[#index.series+1] = group\
+    end\
+    group.books[#group.books+1] = book\
+    return book\
+end\
+\
+local function groupLess(a, b)\
+    if a.sort ~= b.sort then return a.sort < b.sort end\
+    if a.name ~= b.name then return a.name < b.name end\
+    return a.author < b.author\
+end\
+\
+-- Count ranges, never enumerate all the missing numbers up to a bad index.\
+-- Specials and fractional extras don't establish the beginning/end of a run.\
+local function checkGroup(report, group, checkpoint)\
+    local prior, run\
+    for _, book in ipairs(group.books) do\
+        checkpoint()\
+        local n = book.number\
+        if not n or (book.hint and book.hint ~= n) then\
+            table.insert(report.numbering, book)\
+        end\
+        if n then\
+            if run and run.number == n then\
+                if #run.books == 1 then table.insert(report.duplicates, run) end\
+                table.insert(run.books, book)\
+            else\
+                run = { group = group, number = n, books = { book } }\
+                if n >= 1 and n == math.floor(n) then\
+                    if prior and n > prior.number + 1 then\
+                        table.insert(report.gaps, { group = group, first = prior.number + 1,\
+                            last = n - 1, books = { prior, book } })\
+                    end\
+                    prior = book\
+                end\
+            end\
+        end\
+    end\
+end\
+\
+function M.review(index, links, checkpoint)\
+    checkpoint = checkpoint or function() end\
+    local report = { gaps = {}, duplicates = {}, numbering = {}, splits = {},\
+        standalone = {}, unlinked = links and {} or nil }\
+    local variants = {}\
+    table.sort(index.series, groupLess)\
+    for _, group in ipairs(index.series) do\
+        checkpoint()\
+        table.sort(group.books, less)\
+        checkGroup(report, group, checkpoint)\
+        -- The shelf may display a colon for an underscore. Keep the actual\
+        -- values here so the reader can see which spelling needs editing.\
+        local spelling = group.sort:gsub(\"[%s%p]+\", \"\")\
+        if spelling ~= \"\" then\
+            local key = lower(group.author) .. \"\\0\" .. spelling\
+            local names = variants[key]\
+            if not names then names = {}; variants[key] = names end\
+            names[#names+1] = group\
+            if #names == 2 then table.insert(report.splits, names) end\
+        end\
+    end\
+    for path, book in pairs(index.files) do\
+        checkpoint()\
+        if book.name == \"\" then\
+            -- A standalone title is informational, never a missing volume.\
+            local list = book.raw == \"\" and not book.hint and report.standalone or report.numbering\
+            list[#list+1] = book\
+        end\
+        if links and not links[path] and (book.name ~= \"\" or book.raw ~= \"\" or book.hint) then\
+            table.insert(report.unlinked, book)\
+        end\
+    end\
+    local function bySeries(a, b)\
+        if a.name ~= b.name then return a.name < b.name end\
+        if a.author ~= b.author then return a.author < b.author end\
+        return less(a,b)\
+    end\
+    table.sort(report.numbering, bySeries)\
+    table.sort(report.standalone, bySeries)\
+    if links then table.sort(report.unlinked, bySeries) end\
+    return report\
+end\
+\
+return M\
+",
+    ["adapters/orbitui_series_check"] = "-- Explicit library review. No startup hook, stored index or online requests.\
+local _ = require(\"core/orbitui_i18n\")\
+local Index = require(\"core/orbitui_series_index\")\
+local Context = require(\"core/orbitui_context\")\
+local M = {}\
+\
+local function profiles() return require(\"lib/bookshelf_profiles\") end\
+local function menus() return require(\"lib/bookshelf_menu_host\") end\
+local function note(text)\
+    return { text = text, enabled_func = function() return false end }\
+end\
+\
+-- Inspect the plugin's local snapshot once, without rehashing files or\
+-- stat'ing every matched path (including books in other libraries).\
+local function linkedFiles(index)\
+    local rows = require(\"adapters/orbitui_bookorbit_rows\")\
+    local account, _err, plugin = rows.account(\"enabled\")\
+    if not account or not plugin or not plugin.isLoggedIn or not plugin:isLoggedIn() then return end\
+    local manager = require(\"bookorbit_state_manager\")\
+    local generation = manager.generation()\
+    local function current()\
+        local key, _, owner = rows.account(\"enabled\")\
+        return key == account and owner == plugin and plugin:isLoggedIn()\
+            and generation == manager.generation()\
+    end\
+    local paths = {}\
+    for _, match in pairs(manager.session().books) do\
+        if type(match) == \"table\" and index.files[match.file] and (tonumber(match.bookId) or 0) > 0 then\
+            paths[match.file] = true\
+        end\
+    end\
+    return paths, current\
+end\
+\
+local function valid(check)\
+    if not check then return false end\
+    local ok, value = pcall(check)\
+    return ok and value == true\
+end\
+\
+local function bookInfo(file)\
+    if require(\"libs/libkoreader-lfs\").attributes(file, \"mode\") ~= \"file\" then\
+        return Context.notify(_(\"This book is no longer on the device.\"))\
+    end\
+    -- KOReader handles writes, reset, and BookMetadataChanged. Don't open\
+    -- the volume in ReaderUI or pretend to be editing the current document.\
+    local fm = require(\"apps/filemanager/filemanager\").instance\
+    local info = fm and fm.bookinfo or require(\"apps/filemanager/filemanagerbookinfo\"):new{ ui = {} }\
+    info:show(file)\
+end\
+\
+local function fileRow(book)\
+    local file = book.filepath\
+    local filename = file:match(\"([^/]+)$\")\
+    local label = book.name ~= \"\" and book.name or filename\
+    if book.raw ~= \"\" then label = \"#\" .. book.raw .. \"  \" .. label end\
+    if book.hint and book.hint ~= book.number then\
+        label = string.format(_(\"File #%s · %s\"), book.hint, label)\
+    end\
+    if book.name ~= \"\" then label = label .. \" · \" .. filename end\
+    return { text = label, callback = function()\
+        local lines = { book.title, book.author, \"\", book.name .. (book.raw ~= \"\" and \"  #\" .. book.raw or \"\"),\
+            \"\", file, \"\", _(\"In Book information, hold Series or Series index to edit it. Then run the check again.\") }\
+        require(\"ui/uimanager\"):show(require(\"ui/widget/textviewer\"):new{\
+            title = filename, text = table.concat(lines, \"\\n\"), add_default_buttons = true,\
+            buttons_table = {{ { text = _(\"Book information\"), callback = function() bookInfo(file) end } }},\
+        })\
+    end }\
+end\
+\
+-- Only allocate action closures for one block. A newly connected library\
+-- may have thousands of unlinked books, often on a low-memory reader.\
+local function list(items, row, start)\
+    local result = {}\
+    if not start and #items > 60 then\
+        for i = 1, #items, 60 do\
+            local first, last = i, math.min(i+59, #items)\
+            result[#result+1] = {\
+                text = first .. \"–\" .. last .. \"  ·  \" .. row(items[first]).text,\
+                sub_item_table_func = function() return list(items, row, first) end,\
+            }\
+        end\
+    else\
+        for i = start or 1, math.min((start or 1)+59, #items) do\
+            result[#result+1] = row(items[i])\
+        end\
+    end\
+    return result\
+end\
+\
+local function seriesLabel(group)\
+    return group.name .. (group.author ~= \"\" and \" · \" .. group.author or \"\")\
+end\
+\
+local function issueRow(item)\
+    local n = item.number or item.first\
+    local range = item.last and item.last ~= n and \"–\" .. item.last or \"\"\
+    return { text = \"#\" .. n .. range .. \"  ·  \" .. seriesLabel(item.group),\
+        sub_item_table_func = function()\
+            local files = list(item.books, fileRow)\
+            table.insert(files, 1, note(item.number and _(\"These may be different editions.\")\
+                or _(\"Volumes on either side of the gap\")))\
+            return files\
+        end }\
+end\
+\
+local function splitRow(groups)\
+    return { text = seriesLabel(groups[1]), sub_item_table_func = function()\
+        return list(groups, function(group)\
+            return { text = group.name .. \"  (\" .. #group.books .. \")\",\
+                sub_item_table_func = function() return list(group.books, fileRow) end }\
+        end)\
+    end }\
+end\
+\
+local function resultRows(index, report, skipped, current, again)\
+    local out = { note(string.format(_(\"%d files · %d series\"), index.count, #index.series)) }\
+    if skipped > 0 then\
+        out[#out+1] = note(string.format(_(\"Incomplete check · %d folders or files skipped\"), skipped))\
+    end\
+    local function category(label, items, row, guard)\
+        local title = label .. \"  (\" .. #items .. \")\"\
+        if #items == 0 then out[#out+1] = note(title); return end\
+        out[#out+1] = { text = title, sub_item_table_func = function()\
+            if guard and not valid(guard) then return { note(_(\"BookOrbit changed. Run the check again.\")) } end\
+            return list(items, row)\
+        end }\
+    end\
+    category(_(\"Gaps in volume numbering\"), report.gaps, issueRow)\
+    category(_(\"Repeated volume numbers\"), report.duplicates, issueRow)\
+    category(_(\"Series data to review\"), report.numbering, fileRow)\
+    category(_(\"Possible split series\"), report.splits, splitRow)\
+    if report.unlinked and valid(current) then\
+        category(_(\"Volumes without a BookOrbit link\"), report.unlinked, fileRow, current)\
+    else\
+        out[#out+1] = note(_(\"BookOrbit links not checked\"))\
+    end\
+    if #report.standalone > 0 then category(_(\"Files without series data\"), report.standalone, fileRow) end\
+    out[#out+1] = { text = _(\"Check again\"), callback = again }\
+    return out\
+end\
+\
+function M.show(key)\
+    local profile = profiles().get(key)\
+    if not profile or not profile.roots or #profile.roots == 0 then\
+        return Context.notify(_(\"Choose a library folder first.\"))\
+    end\
+    local ui, time = require(\"ui/uimanager\"), require(\"ui/time\")\
+    local repo = require(\"lib/bookshelf_book_repository\")\
+    local work, rows, host, step, scan = {}, {}, nil, nil, nil\
+    local start, last, operations = nil, nil, 0\
+    local progress = _(\"Checking library folders…\")\
+    local function stop()\
+        if step then ui:unschedule(step) end\
+        if work.dir_handle then\
+            pcall(function() work.dir_handle:close() end)\
+            work.dir_handle = nil\
+        end\
+        scan = nil\
+    end\
+    local function again()\
+        menus().close(host)\
+        M.show(key)\
+    end\
+    work.checkpoint = function(i, total)\
+        operations = operations + 1\
+        if operations >= 64 or time.to_us(time.since(start)) >= 8000 then\
+            if i then progress = string.format(_(\"Checking volumes · %d of %d\"), i, total) end\
+            coroutine.yield()\
+        end\
+    end\
+    scan = coroutine.create(function()\
+        local index = Index.new()\
+        local skipped = repo.visitSeriesFiles(profile.roots, work, function(path, meta)\
+            Index.add(index, path, meta)\
+        end)\
+        if not skipped then return end\
+        progress = _(\"Checking series and links…\")\
+        coroutine.yield()\
+        local ok, links, current = pcall(linkedFiles, index)\
+        if not ok then links = nil end\
+        local report = Index.review(index, links, work.checkpoint)\
+        return resultRows(index, report, skipped, current, again)\
+    end)\
+    step = function()\
+        if not scan or host._closed or not ui:isWidgetShown(host._menu) then stop(); return end\
+        if ui:getTopmostVisibleWidget() ~= host._menu then ui:scheduleIn(.5, step); return end\
+        start, operations = time.now(), 0\
+        local ok, result = coroutine.resume(scan)\
+        if not ok or coroutine.status(scan) == \"dead\" then\
+            stop()\
+            if not ok then require(\"logger\").warn(\"OrbitUI series check:\", result) end\
+            if not ok or not result then\
+                result = { note(_(\"Check interrupted. Please try again.\")), { text = _(\"Check again\"), callback = again } }\
+            end\
+            for i = #rows, 1, -1 do rows[i] = nil end\
+            for i, row in ipairs(result) do rows[i] = row end\
+            host:_refresh()\
+            return\
+        end\
+        if time.to_us(time.since(last)) >= 750000 and rows[1].text ~= progress then\
+            rows[1] = note(progress)\
+            last = time.now()\
+            host:_refresh()\
+        end\
+        ui:scheduleIn(.01, step)\
+    end\
+    rows[1] = note(progress)\
+    rows[2] = { text = _(\"Cancel\"), callback = function() menus().close(host) end }\
+    host = menus().show{ title = _(\"Series check\") .. \" · \" .. profile.label,\
+        item_table = rows, close_callback = stop }\
+    last = time.now()\
+    ui:scheduleIn(.05, step)\
+    return host\
+end\
+\
+function M.chooseLibrary()\
+    local widget = package.loaded[\"lib/bookshelf_widget\"]\
+    local shelf = widget and widget.live\
+    if shelf and not shelf._closed and shelf.profile_key then return M.show(shelf.profile_key) end\
+    local sections, rows = profiles().list(), {}\
+    if #sections == 1 then return M.show(sections[1].key) end\
+    if #sections == 0 then return Context.notify(_(\"Choose a library folder first.\")) end\
+    for _, section in ipairs(sections) do\
+        local key = section.key\
+        rows[#rows+1] = { text = section.label, callback = function() M.show(key) end }\
+    end\
+    return menus().show{ title = _(\"Series check\"), item_table = rows }\
+end\
+\
+return M\
+",
     ["features/library/sui_group_actions"] = "-- sui_group_actions.lua — Simple UI\
 -- Shared \"cover picker\" and \"create collection\" dialogs for anything that\
 -- is conceptually a group of books the user can enter: a plain folder, an\

@@ -85,6 +85,11 @@ function M.actions(QA)
         end,
     }
     register{
+        id = "orbitui_series_check", label = _("Series check"), icon = "nerd:F02D",
+        is_in_place = true, is_async_in_place = true,
+        execute = function() require("adapters/orbitui_series_check").chooseLibrary() end,
+    }
+    register{
         id = require("adapters/orbitui_navbar").bookshelf_action, label = _("Library"), icon = "nerd:F02D",
         is_in_place = false,
         execute = function(ctx)

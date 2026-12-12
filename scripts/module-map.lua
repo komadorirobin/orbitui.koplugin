@@ -2,6 +2,7 @@
 -- already at 2,000 files. Keep exact source in this existing registry, compiled
 -- lazily by the canonical loader. This explicit list also controls export-ignore.
 local embedded_names = {
+    "core/orbitui_series_index", "adapters/orbitui_series_check",
     "features/library/sui_group_actions",
     "features/library/sui_recent_hidden",
     "engines/sui_cover_stack",
@@ -114,6 +115,8 @@ local embedded_names = {
     "features/library/cover_editor/sui_cover_window",
 }
 local map = {
+    ["core/orbitui_series_index"] = "core/orbitui_series_index.lua",
+    ["adapters/orbitui_series_check"] = "adapters/orbitui_series_check.lua",
     ["core/orbitui_folder_order"] = "core/orbitui_folder_order.lua",
     ["core/orbitui_custom_metadata"] = "core/orbitui_custom_metadata.lua",
     ["adapters/orbitui_ongoing_display"] = "adapters/orbitui_ongoing_display.lua",

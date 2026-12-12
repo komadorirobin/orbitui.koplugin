@@ -508,6 +508,9 @@ function M.sectionItems(key)
     local section = p.get(key, true)
     if not section then return {} end
     rows[#rows + 1] = require("adapters/orbitui_settings").scopeRow("library", section.label)
+    rows[#rows + 1] = { text = _("Series check"), orbitui_navigation = true,
+        enabled_func = function() return p.get(key) ~= nil end,
+        callback = function() require("adapters/orbitui_series_check").show(key) end }
     rows[#rows + 1] = { text = _("Rename"), callback = function()
         input(_("Library name"), section.label, function(text) edit(key, function(s) s.label = text end) end)
     end }

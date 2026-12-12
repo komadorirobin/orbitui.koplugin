@@ -353,6 +353,31 @@ bildkopia. Bokmärken, header-patch och vanlig bildvisning behåller sina ägare
 Säkerhetskopiera både sidofilerna och mappen med bildkopior. Funktionen ingår i
 1.2-förhandsversionen; se testanteckningarna för provade fall och begränsningar.
 
+## Series check
+
+Open **Libraries & shelves → your library → Series check**. You can also
+assign **Series check** as a quick action. It uses the current shelf's
+library or lets you choose a library. The check runs on demand. Back or
+Cancel stops it.
+
+- A gap is a missing whole number between two positive whole volumes in
+  the same primary series by the same author. Open it to see the volumes
+  on either side. Volume zero and decimal specials are valid.
+- Repeated numbers can be different editions. Compare the filenames
+  before changing anything.
+- Review missing or invalid series fields, conflicts with explicit volume
+  markers in filenames, and possible spelling variants. Names differing
+  only in case, spaces or punctuation stay separate until you edit them.
+- When signed in to BookOrbit with the integration enabled, you can also
+  see volumes with no match in its local file links. The check works
+  offline. It never uploads, deletes, merges or links books.
+
+Tap a file to see its path. In **Book information**, hold **Series** or
+**Series index** to edit it in KOReader. Go back and choose **Check again**
+to refresh the report. The check shares Bookshelf's local library folders,
+scan depth and metadata. Files without a series or a volume marker are
+listed separately so standalone books don't count as errors.
+
 ## Next in series
 
 Add **Next in series / Nästa i serien** from Home's Books module picker, or
