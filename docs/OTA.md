@@ -1,5 +1,29 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.8
+
+Published on 2026-12-12T10:32:33Z from **2ae3afb74**.
+The public ZIP and checksum matched the verified draft.
+ZIP SHA-256 is `33f3ef11c2b440c1269785529d0d17625469e094ae61f3470687adbf85f335fa`.
+
+The preview updater installed beta.8 over both 1.5.0 and 1.6.0-beta.7.
+Both paths passed the restart and rollback checks. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48963048104)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48963080527)
+matched all 2,000 files in the release archive and their executable bits.
+
+The release ZIP ran in an isolated KOReader profile on the Tolino Vision
+Color emulator. It passed Home rotation, Cover Stack, the BookOrbit dock
+invitation and catalog navigation back to the same shelf with fixture data.
+The first timed probe ran before the invitation was handled and failed
+to confirm the shelf destination. The repeat explicitly declined the
+invitation, restarted KOReader and verified the visible shelf after paint.
+All nine KOReader-only database and rendering suites passed. Four optional
+source-image comparisons were skipped without the original image caches.
+The [HiBreak timings](TESTING.md#december-12--first-manga-tap-on-home)
+cover the performance work before the final upstream merge. This exact
+beta has not been timed on a physical reader.
+
 ## OrbitUI 1.6.0-beta.7
 
 Published on 2026-12-10T20:03:05Z from **2c5e77c68**.
