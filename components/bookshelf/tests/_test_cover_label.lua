@@ -466,12 +466,14 @@ t.test("every invalidation that can change a label bumps the data generation", f
                              "invalidateLightMeta", "invalidateStatsCache" }) do
         local body = repo_src:match("\nfunction Repo%." .. name .. "%(.-%)\n(.-)\nend\n")
         assert(body, "Repo." .. name .. " is gone")
-        assert(body:find("_bumpDataGeneration()", 1, true),
+        -- The optional progress-only flag keeps static ordering, while
+        -- still publishing the new generation to label consumers.
+        assert(body:match("^%s*_bumpDataGeneration%b()") or body:match("\n%s*_bumpDataGeneration%b()"),
             "Repo." .. name .. " does not bump the data generation")
     end
     -- Declared before its first caller, or the callers read a nil upvalue.
     local decl = repo_src:find("local function _bumpDataGeneration", 1, true)
-    local first = repo_src:find("_bumpDataGeneration()", 1, true)
+    local first = repo_src:find("\n%s*_bumpDataGeneration%b()")
     assert(decl and first and decl < first, "_bumpDataGeneration is declared below a caller")
 end)
 

@@ -509,8 +509,8 @@ t.test("idle budgets react to sustained per-record cost, not one-off native call
         end
         repo._warmManga = function(_, _, _, work)
             assert(not work.slow)
-            for i = 1, 64 do
-                clock = clock + (slow and .004 or .0002)
+            for i = 1, 400 do
+                clock = clock + ((i <= 24 or slow) and .004 or .0002)
                 work.checkpoint()
             end
             observed = work.slow == true

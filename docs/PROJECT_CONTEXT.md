@@ -7,6 +7,15 @@ device checklist linked below.
 
 ## Unreleased
 
+Home can prepare Bookshelf modules, fonts, last-book data and scaled
+cover cache entries for the previous page. The shared idle job adjusts
+its budget to available memory, battery and measured record throughput.
+Local spine shelves can resume a matching page and validate a saved
+folder walk in the background. Cold hero statistics can arrive after
+the first paint. A reading progress change updates the visible series
+box and preserves static folder ordering. The timing scope and remaining
+device checks are recorded in [TESTING.md](TESTING.md).
+
 Manga now measures a short window of series boxes on the visible page.
 The native planner expands to its full window when necessary. Saved row
 breaks include ornament constraints. A metadata-only refresh reuses the

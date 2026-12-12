@@ -135,8 +135,11 @@ H.test("validated folder walks reuse sorted pages until the repository changes",
     assert(first[1].filepath ~= other[1].filepath)
     first[1].title = "changed on screen"
     assert(page(0)[1].title ~= first[1].title)
+    local generation = repo.dataGeneration()
     repo.invalidateStatsCache(first[1].filepath)
+    H.eq(repo.dataGeneration(), generation + 1)
     repo.invalidateProgressCache(first[1].filepath)
+    H.eq(repo.dataGeneration(), generation + 2)
     repo.invalidateReadStateCache()
     H.eq(page(0)[1].filepath, first[1].filepath)
     H.eq(builds, 1)

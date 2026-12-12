@@ -4404,7 +4404,7 @@ function Repo.prewarmFilepaths(roots, opts)
     local cancelled, step
     local operations, deadline = 0, 0
     local idle = opts.is_active and opts.last_input_at and opts.manga_roots and Repo.shelfWarmBudget
-    local check_at, overruns = 0, 0
+    local check_at, samples, slice_time = 0, 0, 0
     local co = coroutine.create(function()
         local seen = {}
         if idle and Repo.prepareShelfIdle then
@@ -4469,14 +4469,15 @@ function Repo.prewarmFilepaths(roots, opts)
             cancel()
             if on_done then on_done() end
         else
-            -- Measure sustained cost during the walk, not one-off native
-            -- calls to open databases, load modules and read snapshots.
+            -- One record may load a database or trigger the JIT. Average
+            -- over two full batches, excluding time yielded to the UI.
+            -- Discard the first window (snapshot and first-use costs).
             if idle and operations > 0 and not work.slow and work.measuring then
-                if operations < 8 and _gettime() >= deadline then
-                    overruns = overruns + 1
-                    if overruns >= 3 then work.slow = true end
-                else
-                    overruns = 0
+                samples, slice_time = samples + operations, slice_time + _gettime() - start
+                if samples >= 128 then
+                    if work.sampled and slice_time > samples * .001 then work.slow = true end
+                    work.sampled = true
+                    samples, slice_time = 0, 0
                 end
             end
             UIManager:scheduleIn(work.slow and .05 or work.budget and work.budget.pause or .01, step)

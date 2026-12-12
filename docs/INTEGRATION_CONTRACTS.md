@@ -216,14 +216,35 @@ without a matching constraint description must bypass reuse. Bump the
 cache version if the packing objective changes.
 
 The Home bridge checks the topmost visible widget and waits five seconds
-after input. Manga preparation shares the existing cancellable walk slices
-(64 operations or about 8 ms between yields). No speculative full BIM scan,
-cover decode or reader activation. A single native call such as loading
-the compressed metadata snapshot can exceed the slice budget. Skip in
-responsive mode, on suspend, with a visible reader, without 64 MiB and
-25% available memory, or below 30% battery unless charging. Verify these
-paths with the shelf sort, library performance, upstream series boxes,
-folder order restart and ornament suites.
+after input. Keep speculative work in the existing cancellable walk.
+Skip in responsive mode, on suspend, with a visible reader, without both
+64 MiB and 25% available memory, or below 30% battery unless charging.
+Use up to 512, 2,048 or 4,096 new light records per job and up to 2, 6 or
+16 visible cover lookups, according to headroom. Yield after 64 operations
+or 4–8 ms. Reduce the budget on sustained low record throughput. Opening
+a local database or compressed snapshot can exceed a slice on its own.
+Only use existing caches for speculative metadata, ratings and scaled
+covers. Never start a full BIM scan, extract an image, open a document
+or refresh a network service from the idle job.
+
+Keep visible cover hints per profile. Resolve a walk index only when the
+digest of path, size and mtime matches. Count an overlapping path once.
+Restore a top-level spine cursor only with a matching query, item signature
+and screen size. Skip partial groups, previews and drill-downs. The live
+folder shelf may show a previous nonempty walk when the format set and
+root stamp match. Validate subdirectories cooperatively after paint.
+Other callers still validate synchronously. An invalidation, newer walk
+or closed owner supersedes pending work. A sidecar-only change with
+identical ordered file facts keeps the list identity.
+
+Fill missing reading statistics only for the same visible hero after
+input settles. Recompute time remaining from the live reading position.
+On return from a local book update the visible series counter and fade
+from the changed member. Retain static folder order across a single
+progress or statistics edit. Filtered, read-state-dependent and unknown
+changes must continue to use normal refresh. Cover these paths with the
+library performance, folder order restart, walk snapshot, shelf sort,
+series box and ornament suites.
 
 November 10 approved local series/browse sorting maintenance: prepared series
 orders may reuse only native immutable, cover-free shapes, keyed by native
