@@ -5195,7 +5195,7 @@ end
 -- directories and records without changing the order of the shelf itself.
 function Repo.visitSeriesFiles(roots, work, visit)
     local depth = BookshelfSettings.read("latest_walk_depth") or 3
-    local seen, paths, skipped = {}, {}, 0
+    local seen, paths, starts, skipped = {}, {}, {}, 0
     local fs = require("libs/libkoreader-lfs")
     for _, root in ipairs(roots) do
         if fs.attributes(root, "mode") == "directory" then
@@ -5204,6 +5204,9 @@ function Repo.visitSeriesFiles(roots, work, visit)
             -- An invalidation during a cooperative walk returns a new empty
             -- list. Never interpret that as a successful, empty library.
             if not entry or entry.list ~= walk then return nil end
+            -- Reuse the same per-root lazy maps as the warm shelf. Roots
+            -- with no new paths never trigger a metadata lookup.
+            starts[#paths+1] = root
             for _, item in ipairs(walk) do
                 work.checkpoint()
                 local path = type(item) == "table" and item.fp or item
@@ -5216,10 +5219,11 @@ function Repo.visitSeriesFiles(roots, work, visit)
         end
     end
     local epoch = Repo.cacheEpoch()
-    local map = #paths > 0 and _getLightMetaCache("/", depth)
+    local map
     for i, path in ipairs(paths) do
         work.checkpoint(i, #paths)
         if Repo.cacheEpoch() ~= epoch then return nil end
+        if starts[i] then map = _getLightMetaCache(starts[i], depth) end
         local ok, meta = pcall(_lightMetaForFp, map, path)
         if ok and meta then visit(path, meta) else skipped = skipped + 1 end
     end

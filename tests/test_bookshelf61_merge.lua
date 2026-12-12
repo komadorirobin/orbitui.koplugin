@@ -19,7 +19,8 @@ H.test("all lazy helpers preserve canonical source bytes and API-1 module identi
         local f=io.open(root.."/"..assert(map[name]),"rb")
         if f then H.eq(f:read("*a"),source,name); f:close() end
     end
-    H.eq(count,142)
+    H.eq(count,144)
+    assert(embedded["core/orbitui_series_index"] and embedded["adapters/orbitui_series_check"])
     for _,name in ipairs({"adapters/orbitui_reading_cards","adapters/orbitui_bookorbit_files","core/orbitui_folder_order","core/orbitui_custom_metadata","adapters/orbitui_ongoing_display","adapters/orbitui_achievement_medal","adapters/orbitui_bookorbit_stats","adapters/orbitui_fingertips","orbitui/fingertips/main",
             "orbitui/fingertips/actions","orbitui/fingertips/arrange","orbitui/fingertips/bar",
             "orbitui/fingertips/panel","infra/sui_compat_check","engines/sui_screen_gestures"}) do

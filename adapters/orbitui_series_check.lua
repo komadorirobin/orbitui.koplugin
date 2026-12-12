@@ -25,7 +25,8 @@ local function linkedFiles(index)
     end
     local paths = {}
     for _, match in pairs(manager.session().books) do
-        if type(match) == "table" and index.files[match.file] and (tonumber(match.bookId) or 0) > 0 then
+        if type(match) == "table" and index.files[match.file]
+                and ((tonumber(match.bookId) or 0) > 0 or (tonumber(match.fileId) or 0) > 0) then
             paths[match.file] = true
         end
     end

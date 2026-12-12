@@ -60,7 +60,10 @@ local env=setmetatable({
         cache[root..":7"]={list=items}
         return replaced and {} or items
     end,
-    _getLightMetaCache=function() return index.files end,
+    _getLightMetaCache=function(root,depth)
+        assert(root=="/m" and depth==7)
+        return index.files
+    end,
     _lightMetaForFp=function(map,fp)
         if fp=="/m/broken" then error("broken") end
         return map[fp]
@@ -121,7 +124,8 @@ package.loaded["adapters/orbitui_bookorbit_rows"]={account=function(feature)
 end}
 package.loaded.bookorbit_state_manager={
     generation=function() return 1 end,
-    session=function() return {books={{file="/m/1.epub",bookId=1}}} end,
+    session=function() return {books={{file="/m/1.epub",bookId=1},
+        {file="/m/2.epub",fileId=70},{file="/m/3.epub",bookId=0}}} end,
 }
 local Check=require("adapters/orbitui_series_check")
 local cancel=Check.show("comics")
@@ -134,9 +138,9 @@ table.remove(tasks,1)();assert(#tasks==1)
 top=overlay;drain()
 local rows=screen.options.item_table
 assert(rows[1].text=="130 files · 1 series" and rows[2].text=="Gaps in volume numbering  (1)")
-assert(rows[3].text=="Repeated volume numbers  (1)" and rows[6].text=="Volumes without a BookOrbit link  (129)")
+assert(rows[3].text=="Repeated volume numbers  (1)" and rows[6].text=="Volumes without a BookOrbit link  (128)")
 local pages=rows[6].sub_item_table_func()
-assert(#pages==3 and #pages[3].sub_item_table_func()==9)
+assert(#pages==3 and #pages[3].sub_item_table_func()==8)
 local file=rows[2].sub_item_table_func()[1].sub_item_table_func()[2]
 file.callback()
 shown.buttons_table[1][1].callback()
