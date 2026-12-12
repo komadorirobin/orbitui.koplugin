@@ -1,5 +1,33 @@
 # Verification and device acceptance
 
+## Unreleased series activity
+
+The private runtime ZIP from `c3b9427eb` has SHA-256
+`5cd374c11d43f93aa47a1aa8795e271fed2008a99a41e54f4b832cfdbe17ac6a`.
+The 1.6.0-beta.8 release and distribution files are unchanged.
+
+- An isolated Swedish KOReader profile on an emulated Tolino Vision Color
+  showed no false arrivals on the first dashboard visit. After adding two
+  local editions of volume 3 and restarting, the card showed one new cover
+  and a count of one. Tapping the heading opened the list. The cover opened
+  the box with all four files. The smart shelf showed one matching series
+  for **Next volume available**. A third launch showed no repeat arrival.
+  A simulated tap on **Series filter** in the long-press menu opened
+  all six modes in Swedish. Switching to **Not started**, **Paused series** and **Next
+  volume available** returned one, zero and one series respectively.
+- Lua and LuaJIT exercised six series activity cases including 3,200
+  volumes, moving a file, decimal volumes, alternative editions, an empty
+  baseline, interrupted walks, preview, hidden results, invalidation before
+  save, restoring the initial list, paging 63 arrivals and leaving a loading
+  spine shelf. The library editor tests covered creating a shelf, keeping
+  its custom name after a filter change and removing it.
+- The full host script passed. The root tests ran again after the last
+  changes. Bookshelf passed 701 host suites and nine additional native
+  suites in the emulator. Three SQLite supplements and all 45 translation
+  catalogs passed. Four source-image comparisons lacked their originals.
+- The emulator used sample files. Check real library timing, page turns,
+  sleep and wake, and e-ink repaint on physical hardware before release.
+
 ## Unreleased series check
 
 The private ZIP from `03c56a801` has SHA-256
