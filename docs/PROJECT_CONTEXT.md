@@ -5,7 +5,7 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased
+## OrbitUI 1.6.0-beta.10
 
 The BookOrbit catalog shows the dock unless the user disabled it globally
 or in the dock editor. No migration or catalog shortcut is required.
