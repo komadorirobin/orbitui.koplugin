@@ -105,15 +105,27 @@ end
 -- ---------------------------------------------------------------------------
 
 local _pending_bytes = 0
+local _deferred = false
 
 local function _collect()
     _pending_bytes = 0
+    _deferred = false
     collectgarbage("collect")
 end
 
 local function _scheduleCollect()
     UIManager:unschedule(_collect)
     UIManager:scheduleIn(IDLE_DELAY, _collect)
+end
+
+-- A timer armed on Home can become due during the first shelf paint.
+-- Grant that transition one new idle interval, never an indefinite veto.
+function Memory.deferPendingCollect(has_room)
+    if _deferred or _pending_bytes == 0 then return end
+    local threshold = BASE_RELEASE_THRESHOLD * _deviceScale()
+    if _pending_bytes < threshold or _pending_bytes >= 2 * threshold or not has_room() then return end
+    _deferred = true
+    _scheduleCollect()
 end
 
 -- Reports `bytes` of native memory that were dereferenced and now wait for
@@ -162,6 +174,7 @@ function Memory.reset()
     -- Cache resets can themselves report releases; no old callback may survive teardown.
     UIManager:unschedule(_collect)
     _pending_bytes = 0
+    _deferred = false
 end
 
 return Memory

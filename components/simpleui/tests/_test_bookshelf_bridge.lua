@@ -134,13 +134,19 @@ end)
 
 test("startup warmup stops on input and is never repeated on return to Home", function()
     reset()
-    local homescreen, quiet, regular = {}, nil, 0
+    local homescreen, quiet, state, regular = {}, nil, nil, 0
     package.loaded["screens/sui_homescreen"] = { _instance = homescreen }
     shown[homescreen] = true
     UIManager._window_stack = { { widget = homescreen } }
     FileManager.instance.bookshelf = {
-        onPrepareBookshelfStartup = function(_, payload) quiet = payload.is_alive end,
-        onPrepareBookshelfHome = function() regular = regular + 1; return true end,
+        onPrepareBookshelfStartup = function(_, payload)
+            quiet, state = payload.is_alive, payload.preload_state
+        end,
+        onPrepareBookshelfHome = function(_, payload)
+            assert(state and state == payload.preload_state)
+            regular = regular + 1
+            return true
+        end,
     }
     Bridge.scheduleHomePrewarm(homescreen)
     fake_now = fake_now + 1

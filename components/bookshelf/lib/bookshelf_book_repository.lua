@@ -4423,8 +4423,17 @@ function Repo.prewarmFilepaths(roots, opts)
     opts = opts or {}
     local UIManager = require("ui/uimanager")
     local depth = BookshelfSettings.read("latest_walk_depth") or 3
-    local work = { startup = opts.startup }
     local generation = _walk_generation
+    -- The regular Home pass cancels the startup pass before taking over.
+    -- Charge both against one cover/record budget, even if a tap interrupted
+    -- the first pass. Do not retain a coroutine or an iterator in the bridge.
+    local state = opts.preload_state
+    local work = {}
+    if state then
+        if state.generation == generation then work = state.work end
+        state.generation, state.work = generation, work
+    end
+    work.startup = opts.startup
     local cancelled, step
     local operations, deadline = 0, 0
     local idle = opts.is_active and opts.last_input_at and opts.manga_roots and Repo.shelfWarmBudget
@@ -4456,12 +4465,14 @@ function Repo.prewarmFilepaths(roots, opts)
         if operations >= 64 or _gettime() >= deadline then coroutine.yield() end
     end
     local function cancel()
+        if cancelled then return end
         cancelled = true
         if UIManager.unschedule then UIManager:unschedule(step) end
         if work.dir_handle then
             pcall(function() work.dir_handle:close() end)
             work.dir_handle = nil
         end
+        work.checkpoint, work.measuring = nil, nil
         co, roots, opts = nil, nil, {}
     end
     step = function()
@@ -5117,13 +5128,14 @@ function Repo._warmManga(root, depth, walk, work)
     local epoch = Repo.cacheEpoch()
     local map = _getLightMetaCache(root, depth, true)
     if not map then return end
+    if work.completed and work.completed[walk] == map and work.epoch == epoch then return end
     local stats = work.stats or { warmed = 0 }
     work.stats = stats
     Repo._mangaStats = stats
     local next_check = _gettime() + .5
     for i = 1, math.min(4096, #walk) do
         work.checkpoint()
-        if work.budget and (stats.warmed >= work.budget.records or work.slow and stats.warmed >= 512) then break end
+        if work.budget and (stats.warmed >= work.budget.records or work.slow and stats.warmed >= 512) then return end
         if epoch ~= Repo.cacheEpoch() then return end
         if _gettime() >= next_check then
             if not Repo.allowMangaWarm() then return end
@@ -5131,6 +5143,13 @@ function Repo._warmManga(root, depth, walk, work)
         end
         local fp = type(walk[i]) == "table" and walk[i].fp or walk[i]
         if fp and not rawget(map, fp) and map[fp] then stats.warmed = stats.warmed + 1 end
+    end
+    if work.startup then
+        if work.epoch ~= epoch then
+            work.completed = setmetatable({}, { __mode = "kv" })
+            work.epoch = epoch
+        end
+        work.completed[walk] = map
     end
 end
 

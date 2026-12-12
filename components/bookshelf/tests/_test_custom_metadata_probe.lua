@@ -90,6 +90,7 @@ local function world(opts)
             return m
         end,
         pcall = pcall, ipairs = ipairs, pairs = pairs, type = type, error = error,
+        setmetatable = setmetatable, next = next,
         G_reader_settings = { readSetting = function(_s, _k, d) return pref or d end },
         Repo = {},
     }

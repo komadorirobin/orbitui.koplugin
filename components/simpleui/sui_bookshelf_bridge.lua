@@ -208,6 +208,7 @@ function M.scheduleHomePrewarm(homescreen)
         return isAlive() and _isTopmost(homescreen)
     end
 
+    local preload_state
     local function probe(attempt)
         if not isAlive() then return end
         -- Only an opted-in host gets this first quiet interval. Leave the
@@ -221,8 +222,10 @@ function M.scheduleHomePrewarm(homescreen)
             local FM = package.loaded["apps/filemanager/filemanager"]
             local shelf = FM and FM.instance and FM.instance.bookshelf
             if shelf and shelf.onPrepareBookshelfStartup and quiet() then
+                preload_state = {}
                 local ok, err = pcall(shelf.onPrepareBookshelfStartup, shelf, {
                     is_alive = quiet, is_active = isActive,
+                    preload_state = preload_state,
                     last_input_at = function() return _home_last_input end,
                 })
                 if not ok then logger.warn("simpleui: Bookshelf startup preload failed", err) end
@@ -245,6 +248,7 @@ function M.scheduleHomePrewarm(homescreen)
         local payload = {
             source = "simpleui_homescreen",
             homescreen = homescreen,
+            preload_state = preload_state,
             is_alive = isAlive,
             is_active = isActive,
             last_input_at = function() return _home_last_input end,

@@ -432,6 +432,16 @@ H.test("Manga idle slices reuse prepared volumes and stop on invalidation", func
         if ticks==3 then epoch=epoch+1 end
     end})
     H.eq(n,1); assert(rawget(cache,"b")); H.eq(rawget(cache,"c"),nil)
+    local walk = { "a", "b", "c" }
+    local work = { startup = true, checkpoint = function() ticks = ticks + 1 end }
+    env.Repo._warmManga("/manga",3,walk,work)
+    local completed = ticks
+    work.startup = nil
+    env.Repo._warmManga("/manga",3,walk,work)
+    H.eq(ticks, completed)
+    epoch = epoch + 1
+    env.Repo._warmManga("/manga",3,walk,work)
+    H.eq(ticks, completed + #walk)
 end)
 H.test("repository metadata completion patches the validated query and exposes the new title", function()
     repo.invalidateLightMeta()

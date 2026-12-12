@@ -87,6 +87,11 @@ local function values()
     return _values
 end
 
+-- Warm only the numeric layout and texture metadata. No bitmap reads.
+function M.preload()
+    if store() then values() end
+end
+
 function M.get(key)
     if not (key and store()) then return nil end
     return values()[key]

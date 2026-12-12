@@ -54,6 +54,28 @@ H.test("shared LRU scopes, byte bounds and ownership survive replacements", func
     H.eq(cache:get("huge"), "huge")
     cache:clear(); cache:clear(); H.eq(cache:bytes(), 0); H.eq(freed.huge, true)
 end)
+H.test("first shelf paint can postpone one pending collection with sufficient headroom", function()
+    Memory.reset()
+    local function yes() return true end
+    Memory.deferPendingCollect(yes)
+    H.eq(next(scheduled), nil)
+    Memory.requestCollect()
+    local task = assert(next(scheduled))
+    scheduled[task] = "original"
+    Memory.deferPendingCollect(function() return false end)
+    H.eq(scheduled[task], "original")
+    Memory.deferPendingCollect(yes)
+    H.eq(scheduled[task], true)
+    scheduled[task] = "postponed"
+    Memory.deferPendingCollect(yes)
+    H.eq(scheduled[task], "postponed")
+    Memory.reset()
+    Memory.noteReleased(30 * 1024 * 1024)
+    scheduled[task] = "urgent"
+    Memory.deferPendingCollect(yes)
+    H.eq(scheduled[task], "urgent")
+    Memory.reset()
+end)
 H.test("memory teardown cancels collections scheduled by its own reset hooks", function()
     local cache = LRU.new{}
     cache:put("cover", {}, 20 * 1024 * 1024)

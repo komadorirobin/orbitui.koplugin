@@ -417,9 +417,21 @@ local function completeHero(widget, ui)
     if card then ui:scheduleIn(.3, fill) end
 end
 
+local function roomToDeferCollection()
+    local free, total = memory()
+    return free and free >= 256 * MiB and free >= total * .25
+end
+
 function M.shelfPainted(widget, stack_top)
     local ui = package.loaded["ui/uimanager"]
     if widget and widget._shelf_dims and ui and (not stack_top or stack_top == widget) then
+        if not widget._orbitui_first_paint then
+            widget._orbitui_first_paint = true
+            local memory_module = package.loaded["infra/sui_memory"]
+            if memory_module and memory_module.deferPendingCollect then
+                memory_module.deferPendingCollect(roomToDeferCollection)
+            end
+        end
         require("core/orbitui_folder_order").noteVisible(widget, ui)
         if widget._pending_hero_stats then completeHero(widget, ui) end
     end
@@ -492,6 +504,14 @@ function M.prepareShelfIdle(repo, work)
     for _, name in ipairs({ "lib/bookshelf_widget", "lib/bookshelf_spine_shelf",
             "lib/bookshelf_series_box_widget", "lib/bookshelf_hero_regions" }) do
         if not package.loaded[name] then pcall(require, name); work.checkpoint() end
+    end
+    if work.startup then
+        for _, name in ipairs({ "lib/bookshelf_hero_card", "lib/bookshelf_shadow_assets",
+                "lib/bookshelf_ornament_deck", "lib/bookshelf_flat_stack" }) do
+            if not package.loaded[name] then pcall(require, name); work.checkpoint() end
+        end
+        pcall(function() require("lib/bookshelf_derived_cache").preload() end)
+        work.checkpoint()
     end
     local ok, fonts = pcall(require, "lib/bookshelf_fonts")
     if ok then
