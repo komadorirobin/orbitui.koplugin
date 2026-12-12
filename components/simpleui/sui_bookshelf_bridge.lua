@@ -18,6 +18,7 @@ local HOME_PREWARM_MAX_ATTEMPTS = 10
 local HOME_PREWARM_MAX_WAIT_S = 60
 local _home_last_input = 0
 local _home_token = nil
+local _first_home = true
 local _return_token = 0
 
 local function _now()
@@ -37,6 +38,7 @@ local function _installHomeInputStamp()
         if handler == "onGesture" or handler == "onKeyPress"
                 or handler == "onKeyRepeat" then
             _home_last_input = _now()
+            if _home_token then _home_token.touched = true end
         end
         return orig(self_um, event, ...)
     end
@@ -191,7 +193,8 @@ function M.scheduleHomePrewarm(homescreen)
 
     _installHomeInputStamp()
     _home_last_input = _now()
-    local token = { homescreen = homescreen, started_at = _now() }
+    local token = { homescreen = homescreen, started_at = _home_last_input, first = _first_home }
+    _first_home = false
     _home_token = token
 
     local function isAlive()
@@ -207,6 +210,24 @@ function M.scheduleHomePrewarm(homescreen)
 
     local function probe(attempt)
         if not isAlive() then return end
+        -- Only an opted-in host gets this first quiet interval. Leave the
+        -- normal five-second preload and its broadcast fallback unchanged.
+        if token.first then
+            token.first = false
+            local function quiet()
+                return not token.touched and _now() - token.started_at < HOME_PREWARM_IDLE_S
+                    and isActive()
+            end
+            local FM = package.loaded["apps/filemanager/filemanager"]
+            local shelf = FM and FM.instance and FM.instance.bookshelf
+            if shelf and shelf.onPrepareBookshelfStartup and quiet() then
+                local ok, err = pcall(shelf.onPrepareBookshelfStartup, shelf, {
+                    is_alive = quiet, is_active = isActive,
+                    last_input_at = function() return _home_last_input end,
+                })
+                if not ok then logger.warn("simpleui: Bookshelf startup preload failed", err) end
+            end
+        end
         if not isActive() or (_now() - _home_last_input) < HOME_PREWARM_IDLE_S then
             if (_now() - token.started_at) >= HOME_PREWARM_MAX_WAIT_S then
                 token.exhausted = true

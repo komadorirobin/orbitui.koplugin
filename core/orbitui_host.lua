@@ -518,7 +518,7 @@ function M.prepareShelfIdle(repo, work)
             work.checkpoint()
         end
     end
-    if work.budget.covers >= 6 and not repo.hasCachedStats(path) then
+    if not work.startup and work.budget.covers >= 6 and not repo.hasCachedStats(path) then
         pcall(repo.enrichStats, { filepath = path })
         work.checkpoint()
     end

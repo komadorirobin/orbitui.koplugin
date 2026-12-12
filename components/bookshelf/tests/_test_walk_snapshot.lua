@@ -325,6 +325,58 @@ local function scheduler()
     return queue, function() assert(table.remove(queue, 1), "no pending tick")() end
 end
 
+t.test("a pending walk can only lend listings for unchanged sidecar parents", function()
+    local doc = package.loaded.docsettings
+    local find, open = doc.findCustomMetadataFile, doc.openSettingsFile
+    doc.findCustomMetadataFile = function(_, fp)
+        assert(fp == "/home/sub/b.epub")
+        return "/home/sub/b.sdr/custom_metadata.lua"
+    end
+    doc.openSettingsFile = function()
+        return { readSetting = function() return { title = "Corrected" } end }
+    end
+    for _, changed in ipairs({ false, true }) do
+        setup()
+        assert(#freshRepo().getAllFilepaths() == 2)
+        local queue, tick = scheduler()
+        local repo = freshRepo()
+        dir_reads = 0
+        repo._shelfWalk("/home", 3, { orbituiWalkChanged = function() end })
+        if changed then
+            tree["/home/sub"][4], mtimes["/home/sub"] = "b.sdr", 21
+        end
+        tree["/home/sub/"] = tree["/home/sub"]
+        local meta = repo.tagTextMeta("/home/sub/b.epub", { title = "Original" })
+        assert(dir_reads == (changed and 1 or 0), "unexpected directory reads: " .. dir_reads)
+        assert(meta.title == (changed and "Corrected" or "Original"), tostring(meta.title))
+        while #queue > 0 do tick() end
+    end
+    doc.findCustomMetadataFile, doc.openSettingsFile = find, open
+end)
+
+t.test("startup uses verified walks only, and only on the high resource budget", function()
+    for _, state in ipairs({ "missing", "changed", "limited", "valid", "input" }) do
+        setup()
+        if state ~= "missing" then assert(#freshRepo().getAllFilepaths() == 2) end
+        if state == "changed" then mtimes["/home/sub"] = 21 end
+        local queue, tick = scheduler()
+        local repo, alive, warmed = freshRepo(), true, 0
+        repo.shelfWarmBudget = function() return { records = state == "limited" and 2048 or 4096, slice = .008 } end
+        repo.allowMangaWarm = function() return true end
+        repo._warmManga = function(_, _, walk) warmed = #walk end
+        dir_reads = 0
+        repo.prewarmFilepaths({ "/home" }, {
+            startup = true, manga_roots = { ["/home"] = true },
+            is_alive = function() return alive end, is_active = function() return true end,
+            last_input_at = function() return math.huge end,
+        })
+        tick()
+        if state == "input" then alive = false end
+        while #queue > 0 do tick() end
+        assert(dir_reads == 0 and warmed == (state == "valid" and 2 or 0), state)
+    end
+end)
+
 t.test("a shelf can paint the saved walk before validating the subfolders", function()
     setup()
     assert(#freshRepo().getAllFilepaths() == 2)

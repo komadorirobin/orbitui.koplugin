@@ -2277,11 +2277,14 @@ function Bookshelf:onPrepareBookshelfReturn(payload, source)
     return true
 end
 
--- SimpleUI knows neither which Bookshelf profile the user will open next nor
--- whether they will open a book directly. Warm only the shared filesystem
--- indexes for both profiles while its Home screen is confirmed idle. This is
--- deliberately lighter than reader prewarm: no widget is created and no cover
--- is decoded on the UI thread.
+-- Limit the first quiet interval to cached Manga data. The ordinary Home
+-- preload still handles both profiles after five seconds without input.
+function Bookshelf:onPrepareBookshelfStartup(payload)
+    if type(payload) ~= "table" or type(payload.is_alive) ~= "function" then return false end
+    payload.startup = true
+    return self:onPrepareBookshelfHome(payload)
+end
+
 function Bookshelf:onPrepareBookshelfHome(payload)
     if type(payload) ~= "table" then return false end
     if type(payload.is_alive) == "function" and not payload.is_alive() then
@@ -2301,7 +2304,7 @@ function Bookshelf:onPrepareBookshelfHome(payload)
     for _, profile in ipairs(Profiles.list()) do
         for _, root in ipairs(profile and profile.roots or {}) do
             if profile.key == "comics" then manga[root] = true end
-            roots[#roots + 1] = root
+            if not payload.startup or profile.key == "comics" then roots[#roots + 1] = root end
         end
     end
     if #roots == 0 then return false end

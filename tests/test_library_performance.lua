@@ -479,6 +479,10 @@ H.test("preparing the current book reads only local caches and respects a small 
     local work = { checkpoint = function() end, budget = { covers = 16 } }
     Host.prepareShelfIdle(r, work)
     H.eq(table.concat(calls, ","), "/hero,/hero,14,14,28,/hero")
+    calls, work.startup = {}, true
+    Host.prepareShelfIdle(r, work)
+    H.eq(table.concat(calls, ","), "/hero,/hero,14,14,28")
+    work.startup = nil
     calls, work.budget.covers = {}, 2
     Host.prepareShelfIdle(r, work)
     H.eq(table.concat(calls, ","), "/hero")

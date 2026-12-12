@@ -132,6 +132,35 @@ test("prepareReturn waits until the requested ReaderUI is live", function()
     eq(received.requested_file, "/books/new.epub")
 end)
 
+test("startup warmup stops on input and is never repeated on return to Home", function()
+    reset()
+    local homescreen, quiet, regular = {}, nil, 0
+    package.loaded["screens/sui_homescreen"] = { _instance = homescreen }
+    shown[homescreen] = true
+    UIManager._window_stack = { { widget = homescreen } }
+    FileManager.instance.bookshelf = {
+        onPrepareBookshelfStartup = function(_, payload) quiet = payload.is_alive end,
+        onPrepareBookshelfHome = function() regular = regular + 1; return true end,
+    }
+    Bridge.scheduleHomePrewarm(homescreen)
+    fake_now = fake_now + 1
+    fireNext()
+    assert(quiet and quiet() and regular == 0)
+    UIManager:sendEvent({ handler = "onGesture" })
+    assert(not quiet())
+    fake_now = fake_now + 5
+    fireNext()
+    eq(regular, 1)
+    Bridge.cancelHomePrewarm(homescreen)
+    quiet = nil
+    Bridge.scheduleHomePrewarm(homescreen)
+    fake_now = fake_now + 1
+    fireNext()
+    eq(quiet, nil)
+    eq(broadcasts, 0)
+    Bridge.cancelHomePrewarm(homescreen)
+end)
+
 test("Home prewarm accepts an explicit Bookshelf acknowledgement", function()
     reset()
     local homescreen = {}

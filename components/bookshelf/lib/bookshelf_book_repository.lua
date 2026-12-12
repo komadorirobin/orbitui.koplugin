@@ -227,9 +227,10 @@ local _dir_entry_cache = {}
 -- invalidation below reaches them: declared where they are used, they were
 -- invisible to this function, which cleared globals of the same name instead.
 -- (One table, not three locals: the file is at LuaJIT's 200-local limit.)
-local CM = {}
+local CM = { pending = setmetatable({}, { __mode = "k" }) }
 local function _invalidateCustomMetaGate()
     _dir_entry_cache = {}
+    CM.pending = setmetatable({}, { __mode = "k" })
     CM.mirror_root   = nil
     CM.hash_custom   = nil
     CM.pref          = nil
@@ -264,6 +265,21 @@ local function _dirHasEntry(dir, name)
         set = {}
         local ok_lfs, lfs = pcall(require, "libs/libkoreader-lfs")
         if not (ok_lfs and lfs) then return true end
+        -- A shelf may be using a saved walk before its background check
+        -- completes. Validate just the requested parent before trusting its
+        -- listing. Never borrow an unchecked negative for a new sidecar.
+        if next(CM.pending) then
+            local path = dir:gsub("/+$", "")
+            for _, walk in pairs(CM.pending) do
+                local listing = walk.listings and walk.listings[path]
+                local stamp = walk.dirs[path]
+                if type(listing) == "table" and stamp
+                        and lfs.attributes(path, "modification") == stamp then
+                    _dir_entry_cache[dir] = listing
+                    return listing[name] == true
+                end
+            end
+        end
         local mode, uncertain = CM.mode(lfs, dir)
         if uncertain then return true end
         if mode == "directory" then
@@ -4163,6 +4179,7 @@ cachedWalk = function(home, depth, work, read_only)
     local formats_changed = false
     local entry = _walk_cache[key]
     if entry and (entry.formats or "") ~= formats then
+        if work and work.startup then return {} end
         Repo.invalidateWalkCache()
         entry, formats_changed = nil, true
     end
@@ -4173,6 +4190,7 @@ cachedWalk = function(home, depth, work, read_only)
         -- rejects it, exactly as it does for an in-session entry.
         local snap = work and work.snapshot or _loadWalkSnapshot(key)
         if snap and (snap.formats or "") ~= formats then
+            if work and work.startup then return {} end
             -- Walked with another plugin format set: not a candidate, and
             -- anything else persisted from that library (the finished count)
             -- goes with it.
@@ -4200,6 +4218,8 @@ cachedWalk = function(home, depth, work, read_only)
         stale_reason = from_snapshot and "snapshot-dir-mtime" or "dir-mtime"
     end
     if stale_reason then
+        -- The first idle interval may reuse a snapshot, never start a scan.
+        if work and work.startup then return {} end
         local _t0 = _gettime()
         local fresh, dirs, listings = _simpleUIWalk(home, depth, work)
         local shared = fresh ~= nil
@@ -4329,7 +4349,8 @@ end
 
 -- Only a live, local shelf may briefly draw a previous walk. Searches,
 -- imports and sync still use the synchronous, validated view. Keep the
--- candidate out of _walk_cache (including the sidecar gate) until checked.
+-- candidate out of _walk_cache until checked. The sidecar gate can check
+-- individual directory mtimes on demand while the full check is pending.
 function Repo._shelfWalk(root, depth, owner)
     if not owner or not owner.orbituiWalkChanged then return cachedWalk(root, depth, nil, true) end
     local key = root .. ":" .. tostring(depth)
@@ -4349,6 +4370,7 @@ function Repo._shelfWalk(root, depth, owner)
     if prior and prior.validated_at == os.time() then return prior.list end
     job = { prior = prior, generation = _walk_generation, list = candidate.list }
     pending[key] = job
+    CM.pending[job] = candidate
     local ui = require("ui/uimanager")
     local work = { snapshot = candidate }
     local deadline
@@ -4356,6 +4378,7 @@ function Repo._shelfWalk(root, depth, owner)
     local co = coroutine.create(function() return cachedWalk(root, depth, work, true) end)
     local function step()
         if pending[key] ~= job or owner._closed or job.generation ~= _walk_generation then
+            CM.pending[job] = nil
             if pending[key] == job then pending[key] = nil end
             if work.dir_handle then pcall(function() work.dir_handle:close() end) end
             return
@@ -4365,6 +4388,7 @@ function Repo._shelfWalk(root, depth, owner)
         deadline = _gettime() + .005
         local ok, list = coroutine.resume(co)
         if ok and coroutine.status(co) ~= "dead" then ui:scheduleIn(.02, step); return end
+        CM.pending[job] = nil
         pending[key] = nil
         if not ok then
             if work.dir_handle then pcall(function() work.dir_handle:close() end) end
@@ -4399,7 +4423,7 @@ function Repo.prewarmFilepaths(roots, opts)
     opts = opts or {}
     local UIManager = require("ui/uimanager")
     local depth = BookshelfSettings.read("latest_walk_depth") or 3
-    local work = {}
+    local work = { startup = opts.startup }
     local generation = _walk_generation
     local cancelled, step
     local operations, deadline = 0, 0
@@ -4418,7 +4442,7 @@ function Repo.prewarmFilepaths(roots, opts)
                 if manga and not Repo.allowMangaWarm() then return end
                 local walk = cachedWalk(root, depth, work, true)
                 coroutine.yield()
-                if idle and Repo.prepareShelfCovers then Repo.prepareShelfCovers(walk, work) end
+                if idle and #walk > 0 and Repo.prepareShelfCovers then Repo.prepareShelfCovers(walk, work) end
                 if manga and opts.is_active and opts.last_input_at and Repo.allowMangaWarm() then
                     work.measuring = true
                     Repo._warmManga(root, depth, walk, work)
@@ -4448,14 +4472,18 @@ function Repo.prewarmFilepaths(roots, opts)
             UIManager:scheduleIn(1, step)
             return
         end
-        if opts.last_input_at and _gettime() - opts.last_input_at() < 5 then
+        if not work.startup and opts.last_input_at and _gettime() - opts.last_input_at() < 5 then
             UIManager:scheduleIn(1, step)
             return
         end
         local start = _gettime()
+        if work.startup and not idle then cancel(); return end
         if idle and (not work.budget or start >= check_at) then
             work.budget = idle()
-            if not work.budget then cancel(); return end
+            if not work.budget or (work.startup and (work.budget.records or 0) < 4096) then
+                cancel()
+                return
+            end
             check_at = start + .5
         end
         local slice = work.budget and work.budget.slice or .008
