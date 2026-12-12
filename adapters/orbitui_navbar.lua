@@ -411,13 +411,16 @@ local function inputOwner()
 end
 
 function M.prepareBookOrbitDock(class, attrs, plugin)
-    if not (plugin and plugin._onTabTap and require("infra/sui_store"):isTrue(bookorbit_dock_key)) then return end
+    if not (plugin and plugin._onTabTap) then return end
+    -- The catalog opens in place. Keep Home beneath it even in fullscreen
+    -- so BookOrbit's own Back and Close reveal the original screen.
+    attrs._sui_keep_homescreen = true
+    if not require("infra/sui_store"):nilOrTrue(bookorbit_dock_key) then return end
     local bar = require("screens/sui_bottombar")
     if bar.TOTAL_H() <= 0 then return end
     local Config = require("infra/sui_config")
     local native_init, native_event = attrs.init or class.init, attrs.handleEvent or class.handleEvent
     local native_height = attrs.height
-    attrs._sui_keep_homescreen = true
     -- The catalog and dock fill the screen. Rounded popout corners would
     -- expose small pieces of the origin screen along their shared edge.
     attrs.is_popout = false
@@ -571,8 +574,8 @@ function M.editDock(back)
                 end }
             local settings = require("infra/sui_store")
             rows[#rows + 1] = Window.ListRow{ inner_w = ctx.inner_w, title = _("Show dock in BookOrbit"),
-                checked = settings:isTrue(bookorbit_dock_key), on_tap = function()
-                    settings:set(bookorbit_dock_key, not settings:isTrue(bookorbit_dock_key))
+                checked = settings:nilOrTrue(bookorbit_dock_key), on_tap = function()
+                    settings:set(bookorbit_dock_key, not settings:nilOrTrue(bookorbit_dock_key))
                     ctx.repaint()
                 end }
             return rows

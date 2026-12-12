@@ -55,6 +55,18 @@ M.modules = {
 function M.wrap(name, module)
     if name == "infra/sui_window_hooks" then
         require("adapters/orbitui_bookorbit_files").install(module)
+        -- BookOrbit's Close action opens a fullscreen menu sheet first.
+        -- Keep the underlying screen through the sheet and its subpages.
+        module.register{
+            id = "orbitui_bookorbit_menu", point = module.POINT.SHOW,
+            order = module.ORDER.show.NATIVE_SHEETS,
+            enter = function(ctx)
+                local page = package.loaded["bookorbit_menu_page"]
+                if page and getmetatable(ctx.widget) == page then
+                    ctx.widget._sui_keep_homescreen = true
+                end
+            end,
+        }
         return module
     end
     if name == "infra/sui_i18n" then

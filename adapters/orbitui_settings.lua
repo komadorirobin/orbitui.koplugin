@@ -429,7 +429,7 @@ local nodes = {
     { "bookshelf_text", "Fonts & text size", "bookshelf", "bookshelf", "typsnitt teckenstorlek font size text" },
     { "bookshelf_advanced", "Advanced library settings", "bookshelf", "mixed", "listvy list view micromodules mikromoduler beteende behavior start menu sökning search" },
     { "navigation", "Dock & interface", nil, "navigation", "navigation navigationsrad bottenmeny knappar buttons dock navbar bars pagination" },
-    { "dock", "Edit dock", "navigation", "navigation", "docka genvägar shortcuts add remove replace reorder lägga till ta bort ersätt ordna show hide dock in bookshelf visa dölj dockan i bookshelf" },
+    { "dock", "Edit dock", "navigation", "navigation", "docka genvägar shortcuts add remove replace reorder lägga till ta bort ersätt ordna show hide dock in bookshelf visa dölj dockan i bookshelf show dock in bookorbit visa dockan i bookorbit" },
     { "bookshelf_navigation", "Library shortcut", "navigation", "navigation", "bookshelf navigationsrad mål profile profil prose comics manga" },
     { "bars", "Bars, buttons & start view", "navigation", "screens", "status titelrad title navigation pagination startvy", screen = "bars_settings" },
     { "quick_controls", "Quick controls", "navigation", "navigation", "snabbkontroller ljus belysning färgtemperatur warmth wifi wi-fi batteri klocka statusfält toppmenyn status light battery clock top menu" },

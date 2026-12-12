@@ -28,9 +28,11 @@ the shortcut you want to replace. You can also add BookOrbit later under
 colors when color rendering is enabled on a color screen and a black-and-white
 version on monochrome screens or in grayscale mode.
 
-Enable **Show dock in BookOrbit** in the dock editor to show your shortcuts the
-next time you open the BookOrbit catalog. Tap a destination to leave the catalog,
-or use BookOrbit’s own Back button to retrace your steps. The setting is off by default.
+The BookOrbit catalog shows the dock by default, even if you open it without a
+BookOrbit shortcut. Tap a destination to switch views. BookOrbit’s Back button
+retraces your steps, and **Close BookOrbit** returns to the screen you opened
+it from. For a full-screen catalog, turn off **Dock & interface > Edit dock >
+Show dock in BookOrbit**. The change applies the next time you open the catalog.
 
 Long-press a book on Home or in shared search to open its details. Reading
 status and metadata use the underlying book data.

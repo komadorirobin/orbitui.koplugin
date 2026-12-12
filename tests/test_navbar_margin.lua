@@ -213,7 +213,12 @@ H.test("Edit dock toggles only the shelf dock, including a warm shelf and a glob
         error("missing shelf dock setting")
     end
     local bookorbit = "Show dock in BookOrbit"
+    H.eq(toggleRow(bookorbit).checked, true)
+    H.eq(settings.simpleui_orbitui_show_bookorbit_dock, nil)
+    toggleRow(bookorbit).on_tap()
     H.eq(toggleRow(bookorbit).checked, false)
+    H.eq(settings.simpleui_orbitui_show_bookorbit_dock, false)
+    H.eq(toggleRow().checked, true)
     toggleRow(bookorbit).on_tap()
     H.eq(toggleRow(bookorbit).checked, true)
     H.eq(toggleRow().checked, true)
