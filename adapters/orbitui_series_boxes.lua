@@ -298,7 +298,7 @@ function M.widget(widget)
     -- This profile chip owns only the top level. Once a box is tapped,
     -- Bookshelf handles the drill, page hydration and return as usual.
     local function smart(self)
-        if not self.profile or tip(self) then return end
+        if not self.profile or not self._profileChip or tip(self) then return end
         local chip = self:_profileChip()
         return chip and chip.source and chip.source.kind == "orbitui_smart_manga" and chip.source
     end
