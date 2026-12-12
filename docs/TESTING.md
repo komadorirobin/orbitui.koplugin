@@ -1,5 +1,74 @@
 # Verification and device acceptance
 
+## December 12 — Follow-up on opening Manga
+
+The local build at `79c2118ff` retained version 1.6.0-beta.7. Its ZIP
+SHA-256 was `15d7ac26d80e3464ce7bcd4a03bd4b61eedd94062ede06250d2e7bf27ac220c7`.
+The comparison used `981e74b4a` with the earlier shelf optimizations.
+Each build ran from a separate temporary slot on the same HiBreak.
+ADB verified the manifest and all 1,999 files before activation.
+
+Each direct trial started a new KOReader process. After the test hook
+became ready, the script waited ten seconds on Home and tapped Manga.
+The times below run from the dock action to the first paint with a
+cover and the following UI tick with tappable content. They exclude
+Home preparation, Android input dispatch and physical panel refresh.
+Both builds kept the real library and on-disk caches. The control ran
+first. Each trial let the Bookshelf startup guard clear before exiting.
+Earlier exploratory runs that exited too soon could trigger cache
+recovery on the next launch and were excluded.
+
+| From Home after idle | First paint with cover | Ready for input |
+| --- | ---: | ---: |
+| Previous 1 | 1,258 ms | 1,274 ms |
+| Previous 2 | 1,087 ms | 1,103 ms |
+| Candidate 1 | 840 ms | 860 ms |
+| Candidate 2 | 676 ms | 691 ms |
+
+Mean time to input fell from 1,188.5 to 775.5 ms in this small sample.
+All four trials prepared 2,664 light records and reused the saved row
+breaks. Both candidate runs also recorded 15 scaled cover hits. An
+intermediate build misclassified first-use work as sustained low
+throughput and stopped at 512 records in both direct trials.
+
+Opening shortly after startup without the ten-second idle period gave
+a worse result. In one trial per build, the candidate took 1,238 ms to
+paint and 1,394 ms to accept input. The control took 753 and 895 ms.
+This pair ran in reverse order, with the candidate first. Both reused
+row breaks. Neither reported any prepared light records. The test hook
+arms about four seconds into startup, so these numbers measure the shelf
+action before idle preparation, excluding the application launch. Repeat
+this case in alternating order and profile the first hero and folder
+fetch before drawing conclusions about startup performance.
+
+For the separate Library → Manga → Library → Manga route the previous
+build took 309 and 181 ms to make Manga interactive. The candidate took
+321 and 180 ms. No clear speedup was observed for those transitions.
+Forward and back showed 1–8, 9–15 and 1–8 of 235 with the same widths,
+artwork and ornament positions. The candidate hit the saved row breaks
+four times without rebuilding them. The 2,621-record folder lookup on
+the way back took 126 ms compared with 350 ms in the control. That
+measurement covers only the folder lookup. A simulated
+edit to a copy of one volume resolved one record and kept 2,619 rows
+outside its two-volume section. The real metadata was left in place.
+
+In a separate restart test, Manga resumed at 9–15 of 235 with the same
+seven boxes and ornaments. Back returned to 1–8. After testing, the
+original active version and fallback were verified byte for byte against
+the saved selector. The test hook, four temporary versions and staging
+directory were removed. KOReader restarted on the original Swedish Home
+screen. No release or OTA change was made.
+
+The full test script passed. It ran 142 root Lua scripts, 684 Bookshelf
+suites and 13 SimpleUI scripts, and verified syntax for 1,477 Lua files.
+Four of 135 Python tests lacked the original image caches. Six additional
+Bookshelf suites and two SQLite supplements required native KOReader
+dependencies and were skipped. The targeted folder restart, library
+performance, walk snapshot, series box, cover label and Home prewarm
+suites also passed under LuaJIT. Low memory, low battery, simulated
+reading progress changes and concurrent folder invalidation were tested
+with fixtures. No real volume was marked read for these tests.
+
 ## December 12 — Physical Manga shelf checks
 
 The HiBreak used its existing KOReader installation, reading data and
