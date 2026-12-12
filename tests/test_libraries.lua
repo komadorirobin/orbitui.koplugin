@@ -141,6 +141,7 @@ H.test("navigation registers arbitrary sections while retaining old action IDs",
     package.loaded["core/orbitui_context"] = { withShelf = function(key) calls = { key } end }
     local key = P.add("Audio", "/audio")
     Adapter.actions(QA)
+    assert(registered.orbitui_series_check and registered.orbitui_series_check.is_in_place)
     local id = Adapter.actionId(key)
     registered[id].execute({ test = true }); H.eq(calls[1], key)
     registered[id].hold_execute({}); H.eq(calls[3], true)

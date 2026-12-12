@@ -115,9 +115,12 @@ local function splitRow(groups)
 end
 
 local function resultRows(index, report, skipped, current, again)
-    local out = { note(string.format(_("%d files · %d series"), index.count, #index.series)) }
+    local fileCount = index.count == 1 and _("1 file") or string.format(_("%d files"), index.count)
+    local seriesCount = #index.series == 1 and _("1 series") or string.format(_("%d series"), #index.series)
+    local out = { note(fileCount .. " · " .. seriesCount) }
     if skipped > 0 then
-        out[#out+1] = note(string.format(_("Incomplete check · %d folders or files skipped"), skipped))
+        out[#out+1] = note(skipped == 1 and _("Incomplete check · one folder or file skipped")
+            or string.format(_("Incomplete check · %d folders or files skipped"), skipped))
     end
     local function category(label, items, row, guard)
         local title = label .. "  (" .. #items .. ")"

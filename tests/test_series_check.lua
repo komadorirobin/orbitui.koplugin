@@ -150,6 +150,21 @@ assert(rows[6].sub_item_table_func()[1].text:match("BookOrbit changed"))
 G_reader_settings={readSetting=function() return "sv_SE" end}
 local sv=Check.show("comics");drain()
 assert(sv.options.title=="Seriekontroll · Manga")
+assert(sv.options.item_table[1].text=="130 filer · 1 serie")
 assert(sv.options.item_table[6].text=="BookOrbit-länkar har inte kontrollerats")
 assert(sv.options.item_table[7].text=="Kontrollera igen")
 print("PASS cancel, pause, report drilldown, edit handoff, BookOrbit logout, English and Swedish")
+
+local profiles=package.loaded["lib/bookshelf_profiles"]
+profiles.list=function() return {{key="prose",label="Böcker"},{key="comics",label="Manga"}} end
+assert(Check.chooseLibrary().options.item_table[2].text=="Manga")
+package.loaded["lib/bookshelf_widget"]={live={profile_key="comics"}}
+function repo.visitSeriesFiles(roots,work,visit)
+    assert(roots[1]=="/m")
+    visit("/m/1.epub",{series_name="Saga",series_num=1})
+    return 1
+end
+local active=Check.chooseLibrary();drain()
+assert(active.options.item_table[1].text=="1 fil · 1 serie")
+assert(active.options.item_table[2].text:find("Ofullständig kontroll",1,true))
+print("PASS quick action library selection and a partial single-volume scan")
