@@ -90,6 +90,15 @@ local _hs_boot_done = false
 -- manager: the file manager created meanwhile defers listing its folder
 -- until it is exposed (see _materializeLazyListing).
 local _lazy_listing_pending = false
+local _sunk_screen
+
+local function markShowFolderPending(fm)
+    local mark = {}
+    fm._sui_show_folder_pending = mark
+    UIManager:tickAfterNext(function()
+        if fm._sui_show_folder_pending == mark then fm._sui_show_folder_pending = nil end
+    end)
+end
 
 -- Set when ReaderUI closes with "Start with Homescreen" active.
 -- Makes UIManager.show defer the FM paint until the homescreen is on top,
@@ -609,7 +618,28 @@ function M.patchFileManagerClass(plugin)
         -- We cannot rely on onShow here because the FM is already on the
         -- UIManager stack during reinit -- onShow only fires on first push.
         local ScreenEngine = liveHS()
-        for _, pending in pairs(UI.takePendingRotationReopens()) do
+        -- A rotation sent to the FileManager alone (gesture and key actions go
+        -- through DeviceListener) never reaches the screens or the SUIWindows:
+        -- queue every visible screen for the reopen below, drop the parked one
+        -- and reorient the windows.
+        local prior_mode = fm_self._navbar_layout_mode
+        if prior_mode ~= nil and prior_mode ~= Screen:getRotationMode() then
+            if ScreenEngine then
+                ScreenEngine.configChanged(nil)
+                -- From the top of the stack down, as a broadcast reaches them;
+                -- a screen sunk for a dispatcher action is the topmost one.
+                local sunk = _sunk_screen
+                if sunk and ScreenEngine.visible(sunk._id) == sunk then sunk:_closeForRotationReopen() end
+                local stack = UIManager._window_stack
+                for i = #stack, 1, -1 do
+                    local w = stack[i] and stack[i].widget
+                    if w and w._id and ScreenEngine.visible(w._id) == w then w:_closeForRotationReopen() end
+                end
+            end
+            local SUIWindow = package.loaded["engines/sui_window"]
+            if SUIWindow then SUIWindow._scheduleReorient() end
+        end
+        for _, pending in ipairs(UI.takePendingRotationReopens()) do
             -- Clear the FM invisible flag so it's repaintable again once the
             -- reopened screen is later closed normally.
             local fm2 = liveFM()
@@ -668,7 +698,7 @@ function M.patchFileManagerClass(plugin)
                     -- ReaderUI to get the "No reader engine" error.
                     local RUI = package.loaded["apps/reader/readerui"]
                     if not (RUI and RUI.instance) then
-                        fm_ref._sui_show_folder_pending = true
+                        markShowFolderPending(fm_ref)
                     end
                 end
                 return orig_fc_changeToPath(fc_self, path, focused_path)
@@ -777,7 +807,7 @@ function M.patchFileManagerClass(plugin)
                 -- 5. Suppress _doShowHS for the TouchMenu that closes after
                 --    the calling menu callback returns (relevant for hs_inst
                 --    case; harmless when only an overlay is present).
-                fm_self._sui_show_folder_pending = true
+                markShowFolderPending(fm_self)
             end
         end
 
@@ -3686,7 +3716,7 @@ end
 -- Fix: wrap filemanagerutil.genBookInformationButton so that, when the caller
 -- is the FM (not the reader), we (a) record the current file_chooser path
 -- before the dialog opens and (b) inject a wrapper around the KVP's
--- close_callback that sets _sui_show_folder_pending = true (suppresses
+-- close_callback that marks the pending folder change (suppresses
 -- _doShowHS) and calls changeToPath to restore the folder if the FM drifted.
 -- ---------------------------------------------------------------------------
 
@@ -3725,7 +3755,7 @@ function M.patchBookInfoNavigation(plugin)
                 -- will be checked and the HS open will be skipped.
                 local fm2 = require("apps/filemanager/filemanager").instance
                 if fm2 then
-                    fm2._sui_show_folder_pending = true
+                    markShowFolderPending(fm2)
                     -- Restore the folder the user was browsing, in case the FM
                     -- drifted (e.g. a metadata write triggered a path change).
                     if fm2.file_chooser and fm2.file_chooser.path ~= saved_path then
@@ -5062,8 +5092,8 @@ local function _paintBarBands(bb, x)
     if _wallpaperBg() or not SUIWallpaper.barsRevealWallpaper() then return end
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local bottom_h = Bottombar.TOTAL_H()
-    SUIWallpaper.paintEraser(bb, x, 0, sw, UI.getTopInset(), 0)
-    SUIWallpaper.paintEraser(bb, x, sh - bottom_h, sw, bottom_h, 0)
+    SUIWallpaper.paintWallpaperRect(bb, x, 0, sw, UI.getTopInset())
+    SUIWallpaper.paintWallpaperRect(bb, x, sh - bottom_h, sw, bottom_h)
 end
 
 -- Recursively nil all COLOR_WHITE backgrounds in a widget tree.
@@ -6050,7 +6080,10 @@ do
                 table.insert(stack, 1, entry)
             end
 
+            local prev_sunk = _sunk_screen
+            if hs_idx and hs_idx > 1 then _sunk_screen = hs_inst end
             local ok2, err = pcall(orig_execute, self, settings, exec_props)
+            _sunk_screen = prev_sunk
 
             -- Navigation can park the screen below the FileManager. Restore
             -- it only if the same instance is still the visible screen.
