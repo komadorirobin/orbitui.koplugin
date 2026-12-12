@@ -1799,8 +1799,7 @@ function Editor:editTab(tab_id, opts)
                                     icon = "\u{EB94}",
                                     callback = function()
                                         finish()
-                                        opts.bw:_spineShowModule(m.id)
-                                        opts.bw:_spineModuleMenu(m)
+                                        opts.bw:_spineModuleMenu(m, { show = true })
                                     end }
                             end
                             blocks[#blocks + 1] = { type = "row", label = _("Add module\xE2\x80\xA6"),
@@ -2547,6 +2546,24 @@ function Editor:_pickFaceCollection(draft, on_change, back)
     }
 end
 
+-- ── Untidy shelf ────────────────────────────────────────────────────────
+-- A spine shelf that looks lived in rather than machine-packed: its books
+-- lean (SpineShelf.leanFor), its stacks twist (SpineShelf.twistFor), or
+-- both. One bar picks Off, Spines, Stacks or Both, stored per shelf as
+-- tab.spine_untidy = "lean", "stacks" or "both", and nil for Off, so a shelf
+-- that never had it stores nothing.
+
+-- _untidyMode(draft) -> the bar's segment: the stored value, or "off".
+function Editor._untidyMode(draft)
+    local u = draft.spine_untidy
+    return (u == "lean" or u == "stacks" or u == "both") and u or "off"
+end
+
+-- _setUntidy(draft, mode): the segment picked, nil for Off.
+function Editor._setUntidy(draft, mode)
+    draft.spine_untidy = (mode == "lean" or mode == "stacks" or mode == "both") and mode or nil
+end
+
 -- _pickGroupDisplay(draft, on_change) - how THIS chip draws its folder and
 -- stack tiles.
 --
@@ -2778,6 +2795,15 @@ function Editor:_pickGroupDisplay(draft, on_change, chrome)
             on_pick = function(v) pick(function()
                 draft.spine_same_size = (v == "height" and "height") or (v == "same") or nil
             end)() end })
+        -- Untidy shelf: the books less neatly kept, as Book sizes is a bar:
+        -- Off, Spines (the books lean), Stacks (the stacks twist) or Both.
+        add({ type = "segmented", label = _("Untidy shelf"),
+            items = { { key = "off",    label = _("Off") },
+                      { key = "lean",   label = _("Spines") },
+                      { key = "stacks", label = _("Stacks") },
+                      { key = "both",   label = _("Both") } },
+            active = Editor._untidyMode(draft),
+            on_pick = function(v) pick(function() Editor._setUntidy(draft, v) end)() end })
         if not self.book_binding_external then
         add({ type = "segmented", label = _("Book binding"),
             items = { { key = "hardcover", label = Binding.label("hardcover") },
@@ -2839,6 +2865,7 @@ function Editor:_pickGroupDisplay(draft, on_change, chrome)
         if draft.spine_thickness_pct then parts[#parts + 1] = T(_("%1% thick"), draft.spine_thickness_pct) end
         if draft.spine_same_size == "height" then parts[#parts + 1] = _("equal height books")
         elseif draft.spine_same_size then parts[#parts + 1] = _("same size books") end
+        if Editor._untidyMode(draft) ~= "off" then parts[#parts + 1] = _("untidy shelf") end
         if not self.book_binding_external and draft.book_binding == "paperback" then parts[#parts + 1] = _("paperbacks") end
         if not self.series_boxes_external then
         if draft.series_boxes == "plain" then parts[#parts + 1] = _("plain series boxes")
