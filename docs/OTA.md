@@ -1,5 +1,26 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.10
+
+Published on 2026-12-12T14:02:51Z from **e82b1f91f**.
+The public ZIP and checksum matched the verified draft.
+ZIP SHA-256 is `c05b5335ca50a0fe2e191140783fc98dbbce932189570857d93d73d15157780d`.
+
+The preview updater installed beta.10 over both 1.5.0 and 1.6.0-beta.9.
+Both paths passed the restart and rollback checks. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48982554515)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/48982592557)
+matched all 2,000 files in the release archive and their executable bits.
+
+On an emulated Tolino Vision Color with KOReader v2026.07.1 and BookOrbit
+2.6.0, the release ZIP showed the dock with and without a catalog shortcut.
+Closing BookOrbit through its menu returned to the original Home or Manga
+view. The catalog also respected the full-screen preference and the global
+dock switch. These checks used an offline catalog and bypassed login.
+All nine KOReader-only suites passed. Four optional source-image comparisons
+were skipped because their originals were unavailable. This package has
+not been tested on a physical reader.
+
 ## OrbitUI 1.6.0-beta.9
 
 Published on 2026-12-12T12:58:05Z from **133152f36**.
