@@ -5,7 +5,7 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased
+## OrbitUI 1.6.0-beta.9
 
 [Series check](FEATURES.md#series-check) builds a temporary index from
 validated Bookshelf walks only when requested. It groups primary series
