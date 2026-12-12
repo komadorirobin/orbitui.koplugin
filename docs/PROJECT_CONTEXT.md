@@ -5,7 +5,7 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased
+## OrbitUI 1.6.0-beta.8
 
 The [December 12 merge](MERGE_LOG.md#2026-12-12--bookshelf-690-and-simpleui)
 brings in Bookshelf 6.9.0 and SimpleUI through `f0ef6fdc2`. Shelf profiles
