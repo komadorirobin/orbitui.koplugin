@@ -22,7 +22,7 @@ local helpers = dofile("tests/_helpers.lua")
 local t = helpers.runner()
 
 local src  = io.open("lib/bookshelf_book_repository.lua"):read("*a")
-local ck   = src:match("\nlocal function _customPropsFor%(filepath%)\n(.-)\nend\n")
+local ck   = src:match("\nlocal function _customPropsFor%(filepath, single_book%)\n(.-)\nend\n")
 local s_at = src:find("\nlocal _dir_entry_cache = {}\n", 1, false)
 local e_at = select(2, src:find("\nfunction CM%.namedFile%(filepath%)\n.-\nend\n", s_at))
 assert(ck, "_customPropsFor is gone or was renamed")

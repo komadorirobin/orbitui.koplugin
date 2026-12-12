@@ -7,6 +7,16 @@ device checklist linked below.
 
 ## Unreleased
 
+The first quiet second on Home now lets Manga start preparing cached
+records on readers with sufficient battery and memory. The regular
+five-second job shares that budget and skips completed walks. A first
+tap during walk validation can reuse a saved directory listing once its
+parent timestamp matches. The current book uses KOReader's direct
+metadata lookup when the parent listing is missing. On readers with
+ample memory, a pending SimpleUI collection can wait one more idle
+interval after the first shelf paint.
+See the [HiBreak measurements](TESTING.md) for timing and limitations.
+
 Home can prepare Bookshelf modules, fonts, last-book data and scaled
 cover cache entries for the previous page. The shared idle job adjusts
 its budget to available memory, battery and measured record throughput.

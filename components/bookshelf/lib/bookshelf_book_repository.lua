@@ -467,7 +467,7 @@ end
 -- removes the key instead. `keywords` is the exception -- our own genre
 -- editor writes "" to mean "cleared" -- so that field keeps nil-vs-empty
 -- semantics and the others test for a non-empty string.
-local function _customPropsFor(filepath)
+local function _customPropsFor(filepath, single_book)
     if not filepath then return nil end
     local ok, DocSettings = pcall(require, "docsettings")
     if not (ok and DocSettings and DocSettings.findCustomMetadataFile) then return nil end
@@ -480,7 +480,12 @@ local function _customPropsFor(filepath)
     -- listing proved was there took it to ~130ms. With the hash location in
     -- use it also hashed every book (see CM.hashMayHoldCustom).
     local cmf
-    if CM.hashMayHoldCustom() then
+    -- The current book often lives outside the shelf being opened. On a
+    -- cold parent, use KOReader's exact lookup for that one book instead
+    -- of enumerating all its siblings. Never seed the gate from one probe.
+    if single_book and not _dir_entry_cache[filepath:match("^(.*/)")] then
+        cmf = DocSettings:findCustomMetadataFile(filepath)
+    elseif CM.hashMayHoldCustom() then
         if not _customMetaPossible(filepath) then return nil end
         cmf = DocSettings:findCustomMetadataFile(filepath)
     else
@@ -1743,7 +1748,7 @@ function Repo.buildBookMeta(filepath, opts)
     -- One read of the book's custom metadata, shared by the text resolution
     -- and the genre source below (the genre path used to make this read on
     -- its own, so this is the same I/O, not more).
-    local cp = _customPropsFor(filepath)
+    local cp = _customPropsFor(filepath, opts and opts.single_book)
 
     -- Title / authors / series / language: custom metadata > Calibre > BIM >
     -- filename, resolved in _resolveTextMeta so the light-meta builder cannot
@@ -2553,7 +2558,7 @@ function Repo.getCurrent()
     end
     local fp = Repo.currentFilepath()
     if not fp then return nil end
-    return Repo.buildBook(fp)
+    return Repo.buildBook(fp, { single_book = true })
 end
 
 -- Repo.currentFilepath() — the filepath getCurrent() would build, or nil,

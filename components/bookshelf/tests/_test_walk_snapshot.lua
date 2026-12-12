@@ -325,6 +325,28 @@ local function scheduler()
     return queue, function() assert(table.remove(queue, 1), "no pending tick")() end
 end
 
+t.test("a lone current book uses the native override without listing or caching its siblings", function()
+    setup()
+    local doc = package.loaded.docsettings
+    local find, open = doc.findCustomMetadataFile, doc.openSettingsFile
+    local repo = freshRepo()
+    local path = "/home/sub/b.epub"
+    repo.currentFilepath = function() return path end
+    tree["/home/sub/"] = tree["/home/sub"]
+    doc.findCustomMetadataFile = function(_, fp)
+        if fp == path then return "/home/sub/b.sdr/custom_metadata.lua" end
+    end
+    doc.openSettingsFile = function()
+        return { readSetting = function() return { title = "Custom hero" } end }
+    end
+    local book = repo.getCurrent()
+    local reads = dir_reads
+    repo.tagTextMeta("/home/sub/other.epub", {})
+    doc.findCustomMetadataFile, doc.openSettingsFile = find, open
+    assert(book.title == "Custom hero" and reads == 0)
+    assert(dir_reads == 1, "the current book must not claim to know the other files")
+end)
+
 t.test("a pending walk can only lend listings for unchanged sidecar parents", function()
     local doc = package.loaded.docsettings
     local find, open = doc.findCustomMetadataFile, doc.openSettingsFile

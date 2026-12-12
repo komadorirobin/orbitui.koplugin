@@ -216,7 +216,15 @@ without a matching constraint description must bypass reuse. Bump the
 cache version if the packing objective changes.
 
 The Home bridge checks the topmost visible widget and waits five seconds
-after input. Keep speculative work in the existing cancellable walk.
+after input. On the first Home only, an opted-in receiver may use the
+first quiet interval (from the one-second poll until five seconds) to
+prepare Manga from existing caches. Require the highest resource tier
+and stop on the first gesture, key, lost focus or invalidation. A miss,
+format change or stale directory must leave scanning to the normal job.
+Defer the statistics database to the normal job as well. The two passes
+share a cover and record budget. Skip an already completed walk only
+when the list, metadata map and epoch still match. Keep speculative
+work in the existing cancellable walk.
 Skip in responsive mode, on suspend, with a visible reader, without both
 64 MiB and 25% available memory, or below 30% battery unless charging.
 Use up to 512, 2,048 or 4,096 new light records per job and up to 2, 6 or
@@ -233,9 +241,20 @@ Restore a top-level spine cursor only with a matching query, item signature
 and screen size. Skip partial groups, previews and drill-downs. The live
 folder shelf may show a previous nonempty walk when the format set and
 root stamp match. Validate subdirectories cooperatively after paint.
-Other callers still validate synchronously. An invalidation, newer walk
-or closed owner supersedes pending work. A sidecar-only change with
+The custom metadata gate may borrow a pending listing only after checking
+the requested parent's mtime. A missing or changed stamp takes the live
+path. For the current book alone, use the native KOReader metadata
+lookup if there is no listing for its parent. This lookup must never
+populate the parent listing. Other callers still validate their walks
+synchronously. An invalidation, newer walk or closed owner supersedes
+pending work. A sidecar-only change with
 identical ordered file facts keeps the list identity.
+
+On the first visible shelf paint only, a pending SimpleUI collection can
+wait one more 1.5-second idle interval. Require at least 256 MiB and 25%
+available memory. Never delay a second time before collection or defer
+a release at twice the normal collection threshold. Keep teardown and the
+normal memory-pressure policy intact.
 
 Fill missing reading statistics only for the same visible hero after
 input settles. Recompute time remaining from the live reading position.
