@@ -5,14 +5,14 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
-## Unreleased changes after 1.6.0-beta.10
+## OrbitUI 1.6.0-beta.11
 
 The [December 14 merge](MERGE_LOG.md#2026-12-14--simpleui-landscape-layout-and-reading-stats)
 adds adaptive two-column sizing, a disconnected Wi-Fi state and four
 optional Reading Stats cards. The hosted ledger keeps its completion flag
 before the new monthly and recent counts. The Silverfish widget now fits
 large companions into the existing row without changing its tap target.
-The published beta and its update metadata are unchanged.
+The stable channel remains on 1.5.0.
 
 ## OrbitUI 1.6.0-beta.10
 
