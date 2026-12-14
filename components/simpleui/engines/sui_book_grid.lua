@@ -350,6 +350,14 @@ GridRenderer.GRID_ROWS_MAX = 3
 GridRenderer.GRID_COLS_MIN = 4
 GridRenderer.GRID_COLS_MAX = 6
 
+-- Font size of the "XX% Read" label under the covers. The covers follow the
+-- module width, so the label keeps the factor of the columns on a landscape
+-- spread laid out larger: it would be truncated.
+local function labelFontSize(id, pfx, ctx, lf, style)
+    local scale = Config.getModuleScale(id, pfx) * (ctx and ctx.column_factor or lf)
+    return math.max(8, math.floor(_BASE_RB_PCT_FS * scale * (style.scale or 1)))
+end
+
 -- Extra height reserved below the cover for the active progress bar/label,
 -- counting only what's actually drawn. draw_progress/draw_text are
 -- module-level settings (not per-book), so the same value applies to every
@@ -702,8 +710,8 @@ local function gridProgressStyle(pfx, id, cfg, ctx)
     return style
 end
 
-local function gridLabelSize(scale, style, ctx)
-    local size = math.max(8, math.floor(_BASE_RB_PCT_FS * scale * (style.scale or 1)))
+local function gridLabelSize(id, pfx, ctx, lf, style)
+    local size = labelFontSize(id, pfx, ctx, lf, style)
     local card = ctx and ctx.orbitui_card_layout
     if card then size = math.min(size, math.max(8, math.floor(card.height / (card.rows * card.unit * 6)))) end
     return size
@@ -761,7 +769,7 @@ function GridRenderer.build(w, ctx, opts)
     _migrateLabelTextScale(id, pfx)
     local styles      = Config.resolveTextStyles(ctx, id, { "label" })
     local D           = SH.getDims(scale, thumb_scale)
-    local pct_fs      = gridLabelSize(scale, styles.label, ctx)
+    local pct_fs      = gridLabelSize(id, pfx, ctx, lf, styles.label)
 
 
     -- Cover size: base is the auto-fit size (grid_cols covers + gaps filling
@@ -1341,7 +1349,7 @@ function GridRenderer.getGridHeight(_ctx, opts)
     local draw_progress  = progress_style == "bar"  or progress_style == "bar_text"
     local draw_text      = GridRenderer.progressDrawsText(progress_style)
     local use_overlay    = progress_style == "overlay"
-    local pct_fs   = gridLabelSize(scale, styles.label, _ctx)
+    local pct_fs   = gridLabelSize(id, pfx, _ctx, lf, styles.label)
     local label_h  = SUIStyle.faceHeight((SUIStyle.getTextFace(styles.label, pct_fs)))
     local cw, gap_for_row = gridCell(w, grid_cols, cs, _ctx, D, draw_progress, draw_text, label_h, use_overlay)
     local rh = math.max(1, math.floor(cw * (D.RECENT_H / D.RECENT_W)))
