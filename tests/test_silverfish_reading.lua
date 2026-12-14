@@ -413,6 +413,31 @@ H.test("failed metadata/cover reads keep an independent usable card and do not t
     assert(card.pet);local done,changed=M.updateCovers(v,card.ctx);assert(done);H.eq(changed,false);v:free()
     SH.getBookData,SH.getBookCover,SH.coverPlaceholder=data,cover,placeholder
 end)
+-- The native supplement uses KOReader's Blitbuffer scaler. The Android
+-- renderer uses RenderImage with the same fit dimensions.
+package.loaded["ui/renderimage"]={scaleBlitBuffer=function(_,source,w,h)
+    if native_bb then return source:scale(w,h) end
+    return BB.new(w,h,source:getType())
+end}
+H.test("small footers paint a full adult at native resolution before fitting it into the slot",function()
+    reset()
+    for y=1,61 do rows[y]=string.rep("#",35)..string.rep(" ",29) end
+    local snap=assert(M.snapshot(now))
+    local bb=BB.new(128,96,native_bb and BB.TYPE_BB8 or 1)
+    local sprite=M.spriteWidget(snap,56,56,BB.COLOR_WHITE)
+    sprite:paintTo(bb,10,10)
+    H.eq(paints,1)
+    H.eq(sprite.failed,nil)
+    H.eq(sprite:getSize().h,56)
+    H.eq(sprite._to_native_y,61/56)
+    H.eq(sprite._child_dx,12)
+    sprite:free()
+    local roomy=M.spriteWidget(snap,90,80,BB.COLOR_WHITE)
+    roomy:paintTo(bb,0,0)
+    H.eq(roomy._to_native_y,nil)
+    H.eq(paints,2)
+    roomy:free();bb:free()
+end)
 H.test("an external sprite paint error is contained inside its region without breaking book actions",function()
     reset();package.loaded.traca_desenho.pintarSprite=function() error("external painter") end
     local v,card=build{hosted=true}
@@ -478,6 +503,35 @@ if frozen then
         end
         local Species=require("traca_species")
         screen.isColorEnabled=function() return true end
+        Species.use("gato")
+        for _,stage in ipairs{"filhote","adulto","velho"} do
+            pet.estado.dev_fase=stage
+            local snap=assert(M.snapshot(now))
+            local before=copy(pet.estado)
+            for _,kind in ipairs{BB.TYPE_BBRGB32,BB.TYPE_BB8} do
+                for _,side in ipairs{30,56,64} do
+                    local v=M.spriteWidget(snap,side,side,BB.COLOR_WHITE)
+                    local bb=BB.new(side+4,side+4,kind)
+                    bb:fill(BB.COLOR_BLACK);v:paintTo(bb,2,2)
+                    H.eq(v.failed,nil)
+                    local ink,colour=0,0
+                    for y=0,side+3 do for x=0,side+3 do
+                        local c=bb:getPixel(x,y):getColorRGB32()
+                        if x<2 or x>=side+2 or y<2 or y>=side+2 then
+                            H.eq(c.r+c.g+c.b,0)
+                        elseif c.r+c.g+c.b<3*255 then
+                            ink=ink+1
+                            if c.r~=c.g or c.g~=c.b then colour=colour+1 end
+                        end
+                    end end
+                    assert(ink>0,stage.." missing from footer")
+                    H.eq(colour>0,kind==BB.TYPE_BBRGB32)
+                    v:free();bb:free()
+                end
+            end
+            assert(equal(pet.estado,before))
+        end
+        pet.estado.dev_fase=nil
         for _,id in ipairs{"gato","traca"} do
             Species.use(id);pet.estado.especie=id=="gato" and id or nil
             local before=copy(pet.estado)

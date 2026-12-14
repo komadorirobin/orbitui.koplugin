@@ -231,7 +231,6 @@ local function widgets()
         if not M.current(self.pet) then return end
         local b = self.pet.bounds
         local size = math.min(32, math.floor(math.min(self.w / b[3], self.h / b[4])))
-        if size < 1 then return end
         self.pet.draw.pintarSprite(bb, self.pet.sprite,
             x + math.floor((self.w - b[3] * size) / 2) - b[1] * size,
             y + math.floor((self.h - b[4] * size) / 2) - b[2] * size, size)
@@ -240,9 +239,14 @@ end
 
 function M.spriteWidget(pet, w, h, background)
     widgets()
-    local sprite = Sprite:new{ pet = pet, w = w, h = h }
+    -- Silverfish draws at whole-pixel scales. A grown cat can be 61 px
+    -- tall. Paint at 1x when it outgrows the slot and let the existing
+    -- container fit the complete drawing into the original footer.
+    local b = pet.bounds
+    local fit = b[3] > w or b[4] > h
+    local sprite = Sprite:new{ pet = pet, w = fit and b[3] or w, h = fit and b[4] or h }
     local fallback = require("ui/widget/overlapgroup"):new{ dimen = require("ui/geometry"):new{ w = 1, h = 1 } }
-    return require("adapters/orbitui_dashboard_sources").moduleContainer(sprite, fallback, w, h, background)
+    return require("adapters/orbitui_dashboard_sources").moduleContainer(sprite, fallback, w, h, background, fit)
 end
 
 function M.build(w, ctx)
