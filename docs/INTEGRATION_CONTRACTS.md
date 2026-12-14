@@ -2450,6 +2450,9 @@ global species, copy artwork, replace plugin files or capture its full UI.
 Use its original UI on companion tap. OrbitUI owns the bounded presentation,
 localized labels and separate book action; missing companions do not remove
 book data. Clip sprite errors locally and retire stale paint/input references.
+If the visible sprite bounds exceed either slot dimension, draw at native
+size and let the existing bounded container scale it proportionally. Keep
+the slot, background and companion tap area unchanged when a pet grows.
 Native cover polling preserves (all_done, changed), including a mounted
 module's private context, missing/late covers and failed providers. Only
 current visible-page modules refresh through the existing minute owner;

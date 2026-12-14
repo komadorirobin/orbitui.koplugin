@@ -4,6 +4,40 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-14 — SimpleUI landscape layout and Reading Stats
+
+Started at `8ccf4547b4ce8c95b46b0c5ae820bb334e384363`. Bookshelf master
+remained at `49d907172751dd18f816beec8840a0f3fd5dbf0d`. Merged SimpleUI
+main from `f0ef6fdc20ae2f6c88902c6279ac5edf3843ede3` through
+`a31feeafe38693767d3d9e2a4e4ef639fa6ba281` in
+`35a17580886c226c36d046e3511ae36bd642c2df`. Hosting and tests are in
+`db18b8effd8767715d7dfdb9e768611a6cd2ce6e`. No version or update channel
+changed. No documented OrbitUI round trip was found in the reviewed changes.
+
+- **C01–C03, C06**. Kept the shared patch, navigation and book-opening
+  paths. Folded the upstream registry comment into the hosted registry
+  without adding a second registry. The Wi-Fi indicator can show a radio
+  without a connection when KOReader exposes both states.
+- **C04–C05**. Resolved the finished-book ledger and provider together.
+  The third result remains the reconciliation flag. Monthly totals and
+  the last 30 days follow it. Incomplete scans stay retryable and cannot
+  replace the last complete counts. No new sync or background owner.
+- **C07, C10**. Resolved the grid and screen engine changes by keeping
+  progress labels within column widths and top-aligning fitted pages.
+  The fit reserves footer space, resets clock references and drops cover
+  requests from discarded attempts. Added Swedish strings for the four
+  optional Reading Stats cards. Existing dashboard choices are retained.
+- **C08–C09, C11**. Registered the projection helper in the embedded map.
+  The installer still has 2,000 files including the manifest. Bootstrap,
+  shelf profiles, series boxes, MAL and ornament handling are unchanged.
+
+The separately requested Silverfish fix is in
+`9b9227152236669cc8a0fc22ad3ee562d318c120`. It reuses the bounded
+container when a live companion needs more pixels than the footer offers.
+The [verification record](TESTING.md#december-14--simpleui-and-silverfish)
+covers both interpreters, package checks and the Android emulator. A
+physical Bigme check of rotation, Wi-Fi and real companion state remains open.
+
 ## 2026-12-12 — Bookshelf 6.9.0 and SimpleUI
 
 Starting from the Home and Manga changes at `1ec194422`, merged Bookshelf

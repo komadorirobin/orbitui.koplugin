@@ -1,5 +1,35 @@
 # Verification and device acceptance
 
+## December 14 — SimpleUI and Silverfish
+
+Private package from `9b9227152`, SHA-256
+`60bb468a514b896b72af03a5dc2b1364e55ac8c4359c1e67802ad755c3a5f609`.
+The version remains 1.6.0-beta.10. This build has no public release.
+
+- Both Lua and LuaJIT passed the test script. Bookshelf reported 701
+  suites and zero failures per interpreter. Four optional comparisons
+  lacked the original image caches. All 45 translation catalogs passed.
+- The nine Bookshelf suites skipped by the host runner passed separately
+  under LuaJIT on macOS with KOReader modules, native SQLite, LuaFileSystem,
+  libarchive and Blitbuffer. The tilted-cover check compared 2,160 cases
+  with a worst composite difference of 2.012 out of 255.
+- The new footer test reproduced the missing paint on the prior adapter.
+  Checked the sealed code with the real Silverfish 2.0.1 renderer, both
+  species, three cat stages, unchanged pet state and bounded pixels.
+- An isolated Android 16 emulator ran KOReader with the unpacked ZIP,
+  Silverfish 2.0.1 and Swedish labels. A temporary test companion rendered
+  at 30, 56, 60 and 64 pixels in RGB32 and grayscale. All 24 cases painted
+  inside their slots. Checked the adult in full fan and focus dashboards
+  at widths 1,228 and 740. The actual row sizes were 52 and 31 pixels.
+  Reading Stats rendered the four new cards with sample data in detailed,
+  cards and list modes at widths 1,180 and 610.
+- Offline update tests passed from 1.5.0 and 1.6.0-beta.9, including
+  inventory checks, activation, restart, rollback and interrupted cleanup.
+  The updater correctly declined another build of 1.6.0-beta.10.
+
+Physical Bigme rendering, touch, rotation, sleep/wake, radio state and
+live account data remain unverified. No user library or pet save was used.
+
 ## Unreleased BookOrbit dock and return navigation
 
 The private runtime ZIP from `edee83866` has SHA-256
