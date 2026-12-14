@@ -38,7 +38,8 @@ local noop = function() end
 local function method(name)
     local start = assert(source:find("function ScreenWidget:" .. name .. "(", 1, true))
     local finish = assert(source:find("\nfunction ScreenWidget:", start + 1, true))
-    local body = source:sub(start, finish - 1)
+    local drop = assert(source:match("(local function _dropQueuedCovers.-\nend)\n"))
+    local body = drop .. "\n" .. source:sub(start, finish - 1)
     local load_fn = loadstring or load
     assert(load_fn("local ScreenWidget, UIManager, Config, applyModuleBackground, labelTextFor, pageIndicatorFor, pageNavFor, UI = ...\n" .. body))(
         ScreenWidget, UIManager, Config, applyModuleBackground, function() return "Reading" end, noop, noop, { isUncovered = function() return true end })

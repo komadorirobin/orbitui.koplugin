@@ -4,6 +4,7 @@
 local embedded_names = {
     "core/orbitui_series_index", "adapters/orbitui_series_check",
     "adapters/orbitui_series_activity",
+    "modules/reading_stats/sui_projection",
     "features/library/sui_group_actions",
     "features/library/sui_recent_hidden",
     "engines/sui_cover_stack",

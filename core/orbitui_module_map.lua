@@ -493,6 +493,7 @@ local map = {
     ["modules/quotes"] = "components/simpleui/modules/quotes.lua",
     ["modules/reading_stats/catalog"] = "components/simpleui/modules/reading_stats/catalog.lua",
     ["modules/reading_stats/module_reading_stats"] = "components/simpleui/modules/reading_stats/module_reading_stats.lua",
+    ["modules/reading_stats/sui_projection"] = "components/simpleui/modules/reading_stats/sui_projection.lua",
     ["modules/reading_stats/width_sheet"] = "components/simpleui/modules/reading_stats/width_sheet.lua",
     ["orbitui/fingertips/actions"] = "components/fingertips/fingertips_actions.lua",
     ["orbitui/fingertips/arrange"] = "components/fingertips/fingertips_arrange.lua",
@@ -1409,6 +1410,43 @@ function M.module()\
 end\
 \
 return M\
+",
+    ["modules/reading_stats/sui_projection"] = "-- sui_projection.lua — Simple UI (Reading Stats)\
+-- Year projection of the books finished: pure arithmetic, no UI or settings.\
+--\
+--   Projection.of(ytd, recent, recent_days, now) -> { books, trend }\
+--     ytd          books finished this year\
+--     recent       books finished in the last `recent_days` days\
+--     now          the time (os.time())\
+--     books        books expected by the end of the year (never below ytd)\
+--     trend        \"up\", \"down\" or \"steady\": the recent pace against the\
+--                  year's so far; \"steady\" in the first `recent_days` days of\
+--                  the year\
+\
+local Projection = {}\
+\
+-- Share by which the recent pace must differ from the year's to be a trend.\
+local TREND_MARGIN = 0.15\
+\
+function Projection.of(ytd, recent, recent_days, now)\
+    local t = os.date(\"*t\", now)\
+    local days_in_year = os.date(\"*t\", os.time{ year = t.year, month = 12, day = 31, hour = 12 }).yday\
+    local per_day = recent / recent_days\
+    local books = math.max(ytd, math.floor(ytd + per_day * (days_in_year - t.yday) + 0.5))\
+\
+    local trend = \"steady\"\
+    if t.yday > recent_days then\
+        local year_pace = ytd / t.yday\
+        if per_day > year_pace * (1 + TREND_MARGIN) then\
+            trend = \"up\"\
+        elseif per_day < year_pace * (1 - TREND_MARGIN) then\
+            trend = \"down\"\
+        end\
+    end\
+    return { books = books, trend = trend }\
+end\
+\
+return Projection\
 ",
     ["features/library/sui_group_actions"] = "-- sui_group_actions.lua — Simple UI\
 -- Shared \"cover picker\" and \"create collection\" dialogs for anything that\
@@ -2804,7 +2842,10 @@ end\
 \
 -- Geometry and faces of a row `w` wide. Shared by build() and getHeight().\
 local function rowLayout(id, w, ctx, c)\
-    local scale = c.scale * (ctx.landscape_factor or 1)\
+    -- Stacks, gaps and the titles under them share the width of the column,\
+    -- so they keep the factor of the columns on a landscape spread laid out\
+    -- larger: the titles would be truncated.\
+    local scale = c.scale * (ctx.column_factor or ctx.landscape_factor or 1)\
     local n     = c.slots\
     local gap   = math_floor(Screen:scaleBySize(GAP) * scale)\
     local col_w = math_max(1, math_floor((w - (n - 1) * gap) / n))\
@@ -20695,6 +20736,28 @@ function M.isOn()\
     return ok and on == true\
 end\
 \
+-- True when Wi-Fi is on and the device has a network address. isOn() only\
+-- tells that the radio is on, which is also the case when no network was\
+-- joined after a resume. Reports \"connected\" when the state can't be read.\
+-- on: a known isOn() result, so it is not read again.\
+function M.isConnected(on)\
+    if on == nil then on = M.isOn() end\
+    if not on then return false end\
+    if _hint ~= nil then return true end\
+    local ok, connected = pcall(function() return getNetworkMgr():isConnected() end)\
+    return not ok or connected == true\
+end\
+\
+-- Refreshes the topbar when it shows Wi-Fi.\
+local function _refreshTopbar(plugin)\
+    local ok_tb, Topbar = pcall(require, \"screens/sui_topbar\")\
+    if not (ok_tb and Topbar) then return end\
+    local cfg = require(\"infra/sui_config\").getTopbarConfig()\
+    if (cfg.side[\"wifi\"] or \"hidden\") ~= \"hidden\" then\
+        pcall(function() Topbar.refresh(plugin) end)\
+    end\
+end\
+\
 -- Rebuilds every Wi-Fi indicator. After a toggle: bottom bars, the topbar\
 -- (when it shows Wi-Fi) and the live screens. After a network event: the\
 -- bottom bars only while the reader is open, otherwise also the live screens.\
@@ -20703,13 +20766,7 @@ local function _refresh(plugin, from_toggle)\
     local RUI = package.loaded[\"apps/reader/readerui\"]\
     plugin:_rebuildAllNavbars()\
     if from_toggle then\
-        local ok_tb, Topbar = pcall(require, \"screens/sui_topbar\")\
-        if ok_tb and Topbar then\
-            local cfg = require(\"infra/sui_config\").getTopbarConfig()\
-            if (cfg.side[\"wifi\"] or \"hidden\") ~= \"hidden\" then\
-                pcall(function() Topbar.refresh(plugin) end)\
-            end\
-        end\
+        _refreshTopbar(plugin)\
     elseif RUI and RUI.instance then\
         return\
     end\
@@ -20731,13 +20788,19 @@ local function _watch()\
         return\
     end\
     _hint = nil\
+    local on = M.isOn()\
     -- Nothing to redraw when the real state matches what was shown.\
-    if M.isOn() then return end\
+    if on and M.isConnected(true) then return end\
     -- The instance tapped may be gone by now (FM closed for a book).\
     local plugin = UI.getLivePlugin()\
     -- While suspended the screens are restored on resume.\
-    if plugin and plugin._simpleui_suspended then return end\
-    _refresh(plugin, false)\
+    if not plugin or plugin._simpleui_suspended then return end\
+    -- On but not connected: only the topbar shows the link state.\
+    if on then\
+        _refreshTopbar(plugin)\
+    else\
+        _refresh(plugin, false)\
+    end\
 end\
 \
 local function _stopWatch()\
@@ -21190,23 +21253,42 @@ function Finished.countFinished(books)\
     return count\
 end\
 \
---- Returns the counts for `year_str` and for all time. Manual books always\
---- count towards their year; they count towards all time only when enabled.\
-function Finished.countFinishedBooks(year_str)\
+-- Month (1-12) of a \"YYYY-MM...\" completion stamp, nil without one.\
+local function _monthOf(stamp)\
+    local month = stamp and tonumber(stamp:match(\"^%d%d%d%d%-(%d%d)\"))\
+    return month and month >= 1 and month <= 12 and month or nil\
+end\
+\
+--- Returns the counts for `year_str` and for all time, the reconciliation\
+--- flag (third result for existing OrbitUI callers), then the counts of\
+--- `year_str` by completion month (months[1..12]; books without a completion\
+--- month count only towards the year) and, when `since` (\"YYYY-MM-DD\") is\
+--- given, the count of the books completed on or after that day (nil\
+--- otherwise). Manual books always count towards their year; they count\
+--- towards all time only when enabled.\
+function Finished.countFinishedBooks(year_str, since)\
     local ledger     = _reconciledLedger()\
     local store      = _finishedBooksStore()\
     local preserve   = store.preserveGone()\
     local manual_all = store.manualInAllTime()\
     local year       = tonumber(year_str)\
     local in_year, total = 0, 0\
+    local months = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }\
+    local recent = since and 0\
     for _, entry in pairs(ledger.books) do\
         if not entry.excluded and _isListed(entry, preserve) then\
             local count = entry.count or 1\
             if manual_all or not entry.manual then total = total + count end\
-            if _storedYear(entry) == year then in_year = in_year + count end\
+            if _storedYear(entry) == year then\
+                in_year = in_year + count\
+                local month = _yearOf(entry.finished) == year and _monthOf(entry.finished)\
+                if month then months[month] = months[month] + count end\
+            end\
+            local day = recent and entry.finished and entry.finished:match(\"^%d%d%d%d%-%d%d%-%d%d\")\
+            if day and day >= since then recent = recent + count end\
         end\
     end\
-    return in_year, total, _reconciled_day == os.date(\"%Y-%m-%d\")\
+    return in_year, total, _reconciled_day == os.date(\"%Y-%m-%d\"), months, recent\
 end\
 \
 --- Completion date a book's summary should carry. A book that is not\
@@ -22154,6 +22236,7 @@ function M.show(opts)\
         on_back       = opts.on_back,\
         title         = titleFn,\
         height        = SUIWindow.defaultHeight(),\
+        fit_height    = true,\
         position      = \"bottom\",\
         navpager_mode = Config.isNavpagerEnabled and Config.isNavpagerEnabled() or false,\
         screens       = {\
@@ -22700,6 +22783,7 @@ function M.show(opts)\
         on_back       = opts.on_back,\
         title         = function() return _(\"Streak\") end,\
         height        = SUIWindow.defaultHeight(),\
+        fit_height    = true,\
         position      = \"bottom\",\
         navpager_mode = Config.isNavpagerEnabled and Config.isNavpagerEnabled() or false,\
         screens       = {\
@@ -23194,6 +23278,7 @@ function M.show(opts)\
         -- Matches the Settings window's height (SUIWindow's own default,\
         -- 23/30 of portrait height), same as the other stats windows.\
         height   = math.floor((select(2, UI.getPortraitDims())) * 23 / 30),\
+        fit_height = true,\
         position = \"bottom\",\
         navpager_mode = require(\"infra/sui_config\").isNavpagerEnabled(),\
         screens  = { __root__ = function(ctx) return M.buildScreen(ctx, book, d) end },\
@@ -23451,6 +23536,8 @@ function M.show(opts)\
         -- Matches the Settings window's height (SUIWindow's own default,\
         -- 23/30 of portrait height), same as Reading Insights/Streak.\
         height         = math.floor((select(2, UI.getPortraitDims())) * 23 / 30),\
+        -- Hosts each book's statistics screen, laid out to a whole page.\
+        fit_height     = true,\
         position       = \"bottom\",\
         navpager_mode  = require(\"infra/sui_config\").isNavpagerEnabled(),\
         screens        = screens,\
@@ -56771,7 +56858,7 @@ end\
 \
 -- Centred page indicator with its chevrons; they are D-pad focus stops.\
 function CoverSearch:buildPager(ctx, npages)\
-    local face  = PageNav.indicatorFace(UI.getLandscapeFactor())\
+    local face  = PageNav.indicatorFace(1)\
     local row_h = PageNav.rowHeight(face)\
     local pager, stops = PageNav.buildPager(self.page, npages, row_h,\
         TextWidget:new{ text = string.format(\"%d/%d\", self.page, npages), face = face },\

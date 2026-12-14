@@ -2,7 +2,7 @@ package.path = "./?.lua;" .. package.path
 local H = require("tests/helpers")
 local f = assert(io.open("components/simpleui/engines/sui_screen_engine.lua"))
 local source = f:read("*a"); f:close()
-local first = assert(source:find("function ScreenWidget:_updatePage(", 1, true))
+local first = assert(source:find("function ScreenWidget:_resetBuildState(", 1, true))
 local last = assert(source:find("\nfunction ScreenWidget:_refresh(", first, true))
 
 -- Geometry-only widgets: execute the real page builder without books or UI I/O.
@@ -79,7 +79,8 @@ local env = setmetatable({
     Geom = { new = function(_, args) return args end },
     Screen = { getWidth = function() return 1264 end, getHeight = function() return 1680 end },
     UI = { getSpreadColWidth = function(w) return math.floor((w - 1) / 2) end,
-        getPortraitInnerW = function() return 1264 end },
+        getPortraitInnerW = function() return 1264 end, getContentHeight = function() return 800 end },
+    _sget = noop, _sset = noop,
     SUISettings = {
         readSetting = function(_, key) return settings[key] end,
         nilOrTrue = function(_, key) return settings[key] ~= false end,
@@ -106,7 +107,9 @@ local env = setmetatable({
 }, { __index = _G })
 local db_start = assert(source:find("function ScreenWidget:_acquireStatsDb(", 1, true))
 local db_end = assert(source:find("function ScreenWidget:_buildModWidget(", db_start, true))
-local body = source:sub(db_start, db_end - 1) .. source:sub(first, last - 1)
+local spread = assert(source:match("(local SPREAD_MAX_GROW.-\nend)\n"))
+local drop = assert(source:match("(local function _dropQueuedCovers.-\nend)\n"))
+local body = spread .. "\n" .. drop .. "\n" .. source:sub(db_start, db_end - 1) .. source:sub(first, last - 1)
 if setfenv then
     local fn = assert(loadstring(body)); setfenv(fn, env); fn()
 else

@@ -5835,7 +5835,7 @@ msgstr ""
 #: modules/critter/phrases.lua:49
 #: modules/reading_stats/module_reading_stats.lua:454
 msgid "Reading streak"
-msgstr ""
+msgstr "Lässvit"
 
 #: modules/reading_stats/module_reading_stats.lua:660
 msgid "Reading time"
@@ -7485,7 +7485,7 @@ msgstr ""
 
 #: modules/reading_stats/module_reading_stats.lua:447
 msgid "This year"
-msgstr ""
+msgstr "I år"
 
 #: modules/module_clock.lua:253
 msgid "Three"
@@ -8921,8 +8921,8 @@ msgstr[1] "Maximalt %d flikar nått. Ta bort en först."
 #: modules/reading_stats/module_reading_stats.lua:486
 msgid "day"
 msgid_plural "days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "dag"
+msgstr[1] "dagar"
 
 #: modules/reading_stats/module_reading_stats.lua:457
 msgid "day streak"
@@ -9925,3 +9925,83 @@ msgstr "Understrykning"
 
 msgid "No highlights match the selected styles."
 msgstr "Inga markeringar matchar de valda stilarna."
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "%1 · %2 so far"
+msgstr "%1 · %2 hittills"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "%1/%2 days"
+msgstr "%1/%2 dagar"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Books by year end (projection)"
+msgstr "Böcker vid årets slut (prognos)"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Books finished this year"
+msgstr "Böcker utlästa i år"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Consistency"
+msgstr "Läsvana"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Longest reading streak"
+msgstr "Längsta lässvit"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Longest streak"
+msgstr "Längsta svit"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Projection"
+msgstr "Prognos"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Reading consistency, 14 days"
+msgstr "Läsvana de senaste 14 dagarna"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Steady pace"
+msgstr "Jämn takt"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Trending down"
+msgstr "Lägre takt"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "Trending up"
+msgstr "Högre takt"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "books by year end"
+msgstr "böcker vid årets slut"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "books finished this year"
+msgstr "böcker utlästa i år"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "consistency (14 days)"
+msgstr "läsvana (14 dagar)"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "last 14 days"
+msgstr "senaste 14 dagarna"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "longest streak (days)"
+msgstr "längsta lässvit (dagar)"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "book"
+msgid_plural "books"
+msgstr[0] "bok"
+msgstr[1] "böcker"
+
+#: modules/reading_stats/module_reading_stats.lua
+msgid "current: %1 day"
+msgid_plural "current: %1 days"
+msgstr[0] "nu: %1 dag"
+msgstr[1] "nu: %1 dagar"

@@ -26,7 +26,7 @@
       "upstream": "https://github.com/doctorhetfield-cmd/simpleui.koplugin.git",
       "path": "components/simpleui",
       "upstream_branch": "main",
-      "upstream_commit": "f0ef6fdc20ae2f6c88902c6279ac5edf3843ede3",
+      "upstream_commit": "a31feeafe38693767d3d9e2a4e4ef639fa6ba281",
       "tag": "2.7.2-beta.5",
       "commit": "a8bbbdb89dcce9a4b9d86cfa321c8cecce9b030f",
       "import_license": "MIT",

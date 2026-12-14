@@ -44,7 +44,7 @@ Every screen that shows a statistic reads it from one of these sources, so the h
 | Figure | Source |
 | --- | --- |
 | Daily history: time, pages, page turns and active days per day, week, month and year; streaks; heatmap days; Reading Insights totals; pages per month | `infra/stats/sui_stats_ledger.lua` (`Ledger.get`, `Snapshot`). Period totals come from `SP.periodTotals`; streak walks from `infra/stats/sui_stats_streak.lua`. |
-| Finished books, goals, books per month, books finished in the last 30 days (year projection) | `infra/stats/sui_stats_finished.lua` (`Finished.getFinishedBooks`, `Finished.countFinished`, `Finished.countFinishedBooks`). The projection itself is `modules/reading_stats/sui_projection.lua`. |
+| Finished books, goals, books per month, books finished in the last 30 days (year projection) | `infra/stats/sui_stats_finished.lua` (`Finished.getFinishedBooks`, `Finished.countFinished`, `Finished.countFinishedBooks`). OrbitUI keeps the reconciliation flag as the third result, followed by monthly and recent counts. The projection itself is `modules/reading_stats/sui_projection.lua`. |
 | Per-book figures: days, time, pages read, time per page, book detail | `infra/stats/sui_stats_book.lua` (`BookStats.fetch`, `BookStats.fetchDetail`), capped by KOReader's statistics "max time per page". |
 | Reading sessions | `SP.getSessionRecords` (row-level query). |
 | Weekday × hour | `infra/stats/sui_stats_heatmap.lua` (row-level query). |

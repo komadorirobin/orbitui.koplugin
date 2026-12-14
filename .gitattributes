@@ -22,6 +22,7 @@
 /components/simpleui/modules/critter/assets/hazel/*.png export-ignore
 # Exact lazy Lua sources in the existing generated module registry (API 1).
 /components/fingertips/*.lua export-ignore
+/components/simpleui/modules/reading_stats/sui_projection.lua export-ignore
 /components/simpleui/features/library/sui_group_actions.lua export-ignore
 /components/simpleui/features/library/sui_recent_hidden.lua export-ignore
 /components/simpleui/engines/sui_cover_stack.lua export-ignore

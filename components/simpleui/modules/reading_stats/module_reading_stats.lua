@@ -729,7 +729,7 @@ local DERIVED = {
         return active and math.floor(active * 100 / CONSISTENCY_DAYS + 0.5)
     end,
     projection = function(stats)
-        local SP = require("infra/stats/sui_stats_provider")
+        local SP = require("modules/module_stats_provider")
         return require("modules/reading_stats/sui_projection").of(
             stats.books_year, stats.books_recent, SP.RECENT_BOOK_DAYS, os.time())
     end,
