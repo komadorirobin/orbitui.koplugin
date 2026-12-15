@@ -93,7 +93,7 @@ function M.bundled()
         id = "silverfish", folder = "silverfish.koplugin", name = "Silverfish",
         description = "A reading companion with a dashboard card. Plugin interface: English, Portuguese and Spanish.",
         description_sv = "En läskompis med kort i läsöversikten. Pluginets gränssnitt: engelska, portugisiska och spanska.",
-        version = "2.0.2", repository = "theusmaoliveiras/silverfish-koreader", tag = "v2.0.2",
+        version = "2.0.2", repository = "theusmaoliveiras/silverfish.koplugin", tag = "v2.0.2",
         asset = "silverfish-v2.0.2.zip", size = 1305429,
         sha256 = "7c19ada47c71557783a48acacdce7c80c7a0ddbcb4c6907dd0a4b636dafedb46",
         commit = "6b8197f15873e8f31b19abe5913fdfa8077d4219", conflicts = { "traca" },

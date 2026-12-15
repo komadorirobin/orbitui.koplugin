@@ -103,7 +103,7 @@ end
 H.test("catalog is pinned, bounded and source/evidence explicit; never a latest URL", function()
     reset(); local c = M.bundled(); M.catalog(c)
     H.eq(c.revision, 4)
-    assert(M.url(c.plugins[1]):find("/v2.0.2/silverfish-v2.0.2.zip", 1, true))
+    H.eq(M.url(c.plugins[1]), "https://github.com/theusmaoliveiras/silverfish.koplugin/releases/download/v2.0.2/silverfish-v2.0.2.zip")
     for _, change in ipairs({
         function(c) c.api = 2 end, function(c) c.plugins[1].folder = "orbitui.koplugin" end,
         function(c) c.plugins[1].repository = "evil/x?query" end,

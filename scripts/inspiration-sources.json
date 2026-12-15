@@ -2,7 +2,7 @@
   "schema": 1,
   "references": [
     {
-      "id": "silverfish", "repository": "theusmaoliveiras/silverfish-koreader", "branch": "main",
+      "id": "silverfish", "repository": "theusmaoliveiras/silverfish.koplugin", "branch": "main",
       "reviewed_commit": "6b8197f15873e8f31b19abe5913fdfa8077d4219", "release_watch": true,
       "ideas": [
         {"idea": "Dashboard card adapter compatibility (not full plugin certification)", "relationship": "review-only", "orbitui": "adapters/orbitui_dashboard_sources.lua; core/orbitui_module_store.lua", "paths": ["silverfish.koplugin/traca_simpleui.lua", "silverfish.koplugin/traca_bookshelf.lua", "silverfish.koplugin/bookshelf_modules/traca.lua", "silverfish.koplugin/main.lua", "silverfish.koplugin/_meta.lua", "silverfish.koplugin/traca_versao.lua", "silverfish.koplugin/traca_carregador.lua", "silverfish.koplugin/traca_arquivos.lua", "LICENSE", "LICENSE-ART.md"]}

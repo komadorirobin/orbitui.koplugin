@@ -507,7 +507,7 @@ Tap **+** in the dashboard, long-press a non-book area, or open **Home
 It enumerates the existing public registries without preview-rendering cards or
 adding a download/install system. Declared network cards ask before being added.
 
-Install and enable [Silverfish](https://github.com/theusmaoliveiras/silverfish-koreader)
+Install and enable [Silverfish](https://github.com/theusmaoliveiras/silverfish.koplugin)
 separately and restart KOReader. Its existing Home card or adaptive Bookshelf
 card can then be selected; tapping opens Silverfish itself. OrbitUI neither
 copies its creature engine/assets nor changes its save or screensaver settings.
