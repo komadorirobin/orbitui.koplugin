@@ -23,7 +23,7 @@ end
 
 local function reviewed(version)
     return type(version) == "table" and version.publica == true
-        and (version.numero == "2.0.0" or version.numero == "2.0.1")
+        and (version.numero == "2.0.0" or version.numero == "2.0.1" or version.numero == "2.0.2")
 end
 
 function M.snapshot(now)

@@ -104,7 +104,7 @@ class InspirationTests(unittest.TestCase):
         self.assertEqual({s["id"] for s in sources}, {"kobold", "cyberui", "vos", "projecttitle", "zen-os", "silverfish"})
         silverfish = next(s for s in sources if s["id"] == "silverfish")
         self.assertTrue(silverfish["release_watch"])
-        self.assertEqual(silverfish["reviewed_commit"], "056e8321ff400a8b4b942e2a79db5a87bb020ce7")
+        self.assertEqual(silverfish["reviewed_commit"], "6b8197f15873e8f31b19abe5913fdfa8077d4219")
         self.assertNotIn("taiminator/Bookshelf-OS", {s["repository"] for s in sources})
         for source in sources:
             for idea in source["ideas"]:

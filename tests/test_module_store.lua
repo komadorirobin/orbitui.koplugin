@@ -102,7 +102,8 @@ os.rename = function(from, to)
 end
 H.test("catalog is pinned, bounded and source/evidence explicit; never a latest URL", function()
     reset(); local c = M.bundled(); M.catalog(c)
-    assert(M.url(c.plugins[1]):find("/v2.0.1/", 1, true))
+    H.eq(c.revision, 4)
+    assert(M.url(c.plugins[1]):find("/v2.0.2/silverfish-v2.0.2.zip", 1, true))
     for _, change in ipairs({
         function(c) c.api = 2 end, function(c) c.plugins[1].folder = "orbitui.koplugin" end,
         function(c) c.plugins[1].repository = "evil/x?query" end,
@@ -127,12 +128,12 @@ end)
 H.test("cached catalogs fall through to the new Silverfish release and keep Literary Clock", function()
     reset()
     local s = M.new("/plugins", "/settings/store", { "/plugins" })
-    for revision = 1, 2 do
+    for revision = 1, 3 do
         local old = M.bundled()
-        old.revision, old.plugins[1].version = revision, "2.0.0"
+        old.revision, old.plugins[1].version = revision, revision == 3 and "2.0.1" or "2.0.0"
         if revision == 1 then old.plugins[2] = nil end
         F.save(s.directory .. "/catalog.json", { catalog = old, known = {} })
-        H.eq(s:catalog().plugins[1].version, "2.0.1")
+        H.eq(s:catalog().plugins[1].version, "2.0.2")
         H.eq(s:catalog().plugins[2].id, "literaryclock")
         H.eq(F.json(s.directory .. "/catalog.json").catalog.revision, revision)
         assert(not pcall(s.saveCatalog, s, old))
@@ -247,7 +248,7 @@ H.test("real bundled catalog builds visible adapter rows and deferred details wi
         local rows = Adapter.items(nil, {})
         H.eq(#rows, 3)
         H.eq(rows[1].text, tr("Check reviewed catalog"))
-        H.eq(rows[2].text, "Silverfish 2.0.1 · " .. tr("KOReader emulator test"))
+        H.eq(rows[2].text, "Silverfish 2.0.2 · " .. tr("KOReader emulator test"))
         local details = rows[2].sub_item_table_func()
         H.eq(details[2].text_func(), tr("Not installed"))
         H.eq(details[3].enabled_func(), true)

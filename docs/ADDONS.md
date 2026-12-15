@@ -19,9 +19,9 @@ Först stöds bara nyinstallation; uppdatering och avinstallation görs manuellt
 Inget befintligt plugin skrivs över och inga sparfiler ändras av katalogen.
 Silverfishs eget gränssnitt är på engelska, portugisiska och spanska.
 
-The bundled first entry is upstream Silverfish 2.0.1, commit 056e8321ff400a8b4b942e2a79db5a87bb020ce7,
-asset silverfish-v2.0.1.zip (1,297,024 bytes), SHA-256
-1f1baa1ca8c9131373e80d0142e3aef873b301cf7356b88b4ae43cc188812920.
+The bundled first entry is upstream Silverfish 2.0.2, commit 6b8197f15873e8f31b19abe5913fdfa8077d4219,
+asset silverfish-v2.0.2.zip (1,305,429 bytes), SHA-256
+7c19ada47c71557783a48acacdce7c80c7a0ddbcb4c6907dd0a4b636dafedb46.
 Download comes directly from the author's GitHub release; OrbitUI redistributes
 no pet code or artwork. Preserve all six archive-level documentation/license
 files inside the installed plugin's orbitui-catalog-docs directory; plugin

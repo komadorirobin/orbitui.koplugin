@@ -89,21 +89,21 @@ function M.catalog(c)
 end
 function M.bundled()
     -- Both downloads point to unchanged upstream release archives.
-    return { schema = 1, api = 1, revision = 3, plugins = {{
+    return { schema = 1, api = 1, revision = 4, plugins = {{
         id = "silverfish", folder = "silverfish.koplugin", name = "Silverfish",
         description = "A reading companion with a dashboard card. Plugin interface: English, Portuguese and Spanish.",
         description_sv = "En läskompis med kort i läsöversikten. Pluginets gränssnitt: engelska, portugisiska och spanska.",
-        version = "2.0.1", repository = "theusmaoliveiras/silverfish-koreader", tag = "v2.0.1",
-        asset = "silverfish-v2.0.1.zip", size = 1297024,
-        sha256 = "1f1baa1ca8c9131373e80d0142e3aef873b301cf7356b88b4ae43cc188812920",
-        commit = "056e8321ff400a8b4b942e2a79db5a87bb020ce7", conflicts = { "traca" },
+        version = "2.0.2", repository = "theusmaoliveiras/silverfish-koreader", tag = "v2.0.2",
+        asset = "silverfish-v2.0.2.zip", size = 1305429,
+        sha256 = "7c19ada47c71557783a48acacdce7c80c7a0ddbcb4c6907dd0a4b636dafedb46",
+        commit = "6b8197f15873e8f31b19abe5913fdfa8077d4219", conflicts = { "traca" },
         license = "Code: GPL-3.0; art/writing: CC BY-NC-SA 4.0; fonts/data: see CREDITS.md.",
         license_sv = "Kod: GPL-3.0; bilder/texter: CC BY-NC-SA 4.0; typsnitt/data: se CREDITS.md.",
         data_note = "Silverfish owns settings/traca.lua and its screensaver options. This catalog does not change or back up that data.",
         data_note_sv = "Silverfish hanterar settings/traca.lua och sina skärmsläckarval. Katalogen varken ändrar eller säkerhetskopierar dessa data.",
-        test = { scope = "adapter-emulator", koreader = "2026.07.1 (Tolino emulator)",
-            orbitui = "1.5 development", date = "2026-11-28",
-            evidence = "docs/TESTING.md · Silverfish 2.0.1" },
+        test = { scope = "adapter-emulator", koreader = "2026.07.2-362 (Android emulator)",
+            orbitui = "1.6 development", date = "2026-12-15",
+            evidence = "docs/TESTING.md · Silverfish 2.0.2" },
     }, {
         id = "literaryclock", folder = "literaryclock.koplugin", name = "Literary Clock", name_sv = "Litterär klocka",
         description = "Shows the time in a book quote with its title and author. Works offline. Quotes and plugin settings are in English.",

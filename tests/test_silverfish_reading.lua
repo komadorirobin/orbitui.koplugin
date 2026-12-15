@@ -67,12 +67,12 @@ H.test("snapshot reads the active cat without changing save data, clocks, book s
     package.loaded.traca_estado.fase=function() return {nome="ovo"} end
     H.eq(assert(M.snapshot(now)).stage,"Silverfish · Egg")
 end)
-H.test("both reviewed public releases recognize and open the active pet",function()
-    for _,version in ipairs{"2.0.0","2.0.1"} do
+H.test("all reviewed public releases recognize and open the active pet",function()
+    for _,version in ipairs{"2.0.0","2.0.1","2.0.2"} do
         reset();package.loaded.traca_versao.numero=version
         local s=assert(M.snapshot(now))
         assert(M.current(s));M.openPet(s);H.eq(opens,1)
-        package.loaded.traca_versao.numero="2.0.2"
+        package.loaded.traca_versao.numero="2.0.3"
         assert(not M.current(s));M.openPet(s);H.eq(opens,1)
     end
 end)
