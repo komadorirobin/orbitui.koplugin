@@ -728,10 +728,11 @@ local DATA_SETS = {
 local function ensureData(ctx, ids, mode)
     local SP
     for _, set in ipairs(DATA_SETS) do
-        if not ctx[set.field] and set.uses(ids, mode) then
+        -- nil can be retried. A year with no reading is cached as false.
+        if ctx[set.field] == nil and set.uses(ids, mode) then
             SP = SP or require("modules/module_stats_provider")
             ctx[set.field] = set.fetch(SP, ctx)
-            ctx[set.flag] = true
+            if ctx[set.field] ~= nil then ctx[set.flag] = true end
         end
     end
     if not ctx._needs_books and anyIn(ids, BOOK_STAT_IDS) then

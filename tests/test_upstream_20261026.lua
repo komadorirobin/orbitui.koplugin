@@ -180,6 +180,8 @@ H.test("later-page stats mark successful demand and retry an unavailable data so
     ensure(ctx, {}, "cards"); H.eq(ctx._needs_charts, nil)
     ensure(ctx, {}, "cards"); H.eq(ctx._needs_charts, true); H.eq(ctx.stat_charts.fresh, true)
     ensure(ctx, {}, "cards"); H.eq(attempts, 2)
+    ctx.stat_charts = false -- a valid empty result, e.g. no reading a year ago
+    ensure(ctx, {}, "cards"); H.eq(attempts, 2)
 end)
 H.test("Flow side covers counter-invert only at paint time without changing shared source pixels", function()
     local tilted, screen, calls = {}, {}, {}
