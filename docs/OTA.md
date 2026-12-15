@@ -1,5 +1,28 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.12
+
+Published on 2026-12-15T08:51:36Z from **ed6557d93**.
+The public ZIP and checksum matched the verified draft.
+ZIP SHA-256 is `9bcde0b6751a93cf8861b20bf54a8b722e0c43c7ed9a281cebf80050bfcd9739`.
+
+The preview updater installed beta.12 over both 1.5.0 and 1.6.0-beta.11.
+Both paths passed the restart and rollback checks. The stable channel offers 1.5.0.
+The Lua and LuaJIT artifacts from [main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/49500592195)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/49500648602)
+matched all 2,000 files in the release archive and their executable bits.
+
+On an isolated Android 16 emulator, KOReader ran the release ZIP with
+Silverfish 2.0.2. The adult Ash Cat appeared in the fan and focus rows at
+two widths. Kitten, adult and elder drawings stayed inside their slots
+across 24 combinations of age, size and color. Two goal layouts and the
+Silverfish dock action survived a restart.
+Reading Stats rendered the new cards in three display modes at two widths.
+SQLite fixtures covered the date window and empty history. These checks used test
+data. The nine KOReader-specific Bookshelf suites passed separately on
+macOS. Four optional source-image comparisons were skipped because the
+originals were unavailable. No physical reader was connected.
+
 ## OrbitUI 1.6.0-beta.11
 
 Published on 2026-12-14T22:16:48Z from **24a52ea1c**.
