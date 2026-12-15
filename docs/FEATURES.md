@@ -79,6 +79,19 @@ shelf preset before applying them. Existing installations start with Keep existi
 Changing folder references does not move book files. Custom library buttons can
 be selected in the guide or **Dock & interface**.
 
+## Reading Goals and Reading Stats
+
+On Home or a custom screen, add **Reading Goals** more than once to show
+different goals in different layouts. For example, keep your annual goal in
+a compact row and show pages per day and reading days per week as rings.
+Enable these last two goals in the module settings. They start hidden.
+**Show pace** adds a marker where a goal has a time-based target.
+
+**Reading Stats** can also show goal progress, library counts and the book
+you spent the most time reading around this date a year ago. Tap a goal
+to edit its target. The two modules share target values. The Reading
+dashboard's choice of Local, Hardcover or BookOrbit remains separate.
+
 ## Reading log
 
 Tap **Reading streak / Lässvit** in the dashboard. **Log** shows seven days of

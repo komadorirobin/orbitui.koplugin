@@ -7455,7 +7455,7 @@ msgstr ""
 #: modules/reading_stats/module_reading_stats.lua:451
 #: screens/sui_stats_windows.lua:1897
 msgid "This month"
-msgstr ""
+msgstr "Den här månaden"
 
 #: screens/insights/sui_insights_charts.lua:119
 msgid "This month by day"
@@ -7469,7 +7469,7 @@ msgstr "Detta namn är reserverat av en inbyggd förinställning."
 #: modules/reading_stats/module_reading_stats.lua:446
 #: screens/sui_stats_windows.lua:1889
 msgid "This week"
-msgstr ""
+msgstr "Denna vecka"
 
 #: screens/insights/sui_insights_charts.lua:102
 msgid "This week vs last week"
