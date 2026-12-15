@@ -1,5 +1,36 @@
 # Verification and device acceptance
 
+## December 15 — Reading Goals and Silverfish 2.0.2
+
+Private package from `6401cd50757fae8ccb079f2da2042254f38c7b48`, SHA-256
+`be36c9e42d4a687dac0748e14cb7eddd14f6b90910349b463760276b6561593c`.
+It retains the 1.6.0-beta.11 version for local tests only.
+
+- Both host interpreters passed the full test script at `e750e128c`.
+  Bookshelf ran 701 suites per interpreter with zero failures. The nine
+  skipped native suites passed separately with KOReader libraries and
+  LuaJIT. Four optional source-image comparisons lacked original caches.
+  The canonical download URL passed the catalog, adapter and watcher
+  checks. All 45 translation catalogs passed after the final label edits.
+- The official Silverfish 2.0.2 ZIP matched the release digest in
+  [ADDONS.md](ADDONS.md) and all 157 files matched the tag. The native
+  installer checked both new loader files, companion adapters, preserved
+  notices and a separate save fixture, rejected overwrite and detected
+  a changed installation. Native drawing and placement checks passed with
+  both 2.0.1 and 2.0.2.
+- KOReader Android 2026.07.2-362 on an isolated emulator loaded the real
+  2.0.2 plugin and opened the companion. Two restarts retained the dock
+  action and second goal instance. Synthetic cat states rendered at three
+  ages on gray and color buffers. Adult sprites had visible pixels in the
+  fan and focus rows at widths 1,228 and 740. A compact annual goal and
+  rings for pages and reading days rendered independently. Checked the
+  Swedish labels and three Reading Stats layouts at widths 1,180 and 610.
+  An in-memory SQLite fixture verified the year-ago window, most-read
+  title, invalidation and cached empty result.
+- Local update and recovery simulations used 1.5.0 and 1.6.0-beta.10 as
+  starting points. No public update was sent. Physical Bigme page turns,
+  actual user saves and battery use were not measured.
+
 ## December 14 — SimpleUI and Silverfish
 
 Private package from `9b9227152`, SHA-256

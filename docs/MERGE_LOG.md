@@ -4,6 +4,39 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-15 — Reading Goals and Silverfish 2.0.2
+
+From `116ef58b3475394026c1dea44c91ed16671409b3`, reviewed Bookshelf
+master at the existing `49d907172751dd18f816beec8840a0f3fd5dbf0d`.
+Merged SimpleUI main from `a31feeafe38693767d3d9e2a4e4ef639fa6ba281`
+through `c90f60be8a81c8537a85cb6e7e3560787176473a` in
+`90711cb9d308f947aef18c8644c96c95f752800c`. Integration commits are
+`8e24d40d6`, `10a6ace32` and `6401cd507`. No documented OrbitUI round
+trip was found in the four commits.
+
+- **C01–C03**. Ported the multi-instance defaults into the hosted registry.
+  The original goal remains enabled by default. Book opening and navigation
+  retain their existing owners.
+- **C04–C05**. Resolved the statistics module and ledger documentation
+  against the hosted provider. Only selected cards request library counts
+  and the year-ago query. A missing database remains retryable and an empty
+  result is cached until invalidation or a new day. No new sync owner.
+- **C06**. Reviewed Silverfish 2.0.2 at
+  `6b8197f15873e8f31b19abe5913fdfa8077d4219` in `e750e128c` and
+  `c78f9c37c`. Catalog revision 4 points to the renamed upstream repository.
+  The adapter still observes the loaded instance and supports 2.0.0 and
+  2.0.1. No pet files are bundled or replaced.
+- **C07, C10**. Resolved the goal module using per-instance labels, the
+  existing screen prefix and memory reset. Combined upstream and hosted
+  gettext entries and translated new controls into Swedish. The two new
+  goals start hidden. Existing dashboard choices and colors are preserved.
+- **C08–C09, C11**. Embedded three helpers in the existing map. The API 1
+  archive remains at 2,000 files including the manifest. No changes to
+  updater channels, shelf profiles, series boxes, MAL or ornament assets.
+
+See the [verification record](TESTING.md#december-15--reading-goals-and-silverfish-202)
+for emulator, host and package checks. Physical Bigme testing remains open.
+
 ## 2026-12-14 — SimpleUI landscape layout and Reading Stats
 
 Started at `8ccf4547b4ce8c95b46b0c5ae820bb334e384363`. Bookshelf master

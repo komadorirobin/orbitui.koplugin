@@ -5,6 +5,16 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## Development after 1.6.0-beta.11
+
+The [December 15 merge](MERGE_LOG.md#2026-12-15--reading-goals-and-silverfish-202)
+adds separate Reading Goals layouts, daily pages, weekly reading days and
+optional Reading Stats cards. The dashboard goal source remains independent.
+The companion adapter recognizes Silverfish 2.0.0, 2.0.1 and 2.0.2. Catalog
+revision 4 offers the official 2.0.2 archive for first installs. Existing
+installations require a separate Silverfish update and KOReader restart.
+Bookshelf stays at 6.9.0. The release and both update channels are unchanged.
+
 ## OrbitUI 1.6.0-beta.11
 
 The [December 14 merge](MERGE_LOG.md#2026-12-14--simpleui-landscape-layout-and-reading-stats)
