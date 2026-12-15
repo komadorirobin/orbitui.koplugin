@@ -72,6 +72,7 @@ local map = {
     ["features/library/sui_hold_rows"] = "components/simpleui/features/library/sui_hold_rows.lua",
     ["features/library/sui_label_options"] = "components/simpleui/features/library/sui_label_options.lua",
     ["features/library/sui_library_browse"] = "components/simpleui/features/library/sui_library_browse.lua",
+    ["features/library/sui_library_counts"] = "components/simpleui/features/library/sui_library_counts.lua",
     ["features/library/sui_library_search"] = "components/simpleui/features/library/sui_library_search.lua",
     ["features/library/sui_list_rows"] = "components/simpleui/features/library/sui_list_rows.lua",
     ["features/library/sui_metadata_providers"] = "components/simpleui/features/library/sui_metadata_providers.lua",
@@ -100,6 +101,8 @@ local map = {
     ["features/sui_style"] = "components/simpleui/features/sui_style.lua",
     ["features/sui_wallpaper"] = "components/simpleui/features/sui_wallpaper.lua",
     ["infra/stats/sui_stats_finished"] = "components/simpleui/infra/stats/sui_stats_finished.lua",
+    ["infra/stats/sui_stats_goal_pace"] = "components/simpleui/infra/stats/sui_stats_goal_pace.lua",
+    ["infra/stats/sui_stats_year_ago"] = "components/simpleui/infra/stats/sui_stats_year_ago.lua",
     ["infra/sui_aa_paint"] = "components/simpleui/infra/sui_aa_paint.lua",
     ["infra/sui_accent"] = "components/simpleui/infra/sui_accent.lua",
     ["infra/sui_backdrop"] = "components/simpleui/infra/sui_backdrop.lua",
@@ -1447,6 +1450,132 @@ function Projection.of(ytd, recent, recent_days, now)\
 end\
 \
 return Projection\
+",
+    ["features/library/sui_library_counts"] = "-- sui_library_counts.lua — Simple UI (Library)\
+-- Counts of the library by author and series, and the share of it read.\
+--\
+--   LibraryCounts.get()               -> { authors, series, top_authors, top_series }\
+--                                        (top_*: up to TOP_N names, the biggest groups first)\
+--   LibraryCounts.top(groups, n)      -> the names of the `n` biggest groups\
+--   LibraryCounts.readShare(read, total) -> \"37%\", \"<1%\" or \"99%\" (never \"100%\" until all are read)\
+-- Only books with metadata are counted in authors and series.\
+\
+local LibraryCounts = {}\
+\
+local TOP_N = 3\
+\
+function LibraryCounts.top(groups, n)\
+    local order = {}\
+    for i, g in ipairs(groups) do order[i] = { i = i, name = g.name, count = g.count } end\
+    table.sort(order, function(a, b)\
+        if a.count ~= b.count then return a.count > b.count end\
+        return a.i < b.i\
+    end)\
+    local names = {}\
+    for i = 1, math.min(n, #order) do names[i] = order[i].name end\
+    return names\
+end\
+\
+function LibraryCounts.get()\
+    local FacetGroups = require(\"features/library/sui_facet_groups\")\
+    local authors, series = FacetGroups.list(\"author\"), FacetGroups.list(\"series\")\
+    return {\
+        authors = #authors, series = #series,\
+        top_authors = LibraryCounts.top(authors, TOP_N),\
+        top_series = LibraryCounts.top(series, TOP_N),\
+    }\
+end\
+\
+function LibraryCounts.readShare(read, total)\
+    if total <= 0 then return \"0%\" end\
+    local pct = read * 100 / total\
+    if read > 0 and pct < 0.5 then return \"<1%\" end\
+    if read < total and pct >= 99.5 then return \"99%\" end\
+    return math.floor(pct + 0.5) .. \"%\"\
+end\
+\
+return LibraryCounts\
+",
+    ["infra/stats/sui_stats_goal_pace"] = "-- sui_stats_goal_pace.lua — Simple UI (Stats)\
+-- Goal pace arithmetic: pure, no UI, settings or strings.\
+--\
+--   GoalPace.year(done, goal, now) -> { done, goal, expected, ahead, left, met } | nil\
+--     expected   goal share the year's date calls for (float)\
+--     ahead      done minus the rounded expected; negative = behind\
+--   GoalPace.period(done, goal, elapsed) -> { done, goal, frac, left, met, mark } | nil\
+--     elapsed    share of the period already gone (0..1), nil = no mark\
+--     mark       the goal amount expected by now, nil without `elapsed`\
+--   GoalPace.monthElapsed(now) -> share of the month already gone (0..1)\
+--   GoalPace.weekDaysRead(week) -> days of the week so far with reading\
+--     week       { secs[1..7], today } (Monday first), nil = 0\
+--   Both return nil when there is no goal (goal <= 0).\
+\
+local GoalPace = {}\
+\
+function GoalPace.year(done, goal, now)\
+    if goal <= 0 then return nil end\
+    local t = os.date(\"*t\", now)\
+    local days_in_year = os.date(\"*t\", os.time{ year = t.year, month = 12, day = 31, hour = 12 }).yday\
+    local expected = goal * t.yday / days_in_year\
+    return {\
+        done = done, goal = goal, expected = expected,\
+        ahead = done - math.floor(expected + 0.5),\
+        left = math.max(0, goal - done),\
+        met = done >= goal,\
+    }\
+end\
+\
+function GoalPace.period(done, goal, elapsed)\
+    if goal <= 0 then return nil end\
+    return {\
+        done = done, goal = goal,\
+        frac = math.min(1, done / goal),\
+        left = math.max(0, goal - done),\
+        met = done >= goal,\
+        mark = elapsed and goal * elapsed or nil,\
+    }\
+end\
+\
+function GoalPace.monthElapsed(now)\
+    local t = os.date(\"*t\", now)\
+    local days = os.date(\"*t\", os.time{ year = t.year, month = t.month + 1, day = 0, hour = 12 }).day\
+    return (t.day - 1 + (t.hour * 3600 + t.min * 60 + t.sec) / 86400) / days\
+end\
+\
+function GoalPace.weekDaysRead(week)\
+    if not week then return 0 end\
+    local count = 0\
+    for i = 1, week.today do\
+        if (week.secs[i] or 0) > 0 then count = count + 1 end\
+    end\
+    return count\
+end\
+\
+return GoalPace\
+",
+    ["infra/stats/sui_stats_year_ago"] = "-- sui_stats_year_ago.lua — Simple UI (Stats)\
+-- The week around today's date one year back: pure date arithmetic.\
+--\
+--   YearAgo.window(now) -> from_ts, to_ts\
+--     from_ts   00:00 three days before the date a year ago\
+--     to_ts     00:00 four days after it (exclusive)\
+--     29 February counts as 28 February of the year before.\
+\
+local YearAgo = {}\
+\
+local DAYS_BEFORE = 3\
+local DAYS_AFTER  = 4\
+\
+function YearAgo.window(now)\
+    local t = os.date(\"*t\", now)\
+    local day = (t.month == 2 and t.day == 29) and 28 or t.day\
+    local function at(offset)\
+        return os.time{ year = t.year - 1, month = t.month, day = day + offset, hour = 0 }\
+    end\
+    return at(-DAYS_BEFORE), at(DAYS_AFTER)\
+end\
+\
+return YearAgo\
 ",
     ["features/library/sui_group_actions"] = "-- sui_group_actions.lua — Simple UI\
 -- Shared \"cover picker\" and \"create collection\" dialogs for anything that\

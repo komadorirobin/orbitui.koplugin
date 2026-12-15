@@ -10005,3 +10005,260 @@ msgid "current: %1 day"
 msgid_plural "current: %1 days"
 msgstr[0] "nu: %1 dag"
 msgstr[1] "nu: %1 dagar"
+
+#: modules/sui_module_reading_goals.lua:1378
+msgid "  Set Goal  (%d day/week)"
+msgid_plural "  Set Goal  (%d days/week)"
+msgstr[0] "  Sätt mål  (%d dag/vecka)"
+msgstr[1] "  Sätt mål  (%d dagar/vecka)"
+
+#: modules/sui_module_reading_goals.lua:1373
+msgid "  Set Goal  (%d page/day)"
+msgid_plural "  Set Goal  (%d pages/day)"
+msgstr[0] "  Sätt mål  (%d sida/dag)"
+msgstr[1] "  Sätt mål  (%d sidor/dag)"
+
+#: infra/sui_goals.lua:95
+msgid " days"
+msgstr " dagar"
+
+#: infra/sui_goals.lua:85
+msgid " pages"
+msgstr " sidor"
+
+#: infra/sui_goals.lua:162
+msgid "%1 book ahead of pace"
+msgid_plural "%1 books ahead of pace"
+msgstr[0] "%1 bok före planen"
+msgstr[1] "%1 böcker före planen"
+
+#: infra/sui_goals.lua:166
+msgid "%1 book behind pace"
+msgid_plural "%1 books behind pace"
+msgstr[0] "%1 bok efter planen"
+msgstr[1] "%1 böcker efter planen"
+
+#: infra/sui_goals.lua:99
+msgid "%1 day to go"
+msgid_plural "%1 days to go"
+msgstr[0] "%1 dag kvar"
+msgstr[1] "%1 dagar kvar"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1113
+msgid "%1 done"
+msgid_plural "%1 done"
+msgstr[0] "%1 utläst"
+msgstr[1] "%1 utlästa"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1116
+msgid "%1 dropped"
+msgid_plural "%1 dropped"
+msgstr[0] "%1 avbruten"
+msgstr[1] "%1 avbrutna"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:582
+msgid "%1 finished · %2 in progress"
+msgstr "%1 utlästa · %2 pågående"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1115
+msgid "%1 new"
+msgid_plural "%1 new"
+msgstr[0] "%1 ny"
+msgstr[1] "%1 nya"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:589
+msgid "%1 of %2 books"
+msgstr "%1 av %2 böcker"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:569
+#: modules/reading_stats/sui_module_reading_stats.lua:575
+msgid "%1 over %2 day"
+msgid_plural "%1 over %2 days"
+msgstr[0] "%1 under %2 dag"
+msgstr[1] "%1 under %2 dagar"
+
+#: infra/sui_goals.lua:89
+msgid "%1 page to go"
+msgid_plural "%1 pages to go"
+msgstr[0] "%1 sida kvar"
+msgstr[1] "%1 sidor kvar"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1114
+msgid "%1 reading"
+msgid_plural "%1 reading"
+msgstr[0] "%1 pågående"
+msgstr[1] "%1 pågående"
+
+#: infra/sui_goals.lua:66
+#: infra/sui_goals.lua:78
+msgid "%1 to go"
+msgstr "%1 kvar"
+
+#: modules/sui_module_reading_goals.lua:1312
+msgid "%d day/week"
+msgid_plural "%d days/week"
+msgstr[0] "%d dag/vecka"
+msgstr[1] "%d dagar/vecka"
+
+#: modules/sui_module_reading_goals.lua:1310
+msgid "%d page/day"
+msgid_plural "%d pages/day"
+msgstr[0] "%d sida/dag"
+msgstr[1] "%d sidor/dag"
+
+#: modules/sui_module_reading_goals.lua:895
+msgid "%d/%d day"
+msgid_plural "%d/%d days"
+msgstr[0] "%d/%d dag"
+msgstr[1] "%d/%d dagar"
+
+#: modules/sui_module_reading_goals.lua:887
+msgid "%d/%d page"
+msgid_plural "%d/%d pages"
+msgstr[0] "%d/%d sida"
+msgstr[1] "%d/%d sidor"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:563
+msgid "A year ago"
+msgstr "För ett år sedan"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:543
+msgid "Annual goal"
+msgstr "Årsmål"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:543
+msgid "Annual goal and pace"
+msgstr "Årsmål och lästakt"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:591
+msgid "Authors in library"
+msgstr "Författare i biblioteket"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:577
+msgid "Books in library"
+msgstr "Böcker i biblioteket"
+
+#: infra/sui_goals.lua:86
+#: infra/sui_goals.lua:87
+msgid "Daily Pages Goal"
+msgstr "Sidmål per dag"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:551
+msgid "Daily goal"
+msgstr "Dagsmål"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:555
+msgid "Daily pages goal"
+msgstr "Sidmål per dag"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:551
+msgid "Daily reading time goal"
+msgstr "Lästid per dag"
+
+#: infra/sui_goals.lua:98
+msgid "Days with reading per week:"
+msgstr "Läsdagar per vecka:"
+
+#: infra/sui_goals.lua:157
+msgid "Goal met"
+msgstr "Målet nått"
+
+#: modules/sui_module_reading_goals.lua:1427
+msgid "Marks on each bar or ring where you should be by now, and tells in the detail how you stand against it."
+msgstr "Visar på varje stapel eller ring hur långt du bör ha kommit nu. I detaljvyn ser du hur du ligger till."
+
+#: modules/reading_stats/sui_module_reading_stats.lua:547
+msgid "Monthly goal"
+msgstr "Månadsmål"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:547
+msgid "Monthly reading time goal"
+msgstr "Lästid per månad"
+
+#: infra/sui_goals.lua:164
+msgid "On pace"
+msgstr "I fas"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:555
+msgid "Pages goal"
+msgstr "Sidmål"
+
+#: infra/sui_goals.lua:88
+msgid "Pages per day:"
+msgstr "Sidor per dag:"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:559
+msgid "Reading days per week goal"
+msgstr "Mål för läsdagar per vecka"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:602
+msgid "Series in library"
+msgstr "Serier i biblioteket"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:584
+msgid "Share of the library finished"
+msgstr "Andel av biblioteket som du läst ut"
+
+#: modules/sui_module_reading_goals.lua:1426
+msgid "Show pace"
+msgstr "Visa lästakt"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:443
+msgid "Tap to set a goal"
+msgstr "Tryck för att sätta ett mål"
+
+#: infra/sui_goals.lua:96
+#: infra/sui_goals.lua:97
+msgid "Weekly Days Goal"
+msgstr "Läsdagar per vecka"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:559
+msgid "Weekly goal"
+msgstr "Veckomål"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:563
+msgid "What you read a year ago"
+msgstr "Vad du läste för ett år sedan"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:595
+msgid "author"
+msgid_plural "authors"
+msgstr[0] "författare"
+msgstr[1] "författare"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:597
+#: modules/reading_stats/sui_module_reading_stats.lua:600
+msgid "authors"
+msgstr "författare"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:580
+msgid "books in library"
+msgstr "böcker i biblioteket"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:586
+msgid "finished"
+msgstr "utläst"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:568
+#: modules/reading_stats/sui_module_reading_stats.lua:574
+msgid "nothing read a year ago"
+msgstr "ingen läsning för ett år sedan"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:549
+#: modules/reading_stats/sui_module_reading_stats.lua:553
+#: modules/reading_stats/sui_module_reading_stats.lua:557
+#: modules/reading_stats/sui_module_reading_stats.lua:561
+msgid "of %1"
+msgstr "av %1"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:587
+msgid "of the library finished"
+msgstr "av biblioteket utläst"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:606
+#: modules/reading_stats/sui_module_reading_stats.lua:610
+#: modules/reading_stats/sui_module_reading_stats.lua:615
+msgid "series"
+msgid_plural "series"
+msgstr[0] "serie"
+msgstr[1] "serier"

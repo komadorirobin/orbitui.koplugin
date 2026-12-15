@@ -33,7 +33,10 @@ H.test("all reviewed embedded sources are valid Lua and retain the path-map API"
     H.eq(map["lib/bookshelf_hardcover_activity"], "components/bookshelf/lib/bookshelf_hardcover_activity.lua")
     assert(embedded["engines/sui_screen_gestures"])
     H.eq(map["modules/reading_stats/sui_projection"], "components/simpleui/modules/reading_stats/sui_projection.lua")
-    H.eq(n, 522)
+    H.eq(map["features/library/sui_library_counts"], "components/simpleui/features/library/sui_library_counts.lua")
+    H.eq(map["infra/stats/sui_stats_goal_pace"], "components/simpleui/infra/stats/sui_stats_goal_pace.lua")
+    H.eq(map["infra/stats/sui_stats_year_ago"], "components/simpleui/infra/stats/sui_stats_year_ago.lua")
+    H.eq(n, 525)
 end)
 H.test("Critter defaults copy only and per-screen picks topics and decorations survive", function()
     local data = { simpleui_hs_critter_pick = "hazel", custom_critter_pick = "suey",
