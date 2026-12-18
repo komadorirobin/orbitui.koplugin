@@ -10,6 +10,7 @@ local embedded_names = {
     "infra/stats/sui_stats_year_ago",
     "features/library/sui_group_actions",
     "features/library/sui_recent_hidden",
+    "features/library/sui_recent_folders",
     "engines/sui_cover_stack",
     "features/library/sui_search_action",
     "modules/cover_stack/sui_cover_stack_menu",

@@ -10262,3 +10262,51 @@ msgid "series"
 msgid_plural "series"
 msgstr[0] "serie"
 msgstr[1] "serier"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:609
+msgid "%1 of %2"
+msgstr "%1 av %2"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1236
+msgid "Abandoned"
+msgstr "Avbrutna"
+
+#: screens/sui_menu.lua:3351
+msgid "Adds the folders opened most recently to the Recent window, below the books."
+msgstr "Visar de senast öppnade mapparna under böckerna i fönstret Senaste."
+
+#: screens/sui_menu.lua:3350
+msgid "Folders in Recent Window"
+msgstr "Mappar i fönstret Senaste"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1233
+msgid "In progress"
+msgstr "Pågående"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:615
+msgid "Library by status"
+msgstr "Bibliotek efter lässtatus"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1234
+msgid "Not started"
+msgstr "Ej påbörjade"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:616
+msgid "Read and to-read piles"
+msgstr "Bokhögar med lästa och olästa böcker"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1345
+msgid "to read"
+msgstr "att läsa"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:618
+msgid "book to read"
+msgid_plural "books to read"
+msgstr[0] "bok att läsa"
+msgstr[1] "böcker att läsa"
+
+#: modules/reading_stats/sui_module_reading_stats.lua:1344
+msgid "read"
+msgid_plural "read"
+msgstr[0] "läst"
+msgstr[1] "lästa"

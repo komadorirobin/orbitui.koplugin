@@ -256,7 +256,7 @@ function M.delete(id)
         SUISettings:delSetting(k)
     end
     -- The books it remembered for the reader return live under a shared key.
-    local ok_sh, SH = pcall(require, "modules/sui_module_books_shared")
+    local ok_sh, SH = pcall(require, "modules/module_books_shared")
     if ok_sh and SH then SH.forgetBooks(pfx) end
 
     logger.dbg("simpleui: sui_custom_screens: deleted", id,

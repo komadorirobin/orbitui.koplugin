@@ -3959,7 +3959,10 @@ function ScreenWidget:_refreshBookModSlot(mod_id)
 
     local old_h = slot.widget and slot.widget:getSize().h or 0
     local new_widget, new_content = self:_buildModWidget(slot.mod, slot.col_w, self._ctx_cache, slot.min_h)
-    -- A module that no longer builds, or changes height, is laid out with the page.
+    -- A build error returns the error as the second result. Keep the mounted
+    -- content and avoid retrying the same failing build on every refresh.
+    if not new_widget and new_content ~= nil then return false end
+    -- Empty modules and changed heights need a new page layout.
     if not new_widget or new_widget:getSize().h ~= old_h then
         self:_queueRelayout()
         return true

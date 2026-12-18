@@ -77,6 +77,7 @@ local map = {
     ["features/library/sui_list_rows"] = "components/simpleui/features/library/sui_list_rows.lua",
     ["features/library/sui_metadata_providers"] = "components/simpleui/features/library/sui_metadata_providers.lua",
     ["features/library/sui_metadata_source"] = "components/simpleui/features/library/sui_metadata_source.lua",
+    ["features/library/sui_recent_folders"] = "components/simpleui/features/library/sui_recent_folders.lua",
     ["features/library/sui_recent_hidden"] = "components/simpleui/features/library/sui_recent_hidden.lua",
     ["features/library/sui_rule_collections"] = "components/simpleui/features/library/sui_rule_collections.lua",
     ["features/library/sui_search_action"] = "components/simpleui/features/library/sui_search_action.lua",
@@ -1871,6 +1872,108 @@ end\
 \
 function M.count()\
     return _count(_read())\
+end\
+\
+return M\
+",
+    ["features/library/sui_recent_folders"] = "-- sui_recent_folders.lua — Simple UI\
+-- The library folders opened most recently, newest first, and opening one of\
+-- them from any screen (the reader, a screen or the library).\
+--\
+-- Public API\
+-- ----------\
+--   RecentFolders.isEnabled()   -- off by default\
+--   RecentFolders.setEnabled(on)  -- turning it off forgets the recorded folders\
+--   RecentFolders.record(path)  -- called on every path change of the file manager\
+--   RecentFolders.list(limit)   -- existing folders, newest first, home folder left out\
+--   RecentFolders.open(path)    -- shows `path` in the library\
+\
+local UIManager       = require(\"ui/uimanager\")\
+local lfs             = require(\"libs/libkoreader-lfs\")\
+local filemanagerutil = require(\"apps/filemanager/filemanagerutil\")\
+local SUISettings     = require(\"infra/sui_store\")\
+local VirtualPath     = require(\"features/library/sui_virtual_path\")\
+\
+local M = {}\
+\
+local KEY        = \"simpleui_recent_folders\"\
+local ENABLED    = \"simpleui_recent_folders_enabled\"\
+-- Kept above the number shown so folders removed from disk leave room.\
+local MAX_STORED = 4\
+\
+local function _homeDir()\
+    local home = filemanagerutil.getHomeFolder and filemanagerutil.getHomeFolder()\
+        or G_reader_settings:readSetting(\"home_dir\") or require(\"device\").home_dir\
+    return home and (home:gsub(\"(.)/$\", \"%1\"))\
+end\
+\
+function M.isEnabled()\
+    return SUISettings:isTrue(ENABLED)\
+end\
+\
+function M.setEnabled(on)\
+    if not on then SUISettings:delNoFlush(KEY) end\
+    SUISettings:set(ENABLED, on == true)\
+end\
+\
+-- Moves `path` to the front of the list. The home folder and the virtual\
+-- library paths (author/series/tag browser, flat view) are left out. Written\
+-- without a flush: the plugin's FlushSettings handler persists it.\
+function M.record(path)\
+    if not M.isEnabled() then return end\
+    if type(path) ~= \"string\" or path == \"\" or VirtualPath.isVirtual(path) then return end\
+    path = path:gsub(\"(.)/$\", \"%1\")\
+    if path == _homeDir() then return end\
+    local old = SUISettings:get(KEY) or {}\
+    if old[1] == path then return end\
+    local new = { path }\
+    for _, p in ipairs(old) do\
+        if #new >= MAX_STORED then break end\
+        if p ~= path then new[#new + 1] = p end\
+    end\
+    SUISettings:setNoFlush(KEY, new)\
+end\
+\
+-- Up to `limit` recorded folders that still exist, newest first.\
+function M.list(limit)\
+    if not M.isEnabled() then return {} end\
+    local home, out = _homeDir(), {}\
+    for _, p in ipairs(SUISettings:get(KEY) or {}) do\
+        if #out >= limit then break end\
+        if p ~= home and lfs.attributes(p, \"mode\") == \"directory\" then\
+            out[#out + 1] = p\
+        end\
+    end\
+    return out\
+end\
+\
+-- Shows `path` in the library: goes to the Library first, which leaves the\
+-- reader or the open screen, then opens the folder.\
+function M.open(path)\
+    local QA     = require(\"features/sui_quickactions\")\
+    local plugin = QA.resolveSimpleUIPlugin()\
+    if not plugin or plugin._simpleui_suspended or not M.isEnabled()\
+            or lfs.attributes(path, \"mode\") ~= \"directory\" then return end\
+    local GroupActions = require(\"features/library/sui_group_actions\")\
+    local RUI = package.loaded[\"apps/reader/readerui\"]\
+    local from_reader = RUI and RUI.instance\
+    plugin:_navigate(\"home\", plugin.ui, nil, false)\
+    if from_reader then\
+        -- Leaving the reader finishes the file manager on a scheduled tick;\
+        -- open the folder one beat later, as the router replays actions.\
+        local generation = UIManager._simpleui_navigation_generation\
+        UIManager:scheduleIn(0.05, function()\
+            -- A new navigation, another book or disabling history wins.\
+            if generation ~= UIManager._simpleui_navigation_generation or RUI.instance\
+                    or not M.isEnabled() or lfs.attributes(path, \"mode\") ~= \"directory\" then return end\
+            local live = QA.resolveSimpleUIPlugin()\
+            if live and not live._simpleui_suspended and live.active_action == \"home\" then\
+                GroupActions.openFolder(path)\
+            end\
+        end)\
+    else\
+        GroupActions.openFolder(path)\
+    end\
 end\
 \
 return M\
@@ -52709,6 +52812,25 @@ function M.run()\
         end)\
         SUISettings:set(\"simpleui_settings_migrated_v14\", true)\
         SUISettings:flush()\
+    end\
+    -- -------------------------------------------------------------------\
+    -- Settings migration v16:\
+    -- The books kept for the first paint after a reader return are kept per\
+    -- screen, under a new key; the single shared copy is dropped.\
+    if not SUISettings:isTrue(\"simpleui_settings_migrated_v16\") then\
+        SUISettings:delNoFlush(\"simpleui_stale_books_v1\")\
+        SUISettings:set(\"simpleui_settings_migrated_v16\", true)\
+    end\
+    -- -------------------------------------------------------------------\
+\
+    -- Settings migration v17:\
+    -- The collection mark starts hidden: KOReader's \"Show collection mark\",\
+    -- which the Collection badge toggles, is turned off unless already set.\
+    if not SUISettings:isTrue(\"simpleui_settings_migrated_v17\") then\
+        if G_reader_settings:readSetting(\"collection_show_mark\") == nil then\
+            G_reader_settings:saveSetting(\"collection_show_mark\", false)\
+        end\
+        SUISettings:set(\"simpleui_settings_migrated_v17\", true)\
     end\
     -- -------------------------------------------------------------------\
 end\

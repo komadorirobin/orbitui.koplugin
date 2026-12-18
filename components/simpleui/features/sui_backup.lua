@@ -79,6 +79,7 @@ local EXCLUDED_EXACT = {
     ["simpleui_cqa_migrated_v1"]          = true,
     ["navbar_custom_qa_migrated_v1"]      = true,
     ["simpleui_stale_stats_v1"]           = true,
+    ["simpleui_stale_books_v1"]           = true,
     ["simpleui_stale_books_v2"]           = true,
     ["simpleui_debug_button_bounds"]      = true,
     ["simpleui_last_backup"]              = true,

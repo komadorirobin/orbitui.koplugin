@@ -153,6 +153,22 @@ package.loaded["infra/sui_store"] = {
 }
 package.loaded["engines/sui_book_grid"] = { makeModule = function(opts) return opts end }
 package.loaded["engines/sui_library_scan"] = {}
+test("the first paint remembers only its own screen across restarts", function()
+    local first = { current_fp = "/a", recent_fps = {"/b"} }
+    local second = { recent_fps = {"/c"} }
+    SH.rememberBooks("simpleui_hs_", first)
+    SH.rememberBooks("custom_", second)
+    SH.rememberBooks("simpleui_hs_", { recent_fps = {} })
+    SH.prefetchBooks(false, false)
+    local after = dofile("modules/module_books_shared.lua")
+    assert(after.getStaleBooks("simpleui_hs_").current_fp == "/a")
+    assert(after.getStaleBooks("custom_").recent_fps[1] == "/c")
+    assert(after.getStaleBooks("unused_") == nil)
+    after.forgetBooks("custom_")
+    assert(persisted.simpleui_stale_books_v2.custom_ == nil)
+    assert(after.getStaleBooks("simpleui_hs_").current_fp == "/a")
+end)
+
 test("new-books and flat-library filters never write sidecars", function()
     local new = dofile("modules/module_new_books.lua")
     local library = dofile("modules/module_library.lua")

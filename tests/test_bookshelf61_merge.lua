@@ -19,7 +19,8 @@ H.test("all lazy helpers preserve canonical source bytes and API-1 module identi
         local f=io.open(root.."/"..assert(map[name]),"rb")
         if f then H.eq(f:read("*a"),source,name); f:close() end
     end
-    H.eq(count,149)
+    H.eq(count,150)
+    assert(embedded["features/library/sui_recent_folders"])
     assert(embedded["modules/reading_stats/sui_projection"])
     assert(embedded["features/library/sui_library_counts"])
     assert(embedded["infra/stats/sui_stats_goal_pace"])

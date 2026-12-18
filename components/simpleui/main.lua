@@ -2475,6 +2475,7 @@ end
 -- Records each folder the file manager shows for the Recent window. Returns
 -- nothing, so the file manager still handles the event.
 function SimpleUIPlugin:onPathChanged(path)
+    if self._simpleui_suspended or not SUISettings:isTrue("simpleui_recent_folders_enabled") then return end
     require("features/library/sui_recent_folders").record(path)
 end
 

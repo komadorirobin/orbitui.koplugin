@@ -122,6 +122,18 @@ H.test("failed rebuild leaves mounted content and update targets untouched", fun
     H.eq(s._stats_mod_slots.currently.content, last_content)
     H.eq(dirty, 1)
 end)
+H.test("empty and resized modules request layout without replacing mounted content", function()
+    local mounted, requests = s._wrapper_pool.currently[1], 0
+    s._queueRelayout = function() requests = requests + 1 end
+    local build = s._buildModWidget
+    s._buildModWidget = function() return nil end
+    H.eq(s:_refreshBookModSlot("currently"), true)
+    s._buildModWidget = function() return { getSize = function() return { h = 70 } end } end
+    H.eq(s:_refreshBookModSlot("currently"), true)
+    H.eq(requests, 2)
+    H.eq(s._wrapper_pool.currently[1], mounted)
+    s._buildModWidget, s._queueRelayout = build, nil
+end)
 H.test("empty modules probe lightweight and disposable widgets without losing pending covers", function()
     local freed = 0
     local result
