@@ -2472,6 +2472,12 @@ function SimpleUIPlugin:onBookMetadataChanged(_prop_updated)
     end
 end
 
+-- Records each folder the file manager shows for the Recent window. Returns
+-- nothing, so the file manager still handles the event.
+function SimpleUIPlugin:onPathChanged(path)
+    require("features/library/sui_recent_folders").record(path)
+end
+
 function SimpleUIPlugin:onFrontlightStateChanged()
     if self._simpleui_suspended then return end
     if not SUISettings:nilOrTrue("simpleui_topbar_enabled") then return end
