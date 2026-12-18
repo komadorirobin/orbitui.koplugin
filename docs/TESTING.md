@@ -1,5 +1,40 @@
 # Verification and device acceptance
 
+## December 18 — SimpleUI integration
+
+Private package from `aa674a72ecb5169aa0bbc415f2f68d9269be4bad`, SHA-256
+`1eb3423d27c5ff8ebdeb60f4cf2c7c071a7a085d13b53b6e3cd57cab0d73f434`.
+This development build keeps the 1.6.0-beta.12 version. The archive has
+the same 2,000 files as the released beta, including the manifest. The
+root entry point, bootstrap and metadata match the release.
+
+- The full host script passed with Lua and LuaJIT, including 701 Bookshelf
+  suites per interpreter. The Python run reported 135 tests with four
+  optional source comparisons skipped. Three passed separately with the
+  sculpture photo cache. The Ukiyo-e museum originals were unavailable.
+  The artwork is unchanged.
+- The native KOReader LuaJIT run passed all nine Bookshelf suites that
+  need native libraries and ten OrbitUI integration suites. All 45
+  translation catalogs passed. The host regression cases cover delayed
+  reader exits, disabled history, preview ownership, chart choices,
+  height changes and failed rebuilds.
+- On an isolated Android API 36 emulator running KOReader
+  2026.07.2-362-g98d22cc, tested Swedish at `e68367dd3` and English at
+  `aa674a72e`. Opened fixture folders from File Manager and returned
+  from the reader. Verified the recent list after restart with an
+  Android home alias, separate previews for two screen prefixes,
+  and selective removal of one preview. Tested badge reuse and eviction on gray
+  and color buffers. Rendered all three statistics layouts with empty
+  and 3,340-book status counts at widths 610 and 1,180.
+- Reproduced a missing page count on progress refresh before
+  `aa674a72e`. On the corrected emulator build a 281-page fixture
+  retained the same cover and page label from 22% to 66%. Marking it
+  complete correctly replaced the page count with the finished state.
+- Local upgrade tests from stable 1.5.0 and 1.6.0-beta.11 covered
+  native verification, restart, rollback and interrupted cleanup.
+  A physical Bigme was unavailable. Check e-ink contrast, page turns
+  and real-library refresh behavior before device acceptance.
+
 ## December 15 — Reading Goals and Silverfish 2.0.2
 
 Private package from `6401cd50757fae8ccb079f2da2042254f38c7b48`, SHA-256

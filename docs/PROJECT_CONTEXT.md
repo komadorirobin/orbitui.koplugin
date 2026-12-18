@@ -5,6 +5,16 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## December 18 development
+
+The [SimpleUI merge](MERGE_LOG.md#2026-12-18--simpleui-bookmarks-library-cards-and-recent-folders)
+adds optional recent folders, two library statistics cards, updated cover
+indicators and independent book previews for Home and custom screens.
+Bookshelf remains at 6.9.0. The private development package retains beta.12
+for testing. Public stable 1.5.0 and 1.6.0-beta.12 are unchanged. See the
+[Android and host checks](TESTING.md#december-18--simpleui-integration)
+before testing on a physical reader.
+
 ## OrbitUI 1.6.0-beta.12
 
 The [December 15 merge](MERGE_LOG.md#2026-12-15--reading-goals-and-silverfish-202)

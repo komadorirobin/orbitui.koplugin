@@ -192,6 +192,15 @@ auto-execution configured; this still needs real KOReader verification.
 
 ## C04: Bounded background work and cache correctness
 
+December 18 SimpleUI integration. Persist the last book list separately for
+each screen prefix in `simpleui_stale_books_v2`. Recent prefetch must leave
+Home's preview intact. Remove a custom screen's entry on deletion and keep
+both snapshot generations and recent folder paths out of settings backups.
+Invalidate the five-second, 512-entry series cache alongside the bounded
+field cache. A progress-only read may omit page counts, so request the full
+book data when a visible badge needs pages. An empty module or changed
+height requests layout. A failed rebuild leaves the mounted widget intact.
+
 November 10 post-beta.2 upstream: the new raw-cover disk-write queue is capped
 at 8 MiB/16 buffers and at most two writes per 30 ms-budgeted step after two
 quiet seconds. Oversized/evicted optional disk copies are skipped, not written

@@ -4,6 +4,43 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-18 — SimpleUI bookmarks, library cards and recent folders
+
+Started from `b6035c284842e77751449b79ffe746122b0e7db9`. Reviewed Bookshelf
+master at the existing `49d907172751dd18f816beec8840a0f3fd5dbf0d`.
+Merged SimpleUI main from `c90f60be8a81c8537a85cb6e7e3560787176473a`
+through `569c9257208149ace1cc5b7108971099bba95ca3` in
+`7ea61dd2e0f2af8b0b88afe1254059ca1634133e`. Integration commits are
+`85ef9d765`, `e68367dd3` and `aa674a72e`. Upstream `73656ca99` and
+OrbitUI's earlier fan fix `fdc89ba3f` both account for the actual border
+width. No direct attribution was found in the ten incoming commits.
+
+- **C01–C03**. Resolved main and migration conflicts in favor of the
+  hosted launch sequence. Kept the standalone cache deletions and global
+  collection default change out of hosted startup. Folder history is
+  opt-in, remembers four paths, shows up to two existing folders and
+  clears when disabled. Ignore virtual paths and resolve the Android home
+  alias. The existing router owns the reader exit. A late folder action
+  must yield to a new book, navigation, suspension or disabled history.
+- **C04–C06**. Combined the grid, shared book data, cover widgets and
+  screen engine changes with hosted cache bounds, cover slots and label
+  reuse. Kept the backup exclusions for runtime data and migration flags.
+  Each screen owns its preview. A deleted screen forgets its snapshot.
+  Reflow on a changed height or an empty module, retaining the mounted
+  widget on build errors. Preserve page counts on badge refresh. Existing
+  synchronization and plugin owners remain unchanged.
+- **C07, C10**. Merged the gettext template and translated the new labels
+  into Swedish. Imported bookmark indicators and optional library status
+  and book pile charts. Count library states only for selected cards.
+  Preserved the statistics defaults, Bento choices and collection toggle.
+- **C08–C09, C11**. Embedded the new folder helper in the module map.
+  The API 1 ZIP retains 2,000 files including the manifest. No changes
+  to shelf profiles, series boxes, ornaments, patches or release channels.
+
+The [verification record](TESTING.md#december-18--simpleui-integration)
+covers the local suites, emulator and update tests. Physical Bigme checks
+remain open.
+
 ## 2026-12-15 — Reading Goals and Silverfish 2.0.2
 
 From `116ef58b3475394026c1dea44c91ed16671409b3`, reviewed Bookshelf
