@@ -411,4 +411,28 @@ H.test("grid section height forwards the screen prefix and per-module scale", fu
     })
     H.eq(grid.getHeight({pfx="custom_", landscape_factor=0.75}, {id="recent"}), 123)
 end)
+H.test("in-place grid updates retain page counts only when the badge needs them", function()
+    local grid = {resolveBadgeConfig = identity}
+    local data, opts, ctx = nil, {id="recent", getFileList=function() return {"book"} end}, {pfx="home_"}
+    local widget = {_row_fps={"book"}, _row_progress_style="badge",
+        _row_update_funcs={function(bd) data=bd end}}
+    local shared = {getBookData = function(fp, _, flags)
+        H.eq(fp,"book")
+        assert(flags.skip_description)
+        if flags.progress_only then return {percent=.66} end
+        return {percent=.66,pages=281}
+    end}
+    run(method(read("engines/sui_book_grid.lua"), "function GridRenderer.updateStats("), {
+        GridRenderer=grid, getSH=function() return shared end, gridProgressStyle=function() return "badge" end,
+        badgeSignature=identity, _filterFileList=identity, gridDimensions=function() return 1,1 end,
+        _resolveCurrentPage=function(fps) return 1,1,fps end, PageState={setCount=noop},
+    })
+    for _, show in ipairs{true, false} do
+        opts.badges = {show_pages=show}
+        widget._row_badge_sig = opts.badges
+        assert(grid.updateStats(widget,ctx,opts))
+        H.eq(data.percent,.66)
+        H.eq(data.pages,show and 281 or nil)
+    end
+end)
 H.finish()

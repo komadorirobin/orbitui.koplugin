@@ -1293,7 +1293,9 @@ function GridRenderer.updateStats(widget, ctx, opts)
         local fn = widget._row_update_funcs[i]
         if fn then
             local bd = SH.getBookData(fp, ctx.prefetched and ctx.prefetched[fp], {
-                progress_only = not opts.labelForItem,
+                -- applyBadges rebuilds the page label from bd.pages. The
+                -- progress-only fast path omits that field.
+                progress_only = not opts.labelForItem and not (badge_cfg and badge_cfg.show_pages),
                 skip_description = true,
             })
             fn(bd)
