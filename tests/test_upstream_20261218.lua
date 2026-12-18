@@ -23,7 +23,11 @@ package.loaded["infra/sui_store"] = {
     setNoFlush = function(_, k, v) saved[k] = v end,
     delNoFlush = function(_, k) saved[k] = nil end,
 }
-package.loaded["apps/filemanager/filemanagerutil"] = { getHomeFolder = function() return "/books/" end }
+package.loaded["apps/filemanager/filemanagerutil"] = { getHomeFolder = function() return "/sdcard/books/" end }
+package.loaded["ffi/util"] = { realpath = function(path)
+    if path == "/sdcard/books/" then return "/books" end
+    return path
+end }
 package.loaded["libs/libkoreader-lfs"] = { attributes = function(p) return dirs[p] end }
 package.loaded["features/sui_quickactions"] = { resolveSimpleUIPlugin = function() return plugin end }
 package.loaded["features/library/sui_group_actions"] = { openFolder = function(p) opened[#opened+1] = p end }

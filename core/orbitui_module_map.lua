@@ -1888,6 +1888,7 @@ return M\
 --   RecentFolders.list(limit)   -- existing folders, newest first, home folder left out\
 --   RecentFolders.open(path)    -- shows `path` in the library\
 \
+local ffiUtil         = require(\"ffi/util\")\
 local UIManager       = require(\"ui/uimanager\")\
 local lfs             = require(\"libs/libkoreader-lfs\")\
 local filemanagerutil = require(\"apps/filemanager/filemanagerutil\")\
@@ -1904,7 +1905,9 @@ local MAX_STORED = 4\
 local function _homeDir()\
     local home = filemanagerutil.getHomeFolder and filemanagerutil.getHomeFolder()\
         or G_reader_settings:readSetting(\"home_dir\") or require(\"device\").home_dir\
-    return home and (home:gsub(\"(.)/$\", \"%1\"))\
+    -- PathChanged carries the real path. Android can store a symlink such as\
+    -- /sdcard in home_dir even though FileChooser reports /storage/emulated/0.\
+    if home then return ffiUtil.realpath(home) or (home:gsub(\"(.)/$\", \"%1\")) end\
 end\
 \
 function M.isEnabled()\

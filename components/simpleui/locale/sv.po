@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: screens/sui_menu.lua:2944
 msgid "Folders"
-msgstr ""
+msgstr "Mappar"
 
 #: engines/sui_book_grid.lua:1985 modules/module_coverdeck.lua:1657
 #: modules/module_currently.lua:1407
