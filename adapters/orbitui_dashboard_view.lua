@@ -10,7 +10,8 @@ local BB = require("ffi/blitbuffer")
 local UI = require("infra/sui_core")
 local Style = require("features/sui_style")
 local SH = require("modules/module_books_shared")
-local Screen = require("device").screen
+local Device = require("device")
+local Screen = Device.screen
 
 local M = {}
 local Dashboard = Input:extend{}
@@ -131,6 +132,10 @@ function Dashboard:onDashboardHold(_, ges)
     self._held = nil
     if not ges or not ges.pos then return end
     local x, y = ges.pos.x - self.dimen.x, ges.pos.y - self.dimen.y
+    return self:_holdAt(x, y)
+end
+
+function Dashboard:_holdAt(x, y, focused)
     local edit_enabled = require("infra/sui_store"):readSetting("simpleui_hs_settings_on_hold") ~= false
     local card
     if edit_enabled then
@@ -143,7 +148,7 @@ function Dashboard:onDashboardHold(_, ges)
     end
     for i = #self._actions, 1, -1 do
         local action = self._actions[i]
-        if action.hold and hit(action, x, y) then
+        if action.hold and (action == focused or not focused and hit(action, x, y)) then
             self._held = function() action.hold(card) end
             return true
         end
@@ -159,6 +164,48 @@ function Dashboard:onDashboardHoldRelease()
     self._held = nil
     held()
     return true
+end
+
+-- A dashboard is a single touch widget. Expose its current action rectangles
+-- to the Home focus scope without adding gesture handlers or copying the
+-- layout. Paint the rings last, above covers, including overlapping fan books.
+local function actionStop(widget, action)
+    local stop = require("ui/widget/widget"):new{ dimen = Geom:new{ w = action.w, h = action.h } }
+    local x, y = math.floor(action.w / 2), math.floor(action.h / 2)
+    local function current()
+        local actions = widget._preview_actions or widget._actions
+        return not widget._disposed and actions[stop.index] == action
+    end
+    return require("engines/sui_focus").stop(stop, {
+        on_select = function()
+            if current() then action.tap(x, y) end
+        end,
+        on_hold = function()
+            if current() and not widget._dashboard_data.preview then
+                widget._held = nil
+                widget:_holdAt(action.x + x, action.y + y, action)
+                widget:onDashboardHoldRelease()
+            end
+        end,
+    })
+end
+
+function Dashboard:paintTo(bb, x, y)
+    if self.skip_paint or not self[1] then return end
+    Input.paintTo(self, bb, x, y)
+    -- InputContainer paints child 1. Only key users need the additional
+    -- children, which can change independently when a single row repaints.
+    local count = 0
+    if Device.hasDPad and Device:hasDPad() then
+        for i, action in ipairs(self._preview_actions or self._actions) do
+            local stop = action.stop or actionStop(self, action)
+            action.stop, stop.index = stop, i
+            self[i + 1] = stop
+            stop:paintTo(bb, x + action.x, y + action.y)
+            count = i
+        end
+    end
+    for i = #self, count + 2, -1 do self[i] = nil end
 end
 
 function Dashboard:editModules(id, close_book_menu)
