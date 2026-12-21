@@ -4,6 +4,40 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-21 — SimpleUI focus and status items
+
+Started from `d6fa275d53cf26cd93e41a363c2c26e6dcb7da9b`. Reviewed Bookshelf
+master at the existing `49d907172751dd18f816beec8840a0f3fd5dbf0d`.
+Merged SimpleUI main from `569c9257208149ace1cc5b7108971099bba95ca3`
+through `d9dd399ebcae1b3801f621195027a5037b72342c` in
+`d3fef53801771e73fabfc6d6df8b32409f10211e`. Integration commits are
+`b78b088e1` and `e7f7f3d32`. The seven incoming commits contain no
+direct attribution to Robin or OrbitUI.
+
+- **C01–C03**. Integrated the menu title, row focus and dock hooks into
+  OrbitUI's shared patch owner. Kept the host's file manager, menu,
+  navigation state and window handling to avoid duplicate wrappers.
+  Replaced the previous keyboard row list and wrap handler with one
+  spatial focus scope. Dock actions still use the live plugin and router.
+  On D-pad devices the menu repaints the whole ring when focus changes.
+- **C04–C06**. The public top bar registry observes a provider's refresh
+  event while forwarding it once to the normal handler. Missing providers
+  retain their configured positions. Kept clock label cleanup, bounded
+  caches, Critter integration and existing sync owners. No new required
+  plugins or network calls.
+- **C07, C10**. Resolved screen, module and catalog conflicts with the
+  hosted card dimensions, colors, wallpaper contrast, dashboard sources
+  and collection-specific rules intact. Sorting uses an action sheet with
+  a live dialog check. Reading Dashboard exposes the current action
+  rectangles to key navigation, including only Undo and Keep during
+  replacement previews. Kept Polish and both Chinese catalog updates.
+- **C08–C09, C11**. Embedded seven new Lua modules in the generated map
+  to retain the API 1 file budget. Shelf profiles, series boxes, ornaments,
+  patch integrations and public channels are unchanged.
+
+The [verification record](TESTING.md#december-21--simpleui-integration)
+covers the local suites, Android emulator and upgrade paths.
+
 ## 2026-12-18 — SimpleUI bookmarks, library cards and recent folders
 
 Started from `b6035c284842e77751449b79ffe746122b0e7db9`. Reviewed Bookshelf

@@ -5,6 +5,16 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## December 21 development
+
+The [reviewed SimpleUI import](MERGE_LOG.md#2026-12-21--simpleui-focus-and-status-items)
+adds spatial D-pad navigation and an optional status bar item API. Home
+includes OrbitUI's Reading Dashboard actions. Menu focus hands off to the
+existing dock. Keep one shared owner for each hook and one delivery of
+each status refresh event. Bookshelf remains at 6.9.0. Public versions
+remain stable 1.5.0 and preview 1.6.0-beta.12. See the [integration tests](TESTING.md#december-21--simpleui-integration)
+for emulator coverage and physical device checks still needed.
+
 ## December 18 development
 
 The [SimpleUI merge](MERGE_LOG.md#2026-12-18--simpleui-bookmarks-library-cards-and-recent-folders)

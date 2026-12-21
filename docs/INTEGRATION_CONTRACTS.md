@@ -24,6 +24,13 @@ Source: `main.lua`, `core/orbitui_plugin.lua`, `core/orbitui_guard.lua`, `core/o
 
 ## C02: Navigation and close ownership
 
+December 21. Home, action sheets and the native menu bridge use SimpleUI
+focus scopes. Keyboard handling must have one owner. Entering the dock
+removes the previous ring and returning restores the menu column. Install
+the three menu and dock hooks once across File Manager and Reader, then
+release in reverse order. The dashboard reuses live action rectangles.
+A removed action must not run while a replacement preview is active.
+
 December 12. The combined SimpleUI patch owner keeps pending rotations
 ordered. A screen temporarily moved behind the file manager during a
 dispatcher action returns in its original stack order. A folder-navigation
@@ -601,6 +608,12 @@ Device/server checks: one finished read record, remote position actually moves,
 and server-backed Want to Read remains usable. No live credentials in tests.
 
 ## C06: External plugin and patch compatibility
+
+December 21. Keep `screens/sui_topbar_registry` available to external
+plugins. Providers cannot override built-ins. One provider leaving must
+not disable a shared refresh event. Observe that event in the hosted
+SimpleUI handler and preserve normal single delivery. Keep saved placement
+when a provider is absent. See `tests/test_upstream_20261221.lua`.
 
 November 8 approved local module-library prototype is a separate executable
 store, not an extension of data-only ornament permissions. Explicit first

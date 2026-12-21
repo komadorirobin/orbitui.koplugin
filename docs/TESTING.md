@@ -1,5 +1,39 @@
 # Verification and device acceptance
 
+## December 21 — SimpleUI integration
+
+Private code package from `e7f7f3d32ad2366a09b4ec514e568daadadf6828`,
+SHA-256 `f965d374119aa62f7ca57dd6fea84198b00534fdc4ce50370d05410ef8484070`.
+It retains the 1.6.0-beta.12 version for local tests. The final package
+also contains the updated documentation and corresponding manifest.
+
+- The Lua and LuaJIT host runs include 701 Bookshelf suites each. Nine
+  native Bookshelf suites and ten OrbitUI integration suites passed with
+  KOReader libraries and LuaJIT. All 45 translation catalogs passed.
+  Python ran 135 tests with four optional original-image comparisons
+  skipped. Three passed separately with the sculpture originals. The
+  Ukiyo-e museum originals were unavailable. No artwork changed.
+- Ran the new regression tests on both interpreters against source and
+  packaged modules. Covered event registration and removal, a shared
+  refresh event, painted focus targets, restoration by id, last-owner
+  teardown, overlapping book actions and switching into a preview.
+- Used KOReader 2026.07.2-362-g98d22cc on an isolated Android API 36
+  emulator. A test patch added a status item, refreshed it on a
+  broadcast and restored its saved position after removal. The normal
+  event handler ran once. Moving to the second sort option invoked
+  only that option. Simulated D-pad support and dispatched moves to the
+  native file chooser. Turned pages in both directions, moved down to
+  the dock and back to the same row, then activated Home from the dock.
+- With only the dock reachable in the original dashboard test, added
+  dashboard focus stops in `e7f7f3d32`. Verified ten dashboard actions
+  plus two dock tabs in that fixture. A hold on Reading today opened
+  the module menu in Swedish and English. Tested Undo on the English
+  BookOrbit achievements preview and Keep by touch in Swedish without
+  a BookOrbit account. No physical Bigme or hardware D-pad was available.
+  Check key mapping, refresh artifacts and contrast on a real panel.
+- Tested local upgrades from 1.5.0 and 1.6.0-beta.11, native archive
+  and digest checks, restart, rollback and interrupted cleanup.
+
 ## December 18 — SimpleUI integration
 
 Private package from `aa674a72ecb5169aa0bbc415f2f68d9269be4bad`, SHA-256
