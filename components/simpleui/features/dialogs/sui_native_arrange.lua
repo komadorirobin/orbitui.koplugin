@@ -10,13 +10,13 @@
 -- Public API
 --   NativeArrange.interceptShow(widget) -> boolean   show step (consumes the call)
 
-local ButtonDialog = require("ui/widget/buttondialog")
+local UIManager    = require("ui/uimanager")
 local logger       = require("logger")
 local SortWidget   = require("ui/widget/sortwidget")
-local UIManager    = require("ui/uimanager")
 local _            = require("gettext")
 
-local SUIWindow = require("engines/sui_window")
+local ActionSheet = require("engines/sui_action_sheet")
+local SUIWindow   = require("engines/sui_window")
 
 local NativeArrange = {}
 
@@ -68,7 +68,7 @@ local function present(sort_widget)
     local function closePopup()
         local dialog = popup
         popup = nil
-        if dialog then UIManager:close(dialog) end
+        if dialog then dialog:close() end
     end
     local items  = {}
     for _i, entry in ipairs(source) do
@@ -94,29 +94,28 @@ local function present(sort_widget)
             on_tap = function(ctx)
                 if not current() or popup or not visible(win._wrapper) then return end
                 local dialog
-                local buttons = {}
+                local rows = {}
                 for _i, choice in ipairs(SORT_CHOICES) do
-                    buttons[#buttons + 1] = {{
+                    rows[#rows + 1] = {
                         text     = choice[1],
-                        align    = "left",
                         callback = function()
-                            if not current() or popup ~= dialog or not visible(dialog) then return end
+                            if not current() or popup ~= dialog or not visible(dialog._wrapper) then return end
                             closePopup()
                             if not current() or not visible(win._wrapper) then return end
                             sortItems(items, choice[2], choice[3])
                             applyChange(items)
                             ctx.repaint()
                         end,
-                    }}
+                    }
                 end
-                -- Keep the native identity: hosted NativeSheets otherwise
-                -- replaces ButtonDialog with a different window (C10).
-                dialog = ButtonDialog:new{
-                    sui_native = true, shrink_unneeded_width = true, buttons = buttons,
-                    tap_close_callback = function() if popup == dialog then popup = nil end end,
+                dialog = ActionSheet.show{
+                    name       = "sui_win_arrange_sort",
+                    title      = _("Sort"),
+                    on_close   = function() if popup == dialog then popup = nil end end,
+                    fit_width  = true,
+                    sections   = { ActionSheet.list(rows) },
                 }
                 popup = dialog
-                UIManager:show(dialog)
             end,
         },
         on_change = applyChange,

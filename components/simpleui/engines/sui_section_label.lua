@@ -118,13 +118,13 @@ end
 
 -- Title row with the right-aligned text and, when `turn_page` is given,
 -- chevrons on both sides of it. All three share one row height so they
--- centre on a single line. Returns the row and the D-pad focus stops of the
--- chevrons (see PageNav.buildPager), empty when `focusable` is not set.
+-- centre on a single line. Returns the row; its enabled chevrons are D-pad
+-- focus stops (see PageNav.buildPager).
 -- `inside` carries the ink of a tinted surface (see ModuleChrome.ink) and the
 -- palette colours that read on it.
 M.buildPageNavButtons = PageNav.buildButtons
 
-local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside, ink)
+local function buildTitleRow(desc, avail_w, scale, turn_page, inside, ink)
     local fg = ink and ink.blk or nil
     local title_fg = LabelStyle.color(inside) or fg
     local face_right = PageNav.indicatorFace(scale)
@@ -137,9 +137,8 @@ local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside,
     local gap   = PAD
 
     local right
-    local stops = {}
     if turn_page then
-        right, stops = PageNav.buildPager(desc.page, desc.npages, row_h, right_widget, gap, turn_page, focusable, ink)
+        right = PageNav.buildPager(desc.page, desc.npages, row_h, right_widget, gap, turn_page, ink)
     else
         right = CenterContainer:new{
             dimen = Geom:new{ w = right_widget:getSize().w, h = row_h },
@@ -156,16 +155,15 @@ local function buildTitleRow(desc, avail_w, scale, turn_page, focusable, inside,
     }
     row[#row + 1] = HorizontalSpan:new{ width = gap }
     row[#row + 1] = right
-    return row, stops
+    return row
 end
 
-local function buildWidget(desc, w, scale, turn_page, focusable, inside, ink)
+local function buildWidget(desc, w, scale, turn_page, inside, ink)
     local side    = inside and 0 or PAD
     local avail_w = w - side * 2
     local content
-    local stops = {}
     if desc.right_text then
-        content, stops = buildTitleRow(desc, avail_w, scale, desc.npages > 1 and turn_page or nil, focusable, inside, ink)
+        content = buildTitleRow(desc, avail_w, scale, desc.npages > 1 and turn_page or nil, inside, ink)
     else
         content = LabelStyle.makeText{
             text = desc.text, scale = scale, max_width = avail_w,
@@ -178,7 +176,7 @@ local function buildWidget(desc, w, scale, turn_page, focusable, inside, ink)
         -- The caps style leaves a little more room before the content.
         padding_bottom = UI.LABEL_PAD_BOT + LabelStyle.extraGap(scale),
         content,
-    }, stops
+    }
 end
 
 -- Returns a fresh label widget for module `id`. `cache` is a retained API
@@ -187,24 +185,23 @@ end
 --   w                column width the label spans
 --   landscape_factor label scale multiplier (default 1)
 --   turn_page        function(id, delta) invoked by the chevrons
---   focusable        the chevrons are D-pad focus stops
 --   inside           nil for a label above the module's box; a table for one
 --                    inside it: { ink = colours of a tinted fill | nil,
 --                    palette = ModuleChrome.palette of the box | nil }
--- Returns the widget and its focus stops, { id, widget } from left to right.
-function M.get(cache, id, desc, w, landscape_factor, turn_page, focusable, inside, pfx, wallpaper_ink)
+-- Retain the former focusable argument for existing label callers.
+function M.get(cache, id, desc, w, landscape_factor, turn_page, _focusable, inside, pfx, wallpaper_ink)
     local scale  = Config.getSectionLabelScale(id, pfx) * (landscape_factor or 1)
     local paged  = desc.right_text ~= nil and desc.npages > 1
     local nav = paged and turn_page and function(delta) turn_page(id, delta) end or nil
     local ink = inside and inside.ink or wallpaper_ink
-    local widget, stops = buildWidget(desc, w, scale, nav, focusable, inside, ink)
+    local widget = buildWidget(desc, w, scale, nav, inside, ink)
     widget._orbitui_label_signature = table.concat({
         id, desc.text, w, scale, desc.right_text or "", desc.page or 1, desc.npages or 1,
         inside and 1 or 0, ink and tostring(ink.blk) or "",
         tostring(LabelStyle.color(inside)), LabelStyle.signature(),
     }, "|")
     -- Each mounted tree owns fresh widgets; never suppress native free().
-    return widget, stops
+    return widget
 end
 
 -- Frees every widget of `cache` and empties it; to be called once the screen
