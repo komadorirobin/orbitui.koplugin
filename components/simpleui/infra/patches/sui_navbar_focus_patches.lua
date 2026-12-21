@@ -42,8 +42,9 @@ local function turnPage(menu, page, last)
     return true
 end
 
-function M.install()
-    local state = HookState.acquire(FocusManager, STATE)
+function M.install(plugin)
+    if not (FocusManager._wrapAroundY and FocusManager._wrapAroundX and FocusManager.getFocusItem) then return end
+    local state = HookState.acquire(FocusManager, STATE, plugin)
     if not state then return end
     local orig, origX
     orig = HookState.add(state, FocusManager, "_wrapAroundY", function(self, dy)
@@ -69,6 +70,12 @@ function M.install()
         end
         return origX(self, dx)
     end)
+end
+
+function M.uninstall(plugin)
+    if HookState.release(FocusManager, STATE, plugin) then
+        NavbarFocus.cancel()
+    end
 end
 
 return M

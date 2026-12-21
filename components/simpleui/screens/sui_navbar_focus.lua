@@ -12,6 +12,7 @@ local UIManager    = require("ui/uimanager")
 
 local M = {}
 
+local generation = 0
 local active -- the open bridge, or nil
 
 -- Focus stop ids of the tab cells: the prefix and the tab's action id.
@@ -58,7 +59,7 @@ function Bridge:leave(give_back)
     if region then UIManager:setDirty(self.host, "fast", region) end
     if not give_back then return end
     local menu = self.menu
-    if menu and menu.layout and menu.moveFocusTo then
+    if menu and menu.layout and #menu.layout > 0 and menu.selected and menu.moveFocusTo then
         -- The column the focus left from; the last row may have changed since.
         local y = #menu.layout
         local x = math.max(1, math.min(menu.selected.x, #(menu.layout[y] or {})))
@@ -96,10 +97,13 @@ function Bridge:onPress()
     if not w then return Focus.Scope.onPress(self) end
     local host, menu, id = self.host, self.menu, o.id
     self:leave(false)
+    local token, nav = generation, UIManager._simpleui_navigation_generation
     local toggled = o.on_select and o.on_select(w)
     if toggled then
         UIManager:scheduleIn(0, function()
-            if require("screens/sui_bottombar").navbarTarget() == host then
+            if generation == token and nav == UIManager._simpleui_navigation_generation
+                    and Device:hasDPad() and SUISettings:nilOrTrue("simpleui_bar_enabled")
+                    and require("screens/sui_bottombar").navbarTarget() == host then
                 local again = M.enter(host, M.tabOf(id), true)
                 if again then again.menu = menu end
             end
@@ -142,11 +146,12 @@ function M.enter(host, action_id, under_windows)
     }
     if #bridge:focusStops() == 0 then return nil end
     if not (action_id and bridge:focusById(M.tabId(action_id))) then
-        local plugin = require("infra/patches/sui_nav_state").live_plugin
+        local plugin = require("infra/sui_core").getLivePlugin()
         if not (plugin and plugin.active_action and bridge:focusById(M.tabId(plugin.active_action))) then
             bridge:focusEnter("first")
         end
     end
+    generation = generation + 1
     active = bridge
     UIManager:show(bridge, "fast", barRegion(host))
     if under_windows then
@@ -159,6 +164,16 @@ function M.enter(host, action_id, under_windows)
         end
     end
     return bridge
+end
+
+-- A host can disappear while a touch or keyboard action closes its menu.
+function Bridge:onCloseWidget()
+    if active == self then active = nil; self:resetFocus() end
+end
+
+function M.cancel()
+    generation = generation + 1
+    if active then active:leave(false) end
 end
 
 return M

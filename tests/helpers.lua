@@ -96,4 +96,14 @@ function M.componentModule(root, name)
     return fn()
 end
 
+-- Keep the real focus logic and replace KOReader's native input base in host tests.
+function M.simpleuiFocus(root, widget)
+    local base = widget:extend{}
+    function base:_init() self.key_events = self.key_events or {} end
+    package.loaded["ui/widget/focusmanager"] = base
+    package.loaded["infra/sui_aa_paint"] = package.loaded["infra/sui_aa_paint"] or {}
+    package.loaded["engines/sui_focus_geom"] = M.componentModule(root, "engines/sui_focus_geom")
+    package.loaded["engines/sui_focus"] = M.componentModule(root, "engines/sui_focus")
+end
+
 return M

@@ -9,8 +9,9 @@ local STATE = "_simpleui_menu_title"
 
 local M = {}
 
-function M.install()
-    local state = HookState.acquire(Menu, STATE)
+function M.install(plugin)
+    if not Menu.mergeTitleBarIntoLayout then return end
+    local state = HookState.acquire(Menu, STATE, plugin)
     if not state then return end
     local orig
     orig = HookState.add(state, Menu, "mergeTitleBarIntoLayout", function(self, ...)
@@ -18,6 +19,10 @@ function M.install()
         if own and self._sui_tb_focus then return own(self) end
         return orig(self, ...)
     end)
+end
+
+function M.uninstall(plugin)
+    HookState.release(Menu, STATE, plugin)
 end
 
 return M

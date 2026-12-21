@@ -441,16 +441,17 @@ end
 -- The widget that owns the navbar now: the topmost fullscreen widget with a
 -- bar container, else the FileManager.
 function M.navbarTarget()
-    return require("infra/patches/sui_menus_patches")._getNavbarTarget(_liveFM())
+    local patches = package.loaded["infra/sui_patches"]
+    return patches and patches._getNavbarTarget and patches._getNavbarTarget(_liveFM()) or nil
 end
 
 -- Runs the action of tab `action_id` on the widget that owns the navbar now,
 -- like a tap on the bar. Returns true when the action is a toggle, which runs
 -- in place.
 function M.activateTab(action_id)
-    local plugin = require("infra/patches/sui_nav_state").live_plugin
+    local plugin = require("infra/sui_core").getLivePlugin()
     local host = M.navbarTarget()
-    if not (plugin and host) then return false end
+    if not (plugin and host) or plugin._simpleui_suspended then return false end
     plugin:_activateAction(action_id, host, { from_bar = true })
     return _QA().getKind(action_id) == "toggle"
 end

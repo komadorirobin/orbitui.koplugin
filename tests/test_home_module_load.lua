@@ -56,14 +56,15 @@ local function fixture(done)
         "ui/widget/overlapgroup", "ui/widget/container/framecontainer", "ui/geometry", "ui/gesturerange",
         "ui/widget/horizontalspan", "ui/widget/container/inputcontainer", "ui/widget/container/leftcontainer",
         "ui/widget/textwidget", "ui/widget/titlebar", "ui/widget/horizontalgroup", "ui/widget/verticalgroup",
-        "ui/widget/verticalspan", "ui/widget/widget", "ui/widget/infomessage",
+        "ui/widget/focusmanager", "ui/widget/verticalspan", "ui/widget/widget", "ui/widget/infomessage",
     }) do deps[name] = Widget end
     for _, name in ipairs({
-        "ui/bidi", "infra/sui_config", "infra/sui_bento", "infra/sui_memory", "infra/sui_perf",
+        "ui/bidi", "infra/sui_aa_paint", "infra/sui_config", "infra/sui_bento", "infra/sui_memory", "infra/sui_perf",
         "modules/moduleregistry", "ui/event", "screens/sui_bottombar", "engines/sui_section_label",
         "libs/libkoreader-lfs", "infra/sui_virtual_paths", "features/sui_wallpaper", "infra/sui_backdrop",
     }) do deps[name] = {} end
-    local actual = { ["engines/sui_screen_engine"] = true, ["screens/sui_homescreen"] = true,
+    local actual = { ["engines/sui_focus"] = true, ["engines/sui_focus_geom"] = true,
+        ["screens/sui_navbar_focus"] = true, ["engines/sui_screen_engine"] = true, ["screens/sui_homescreen"] = true,
         ["infra/sui_screen_nav"] = true, ["infra/sui_window_stack"] = true, ["engines/sui_screen_gestures"] = true }
     local env = setmetatable({ package = { loaded = deps } }, { __index = function(_, key)
         -- Never inherit these helpers, even if another suite populated _G.

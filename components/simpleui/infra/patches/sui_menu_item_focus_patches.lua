@@ -13,8 +13,8 @@ local STATE = "_simpleui_menu_item_focus"
 
 local M = {}
 
-function M.install()
-    local state = HookState.acquire(Menu, STATE)
+function M.install(plugin)
+    local state = HookState.acquire(Menu, STATE, plugin)
     if not state then return end
     local orig
     orig = HookState.add(state, Menu, "updatePageInfo", function(self, ...)
@@ -23,11 +23,20 @@ function M.install()
         -- selection is focused, the ring takes the place of their own focus look.
         for _i, row in ipairs(self.layout or {}) do
             for _j, item in ipairs(row) do
-                if item._underline_container and not item._sui_focus_stop then Focus.stop(item) end
+                if type(item) == "table" and item._underline_container and not item._sui_focus_stop then
+                    Focus.stop(item)
+                    -- KOReader's partial repaint only knows the underline. The
+                    -- whole row must repaint to move the replacement ring.
+                    item.getFocusIndicatorRegion = false
+                end
             end
         end
         return orig(self, ...)
     end)
+end
+
+function M.uninstall(plugin)
+    HookState.release(Menu, STATE, plugin)
 end
 
 return M

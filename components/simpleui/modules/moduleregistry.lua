@@ -95,9 +95,8 @@
 --   ink and palette, as during its build.
 --   M.refreshNow(screen)     modules with their own refresh timer (clock)
 --   M.static = true          never changes once built
---   updateStats / onResume that replace focusable widgets call ctx.kbStops
---   again with the same keys as build; when the keys would change they
---   return "rebuild" (false in a book module) instead of replacing them.
+--   Mark interactive controls with Focus.stop (engines/sui_focus.lua).
+--   Replacements in updateStats and onResume should keep the same stop id.
 --
 -- Instantiable modules (e.g. quick_actions_row) declare
 --   M.instanciable = true

@@ -7,6 +7,7 @@ local Icons = require("core/orbitui_icons")
 local VectorIcons = require("core/orbitui_vector_icons")
 local Adapter = require("adapters/orbitui_icons")
 local Widget = H.widget()
+package.loaded["ui/widget/focusmanager"] = Widget
 function Widget:getSize() return { w = self.width or 24, h = self.height or 24 } end
 function Widget:getWidth() return self:getSize().w end
 function Widget:free() end

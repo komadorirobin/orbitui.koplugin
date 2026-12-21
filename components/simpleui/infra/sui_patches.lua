@@ -23,13 +23,6 @@ local WindowHooks  = require("infra/sui_window_hooks")
 local Perf         = require("infra/sui_perf")
 local SUIPaths     = require("infra/sui_paths")
 
--- Lazy: only needed on D-pad devices, inside gesture event handlers.
-local _FocusManager
-local function FocusManager()
-    _FocusManager = _FocusManager or require("ui/widget/focusmanager")
-    return _FocusManager
-end
-
 -- Lazy: only needed inside patchFileManagerClass callbacks, not at load time.
 local _Titlebar
 local function Titlebar()
@@ -104,20 +97,6 @@ end
 -- Makes UIManager.show defer the FM paint until the homescreen is on top,
 -- eliminating the visible flash between reader and homescreen.
 local _hs_pending_after_reader = false  -- kept for reset in teardown only
-
--- Navbar keyboard-focus state (D-pad devices only).
--- _navbar_kb_capture: the transparent InputContainer on the UIManager stack,
---   or nil when keyboard focus is inactive.
--- _navbar_kb_idx: 1-based index of the currently focused tab.
--- _navbar_kb_return_fn: optional callback invoked when the user exits focus
---   (e.g. the homescreen restores its own focus instead of the file-chooser).
-local _navbar_kb_capture   = nil
-local _navbar_kb_idx       = 1
-local _navbar_kb_return_fn = nil
-
--- Set once by patchFileManagerClass so external callers (ScreenWidget)
--- can trigger navbar keyboard focus via M.enterNavbarKbFocus().
-local _enterNavbarKbFocus_fn = nil
 
 -- Coalescence flag: true while a navpager arrow-update is already scheduled,
 -- so duplicate scheduleIn(0) calls are dropped within the same event-loop tick.
@@ -501,7 +480,7 @@ end
 -- FileManager class patches
 -- Patches setupLayout, initGesListener, FileChooser.init, and FileChooser.changeToPath.
 -- Also wires up the per-instance event handlers: onShow, onCloseAllMenus,
--- onPathChanged, onSetRotationMode, and the D-pad navbar keyboard focus system.
+-- onPathChanged and onSetRotationMode.
 -- ---------------------------------------------------------------------------
 
 local FM_LAYOUT_STATE = "_simpleui_fm_layout"
@@ -1048,151 +1027,6 @@ function M.patchFileManagerClass(plugin)
             if HS then HS.markLibraryVisited() end
         end
 
-        -- Navbar keyboard focus (D-pad devices only).
-        -- Pushes a transparent InputContainer that captures directional keys
-        -- while the user navigates tabs, then pops itself on Press or Back.
-        -- `idx` focuses that tab instead of the active one; `under_windows`
-        -- places the capture right above the bar's widget, below windows
-        -- opened over it since, so they keep the keys until they close.
-        local function navbarTarget(fm)
-            return M._getNavbarTarget and M._getNavbarTarget(fm) or fm
-        end
-        local _enterNavbarKbFocus
-        _enterNavbarKbFocus = function(return_fn, idx, under_windows)
-            if not Device:hasDPad() then return end
-            if not SUISettings:nilOrTrue("simpleui_bar_enabled") then return end
-            if _navbar_kb_capture then return end  -- already active
-
-            _navbar_kb_return_fn = return_fn or false
-
-            -- Focus `idx`, or the currently active tab.
-            local tabs = Config.loadTabConfig()
-            _navbar_kb_idx = idx or 1
-            if not idx then
-                for i, t in ipairs(tabs) do
-                    if t == plugin.active_action then _navbar_kb_idx = i; break end
-                end
-            end
-
-            -- Draw the bar with a focus-border on the focused tab.
-            local target0 = navbarTarget(liveFM())
-            if target0 then
-                Bottombar.setKeyFocus(target0, _navbar_kb_idx, plugin.active_action, tabs)
-            end
-
-            -- Build the transparent key-capture overlay.
-            local InputContainer = require("ui/widget/container/inputcontainer")
-            local Geom           = require("ui/geometry")
-            local capture = InputContainer:new{
-                dimen             = Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = Screen:getHeight() },
-                covers_fullscreen = false,
-            }
-            function capture:paintTo() end  -- fully transparent
-
-            local function _moveNavbar(delta)
-                local t2      = Config.loadTabConfig()
-                _navbar_kb_idx = ((_navbar_kb_idx - 1 + delta + #t2) % #t2) + 1
-                local target2 = navbarTarget(liveFM())
-                if target2 then
-                    Bottombar.setKeyFocus(target2, _navbar_kb_idx, plugin.active_action, t2)
-                end
-            end
-
-            local function _exitNavbarKb()
-                _navbar_kb_capture = nil
-                UIManager:close(capture)
-                -- Restore the unfocused bar.
-                local fm2     = liveFM()
-                local target2 = navbarTarget(fm2)
-                if target2 then
-                    Bottombar.setKeyFocus(target2, nil, plugin.active_action, Config.loadTabConfig())
-                end
-                -- Call the return callback, or restore focus to the file chooser.
-                local ret_fn = _navbar_kb_return_fn
-                _navbar_kb_return_fn = nil
-                if ret_fn then
-                    ret_fn()
-                else
-                    local FC = package.loaded["ui/widget/filechooser"]
-                    local fm2i = liveFM()
-                    local fc   = FC and fm2i and fm2i.file_chooser
-                    if fc and fc.layout then
-                        fc:moveFocusTo(1, #fc.layout, FocusManager().FORCED_FOCUS)
-                    end
-                end
-            end
-
-            capture.key_events = {
-                NavbarKbLeft  = { { "Left"  } },
-                NavbarKbRight = { { "Right" } },
-                NavbarKbPress = { { "Press" } },
-                NavbarKbUp    = { { "Up"    } },
-            }
-            if Device.input and Device.input.group and Device.input.group.Back then
-                capture.key_events.NavbarKbBack = { { Device.input.group.Back } }
-            end
-
-            function capture:onNavbarKbLeft()  _moveNavbar(-1); return true end
-            function capture:onNavbarKbRight() _moveNavbar(1);  return true end
-            function capture:onNavbarKbUp()    _exitNavbarKb(); return true end
-            function capture:onNavbarKbBack()  _exitNavbarKb(); return true end
-            -- The capture closes before the action runs: events the action
-            -- sends must reach the windows beneath it. A toggle runs in place,
-            -- so the focus comes back to its tab once it has run.
-            function capture:onNavbarKbPress()
-                local idx, ret_fn = _navbar_kb_idx, _navbar_kb_return_fn
-                _navbar_kb_capture = nil
-                _navbar_kb_return_fn = nil
-                UIManager:close(capture)
-                local t2     = Config.loadTabConfig()
-                local action = t2[idx]
-                local fm2    = liveFM()
-                if action and fm2 then
-                    local target = navbarTarget(fm2)
-                    if target then target._navbar_kb_idx = nil end
-                    plugin:_activateAction(action, target, { from_bar = true })
-                    if target and require("features/sui_quickactions").getKind(action) == "toggle" then
-                        UIManager:scheduleIn(0, function()
-                            if _live_plugin == plugin and navbarTarget(liveFM()) == target then
-                                _enterNavbarKbFocus(ret_fn, idx, true)
-                            end
-                        end)
-                    end
-                end
-                return true
-            end
-
-            _navbar_kb_capture = capture
-            UIManager:show(capture)
-            if under_windows and target0 then
-                local stack = UIManager._window_stack
-                for i = #stack - 1, 1, -1 do
-                    if stack[i].widget == target0 then
-                        table.insert(stack, i + 1, table.remove(stack))
-                        break
-                    end
-                end
-            end
-        end
-
-        -- Expose for ScreenWidget:onScreenFocusDown.
-        _enterNavbarKbFocus_fn = _enterNavbarKbFocus
-
-        -- On D-pad devices, pressing Down at the last file enters navbar focus
-        -- instead of wrapping back to the top of the list.
-        if Device:hasDPad() and fm_self.file_chooser then
-            local fc = fm_self.file_chooser
-            if rawget(fc, "_wrapAroundY") == nil then
-                local origWrapY = fc._wrapAroundY
-                fc._wrapAroundY = function(self_fc, dy)
-                    if dy > 0 and self_fc.page == (self_fc.total_pages or 1) then
-                        _enterNavbarKbFocus()
-                    else
-                        return origWrapY(self_fc, dy)
-                    end
-                end
-            end
-        end
     end
     _trackHooks(layout_state, { { FileManager, "setupLayout", orig_setupLayout } })
     end -- if not setup_already_patched
@@ -1224,13 +1058,6 @@ function M._resolveTabForPath(path, tabs, home_dir_norm)
         end
     end
     return nil
-end
-
--- Public entry point for ScreenWidget:onScreenFocusDown.
-function M.enterNavbarKbFocus(return_fn)
-    if _enterNavbarKbFocus_fn then
-        _enterNavbarKbFocus_fn(return_fn)
-    end
 end
 
 -- ---------------------------------------------------------------------------
@@ -1581,39 +1408,41 @@ function M.patchCollections(plugin)
                 if rescan then RC:updateCollectionFromFolder(coll_name) end
                 manager:updateCollFolderListItemTable()
             end
-            local dialog
-            dialog = require("ui/widget/buttondialog"):new{
-                title       = item.text,
-                title_align = "center",
-                buttons     = {
-                    {{
-                        text     = _("Disconnect folder"),
-                        callback = function()
-                            UIManager:close(dialog)
-                            settings[RULE_KEY] = nil
-                            changed()
-                        end,
-                    }},
-                    {}, -- separator
-                    {{
-                        text         = _("Scan folder on showing collection"),
-                        checked_func = function() return rule.scan_on_show end,
-                        callback     = function()
-                            rule.scan_on_show = not rule.scan_on_show
-                            changed()
-                        end,
-                    }},
-                    {{
-                        text         = _("Include subfolders"),
-                        checked_func = function() return rule.subfolders end,
-                        callback     = function()
-                            rule.subfolders = not rule.subfolders
-                            changed(true)
-                        end,
-                    }},
-                },
-            }
-            UIManager:show(dialog)
+            local ActionSheet = require("engines/sui_action_sheet")
+            local sheet
+            local function sections()
+                return {
+                    ActionSheet.list{
+                        {
+                            text     = _("Disconnect folder"),
+                            callback = function()
+                                sheet:close()
+                                settings[RULE_KEY] = nil
+                                changed()
+                            end,
+                        },
+                        {
+                            text     = _("Scan folder on showing collection"),
+                            toggle   = rule.scan_on_show == true,
+                            callback = function()
+                                rule.scan_on_show = not rule.scan_on_show
+                                changed()
+                                sheet:update{ sections = sections() }
+                            end,
+                        },
+                        {
+                            text     = _("Include subfolders"),
+                            toggle   = rule.subfolders == true,
+                            callback = function()
+                                rule.subfolders = not rule.subfolders
+                                changed(true)
+                                sheet:update{ sections = sections() }
+                            end,
+                        },
+                    },
+                }
+            end
+            sheet = ActionSheet.show{ name = "sui_win_rule_folder", title = item.text, sections = sections() }
             return true
         end)
     end
@@ -2411,26 +2240,6 @@ local function _registerMenuZones(widget, plugin)
     })
 end
 
--- On D-pad devices, pressing Down on the last item moves focus to the navbar.
-local function _wrapDpadFocusExit(widget)
-    if not Device:hasDPad() then return end
-    if rawget(widget, "_wrapAroundY") ~= nil or type(widget._wrapAroundY) ~= "function" then
-        return
-    end
-    local orig_wrap = widget._wrapAroundY
-    widget._wrapAroundY = function(self_w, dy)
-        if dy > 0 and self_w.page == (self_w.total_pages or 1) then
-            M.enterNavbarKbFocus(function()
-                if self_w.layout and self_w.moveFocusTo then
-                    self_w:moveFocusTo(1, #self_w.layout, FocusManager().FORCED_FOCUS)
-                end
-            end)
-            return true
-        end
-        return orig_wrap(self_w, dy)
-    end
-end
-
 -- Wraps the widget with the navbar and everything that goes with it.
 local function _injectNavbar(ctx)
     local widget, plugin, desc = ctx.widget, ctx.plugin, ctx.bar_desc
@@ -2463,7 +2272,6 @@ local function _injectNavbar(ctx)
     -- Native page_return_arrow is suppressed by Titlebar.applyToSub; do not
     -- re-expand its leading span here.
 
-    _wrapDpadFocusExit(widget)
     Bottombar.resizePaginationButtons(widget, Bottombar.getPaginationIconSize())
 end
 
@@ -5780,6 +5588,9 @@ function M.installAll(plugin)
     M.patchMenuInitForPagination(plugin)
     M.patchCoverMenuSideMargin(plugin)
     M.patchMenuForNavpager(plugin)
+    require("infra/patches/sui_navbar_focus_patches").install(plugin)
+    require("infra/patches/sui_menu_title_patches").install(plugin)
+    require("infra/patches/sui_menu_item_focus_patches").install(plugin)
     M.patchBookInfoNavigation(plugin)
     M.patchStatusButtons(plugin)
     M.patchReaderMarkBook(plugin)
@@ -5911,6 +5722,10 @@ function M.teardownAll(plugin)
     -- Restore widget class patches via package.loaded.
     local BookList = package.loaded["ui/widget/booklist"]
     if BookList then _releaseHooks(BookList, BOOKLIST_STATE, plugin) end
+    require("infra/patches/sui_menu_item_focus_patches").uninstall(plugin)
+    require("infra/patches/sui_menu_title_patches").uninstall(plugin)
+    require("infra/patches/sui_navbar_focus_patches").uninstall(plugin)
+
 
     local FMColl = package.loaded["apps/filemanager/filemanagercollection"]
     if FMColl then _releaseHooks(FMColl, COLLECTIONS_STATE, plugin) end
@@ -6004,14 +5819,6 @@ function M.teardownAll(plugin)
     -- List a folder whose listing is still deferred.
     _lazy_listing_pending = false
     _materializeLazyListing()
-
-    if _navbar_kb_capture then
-        UIManager:close(_navbar_kb_capture)
-        _navbar_kb_capture = nil
-    end
-    _navbar_kb_idx       = 1
-    _navbar_kb_return_fn = nil
-    _enterNavbarKbFocus_fn = nil
 
     Config.reset()
 

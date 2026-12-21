@@ -223,7 +223,7 @@ H.test("action-list rows use the chrome-provided width without a second inset", 
     })
     for _, width in ipairs({ 160, 300, 600 }) do
         local frame = build(width, { "search", "history" }, true, "right", function() end,
-            { row_h = 24, row_gap = 4 }, { blk = 0, sub = 1 })
+            { row_h = 24, row_gap = 4 }, { blk = 0, sub = 1 }, "action_list")
         H.eq(widths[#widths], width); H.eq(frame.padding, 0); H.eq(frame.fit_align, "right")
     end
 end)

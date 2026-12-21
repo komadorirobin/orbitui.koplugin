@@ -415,6 +415,7 @@ H.test("the actual pager contributes widgets only and accepts input across overf
         glyphFace = function() return {} end, icon = function(s) return s end }
     package.loaded["infra/sui_core"] = { PAD = 5, makeColoredText = function(o) return W:new(o) end,
         runWithTapFeedback = function(_, fn) fn() end }
+    H.simpleuiFocus(root, W)
     package.loaded["engines/sui_page_nav"] = H.componentModule(root, "engines/sui_page_nav")
     local list = {}; for i = 1, 7 do list[i] = app("org.example.a" .. i, "App " .. i) end
     fixture(list)

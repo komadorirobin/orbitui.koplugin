@@ -10,7 +10,6 @@ end
 local stack, saves, opts, sort_calls, locale, win = {}, 0, nil, {}, "en", nil
 local UI = { _simpleui_navigation_generation = 1 }
 function UI:show(w)
-    if w.buttons then assert(w.sui_native, "sort popup must keep its native identity") end
     stack[#stack + 1] = w
 end
 function UI:close(w) for i = #stack, 1, -1 do if stack[i] == w then table.remove(stack, i) end end end
@@ -20,13 +19,18 @@ local sv = { ["Sort"] = "Sortera", ["Sort A to Z"] = "Sortera A till Ö",
     ["Sort Z to A"] = "Sortera Ö till A", ["Sort A to Z (natural)"] = "Sortera A till Ö (naturligt)",
     ["Sort Z to A (natural)"] = "Sortera Ö till A (naturligt)" }
 package.loaded.gettext = function(s) return locale == "sv" and sv[s] or s end
-local Dialog = W:extend{}
-local native_dialog = os.getenv("ORBITUI_NATIVE_ARRANGE_DIALOG_FILE")
-if native_dialog then
-    compile(assert(read(native_dialog):match("(function ButtonDialog:onClose%(%).-\nend)\n")),
-        { ButtonDialog = Dialog, UIManager = UI })
-end
-package.loaded["ui/widget/buttondialog"], package.loaded["ui/widget/sortwidget"] = Dialog, SortWidget
+package.loaded["ui/widget/sortwidget"] = SortWidget
+package.loaded["engines/sui_action_sheet"] = {
+    list = function(rows) return rows end,
+    show = function(spec)
+        assert(spec.name == "sui_win_arrange_sort" and not spec.auto_close)
+        local panel = { _wrapper = { rows = spec.sections[1], on_close = spec.on_close } }
+        function panel:close() UI:close(self._wrapper); spec.on_close() end
+        function panel._wrapper:onClose() panel:close() end
+        UI:show(panel._wrapper)
+        return panel
+    end,
+}
 package.loaded["ui/uimanager"], package.loaded.logger = UI, { warn = function() end }
 function Window:new(o)
     opts = o; win = { _wrapper = {} }
@@ -75,15 +79,15 @@ end
 H.test("actual Arrange footer restores four native sort choices and metadata identity", function()
     local f = fixture(); local first = f.source[1]
     f.footer.on_tap(); local popup = stack[#stack]
-    H.eq(#popup.buttons, 4); H.eq(popup.buttons[3][1].text, "Sort A to Z (natural)")
-    popup.buttons[3][1].callback()
+    H.eq(#popup.rows, 4); H.eq(popup.rows[3].text, "Sort A to Z (natural)")
+    popup.rows[3].callback()
     H.eq(f.source[1].file, "/1"); H.eq(f.source[2].file, "/2"); H.eq(f.source[3], first)
     H.eq(saves, 1); H.eq(f.repaints(), 1)
-    f.footer.on_tap(); stack[#stack].buttons[4][1].callback()
+    f.footer.on_tap(); stack[#stack].rows[4].callback()
     H.eq(f.source[1], first); H.eq(saves, 2, "own-save table replacement must not block subsequent sorting")
     H.eq(sort_calls[2].id, "natural"); H.eq(sort_calls[2].reverse, true)
-    f.footer.on_tap(); stack[#stack].buttons[1][1].callback(); H.eq(f.source[2], first)
-    f.footer.on_tap(); stack[#stack].buttons[2][1].callback(); H.eq(saves, 4)
+    f.footer.on_tap(); stack[#stack].rows[1].callback(); H.eq(f.source[2], first)
+    f.footer.on_tap(); stack[#stack].rows[2].callback(); H.eq(saves, 4)
 end)
 H.test("retired, covered or replaced sort dialogs cannot save to an old collection", function()
     for _, why in ipairs{ "close", "navigation", "manager", "list", "path", "covered", "removed_fm" } do
@@ -95,18 +99,17 @@ H.test("retired, covered or replaced sort dialogs cannot save to an old collecti
         elseif why == "path" then f.target.path = "Other"
         elseif why == "covered" then UI:show({})
         else package.loaded["apps/filemanager/filemanager"] = nil end
-        popup.buttons[3][1].callback(); H.eq(saves, 0, why); H.eq(f.source[1].file, "/10")
+        popup.rows[3].callback(); H.eq(saves, 0, why); H.eq(f.source[1].file, "/10")
     end
 end)
-H.test("dismissed native sort popup reopens without reviving its stale buttons", function()
+H.test("dismissed sort sheet reopens without reviving its stale buttons", function()
     local f = fixture(); f.footer.on_tap(); local old = stack[#stack]
-    if native_dialog then old:onClose()
-    else old.tap_close_callback(); UI:close(old) end
+    old:onClose()
     H.eq(stack[#stack], f.win._wrapper)
     f.footer.on_tap(); local popup = stack[#stack]; assert(popup ~= old)
-    H.eq(#popup.buttons, 4)
-    old.tap_close_callback(); old.buttons[3][1].callback(); H.eq(saves, 0)
-    popup.buttons[3][1].callback(); H.eq(saves, 1); H.eq(f.source[1].file, "/1")
+    H.eq(#popup.rows, 4)
+    old.on_close(); old.rows[3].callback(); H.eq(saves, 0)
+    popup.rows[3].callback(); H.eq(saves, 1); H.eq(f.source[1].file, "/1")
 end)
 H.test("arrange moves keep native callbacks and foreign SortWidgets stay native", function()
     local f = fixture(); local items = f.opts.items
@@ -118,7 +121,7 @@ end)
 H.test("sort labels retain native gettext localization and Italian plural syntax", function()
     locale = "sv"; Arrange = loadArrange()
     local f = fixture(); H.eq(f.footer.text, "Sortera"); f.footer.on_tap()
-    H.eq(stack[#stack].buttons[1][1].text, "Sortera A till Ö"); locale = "en"
+    H.eq(stack[#stack].rows[1].text, "Sortera A till Ö"); locale = "en"
     local italian = read(root .. "/components/simpleui/locale/it_IT.po")
     assert(italian:find('"PO%-Revision%-Date: %d%d%d%d%-%d%d%-%d%d %d%d:%d%d[%+%-]%d%d%d%d\\n"'))
     for block in italian:gmatch("[^\n]+.-\n\n") do

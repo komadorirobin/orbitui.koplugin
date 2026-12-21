@@ -29,6 +29,13 @@
 /components/simpleui/features/library/sui_group_actions.lua export-ignore
 /components/simpleui/features/library/sui_recent_hidden.lua export-ignore
 /components/simpleui/features/library/sui_recent_folders.lua export-ignore
+/components/simpleui/engines/sui_focus.lua export-ignore
+/components/simpleui/engines/sui_focus_geom.lua export-ignore
+/components/simpleui/screens/sui_navbar_focus.lua export-ignore
+/components/simpleui/screens/sui_topbar_registry.lua export-ignore
+/components/simpleui/infra/patches/sui_navbar_focus_patches.lua export-ignore
+/components/simpleui/infra/patches/sui_menu_title_patches.lua export-ignore
+/components/simpleui/infra/patches/sui_menu_item_focus_patches.lua export-ignore
 /components/simpleui/engines/sui_cover_stack.lua export-ignore
 /components/simpleui/features/library/sui_search_action.lua export-ignore
 /components/simpleui/modules/cover_stack/sui_cover_stack_menu.lua export-ignore

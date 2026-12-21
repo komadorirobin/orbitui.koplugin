@@ -24,7 +24,7 @@ local Text = W:extend{}
 function Text:init() assert(type(self.text) == "string", "native text must be a string") end
 local Screen = { getWidth = function() return 1264 end, getHeight = function() return 1680 end,
     scaleBySize = function(_, n) return n end }
-package.loaded.device = { screen = Screen, hasDPad = function() return false end,
+package.loaded.device = { screen = Screen, hasKeys = function() return false end, hasDPad = function() return false end,
     isTouchDevice = function() return true end }
 for _, path in ipairs{
     "container/bottomcontainer", "container/centercontainer", "container/framecontainer",
@@ -57,7 +57,7 @@ end }
 package.loaded["infra/sui_backdrop"] = { RoundedFrame = W }
 package.loaded["infra/sui_i18n"] = { translate = tr }
 package.loaded["infra/sui_datenames"] = {}
-package.loaded["features/sui_style"] = { FACE_REGULAR = "regular", FACE_ICONS = "icons",
+package.loaded["features/sui_style"] = { BORDER_SZ = 1, FACE_REGULAR = "regular", FACE_ICONS = "icons",
     FS_BODY = 20, FS_DETAIL = 16, FS_CAPTION = 16, FS_TITLE = 24,
     COLOR = { text_primary = "black", text_dim = "gray", gray_strong = "gray" },
     accent = function(c) return c end, icon = function(s) return s end,
@@ -80,11 +80,12 @@ package.loaded["infra/sui_store"] = {
 }
 package.loaded["core/orbitui_context"] = { notify = function(t) notices[#notices + 1] = t end }
 
+H.simpleuiFocus(root, W)
 local SUI = H.componentModule(root, "engines/sui_window")
 package.loaded["engines/sui_window"] = SUI
 -- Retain native new/_repaint/navigation/menu/rows/input, but intercept the
 -- display attachment and final frame composition (not native text shaping).
-function SUI:show() windows[#windows + 1] = self; self:_repaint(); return self end
+function SUI:show() self._wrapper = require("engines/sui_focus").Scope:new{}; windows[#windows + 1] = self; self:_repaint(); return self end
 function SUI:_maxPageHeight() return self._modal_h - 100 end
 function SUI:_rebuildFrame(_, rows) self.rows = rows end
 package.loaded["screens/sui_settings_window"] = H.componentModule(root, "screens/sui_settings_window")

@@ -1,6 +1,8 @@
 package.path = "./?.lua;./?/init.lua;" .. package.path
 package.loaded["util"] = { trim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end }
 package.loaded["ui/uimanager"] = {}
+package.loaded["ui/widget/focusmanager"] = { extend = function(_, t) return t end }
+package.loaded["infra/sui_aa_paint"] = {}
 package.loaded["engines/sui_cover_warp"] = {}
 package.loaded["engines/sui_cover_shadow"] = {}
 package.loaded["engines/sui_cover_placeholder"] = {}

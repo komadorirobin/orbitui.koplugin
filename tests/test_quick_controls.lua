@@ -312,6 +312,7 @@ H.test("whole native Topbar builds host cells without losing its in-place label 
     package.loaded["infra/sui_core"] = { SIDE_M = function() return 12 end,
         getUsableW = function(w) return w - 24 end, trackDimen = function(w) return w end }
     package.loaded["screens/sui_topbar_battery"] = W
+    package.loaded["screens/sui_topbar_registry"] = H.componentModule(root, "screens/sui_topbar_registry")
     local Topbar = assert(loadfile(root .. "/components/simpleui/screens/sui_topbar.lua"))()
     M.topbar(Topbar)
     local bar = { zones = { left = { { key = "clock", label = "13:05" } },
