@@ -1,5 +1,27 @@
 # OrbitUI releases and OTA
 
+## OrbitUI 1.6.0-beta.13
+
+[Published 2026-12-26T19:42:00Z](https://github.com/komadorirobin/orbitui.koplugin/releases/tag/v1.6.0-beta.13) from `71215cd37`.
+The public ZIP (11,588,108 bytes) and checksum matched the verified draft.
+ZIP SHA-256 is `16fae0751d8d229d32f5a4ee86aa166fbc4965509d9b6dae6a2ee443db55422c`.
+
+The preview updater found beta.13 over anonymous HTTPS and installed it
+over both 1.5.0 and 1.6.0-beta.12 in isolated directories. Both paths
+passed restart, rollback, truncated download and interrupted cleanup
+checks. The stable channel still selects 1.5.0. All 2,000 files and
+their executable bits matched the Lua and LuaJIT artifacts from
+[main](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/51998164419)
+and the [tag](https://github.com/komadorirobin/orbitui.koplugin/actions/runs/51998164555).
+
+Both local host runs passed 735 Bookshelf suites each. The nine additional
+KOReader suites passed separately on macOS. Both interpreters ran all
+149 OrbitUI test files against the packaged modules. All 45 catalogs
+passed. Four optional source-image comparisons lacked their originals.
+No physical reader was connected. Check D-pad mapping, display refresh,
+large-library performance and shelf preferences on a reader as described
+in the [December 26 checklist](TESTING.md#december-26--bookshelf-702-and-simpleui).
+
 ## OrbitUI 1.6.0-beta.12
 
 Published on 2026-12-15T08:51:36Z from **ed6557d93**.
