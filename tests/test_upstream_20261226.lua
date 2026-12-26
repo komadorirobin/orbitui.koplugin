@@ -36,4 +36,19 @@ H.test("external dock dismissal clears the painted ring once and permits re-entr
     b:leave(true)
     H.eq(reset, 2); H.eq(#dirty, 2); H.eq(x, 2); H.eq(y, 2)
 end)
+H.test("reader quick settings dismiss both menus in order while file manager only closes its own", function()
+    loaded.logger = {warn=function() end}
+    local hooks = H.componentModule(root, "infra/sui_menu_hooks")
+    local events = {}
+    local menu = {
+        touch_menu_callback=function() events[#events+1]="bottom" end,
+        onClose=function() events[#events+1]="top" end,
+    }
+    hooks.closeMenus(menu)
+    H.eq(table.concat(events, ","), "bottom,top")
+    menu.touch_menu_callback = nil
+    hooks.closeMenus(menu)
+    H.eq(table.concat(events, ","), "bottom,top,top")
+    H.eq(type(hooks.uninstall), "function")
+end)
 H.finish()

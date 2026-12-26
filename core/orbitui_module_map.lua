@@ -60655,6 +60655,7 @@ return M\
 -- The statistics are the ones already in memory for today: none is read here.\
 \
 local Focus       = require(\"engines/sui_focus\")\
+local MenuHooks   = require(\"infra/sui_menu_hooks\")\
 local UIManager   = require(\"ui/uimanager\")\
 local SUISettings = require(\"infra/sui_store\")\
 local VirtualPaths = require(\"infra/sui_virtual_paths\")\
@@ -60696,7 +60697,7 @@ local function openBook(touch_menu, filepath)\
 end\
 \
 -- Opens the settings of the row in a window: the row's own and, apart, the\
--- critter's. Closes the menu `touch_menu` first.\
+-- critter's. Closes the menu `touch_menu` and its bottom menu first.\
 local function openSettings(touch_menu)\
     local SUIWindow = require(\"engines/sui_window\")\
     local function buildRoot(ctx)\
@@ -60717,7 +60718,7 @@ local function openSettings(touch_menu)\
         screens        = SUIWindow.makeSettingsScreens(buildRoot),\
         position       = \"bottom\",\
     }\
-    touch_menu:onClose()\
+    MenuHooks.closeMenus(touch_menu)\
     win:show()\
 end\
 \
