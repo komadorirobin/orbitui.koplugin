@@ -2,8 +2,7 @@ package.path = "./?.lua;" .. package.path
 local H = require("tests/helpers")
 local root = os.getenv("ORBITUI_TEST_ROOT") or "."
 local function read(path)
-    local f = assert(io.open(root .. "/components/simpleui/" .. path .. ".lua", "rb"))
-    local s = f:read("*a"); f:close(); return s
+    return H.componentSource(root, path)
 end
 local function part(s, first, last)
     local a = assert(s:find(first, 1, true), first)

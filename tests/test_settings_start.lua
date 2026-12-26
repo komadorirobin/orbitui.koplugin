@@ -354,8 +354,8 @@ H.test("collection contents use the complete native modal including clear, keybo
     local Size = package.loaded["ui/size"]
     Size.border.default, Size.border.thin = 1, 1
     package.loaded["ffi/blitbuffer"].COLOR_LIGHT_GRAY = "light-gray"
-    package.loaded["lib/bookshelf_plural"] = dofile(root .. "/components/bookshelf/lib/bookshelf_plural.lua")
-    package.loaded["lib/bookshelf_picker_cell"] = dofile(root .. "/components/bookshelf/lib/bookshelf_picker_cell.lua")
+    package.loaded["lib/bookshelf_plural"] = H.componentModule(root, "lib/bookshelf_plural")
+    package.loaded["lib/bookshelf_picker_cell"] = H.componentModule(root, "lib/bookshelf_picker_cell")
     local rc = { default_collection_name = "favorites", coll = { Test = {} }, coll_settings = { Test = {} } }
     package.loaded.readcollection = rc
     local Context = package.loaded["core/orbitui_context"]

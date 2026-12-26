@@ -321,7 +321,7 @@ H.test("detailed list rows measure a shared font face once and remeasure a new f
         measurements = measurements + 1
         return { getSize = function() return { h = args.face.height } end, free = function() frees = frees + 1 end }
     end }
-    local rows = dofile(root .. "/components/simpleui/features/library/sui_list_rows.lua")
+    local rows = H.componentModule(root, "features/library/sui_list_rows")
     local regular, large = { height = 23 }, { height = 38 }
     for _i = 1, 100 do H.eq(rows.lineHeight(regular), 23); H.eq(rows.lineHeight(large), 38) end
     H.eq(measurements, 2); H.eq(frees, 2)

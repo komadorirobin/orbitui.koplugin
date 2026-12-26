@@ -137,7 +137,8 @@ H.test("negative sidecar lookup survives restart and a new or edited override wi
     mode = "file"; H.eq(cm.find(dir, fs), dir.."/custom_metadata.lua")
 end)
 H.test("a restart reuses the actual balanced row breaks, never old widgets or changed geometry", function()
-    local layout = require("lib/bookshelf_spine_layout")
+    local layout = H.componentModule(root, "lib/bookshelf_spine_layout")
+    package.loaded["lib/bookshelf_spine_layout"] = layout
     local native, calls = layout.balanceRows, 0
     layout.balanceRows = function(...) calls = calls+1; return native(...) end
     local widths, gaps = {20,18,24,17,18,15}, {0,2,2,2,2,2}
