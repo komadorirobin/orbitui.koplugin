@@ -1311,8 +1311,7 @@ local function patchTouchMenu()
                 and self.item_table._sui_qs_panel then
             local handled, stay_open = handleGesture(self, ges_ev)
             if handled then
-                if stay_open then return true end
-                self:onClose()
+                if not stay_open then MenuHooks.closeMenus(self) end
                 return true
             end
         end
@@ -1327,8 +1326,7 @@ local function patchTouchMenu()
                 and self.item_table._sui_qs_panel then
             local handled, stay_open = handleGesture(self, ges_ev)
             if handled then
-                if stay_open then return true end
-                self:onClose()
+                if not stay_open then MenuHooks.closeMenus(self) end
                 return true
             end
         end
@@ -1493,7 +1491,7 @@ _showQSBarSettingsWindow = function(touch_menu)
     -- already-torn-down widget and can re-dirty it well after this function
     -- returns, repainting a widget tree whose icons were already freed by
     -- the CloseWidget cascade.
-    touch_menu:onClose()
+    MenuHooks.closeMenus(touch_menu)
     win:show()
 end
 

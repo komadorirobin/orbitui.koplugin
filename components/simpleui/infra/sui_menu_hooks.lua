@@ -23,6 +23,7 @@
 --   mount    function(menu, target)            — may adapt menu.menu_container
 -- `target` is M.TARGET.READER or M.TARGET.FM.
 -- M.refresh(menu, target) runs the `prepare` steps again on a built menu.
+-- M.closeMenus(touch_menu) closes an open top menu and its bottom menu.
 
 local logger = require("logger")
 
@@ -165,6 +166,13 @@ function M.uninstall(owner)
         if unhook(target, owner) then retained = true end
     end
     if not retained then _steps = {} end
+end
+
+--- Closes `touch_menu` and, in the reader, the bottom menu opened with it:
+--- left open, that one would be the top window and swallow the events sent next.
+function M.closeMenus(touch_menu)
+    if touch_menu.touch_menu_callback then touch_menu.touch_menu_callback() end
+    touch_menu:onClose()
 end
 
 return M
