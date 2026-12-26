@@ -1,4 +1,36 @@
 # Verification and device acceptance
+## December 26 — Bookshelf 7.0.2 and SimpleUI
+
+Local code candidate `2402515c119f1f7889d75cb0b493ed521c69de01`,
+ZIP SHA-256 `13b29bb545d15c531ab02b1fc2c76f8c86d29e3717f5853238e3f45dcc17c653`.
+The documentation commit changes the packaged documents and manifest.
+The version remains 1.6.0-beta.12.
+
+- Both full host runs passed with 735 Bookshelf suites per interpreter.
+  After the last SimpleUI fix, reran the 149 OrbitUI test files on
+  source and packaged modules with Lua and LuaJIT, plus the SimpleUI
+  suites and affected Bookshelf tests. Verified external focus dismissal,
+  stale callbacks, ring invalidation and the order of both menu closes.
+- Ran all nine additional Bookshelf suites under LuaJIT on macOS with
+  KOReader SQLite bindings, LuaFileSystem, system libarchive and the
+  native C blitter. Also ran the OrbitUI SQLite supplements for local
+  tags, series and finish forecasts. Used koreader-base `fe41d7698`
+  and the statistics view from KOReader `3a5dc4124`.
+- Checked 1,575 Lua files, 549 module paths and all 45 catalogs.
+  Python ran 135 tests with four optional original-image comparisons
+  skipped because their source caches were unavailable. No artwork changed.
+- Verified the same 2,000 installed paths as the previous main, including
+  the manifest. The local OTA test covered native extraction, hashes,
+  incomplete packages, restart, rollback, truncated downloads and
+  interrupted cleanup with user data retained.
+
+No emulator, physical reader or live service was used for this merge.
+On the Bigme B7 Pro, check dock re-entry, the next key after Quick
+Settings, Home and Bento, and returning from a nested series on a later
+page. Check Library and Manga independently after restart, including
+spine colors, cover sizes, author ornaments, badges and existing poses.
+Compare large-shelf opening time on the same library before claiming a
+speedup. Check BookOrbit, MAL and optional patches on a test profile.
 
 ## December 21 — SimpleUI integration
 

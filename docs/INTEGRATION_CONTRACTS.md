@@ -1382,6 +1382,12 @@ screens keep independent layouts and refresh targets. Regression coverage:
 
 ## C08: Assets, data and recovery
 
+December 26. In hosted Bookshelf 7.0.2, preserve per-book preferences and
+poses in their existing settings when the v4 relocation has not run. A
+rollback must still find them. On an installation already marked v4,
+continue using its database. Apply the same decision to shelf appearance
+and per-book access before reading or writing either store.
+
 The November 11 SimpleUI cover-editor import retains the existing native
 File Manager cover action in OrbitUI. The standalone component can expose
 its new editor. Hosted activation needs a replacement that preserves the
@@ -1500,6 +1506,11 @@ Tests: `tests/test_backup.lua`, `test_runtime.lua`, `scripts/check-package.lua`.
 Recovery procedure: `MIGRATION.md`.
 
 ## C09: Reviewed imports and explicit releases
+
+December 26. Bookshelf 7.0.2 adds 16 lazy modules. Keep their source
+files export-ignored and available through the generated registry
+(549 canonical paths, 173 embedded). The installed API 1 inventory
+remains exactly 2,000 files including the manifest.
 
 December 12. Bookshelf 6.9 adds `lib/bookshelf_lean` and
 `lib/bookshelf_painted_at` to the canonical lazy registry. Both have

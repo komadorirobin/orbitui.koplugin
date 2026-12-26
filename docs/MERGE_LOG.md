@@ -4,6 +4,54 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2026-12-26 — Bookshelf 7.0.2 and SimpleUI reader menus
+
+Started from `89a1f063eb501d3433631a107ad21018b64b25ca` on main.
+The subtree merges retain the original parents and fork pins.
+
+- SimpleUI main from `d9dd399ebcae1b3801f621195027a5037b72342c` to
+  `61dd7d260bb4a8515816352b3516f733ade8dde0` in
+  `6d0e062de8894fd16916f78881b369e32a2f7014`.
+- Bookshelf master from 6.9.0 at `49d907172751dd18f816beec8840a0f3fd5dbf0d`
+  to 7.0.2 at `069deca099a66d46a5cba98d13eb5f7b9556d973` in
+  `acfc60bc80ebbd4ae5015a9259dd565394418e48`. Integration and packaged
+  test changes are in `48dbe9d26` and `2eb5880f3`.
+- SimpleUI's subsequent reader fix through `ba8da5173828c0ad46aa1d63920c2783b2a25dcd`
+  arrived during testing. Merged in `7281edc1528b0224d9aedc7e24b3ad7c592bf71f`
+  and integrated in `2402515c1`.
+
+**C01–C03**. Kept shared menu ownership and teardown. Closing Quick
+Settings in the reader dismisses the lower menu before the upper menu.
+Closing the focus bridge from outside releases the dock and repaints the
+old ring. A late close cannot release a newer bridge. Opening a group
+starts at its first book and Back returns to the previous shelf page.
+
+**C04–C06**. Library snapshots distinguish roots, including manga. Stored
+counts and page estimates reduce repeated work on large shelves. Kept
+OrbitUI's cache and shutdown ownership, book opening routes, BookOrbit,
+MAL and patch hooks. Online tools and manual description searches remain
+user actions. The separate BookOrbit status work stays outside this merge.
+
+**C07, C10, C11**. Kept Home and Bento layouts, Library and Manga
+preferences, face-out choices, Oneshots, bindings, cover sizing, stickers
+and author ornaments. Arrange respects the active shelf even when a native
+shelf shares its name. Optional nested groups split on dots or on dots
+and colons. Short labels retain the full series identity. Kept reading
+map position controls ahead of sub-shelf search. Reviewed ornament spacing,
+row limits and Swedish strings for the new controls.
+
+**C08–C09**. Kept older per-book settings readable across rollback and
+respected existing v4 stores. The 16 new modules use the exact-source
+registry to retain the installed API 1 file set. No contract, version,
+updater, release or public channel change.
+
+The series-box module already credits OrbitUI in its header. None of the
+57 incoming commits documents a new port. OrbitUI `b78b088e1` already
+released the dock on external close. SimpleUI `b93114397` also invalidates
+the painted ring. The overlap alone does not establish a port.
+
+See the [host and device checks](TESTING.md#december-26--bookshelf-702-and-simpleui).
+
 ## 2026-12-21 — SimpleUI focus and status items
 
 Started from `d6fa275d53cf26cd93e41a363c2c26e6dcb7da9b`. Reviewed Bookshelf

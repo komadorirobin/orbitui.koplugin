@@ -4,6 +4,16 @@ This is the durable orientation map for continuing OrbitUI work after the
 original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
+## December 26 development
+
+The [December 26 merge](MERGE_LOG.md#2026-12-26--bookshelf-702-and-simpleui-reader-menus)
+brings Bookshelf 7.0.2, optional nested series and per-shelf appearance
+controls. Keep Library and Manga preferences separate and preserve the
+pre-v4 per-book settings for rollback. SimpleUI releases dock focus after
+an external close and dismisses both reader menus with Quick Settings.
+The [verification record](TESTING.md#december-26--bookshelf-702-and-simpleui)
+lists remaining device checks. Public stable 1.5.0 and preview
+1.6.0-beta.12 are unchanged.
 
 ## December 21 development
 
