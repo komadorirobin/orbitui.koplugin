@@ -170,6 +170,7 @@ end
 -- Exit and Restart say so with an event (main.lua's onExit), but leaving for
 -- USB storage and a few other exits only call quit.
 function M.watchQuit(UIManager)
+    if not M.managesBytecode() then return end
     if M._watching or type(UIManager) ~= "table" or type(UIManager.quit) ~= "function" then return end
     M._watching = true
     local quit = UIManager.quit

@@ -37,13 +37,14 @@ local function widgetMethod(name)
     local args, body = widget_source:match(
         "\nfunction BookshelfWidget:" .. name .. "%((.-)%)\n(.-)\nend\n")
     assert(body, "Native shelf method moved: " .. name)
-    return compile("return function(self, " .. args .. ")\n" .. body .. "\nend",
+    return compile("return function(self" .. (args ~= "" and ", " .. args or "") .. ")\n" .. body .. "\nend",
         { Space = package.loaded["lib/bookshelf_space"] })()
 end
 local Widget = Integration.wrap("lib/bookshelf_widget", {
     _spineFaceOut = function() error("Legacy face-out rules must not apply") end,
     _spineFaceRecent = widgetMethod("_spineFaceRecent"),
     _spinePlanBase = widgetMethod("_spinePlanBase"),
+    _spineBookSizes = widgetMethod("_spineBookSizes"),
     _spineSameSize = function() return nil end,
     _spineLean = function() return false end,
     _spineInSeries = function() return false end,
@@ -181,7 +182,10 @@ H.test("legacy unset view exposes covers and list controls without a migration",
     H.eq(draft.view_mode,"covers")
 end)
 local function sizeRow(draft,chrome)
-    openStyle(draft,chrome); return control("Cover size")
+    openStyle(draft,chrome)
+    local looks = control("Book looks")
+    if looks then looks.callback() end
+    return control("Cover size")
 end
 H.test("cover-size steps preview, clamp and preserve unrelated settings",function()
     local draft={view_mode="spines",spine_rows=2}

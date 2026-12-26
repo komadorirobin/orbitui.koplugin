@@ -15,12 +15,11 @@ function Picker.startPath(preferred)
     return directory(cwd) and cwd or "/"
 end
 
-function Picker.new(opts)
-    local PathChooser = require("ui/widget/pathchooser")
+function Picker.options(opts)
     local ImageSource = require("lib/bookshelf_image_source")
     local BD = require("ui/bidi")
     local _ = require("lib/bookshelf_i18n").gettext
-    return PathChooser:new{
+    return {
         title = opts.title,
         path = Picker.startPath(opts.path),
         select_directory = false,
@@ -42,6 +41,10 @@ function Picker.new(opts)
         end,
         onConfirm = opts.onConfirm,
     }
+end
+
+function Picker.new(opts)
+    return require("ui/widget/pathchooser"):new(Picker.options(opts))
 end
 
 return Picker

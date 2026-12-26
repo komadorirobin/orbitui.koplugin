@@ -50,7 +50,7 @@ local env = setmetatable({ BookshelfWidget = Widget, Profiles = Profiles, Repo =
     _normFolderPath = function(path) return path end,
     UIManager = UI, logger = { warn = function() end },
 }, { __index = _G })
-for _, method in ipairs{ "setProfile", "showFileLocation", "_selectedFilepath", "_hydrateBook", "_jumpScanList", "_setSpineCursor" } do
+for _, method in ipairs{ "setProfile", "showFileLocation", "_selectedFilepath", "_hydrateBook", "_jumpScanList", "_setSpineCursor", "_spineListKey" } do
     local code = assert(source:match("(function BookshelfWidget:" .. method .. "%b().-\nend)"))
     if setfenv then setfenv(assert(loadstring(code)), env)()
     else assert(load(code, "native " .. method, "t", env))() end

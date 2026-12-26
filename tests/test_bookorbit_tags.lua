@@ -294,6 +294,11 @@ H.test("actual native Tags builder retains author/collection/genre/folder sectio
             assert(width > 0); pill_sizes[#pill_sizes + 1] = size
             return primitives:new{}, { specs }
         end }
+    env.BookshelfWidget = bw
+    local desc = assert(text:match("function BookshelfWidget:_descriptionTab%(book, getModal%)\n(.-)\nend\n"))
+    code = "return function(self, book, getModal)\n" .. desc .. "\nend"
+    if setfenv then bw._descriptionTab = setfenv(assert(loadstring(code)), env)()
+    else bw._descriptionTab = assert(load(code, "description tab", "t", env))() end
     Panel.widget(bw)
     local book = { filepath = maps[1], genre_sources = {} }
     local args = build(bw, book, { active = "tags" })

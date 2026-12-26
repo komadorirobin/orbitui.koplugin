@@ -170,11 +170,6 @@ function M.enter(host, action_id, under_windows)
     return bridge
 end
 
--- A host can disappear while a touch or keyboard action closes its menu.
-function Bridge:onCloseWidget()
-    if active == self then active = nil; self:resetFocus() end
-end
-
 function M.cancel()
     generation = generation + 1
     if active then active:leave(false) end

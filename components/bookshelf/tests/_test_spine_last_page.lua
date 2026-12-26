@@ -39,8 +39,16 @@ local function lastPageCallback(bw, open_ended, total_pages)
     return assert(load(code, "last-page callback", "t", env))()
 end
 
+local methods = {}
+for _, name in ipairs({"_goToItem", "_setSpineCursor", "_spineListKey"}) do
+    local code = assert(src:match("(function BookshelfWidget:" .. name .. "%(.-\nend\n)"))
+    local env = setmetatable({BookshelfWidget=methods}, {__index=_G})
+    if setfenv then setfenv(assert(loadstring(code)), env)()
+    else assert(load(code, name, "t", env))() end
+end
 local function shelf(spine)
     return {
+        _goToItem=methods._goToItem, _setSpineCursor=methods._setSpineCursor, _spineListKey=methods._spineListKey,
         page = 1, _cursor = 1, _spine_hist = { 1 },
         _isSpineMode = function() return spine end,
         _spineTotalPages = function() return nil end,

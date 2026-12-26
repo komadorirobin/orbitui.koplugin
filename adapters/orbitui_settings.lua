@@ -25,23 +25,29 @@ local native_terms = {
         "Apply",
         "Author",
         "Behavior",
+        "Bookshelf guide",
+        "Browse and install theme packs…",
         "Cancel",
         "Center",
         "Check for updates",
         "Collections",
         "Cover display",
+        "Cover search sources",
         "Covers and ornaments contrast boost",
         "Covers and spine shelves",
         "Covers only",
         "Custom branch",
         "Default",
         "Delete",
+        "Description search sources",
         "Detect manga",
         "Developer updates",
         "Done",
+        "Download the user guide from its website and read it on this device, with no connection needed.",
         "Edge: bottom",
         "Edge: top",
         "Edit top panel content",
+        "Find author images online…",
         "Flexible shelf widths",
         "Folder",
         "Follow KOReader",
@@ -49,6 +55,7 @@ local native_terms = {
         "Full-screen button",
         "Genres",
         "Genres from calibre only",
+        "Hardcover",
         "How many rows of tag pills the top panel shows before the rest collapse into a tappable +N button.",
         "Image contrast",
         "In the start menu",
@@ -70,6 +77,7 @@ local native_terms = {
         "Notify on wake when update available",
         "Off",
         "On the shelf",
+        "Online tools",
         "Pack editor…",
         "Pagination footer bottom margin",
         "Pagination footer top margin",
@@ -109,6 +117,8 @@ local native_terms = {
         "View changelog",
         "Wallpaper brightness",
         "Wallpaper contrast",
+        "Where a book's Search online looks for a description. With every source off, Search online is greyed out.",
+        "Where a book's Search online looks for covers. With every source off, Search online is greyed out.",
         "While reading",
         "long-press a shelf, then open View mode.",
         "never",
@@ -172,6 +182,7 @@ local native_terms = {
         "None",
         "Number only",
         "Off",
+        "On spine shelves, books facing out show their series number in the corner, as covers do. The spines keep theirs at the foot.",
         "On-hold display",
         "Page badge",
         "Pages",
@@ -184,6 +195,8 @@ local native_terms = {
         "Series",
         "Show \"220\" rather than \"220 p\".",
         "Show author below series",
+        "Show count on series boxes",
+        "Show on books facing out",
         "Show series #",
         "Small tick box",
         "Square cover corners",
@@ -245,7 +258,6 @@ local native_terms = {
         "Choose image library folder",
         "Create, rename, reorder and delete collections. Also reachable from collection shelves and stacks.",
         "Extract page counts…",
-        "Find author images online…",
         "First Last",
         "Hide single-book series and genres",
         "How deep to scan your library folder for newly-added books. Higher values take longer on a cold start.",
@@ -255,10 +267,16 @@ local native_terms = {
         "Include genres and tags in search results",
         "Last, First",
         "Manage collections…",
+        "Nested series",
+        "Off",
         "Scan all library metadata",
+        "Series.Sub series",
+        "Series: Sub series",
         "Show each book in one group only",
         "Sort Chinese text by pinyin",
         "Spine text direction",
+        "Split at a dot",
+        "Split at a dot or colon",
         "Top to bottom",
     },
     panel = {
@@ -776,7 +794,13 @@ function M.library(profile, appearance, page, target, opts)
         }
         elseif page == "hardcover" then native = S:_hardcoverSubItems()
         else native = originalSettings(S) end
-        if page == "bookshelf_advanced" then appendBookshelfExtensions(native, S._plugin) end
+        if page == "bookshelf_advanced" then
+            native[#native + 1] = {
+                text = _("Online tools"),
+                sub_item_table_func = function() return require("lib/bookshelf_online_menu").items(S) end,
+            }
+            appendBookshelfExtensions(native, S._plugin)
+        end
         for _i, row in ipairs(scopedControls(native, page == "themes" and "theme"
                 or page == "bookshelf_advanced" and "mixed" or "bookshelf")) do
             if not target or row.orbitui_id == target then rows[#rows + 1] = row end

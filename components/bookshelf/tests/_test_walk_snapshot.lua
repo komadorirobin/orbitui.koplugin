@@ -258,7 +258,10 @@ t.test("a folder shelf's walk does not replace the library's saved walk", functi
     local Repo = freshRepo()
     Repo.getLatest(10)
     Repo.getFolderSections(10, 0, nil, nil, { root = "/other" })
-    eq(disk.data and disk.data.key, "/home:3", "the folder's walk replaced the library's")
+    -- OrbitUI keeps one entry per root. Confirm both, not the last write.
+    local saved = {}
+    for _, record in pairs(disk.files) do saved[record.key] = true end
+    assert(saved["/home:3"] and saved["/other:3"], "walks must not replace each other")
     dir_reads = 0
     local out = freshRepo().getLatest(10)
     eq(#out, 2)
@@ -442,7 +445,10 @@ t.test("a new sidecar alone does not repaint the saved shelf or evict its order"
     local repo = freshRepo()
     local list = repo._shelfWalk("/home", 3, owner)
     while #queue > 0 do tick() end
-    assert(repo._shelfWalk("/home", 3, owner) == list and disk.saves == 2)
+    assert(repo._shelfWalk("/home", 3, owner) == list)
+    -- Two walk writes plus invalidation of the stored read/unread counts.
+    eq(disk.saves, 3)
+    eq(disk.data.key, "/home:3")
 end)
 
 t.test("deferred walks cannot mask a foreground query or republish after invalidation", function()

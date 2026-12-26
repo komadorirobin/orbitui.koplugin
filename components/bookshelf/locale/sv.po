@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: OrbitUI\n"
-"PO-Revision-Date: 2026-10-06 00:00+0200\n"
+"PO-Revision-Date: 2026-12-26 00:00+0100\n"
 "Last-Translator: OrbitUI\n"
 "Language-Team: Swedish\n"
 "Language: sv\n"
@@ -154,3 +154,477 @@ msgstr "En patch på enheten gör att skärmen kan visa svepeffekten själv. St�
 
 msgid "Rounds the shelf menu's corners. A selected currently reading or micro modules button keeps its top corner square. Drilled into a shelf, the left end of the breadcrumb is rounded."
 msgstr "Rundar hyllmenyns hörn. Den valda knappen för pågående läsning eller mikromoduler behåller sitt raka övre hörn. Inuti en hylla rundas sökvägens vänstra kant."
+
+msgid "Choose tile image"
+msgstr "Välj bild för rutan"
+
+msgid "Tile image: %1"
+msgstr "Bild för rutan: %1"
+
+msgid "Tile image"
+msgstr "Bild för rutan"
+
+msgid "Choose image…"
+msgstr "Välj bild…"
+
+msgid "Spine colors"
+msgstr "Bokryggarnas färger"
+
+msgid "Rainbow"
+msgstr "Regnbåge"
+
+msgid "Ombre"
+msgstr "Färgtoning"
+
+msgid "One color"
+msgstr "En färg"
+
+msgid "Color"
+msgstr "Färg"
+
+msgid "Spine color"
+msgstr "Färg på bokryggen"
+
+msgid "ombre spines"
+msgstr "tonade ryggar"
+
+msgid "rainbow spines"
+msgstr "regnbågsfärgade ryggar"
+
+msgid "one spine color"
+msgstr "enfärgade ryggar"
+
+msgid "random spine colors"
+msgstr "slumpmässiga färger på ryggarna"
+
+msgid "varied sizes"
+msgstr "varierande storlekar"
+
+msgid "Book looks"
+msgstr "Böckernas utseende"
+
+msgid "series laid flat"
+msgstr "serier i liggande staplar"
+
+msgid "Long-press a book to arrange it or see its details"
+msgstr "Håll inne på en bok för att ändra placering eller visa detaljer"
+
+msgid "The guide is in English."
+msgstr "Guiden är på engelska."
+
+msgid "the download was incomplete"
+msgstr "hämtningen avbröts"
+
+msgid "this version of Bookshelf can't read it; update Bookshelf first"
+msgstr "den här versionen kan inte läsa guiden. Uppdatera Bookshelf först"
+
+msgid "the guide's website couldn't be reached"
+msgstr "det gick inte att nå webbplatsen för guiden"
+
+msgid "it couldn't be saved on this device"
+msgstr "det gick inte att spara guiden på enheten"
+
+msgid "Downloading the guide (%1)…"
+msgstr "Hämtar guiden (%1)…"
+
+msgid "Couldn't download the guide: %1."
+msgstr "Kunde inte hämta guiden eftersom %1."
+
+msgid "Checking for the guide…"
+msgstr "Söker efter guiden…"
+
+msgid "Couldn't check for the guide: %1."
+msgstr "Kunde inte söka efter guiden eftersom %1."
+
+msgid "The guide on this device is the latest (%1)."
+msgstr "Du har redan den senaste guiden (%1)."
+
+msgid "A newer guide is available (%1, %2). Download it?"
+msgstr "Det finns en nyare guide (%1, %2). Vill du hämta den?"
+
+msgid "Download the Bookshelf guide to read it on this device without a connection? It is %1."
+msgstr "Vill du hämta guiden till Bookshelf för att läsa den utan internet? Den tar %1."
+
+msgid "The guide is on this device now. Read it?"
+msgstr "Guiden finns nu på enheten. Vill du läsa den?"
+
+msgid "Read the guide"
+msgstr "Läs guiden"
+
+msgid "Read the guide (%1)"
+msgstr "Läs guiden (%1)"
+
+msgid "The Bookshelf guide, from its website, on this device: no connection needed once it is downloaded."
+msgstr "Hämta guiden till Bookshelf från webbplatsen och läs den sedan utan internet."
+
+msgid "Check for a newer guide"
+msgstr "Sök efter en nyare guide"
+
+msgid "Download the guide"
+msgstr "Hämta guiden"
+
+msgid "Asks the guide's website which version it has, and downloads it when it is newer than the one here. Videos are left out; their steps are written out instead."
+msgstr "Kontrollerar om webbplatsen har en nyare guide och hämtar den i så fall. Videorna ersätts med skriftliga instruktioner."
+
+msgid "Delete the guide"
+msgstr "Ta bort guiden"
+
+msgid "Delete the guide from this device? You can download it again later."
+msgstr "Vill du ta bort guiden från enheten? Du kan hämta den igen senare."
+
+msgid "Bookshelf %1 guide"
+msgstr "Guide till Bookshelf %1"
+
+msgid "That page isn't in the guide on this device. Check for a newer guide."
+msgstr "Sidan saknas i den här guiden. Sök efter en nyare version."
+
+msgid ""
+"This link opens on the web:\n"
+"%1"
+msgstr ""
+"Länken öppnas i webbläsaren:\n"
+"%1"
+
+msgid "Show QR code"
+msgstr "Visa QR-kod"
+
+msgid "Search the guide"
+msgstr "Sök i guiden"
+
+msgid "Nothing in the guide matches \"%1\"."
+msgstr "Inga träffar på ”%1” i guiden."
+
+msgid "On this page"
+msgstr "På den här sidan"
+
+msgid "Smaller text"
+msgstr "Mindre text"
+
+msgid "Larger text"
+msgstr "Större text"
+
+msgid "Turn it on under Bookshelf > Online tools > MangaDex."
+msgstr "Slå på funktionen under Avancerade biblioteksinställningar → Onlineverktyg → MangaDex."
+
+msgid "MangaDex did not accept the sign-in. Sign in again under Bookshelf > Online tools > MangaDex."
+msgstr "MangaDex godkände inte inloggningen. Logga in igen under Avancerade biblioteksinställningar → Onlineverktyg → MangaDex."
+
+msgid "Sign in under Bookshelf > Online tools > MangaDex to see this list."
+msgstr "Logga in under Avancerade biblioteksinställningar → Onlineverktyg → MangaDex för att se listan."
+
+msgid "These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Online tools > MangaDex."
+msgstr "Titlarna saknar kapitel på ditt språk eller börjar mitt i serien. Du kan visa dem under Avancerade biblioteksinställningar → Onlineverktyg → MangaDex."
+
+msgid "Shows an address and a QR code. Open it on a phone or computer on the same Wi-Fi to see the theme packs in the shop and send a pack you have downloaded to this device."
+msgstr "Visar en adress och en QR-kod. Öppna sidan på en telefon eller dator i samma wifi-nätverk för att se butikens temapaket och skicka ett hämtat paket till läsplattan."
+
+msgid "Receiving %1 MB of %2 MB"
+msgstr "Tar emot %1 MB av %2 MB"
+
+msgid "Checking packs %1 of %2"
+msgstr "Kontrollerar paket %1 av %2"
+
+msgid "Unpacking %1 of %2 files"
+msgstr "Packar upp %1 av %2 filer"
+
+msgid "Unpacking…"
+msgstr "Packar upp…"
+
+msgid "Nothing in that zip could be installed."
+msgstr "Inget i zip-filen gick att installera."
+
+msgid "Installed %1 pack"
+msgid_plural "Installed %1 packs"
+msgstr[0] "Installerade %1 paket"
+msgstr[1] "Installerade %1 paket"
+
+msgid "Installed %1 sleep screen"
+msgid_plural "Installed %1 sleep screens"
+msgstr[0] "Installerade %1 vilobild"
+msgstr[1] "Installerade %1 vilobilder"
+
+msgid "Installed %1 and %2"
+msgstr "Installerade %1 och %2"
+
+msgid "%1 sleep screen"
+msgid_plural "%1 sleep screens"
+msgstr[0] "%1 vilobild"
+msgstr[1] "%1 vilobilder"
+
+msgid "%1 theme pack"
+msgid_plural "%1 theme packs"
+msgstr[0] "%1 temapaket"
+msgstr[1] "%1 temapaket"
+
+msgid "Couldn't install that zip."
+msgstr "Det gick inte att installera zip-filen."
+
+msgid "Waiting for a zip…"
+msgstr "Väntar på en zip-fil…"
+
+msgid "Unpacking failed."
+msgstr "Uppackningen misslyckades."
+
+msgid "This zip can't be installed:"
+msgstr "Det går inte att installera zip-filen:"
+
+msgid "Still unpacking the last zip. Try again in a moment."
+msgstr "Den förra zip-filen packas fortfarande upp. Försök igen om en stund."
+
+msgid "Not enough free space on the device. This zip needs about %1 MB free."
+msgstr "Det finns för lite ledigt utrymme. Zip-filen kräver cirka %1 MB ledigt."
+
+msgid "Couldn't save the upload."
+msgstr "Det gick inte att spara den uppladdade filen."
+
+msgid "The install session has ended."
+msgstr "Installationssessionen har avslutats."
+
+msgid "Nothing to apply."
+msgstr "Det finns inget att tillämpa."
+
+msgid "Unknown choice."
+msgstr "Okänt val."
+
+msgid "That theme pack wasn't installed in this session."
+msgstr "Temapaketet installerades inte under den här sessionen."
+
+msgid "Choose a theme pack first."
+msgstr "Välj ett temapaket först."
+
+msgid "Choose at least one shelf."
+msgstr "Välj minst en hylla."
+
+msgid "One of those shelves no longer exists."
+msgstr "En av de valda hyllorna finns inte längre."
+
+msgid "That sleep screen wasn't installed in this session."
+msgstr "Vilobilden installerades inte under den här sessionen."
+
+msgid "%1 is now the default theme."
+msgstr "%1 är nu standardtema."
+
+msgid "%1 is now the theme of the chosen shelves."
+msgstr "De valda hyllorna använder nu temat %1."
+
+msgid "Nothing was changed."
+msgstr "Ingenting ändrades."
+
+msgid "Wait until the upload has finished, then apply."
+msgstr "Vänta tills uppladdningen är klar innan du tillämpar ändringarna."
+
+msgid "That request couldn't be read."
+msgstr "Det gick inte att läsa begäran."
+
+msgid "Install from phone or computer"
+msgstr "Installera från telefon eller dator"
+
+msgid "On a phone or computer on the same Wi-Fi, open:"
+msgstr "Öppna följande adress på en telefon eller dator i samma wifi-nätverk:"
+
+msgid "Code: %1"
+msgstr "Kod: %1"
+
+msgid "Stopped after 10 minutes without use."
+msgstr "Stoppades efter 10 minuters inaktivitet."
+
+msgid "Couldn't find this device's network address."
+msgstr "Det gick inte att hitta enhetens nätverksadress."
+
+msgid "Couldn't make a pairing code on this device."
+msgstr "Det gick inte att skapa en parkopplingskod på enheten."
+
+msgid "Couldn't make a folder for the upload."
+msgstr "Det gick inte att skapa en mapp för uppladdningen."
+
+msgid "Stopped after 5 wrong codes."
+msgstr "Stoppades efter 5 felaktiga koder."
+
+msgid "Stopped: the web server failed."
+msgstr "Stoppades på grund av ett fel i webbservern."
+
+msgid "Couldn't start: ports %1 to %2 are all in use."
+msgstr "Gick inte att starta. Alla portar från %1 till %2 används."
+
+msgid "Couldn't start the install screen."
+msgstr "Det gick inte att öppna installationsvyn."
+
+msgid "Add theme packs"
+msgstr "Lägg till temapaket"
+
+msgid "Send theme packs to your e-reader over this Wi-Fi."
+msgstr "Skicka temapaket till läsplattan via det här wifi-nätverket."
+
+msgid "Installed 1 pack"
+msgstr "Installerade 1 paket"
+
+msgid "Packs installed: %1"
+msgstr "Installerade paket: %1"
+
+msgid "Code shown on the device"
+msgstr "Koden som visas på enheten"
+
+msgid "That code is wrong. Check the code on the device and type it again."
+msgstr "Fel kod. Kontrollera koden på enheten och ange den igen."
+
+msgid "Choose a zip"
+msgstr "Välj en zip-fil"
+
+msgid "Choose a pack or bundle"
+msgstr "Välj ett paket eller en paketsamling"
+
+msgid "The zip you downloaded from the shop"
+msgstr "Zip-filen du hämtade från butiken"
+
+msgid "Install"
+msgstr "Installera"
+
+msgid "Installing a pack you already have resets it to the original."
+msgstr "Om du installerar om ett paket återställs det till originalet."
+
+msgid "Choose a zip file first."
+msgstr "Välj en zip-fil först."
+
+msgid "Uploading %1 MB of %2 MB"
+msgstr "Laddar upp %1 MB av %2 MB"
+
+msgid "The device is still unpacking the last zip. Try again in a moment."
+msgstr "Enheten packar fortfarande upp den förra zip-filen. Försök igen om en stund."
+
+msgid "The device is busy with another upload. Try again in a moment."
+msgstr "En annan uppladdning pågår. Försök igen om en stund."
+
+msgid "That file is too big. The most the device takes is 300 MB."
+msgstr "Filen är för stor. Enheten tar emot filer på högst 300 MB."
+
+msgid "Not enough free space on the device."
+msgstr "Det finns för lite ledigt utrymme på enheten."
+
+msgid "The upload failed. Check the device is still on the same network, then try again."
+msgstr "Uppladdningen misslyckades. Kontrollera att enheten är kvar på samma nätverk och försök igen."
+
+msgid "Lost contact with the device. Is the install screen still open?"
+msgstr "Kontakten med enheten bröts. Är installationsvyn fortfarande öppen?"
+
+msgid "new"
+msgstr "nytt"
+
+msgid "updated"
+msgstr "uppdaterat"
+
+msgid "Sleep screens"
+msgstr "Vilobilder"
+
+msgid "Skipped"
+msgstr "Överhoppade"
+
+msgid "Files inside packs skipped (not images or JSON): %1"
+msgstr "Överhoppade filer i paketen (varken bilder eller JSON): %1"
+
+msgid "Sleep screens not installed"
+msgstr "Vilobilder som inte installerades"
+
+msgid "Nothing was installed from that zip."
+msgstr "Inget installerades från zip-filen."
+
+msgid "Use one now"
+msgstr "Använd ett nu"
+
+msgid "Theme pack"
+msgstr "Temapaket"
+
+msgid "Just install"
+msgstr "Installera bara"
+
+msgid "Set as default"
+msgstr "Använd som standard"
+
+msgid "Default for selected shelves"
+msgstr "Standard för valda hyllor"
+
+msgid "Set as default and clear shelf overrides"
+msgstr "Använd som standard och ta bort hyllornas egna temaval"
+
+msgid "Use as sleep screen"
+msgstr "Använd som vilobild"
+
+msgid "Sleep screen set. To change it: Settings > Screen > Sleep screen."
+msgstr "Vilobilden är vald. Du kan ändra den under Inställningar → Skärm → Vilobild."
+
+msgid "More from the shop"
+msgstr "Mer från butiken"
+
+msgid "Packs for color and black and white screens."
+msgstr "Paket för färgskärmar och svartvita skärmar."
+
+msgid "Visit the Ko-fi shop"
+msgstr "Besök Ko-fi-butiken"
+
+msgid "How theme packs work"
+msgstr "Så fungerar temapaket"
+
+msgid "Bookshelf user guide"
+msgstr "Användarguide till Bookshelf"
+
+msgid "How many of its books you have finished, like 2/8, on each series box on a spines shelf. A series laid flat shows how many books it holds after its name."
+msgstr "På varje seriebox i ryggvyn visas antalet färdiglästa böcker, till exempel 2/8. För liggande serier visas det totala antalet böcker efter namnet."
+
+msgid "Gathers series that share the first part of their name, when two or more do, such as \"Series.Sub series 1\" and \"Series.Sub series 2\". The Series tab shows them as one, and opening it shows a box for each series inside it. A dot is how Calibre nests series. A colon works for names like \"Series: Sub series 1\". Off by default."
+msgstr "Samlar serier med samma inledning i namnet, exempelvis ”Serie.Underserie 1” och ”Serie.Underserie 2”. På fliken Serier visas ett gemensamt namn. Öppna det för att se en box per underserie. Calibre använder punkt. Du kan även välja kolon för namn som ”Serie: Underserie 1”. Funktionen är avstängd från början."
+
+msgid "How many books in your whole library are unread"
+msgstr "Antal olästa böcker i hela biblioteket"
+
+msgid "%1: %2, %3"
+msgstr "%1: %2, %3"
+
+msgid "This book has no description. Search online to find one."
+msgstr "Boken saknar beskrivning. Välj Sök online för att hitta en."
+
+msgid "This book has no description."
+msgstr "Boken saknar beskrivning."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Online %1/%2"
+msgstr "Online %1/%2"
+
+msgid "No descriptions found"
+msgstr "Inga beskrivningar hittades"
+
+msgid "Description search failed"
+msgstr "Sökningen efter beskrivningar misslyckades"
+
+msgid "Description saved"
+msgstr "Beskrivningen har sparats"
+
+msgid "Replace the description set for this book in Book information?"
+msgstr "Vill du ersätta beskrivningen som angetts under Bokinformation?"
+
+msgid "Replace"
+msgstr "Ersätt"
+
+msgid "Use this"
+msgstr "Använd denna"
+
+msgid "No covers stored yet. Use Choose from device."
+msgstr "Inga omslag har sparats än. Välj ett omslag från enheten."
+
+msgid "Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Online tools > Hardcover > Hardcover API key. You stay signed in."
+msgstr "Hardcover visar inte andra läsares recensioner med den här inloggningen. Lägg till en API-nyckel under Onlineverktyg → Hardcover → API-nyckel för Hardcover. Du förblir inloggad."
+
+msgid "Spine"
+msgstr "Bokrygg"
+
+msgid "Edit %1 shelf"
+msgstr "Redigera hyllan %1"
+
+msgid "Highlight styles"
+msgstr "Markeringsstilar"
+
+msgid "Only ticked styles are used."
+msgstr "Endast de markerade stilarna används."
+
+msgid "Highlight styles: %1"
+msgstr "Markeringsstilar: %1"

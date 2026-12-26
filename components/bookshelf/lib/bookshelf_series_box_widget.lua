@@ -477,7 +477,7 @@ function Box:_initSlipcaseName(entry, shape, font)
             self.name_lines[i] = fitName(line, shape.label_size, room, font)
         end
     else
-        self.name = fitName(shape.display_title or require("lib/bookshelf_series_boxes").shownName(entry.book), shape.label_size, room, font)
+        self.name = fitName(shape.display_title or Boxes.shownName(entry.book), shape.label_size, room, font)
     end
 end
 
@@ -865,7 +865,7 @@ function Box:_initSpines()
     self.count = TextWidget:new{ text = self.count_text,
         face = countFace(math.max(8, math.floor(14 * scale / 100 + 0.5)), font), padding = 0 }
     if shape.strip_h > 0 then
-        self.name = fitName(shape.display_title or require("lib/bookshelf_series_boxes").shownName(entry.book), shape.label_size,
+        self.name = fitName(shape.display_title or Boxes.shownName(entry.book), shape.label_size,
             math.max(1, shape.w - 2 * shape.border - 2 * shape.pad), font)
     end
 end

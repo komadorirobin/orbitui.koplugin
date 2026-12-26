@@ -47,7 +47,7 @@ source = source .. H.componentSource(".", "lib/bookshelf_widget_book_popup")
 local function native(name, args)
     local body = assert(source:match("\nfunction BookshelfWidget:" .. name .. "%(" .. args .. "%)\n(.-)\nend\n"))
     local code = "return function(self, " .. args .. ")\n" .. body .. "\nend"
-    local env = setmetatable({ UIManager = UI, Repo = Repo, _ = function(s) return s end }, { __index = _G })
+    local env = setmetatable({ BookshelfWidget = Widget, UIManager = UI, Repo = Repo, _ = function(s) return s end }, { __index = _G })
     if setfenv then return setfenv(assert(loadstring(code)), env)() end
     return assert(load(code, "native book detail", "t", env))()
 end
@@ -56,6 +56,7 @@ Widget._showBookDetail = native("_showBookDetail", "book, opts")
 Widget._sourceFileDetail = function() end
 Widget._isRemoteRecord = function() return false end
 Widget._buildPillSpecs = function() return {} end
+Widget._descriptionTab = native("_descriptionTab", "book, getModal")
 Widget._descriptionArgs = function() return { html_body = "<p>Book</p>" } end
 Widget._bookReview = function() return nil end
 Widget._buildBookEditTab = function() return "native-edit" end

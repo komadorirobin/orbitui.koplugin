@@ -98,4 +98,48 @@ H.test("a fresh install keeps the established OrbitUI layout and does not change
     files[dir .. "/bookshelf/settings.lua"] = {}
     H.eq(Storage.paths.settingsFile("settings.lua"), dir .. "/bookshelf.lua")
 end)
+H.test("hosted pre-7.0 settings and poses remain readable on code rollback", function()
+    for _, old in ipairs({true, false}) do
+        fixture(old)
+        local data = files[dir .. (old and "/bookshelf.lua" or "/bookshelf/settings.lua")]
+        data.aux_data_relocated_v3 = true
+        data.cover_choices = {a = {label = "saved"}}
+        local tab = {id="fiction", spine_poses={a="flat"}}
+        local db_opens, saves = 0, 0
+        package.loaded["lib/bookshelf_book_facts_db"] = { open = function()
+            db_opens = db_opens + 1
+            error("a settings migration opened SQLite")
+        end }
+        package.loaded["lib/bookshelf_tab_model"] = {
+            load=function() return {tab} end,
+            getById=function(chip) H.eq(chip, tab.id); return tab end,
+            saveDeferred=function(tabs) H.eq(tabs[1], tab); saves=saves+1 end,
+        }
+        local looks = H.componentModule(".", "lib/bookshelf_shelf_looks")
+        H.eq(Store.read("cover_choices").a.label, "saved")
+        Store.save("genre_source", {a="calibre"})
+        H.eq(data.genre_source.a, "calibre")
+        H.eq(looks.poses("fiction").a, "flat")
+        looks.setSize("fiction", "a", 110)
+        H.eq(tab.spine_sizes.a, 110); H.eq(tab.spine_poses.a, "flat")
+        H.eq(saves, 1); H.eq(db_opens, 0)
+        H.eq(data.aux_data_relocated_v4, nil)
+        H.eq(data.cover_choices.a.label, "saved")
+    end
+end)
+
+H.test("a pre-existing native v4 store keeps its SQLite owner on the first read", function()
+    local data = fixture()
+    data.aux_data_relocated_v4 = true
+    local reads = 0
+    package.loaded["lib/bookshelf_book_kv"] = { KEYS={cover_choices=true}, available=function() return true end,
+        read=function(k)
+            H.eq(k, "cover_choices"); reads=reads+1
+            return {a={label="native"}}
+        end }
+    H.eq(Store.read("cover_choices").a.label, "native")
+    H.eq(reads, 1); H.eq(data.cover_choices, nil)
+    H.eq(Store.preserveBookSettings(), false)
+end)
+
 H.finish()

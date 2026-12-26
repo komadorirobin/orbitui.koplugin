@@ -19,6 +19,7 @@ local sv = { ["Sort"] = "Sortera", ["Sort A to Z"] = "Sortera A till Ö",
     ["Sort Z to A"] = "Sortera Ö till A", ["Sort A to Z (natural)"] = "Sortera A till Ö (naturligt)",
     ["Sort Z to A (natural)"] = "Sortera Ö till A (naturligt)" }
 package.loaded.gettext = function(s) return locale == "sv" and sv[s] or s end
+package.loaded["infra/sui_i18n"] = {translate = package.loaded.gettext}
 package.loaded["ui/widget/sortwidget"] = SortWidget
 package.loaded["engines/sui_action_sheet"] = {
     list = function(rows) return rows end,

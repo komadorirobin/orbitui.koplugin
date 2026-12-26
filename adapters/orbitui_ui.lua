@@ -5,6 +5,7 @@ M.modules = {
     ["infra/sui_window_hooks"] = true,
     ["infra/sui_core"] = true,
     ["infra/sui_config"] = true,
+    ["lib/bookshelf_image_chooser"] = true,
     ["lib/bookshelf_profiles"] = true,
     ["lib/bookshelf_sources"] = true,
     ["features/sui_quickactions"] = true,
@@ -232,6 +233,11 @@ function M.wrap(name, module)
         module._commitBookStatus = function(self, book, status)
             commit(self, book, status)
             require("core/orbitui_context").refresh(book and book.filepath)
+        end
+    elseif name == "lib/bookshelf_image_chooser" then
+        local new = module.new
+        module.new = function(opts)
+            return new(require("lib/bookshelf_image_picker").options(opts or {}))
         end
     elseif name == "lib/bookshelf_i18n" then
         local translate = module.gettext

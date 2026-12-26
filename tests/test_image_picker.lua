@@ -116,6 +116,10 @@ H.test("series folder and book actions all open the bounded picker and preserve 
             applied = {book, candidate, modal, state}
         end}
     local env = {UIManager = ui, _ = function(s) return s end}
+    package.loaded["ui/uimanager"] = ui
+    package.loaded["ffi/util"] = {realpath = function(path) return path end}
+    local name = "lib/bookshelf_image_chooser"
+    require("adapters/orbitui_ui").wrap(name, require(name))
     method("_pickStackImage", env)(bw, "series", "Saga")
     H.eq(shown.path, "/library"); H.eq(shown:getCollate(), collate.strcoll)
     H.eq(settings.stack_images, nil)

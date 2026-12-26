@@ -179,6 +179,9 @@ end
 -- PW5's settings), and the name test made a new string each time.
 -- The keys holding one value per book: rows in the facts database
 -- (lib/bookshelf_book_kv), when it opens; else this file, as before.
+-- Older OrbitUI builds read these maps from the settings file. Keep using
+-- that store unless standalone Bookshelf already moved the data to SQLite.
+local preserve_books = Paths.preserveBookSettings
 local function kv() return require("lib/bookshelf_book_kv") end
 local SUB_STORES = { pos = pos, od = od, mm = mm, hc = hc, opds = opds, kv = kv }
 local _route = {}       -- key -> a SUB_STORES name, or false (the main file)
@@ -193,7 +196,7 @@ local function subStoreFor(key)
         elseif key:sub(1, 12) == "micromodule_" then r = "mm"
         elseif key == "hardcover_links" then r = "hc"
         elseif key == "opds_cache" then r = "opds"
-        elseif kv().KEYS[key] and kv().available() then r = "kv"
+        elseif not preserve_books and kv().KEYS[key] and kv().available() then r = "kv"
         else r = false end
         _route[key] = r
     end
@@ -267,7 +270,9 @@ local function _relocateAux(s)
     -- After the pass, only the per-book keys are looked for: written here
     -- in a session whose database would not open, they are taken over (into
     -- what the database holds, this file's entries winning) once it does.
-    local done = s:readSetting(RELOCATED_FLAG)
+    local flag = preserve_books and "aux_data_relocated_v3" or RELOCATED_FLAG
+    local done = s:readSetting(flag)
+    if done and preserve_books then return end
     local data = s.data or {}
     local moved = {}  -- sub-store -> count, for logging
     local keys = {}
@@ -302,8 +307,8 @@ local function _relocateAux(s)
     end
     for _i, k in ipairs(LEFT_BEHIND) do s:delSetting(k) end
     s:delSetting("aux_data_relocated_v2")
-    s:delSetting("aux_data_relocated_v3")
-    s:saveSetting(RELOCATED_FLAG, true)
+    if not preserve_books then s:delSetting("aux_data_relocated_v3") end
+    s:saveSetting(flag, true)
     s:flush()
 end
 
@@ -341,6 +346,7 @@ end
 local function _open()
     if _settings then return _settings end
     _settings = LuaSettings:open(SETTINGS_PATH)
+    if _settings:readSetting(RELOCATED_FLAG) then preserve_books = false end
     _migrate(_settings)
     _relocateAux(_settings)
     _moveReaderKeys(_settings)
@@ -362,17 +368,22 @@ function Store.generation() return _generation end
 -- on the generation is rebuilt without a settings write.
 function Store.bump() _generation = _generation + 1 end
 
+function Store.preserveBookSettings()
+    _open()
+    return preserve_books
+end
+
 function Store.read(key, default)
+    local s = _open()
     local sub = subStoreFor(key)
     if sub then
-        local s = _open()
         local v = sub.read(key)
         -- The place as an earlier version kept it, until first saved here.
         if v == nil and POSITION_KEYS[key] then v = s:readSetting(key) end
         if v == nil then return default end
         return v
     end
-    local v = _open():readSetting(key)
+    local v = s:readSetting(key)
     if v == nil then return default end
     return v
 end
@@ -514,13 +525,15 @@ end
 -- Through read() for a routed key: it falls back to the place an earlier
 -- version kept it in (POSITION_KEYS), as read() does.
 function Store.isTrue(key)
+    local s = _open()
     if subStoreFor(key) then return Store.read(key) == true end
-    return _open():isTrue(key)
+    return s:isTrue(key)
 end
 
 function Store.nilOrTrue(key)
+    local s = _open()
     if subStoreFor(key) then local v = Store.read(key); return v == nil or v == true end
-    return _open():nilOrTrue(key)
+    return s:nilOrTrue(key)
 end
 
 -- Per-book preferred genre source ("calibre" | "embedded" | "hardcover").

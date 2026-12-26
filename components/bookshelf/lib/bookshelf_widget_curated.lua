@@ -604,6 +604,7 @@ end
 -- box set, where every book stands cover forward. The looks are the
 -- shelf's own (lib/bookshelf_shelf_looks), whatever its source.
 function BookshelfWidget:_poseShelf()
+    if self.profile then return nil end -- fixed profiles are not editable TabModel records
     if not (self._isSpineMode and self:_isSpineMode()) then return nil end
     if self._inBoxSet and self:_inBoxSet() then return nil end
     return TabModel().getById(self.chip)

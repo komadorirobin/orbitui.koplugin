@@ -9934,7 +9934,8 @@ end
 -- _spineColors() -> { mode, hex } or nil: the shelf's Spine colors (its
 -- Books page). nil, or a mode of "cover", is the covers' own colours.
 function BookshelfWidget:_spineColors()
-    local tab = require("lib/bookshelf_tab_model").getById(self.chip)
+    local tab = (self._profileShelfSettings and self:_profileShelfSettings())
+        or require("lib/bookshelf_tab_model").getById(self.chip)
     local mode = tab and tab.spine_colors
     if not mode or mode == "cover" then return nil end
     return { mode = mode, hex = tab.spine_color_hex }
@@ -9965,7 +9966,7 @@ end
 -- _spineBookSizes() -> { [poseKey] = pct } or nil: the shelf's books sized
 -- by hand from Arrange (SpineShelf.bookScale).
 function BookshelfWidget:_spineBookSizes()
-    if self.chip == nil then return nil end
+    if self.profile or self.chip == nil then return nil end
     return require("lib/bookshelf_shelf_looks").sizes(self.chip)
 end
 
@@ -9979,7 +9980,8 @@ end
 
 -- Opt-in presentation only: an opened series still shows its individual books.
 function BookshelfWidget:_seriesBoxesEnabled()
-    local tab = require("lib/bookshelf_tab_model").getById(self.chip)
+    local tab = (self._profileShelfSettings and self:_profileShelfSettings())
+        or require("lib/bookshelf_tab_model").getById(self.chip)
     local path = self._drilldown_path or {}
     local tip = path[#path]
     -- A nested parent (issue 638) is a box per series inside it, boxes on

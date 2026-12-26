@@ -19,7 +19,7 @@ H.test("all lazy helpers preserve canonical source bytes and API-1 module identi
         local f=io.open(root.."/"..assert(map[name]),"rb")
         if f then H.eq(f:read("*a"),source,name); f:close() end
     end
-    H.eq(count,157)
+    H.eq(count,173)
     for _,name in ipairs({"engines/sui_focus", "engines/sui_focus_geom", "screens/sui_navbar_focus",
         "screens/sui_topbar_registry", "infra/patches/sui_menu_title_patches",
         "infra/patches/sui_menu_item_focus_patches", "infra/patches/sui_navbar_focus_patches"}) do

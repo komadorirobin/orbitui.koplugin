@@ -145,7 +145,13 @@ t.test("and one copied in while the shelf is open, once the walk sees it", funct
     eq(Repo.countUnreadBooks(), 1)
     table.insert(tree["/home"], "copied.epub")
     mtimes["/home"] = 11
-    Repo.getAllFilepaths()               -- any shelf build
+    -- OrbitUI coalesces mtime probes within one second. Exercise the
+    -- next validation interval without a wall-clock sleep.
+    local clock = os.time
+    os.time = function() return clock() + 1 end
+    local ok, err = pcall(Repo.getAllFilepaths)
+    os.time = clock
+    assert(ok, err)
     eq(Repo.countUnreadBooks(), 2)
 end)
 

@@ -187,7 +187,7 @@ t.test("opening a parent boxes its series in every view mode, with short names",
     assert(w:find("if group.sub_series then return end", 1, true), "the drill re-sorts a parent")
     assert(w:find("out[#out].series_box_name = e.payload.series_name", 1, true))
     assert(w:find("label   = series.shown_name or series.series_name,", 1, true), "the breadcrumb shows the whole name")
-    assert(w:find("Repo.findGroup(e.kind, e.series_box_name or e.label, true)", 1, true),
+    assert(w:find("Repo.findGroup(e.kind, e.series_box_name or e.label, self:_profileScope(), true)", 1, true),
         "a box with a short name is not found again on restore")
     local s = io.open("lib/bookshelf_settings.lua"):read("a")
     local row = s:match('label%s*=%s*_%("Nested series"%).-on_change.-\n        },')

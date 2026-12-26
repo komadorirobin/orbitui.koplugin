@@ -52,7 +52,7 @@ local function widget(raw)
         _jumpScanList = function() return raw, "title", "fixture" end,
     }
     for _, name in ipairs({"_prepareSpineItems", "_spineCachedFetch", "_spineItemsSig",
-            "_spineUpdateBookCounts", "_serializeDrillPath", "_restoreDrillPath",
+            "_seriesBoxStyle", "_spineUpdateBookCounts", "_serializeDrillPath", "_restoreDrillPath",
             "_applyWithinGroupSort", "_coverSeriesBoxes", "_seriesBoxPage"}) do
         w[name] = method(name, {Repo = Repo, SPINE_ALL_LIMIT = 10000,
             FolderLabel = {display = function(label) return label end}})
@@ -103,6 +103,24 @@ H.test("grid, incomplete windows, series drills, search and OPDS do not compact"
     end
     w._drilldown_path = {}; w._opdsEffectiveTab = function() return {} end
     H.eq(w:_prepareSpineItems(raw, #raw), raw)
+end)
+
+H.test("nested series use short captions while restore and metadata keep full names", function()
+    for _, sep in ipairs({".", ": "}) do
+        tab = {source={kind="series"}}
+        local first, second = "Saga" .. sep .. "A", "Saga" .. sep .. "B"
+        local raw = {book(1, first), book(2, first), book(3, second), book(4, second)}
+        local w = widget(raw)
+        local parent = {kind="series", payload={series_name="Saga", sub_series=true}}
+        w._drilldown_path = {parent}
+        local shown = w:_prepareSpineItems(raw, #raw)
+        H.eq(#shown, 2); H.eq(shown[1].shown_name, "A"); H.eq(shown[2].shown_name, "B")
+        H.eq(shown[1].series_name, first); H.eq(shown[2].series_name, second)
+        H.eq(raw[1].series_name, first); H.eq(raw[1].shown_name, nil)
+        parent.whole = true
+        H.eq(w:_prepareSpineItems(raw, #raw), raw)
+    end
+    tab = {source={kind="folder"}}
 end)
 
 H.test("letter jumps and footer use the same native compact display list", function()

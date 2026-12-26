@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "adapters/orbitui_settings.lua"
 BEGIN = "-- BEGIN GENERATED SETTINGS SEARCH TERMS"
 END = "-- END GENERATED SETTINGS SEARCH TERMS"
-SOURCES = ("bookshelf_settings.lua", "bookshelf_hero_line_editor.lua", "bookshelf_theme_menu.lua")
+SOURCES = ("bookshelf_settings.lua", "bookshelf_hero_line_editor.lua", "bookshelf_theme_menu.lua", "bookshelf_online_menu.lua")
 
 
 def literal(token):
@@ -41,14 +41,16 @@ def literal(token):
 
 
 def terms():
-    result = {}
+    result = {"bookshelf_advanced": {"Online tools"}}
     for filename in SOURCES:
         source = (ROOT / "components/bookshelf/lib" / filename).read_text()
         owner = "bookshelf_advanced"
         functions = list(re.finditer(r"^function Settings[:.]([^\s(]+)", source, re.M))
         name = ""
         for match in re.finditer(r'_\(\s*((?:"(?:\\.|[^"\\])*"\s*(?:\.\.\s*)?)+)\)', source):
-            if filename == "bookshelf_theme_menu.lua":
+            if filename == "bookshelf_online_menu.lua":
+                owner = "bookshelf_advanced"
+            elif filename == "bookshelf_theme_menu.lua":
                 owner = "themes"
             elif filename == "bookshelf_hero_line_editor.lua":
                 owner = "panel"

@@ -350,7 +350,9 @@ function M.widget(widget)
         local last, tab = tip(self), nativeTab(self)
         local policy = require("adapters/orbitui_appearance").policy().boxes
         if policy == "off" then return false end
-        if policy == "native" then
+        local nested = last and last.kind == "series" and last.payload
+            and last.payload.sub_series and not last.whole
+        if not nested and policy == "native" then
             local saved = self.profile and require("lib/bookshelf_profiles").shelfSettings(self.profile, self.chip) or tab
             if not (saved and saved.series_boxes) then return false end
         end
@@ -359,7 +361,7 @@ function M.widget(widget)
         return self:_isSpineMode()
             and not (folder and root and M.oneshotsPath(folder .. "/_", root, folder_name))
             and not (tab and tab.source and tab.source.kind == "single_series")
-            and not (last and (last.kind == "series" or last.kind == "search"
+            and not (last and ((last.kind == "series" and not nested) or last.kind == "search"
                 or last.kind == "opds_nav"))
             and not (self._opdsEffectiveTab and self:_opdsEffectiveTab())
     end
@@ -368,11 +370,17 @@ function M.widget(widget)
         local light_meta = require("lib/bookshelf_book_repository").lightMetaFor
         local root, folder_name = folderRoot(self)
         if root then items = M.folderBoxes(items, root, light_meta, folder_name) end
-        return require("lib/bookshelf_series_boxes").prepare(items, light_meta, {
+        local boxes = require("lib/bookshelf_series_boxes")
+        local out = boxes.prepare(items, light_meta, {
             box_paged = not tip(self),
             group_box = self.profile and self.profile.key == "comics" and folderSeries or nil,
             include_singletons = require("adapters/orbitui_appearance").policy().boxes == "all",
         })
+        local last = tip(self)
+        if last and last.payload and last.payload.sub_series then
+            boxes.nestedNames(out, last.payload.series_name)
+        end
+        return out
     end
     widget.spineShowSectionBadges = function(self)
         local last = tip(self)

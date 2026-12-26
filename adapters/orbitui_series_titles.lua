@@ -72,7 +72,7 @@ function M.geometry(boxes)
     boxes.geometry = function(book, base, opts)
         local position = opts and opts.series_title_position
         local title = position and book and book._series_box
-            and require("lib/bookshelf_folder_label").display(book.series_name)
+            and require("lib/bookshelf_folder_label").display(book.shown_name or book.series_name)
         local shape = geometry(book, base, opts, title)
         if shape and position then
             shape.display_title = title

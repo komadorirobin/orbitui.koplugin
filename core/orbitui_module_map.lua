@@ -166,7 +166,9 @@ local map = {
     ["lib/bookshelf_book_binding"] = "components/bookshelf/lib/bookshelf_book_binding.lua",
     ["lib/bookshelf_book_facts_db"] = "components/bookshelf/lib/bookshelf_book_facts_db.lua",
     ["lib/bookshelf_book_highlights"] = "components/bookshelf/lib/bookshelf_book_highlights.lua",
+    ["lib/bookshelf_book_kv"] = "components/bookshelf/lib/bookshelf_book_kv.lua",
     ["lib/bookshelf_book_repository"] = "components/bookshelf/lib/bookshelf_book_repository.lua",
+    ["lib/bookshelf_book_size"] = "components/bookshelf/lib/bookshelf_book_size.lua",
     ["lib/bookshelf_bookorbit_want_source"] = "components/bookshelf/lib/bookshelf_bookorbit_want_source.lua",
     ["lib/bookshelf_box_looks"] = "components/bookshelf/lib/bookshelf_box_looks.lua",
     ["lib/bookshelf_builtin_sources"] = "components/bookshelf/lib/bookshelf_builtin_sources.lua",
@@ -199,6 +201,7 @@ local map = {
     ["lib/bookshelf_curated"] = "components/bookshelf/lib/bookshelf_curated.lua",
     ["lib/bookshelf_curated_ui"] = "components/bookshelf/lib/bookshelf_curated_ui.lua",
     ["lib/bookshelf_derived_cache"] = "components/bookshelf/lib/bookshelf_derived_cache.lua",
+    ["lib/bookshelf_description_sources"] = "components/bookshelf/lib/bookshelf_description_sources.lua",
     ["lib/bookshelf_dialog_close_refresh"] = "components/bookshelf/lib/bookshelf_dialog_close_refresh.lua",
     ["lib/bookshelf_downloaded_mark"] = "components/bookshelf/lib/bookshelf_downloaded_mark.lua",
     ["lib/bookshelf_drill_rekey"] = "components/bookshelf/lib/bookshelf_drill_rekey.lua",
@@ -233,6 +236,8 @@ local map = {
     ["lib/bookshelf_gettime"] = "components/bookshelf/lib/bookshelf_gettime.lua",
     ["lib/bookshelf_grid_container"] = "components/bookshelf/lib/bookshelf_grid_container.lua",
     ["lib/bookshelf_grid_margins"] = "components/bookshelf/lib/bookshelf_grid_margins.lua",
+    ["lib/bookshelf_guide"] = "components/bookshelf/lib/bookshelf_guide.lua",
+    ["lib/bookshelf_guide_viewer"] = "components/bookshelf/lib/bookshelf_guide_viewer.lua",
     ["lib/bookshelf_hardcover"] = "components/bookshelf/lib/bookshelf_hardcover.lua",
     ["lib/bookshelf_hardcover_activity"] = "components/bookshelf/lib/bookshelf_hardcover_activity.lua",
     ["lib/bookshelf_hardcover_autolink"] = "components/bookshelf/lib/bookshelf_hardcover_autolink.lua",
@@ -256,6 +261,7 @@ local map = {
     ["lib/bookshelf_i18n"] = "components/bookshelf/lib/bookshelf_i18n.lua",
     ["lib/bookshelf_icons_catalogue"] = "components/bookshelf/lib/bookshelf_icons_catalogue.lua",
     ["lib/bookshelf_icons_library"] = "components/bookshelf/lib/bookshelf_icons_library.lua",
+    ["lib/bookshelf_image_chooser"] = "components/bookshelf/lib/bookshelf_image_chooser.lua",
     ["lib/bookshelf_image_contrast"] = "components/bookshelf/lib/bookshelf_image_contrast.lua",
     ["lib/bookshelf_image_picker"] = "components/bookshelf/lib/bookshelf_image_picker.lua",
     ["lib/bookshelf_image_source"] = "components/bookshelf/lib/bookshelf_image_source.lua",
@@ -312,6 +318,7 @@ local map = {
     ["lib/bookshelf_move_flow"] = "components/bookshelf/lib/bookshelf_move_flow.lua",
     ["lib/bookshelf_nerdfont_names"] = "components/bookshelf/lib/bookshelf_nerdfont_names.lua",
     ["lib/bookshelf_night_mode_sync"] = "components/bookshelf/lib/bookshelf_night_mode_sync.lua",
+    ["lib/bookshelf_online_menu"] = "components/bookshelf/lib/bookshelf_online_menu.lua",
     ["lib/bookshelf_opds_catalog_editor"] = "components/bookshelf/lib/bookshelf_opds_catalog_editor.lua",
     ["lib/bookshelf_opds_catalogs"] = "components/bookshelf/lib/bookshelf_opds_catalogs.lua",
     ["lib/bookshelf_opds_covers"] = "components/bookshelf/lib/bookshelf_opds_covers.lua",
@@ -328,7 +335,11 @@ local map = {
     ["lib/bookshelf_ornament_menu"] = "components/bookshelf/lib/bookshelf_ornament_menu.lua",
     ["lib/bookshelf_ornament_zoom"] = "components/bookshelf/lib/bookshelf_ornament_zoom.lua",
     ["lib/bookshelf_ornaments"] = "components/bookshelf/lib/bookshelf_ornaments.lua",
+    ["lib/bookshelf_own_windows"] = "components/bookshelf/lib/bookshelf_own_windows.lua",
     ["lib/bookshelf_pack_editor"] = "components/bookshelf/lib/bookshelf_pack_editor.lua",
+    ["lib/bookshelf_pack_install"] = "components/bookshelf/lib/bookshelf_pack_install.lua",
+    ["lib/bookshelf_pack_page"] = "components/bookshelf/lib/bookshelf_pack_page.lua",
+    ["lib/bookshelf_pack_zip"] = "components/bookshelf/lib/bookshelf_pack_zip.lua",
     ["lib/bookshelf_pacman_sprite"] = "components/bookshelf/lib/bookshelf_pacman_sprite.lua",
     ["lib/bookshelf_page_cache"] = "components/bookshelf/lib/bookshelf_page_cache.lua",
     ["lib/bookshelf_page_count_dialog"] = "components/bookshelf/lib/bookshelf_page_count_dialog.lua",
@@ -370,6 +381,7 @@ local map = {
     ["lib/bookshelf_scale"] = "components/bookshelf/lib/bookshelf_scale.lua",
     ["lib/bookshelf_scaled_cover_cache"] = "components/bookshelf/lib/bookshelf_scaled_cover_cache.lua",
     ["lib/bookshelf_scan_progress"] = "components/bookshelf/lib/bookshelf_scan_progress.lua",
+    ["lib/bookshelf_search_sources"] = "components/bookshelf/lib/bookshelf_search_sources.lua",
     ["lib/bookshelf_see_through"] = "components/bookshelf/lib/bookshelf_see_through.lua",
     ["lib/bookshelf_selection"] = "components/bookshelf/lib/bookshelf_selection.lua",
     ["lib/bookshelf_series_badge"] = "components/bookshelf/lib/bookshelf_series_badge.lua",
@@ -378,7 +390,9 @@ local map = {
     ["lib/bookshelf_series_stack"] = "components/bookshelf/lib/bookshelf_series_stack.lua",
     ["lib/bookshelf_settings"] = "components/bookshelf/lib/bookshelf_settings.lua",
     ["lib/bookshelf_settings_store"] = "components/bookshelf/lib/bookshelf_settings_store.lua",
+    ["lib/bookshelf_settle"] = "components/bookshelf/lib/bookshelf_settle.lua",
     ["lib/bookshelf_shadow_assets"] = "components/bookshelf/lib/bookshelf_shadow_assets.lua",
+    ["lib/bookshelf_shelf_looks"] = "components/bookshelf/lib/bookshelf_shelf_looks.lua",
     ["lib/bookshelf_shelf_modules"] = "components/bookshelf/lib/bookshelf_shelf_modules.lua",
     ["lib/bookshelf_shelf_poses"] = "components/bookshelf/lib/bookshelf_shelf_poses.lua",
     ["lib/bookshelf_shelf_row"] = "components/bookshelf/lib/bookshelf_shelf_row.lua",
@@ -389,6 +403,7 @@ local map = {
     ["lib/bookshelf_sort_priority_list"] = "components/bookshelf/lib/bookshelf_sort_priority_list.lua",
     ["lib/bookshelf_sources"] = "components/bookshelf/lib/bookshelf_sources.lua",
     ["lib/bookshelf_space"] = "components/bookshelf/lib/bookshelf_space.lua",
+    ["lib/bookshelf_spine_colors"] = "components/bookshelf/lib/bookshelf_spine_colors.lua",
     ["lib/bookshelf_spine_layout"] = "components/bookshelf/lib/bookshelf_spine_layout.lua",
     ["lib/bookshelf_spine_shelf"] = "components/bookshelf/lib/bookshelf_spine_shelf.lua",
     ["lib/bookshelf_spine_widget"] = "components/bookshelf/lib/bookshelf_spine_widget.lua",
@@ -417,6 +432,7 @@ local map = {
     ["lib/bookshelf_view_mode"] = "components/bookshelf/lib/bookshelf_view_mode.lua",
     ["lib/bookshelf_wallpaper"] = "components/bookshelf/lib/bookshelf_wallpaper.lua",
     ["lib/bookshelf_wallpaper_browser"] = "components/bookshelf/lib/bookshelf_wallpaper_browser.lua",
+    ["lib/bookshelf_web_server"] = "components/bookshelf/lib/bookshelf_web_server.lua",
     ["lib/bookshelf_widget"] = "components/bookshelf/lib/bookshelf_widget.lua",
     ["lib/bookshelf_widget_book_popup"] = "components/bookshelf/lib/bookshelf_widget_book_popup.lua",
     ["lib/bookshelf_widget_curated"] = "components/bookshelf/lib/bookshelf_widget_curated.lua",
@@ -2707,17 +2723,21 @@ function Bridge:focusExtraKeys()\
     return back and { Close = { { back } } } or {}\
 end\
 \
--- Takes the focus off the tab and closes the bridge. `give_back` hands the\
--- focus to whoever opened it.\
-function Bridge:leave(give_back)\
+-- Takes the focus off the tab, whoever closes the bridge.\
+function Bridge:onCloseWidget()\
     if active ~= self then return end\
     active = nil\
     local w = self._focused\
     local region = w and w._sui_focus_painted and w.dimen\
     if region and region.copy then region = region:copy() end\
     self:resetFocus()\
-    UIManager:close(self)\
     if region then UIManager:setDirty(self.host, \"fast\", region) end\
+end\
+\
+-- Closes the bridge. `give_back` hands the focus to whoever opened it.\
+function Bridge:leave(give_back)\
+    if active ~= self then return end\
+    UIManager:close(self)\
     if not give_back then return end\
     local menu = self.menu\
     if menu and menu.layout and #menu.layout > 0 and menu.selected and menu.moveFocusTo then\
@@ -2825,11 +2845,6 @@ function M.enter(host, action_id, under_windows)\
         end\
     end\
     return bridge\
-end\
-\
--- A host can disappear while a touch or keyboard action closes its menu.\
-function Bridge:onCloseWidget()\
-    if active == self then active = nil; self:resetFocus() end\
 end\
 \
 function M.cancel()\
@@ -4905,6 +4920,5652 @@ end\
 \
 return HideScripts\
 ",
+    ["lib/bookshelf_book_kv"] = "-- lib/bookshelf_book_kv.lua\
+-- The settings keys that hold one value per book, kept as rows in the facts\
+-- database (lib/bookshelf_book_facts_db, table book_kv) instead of in the\
+-- settings file:\
+--\
+--   opds_downloads      catalog entry -> the file its download made\
+--   opds_descriptions   downloaded file -> the catalog's description\
+--   cover_choices       book -> { label } of the cover picked for it\
+--   genre_source        book -> which source its genres come from\
+--   page_count_skip_v2  book -> its size when the page count scan gave up\
+--\
+-- WHY. The settings file is rewritten whole on every save, and KOReader's\
+-- writer orders each table's keys by scanning the whole key list once per key\
+-- (ffi/util orderedNext): a map of n books costs about n^2. Measured in\
+-- KOReader on a Kobo Libra Colour, a 2,000-book map made every save of\
+-- anything take about 790 ms. Maintainer: nothing that grows goes in the\
+-- settings file.\
+--\
+-- SHAPE. A sub-store of lib/bookshelf_settings_store (read / save by key), so\
+-- the code that reads and writes these maps did not change. read() hands out\
+-- the live table, as LuaSettings does (cover_choices is asked once per book\
+-- per draw: no copy); save() compares it with what the database holds and\
+-- writes only the rows that changed, in one transaction.\
+--\
+-- MOVED by the settings store's relocation pass (rows written, then the keys\
+-- dropped from the settings file). Used only when the database opens: the\
+-- settings store asks available() before routing a key here.\
+\
+local M = {}\
+\
+M.KEYS = {\
+    opds_downloads = true, opds_descriptions = true, cover_choices = true,\
+    genre_source = true, page_count_skip_v2 = true,\
+}\
+\
+local _live = {}    -- key -> the table read() handed out (what callers see)\
+local _disk = {}    -- key -> { [fp] = encoded } as the database holds it\
+local _avail        -- nil: not asked yet\
+\
+local function Facts() return require(\"lib/bookshelf_book_facts_db\") end\
+local function db()\
+    local ok, d = pcall(function() return Facts().open() end)\
+    return ok and d or nil\
+end\
+local function warn(what, err)\
+    pcall(function() require(\"logger\").warn(\"[bookshelf] book kv:\", what, tostring(err)) end)\
+end\
+\
+-- available() -> can the rows be read and written (asked once a session).\
+function M.available()\
+    if _avail == nil then\
+        local d = db()\
+        -- one(): the row read and let go (a statement left on a row holds\
+        -- the log open; lib/bookshelf_book_facts_db).\
+        _avail = d ~= nil and pcall(function() Facts().one(d, \"SELECT COUNT(*) FROM book_kv\") end)\
+    end\
+    return _avail\
+end\
+\
+-- A value as a row: its type and its text. Tables (cover_choices' { label })\
+-- as JSON; anything else that can't be stored is left out.\
+local function encode(v)\
+    local t = type(v)\
+    if t == \"string\" then return \"s\" .. v end\
+    if t == \"number\" then return \"n\" .. tostring(v) end\
+    if t == \"boolean\" then return v and \"b1\" or \"b0\" end\
+    if t == \"table\" then\
+        local ok, s = pcall(function() return require(\"json\").encode(v) end)\
+        if ok and type(s) == \"string\" then return \"j\" .. s end\
+    end\
+    return nil\
+end\
+local function decode(e)\
+    local t, s = e:sub(1, 1), e:sub(2)\
+    if t == \"s\" then return s end\
+    if t == \"n\" then return tonumber(s) end\
+    if t == \"b\" then return s == \"1\" end\
+    if t == \"j\" then\
+        local ok, v = pcall(function() return require(\"json\").decode(s) end)\
+        if ok and type(v) == \"table\" then\
+            -- KOReader's json decodes null as a function: drop those.\
+            for k, x in pairs(v) do if type(x) == \"function\" then v[k] = nil end end\
+            return v\
+        end\
+    end\
+    return nil\
+end\
+\
+local function load(key)\
+    if _live[key] ~= nil then return end\
+    local live, disk = {}, {}\
+    local d = db()\
+    if d then\
+        local ok, err = pcall(function()\
+            local st = d:prepare(\"SELECT fp, v FROM book_kv WHERE kind = ?\")\
+            st:reset():bind(key)\
+            local row = st:step()\
+            while row do\
+                local fp, e = tostring(row[1]), tostring(row[2])\
+                local v = decode(e)\
+                if v ~= nil then live[fp] = v; disk[fp] = e end\
+                row = st:step()\
+            end\
+        end)\
+        if not ok then warn(\"read \" .. key, err) end\
+    end\
+    _live[key], _disk[key] = live, disk\
+end\
+\
+-- read(key) -> the map (nil when empty, as an unset settings key reads).\
+function M.read(key)\
+    load(key)\
+    return next(_live[key]) ~= nil and _live[key] or nil\
+end\
+\
+-- save(key, map | nil) -> true once the rows match map (false: the write\
+-- failed, and the settings store's move leaves the key where it was).\
+function M.save(key, map)\
+    load(key)\
+    if type(map) ~= \"table\" then map = {} end\
+    local disk = _disk[key]\
+    local puts, dels = {}, {}\
+    local want = {}\
+    for fp, v in pairs(map) do\
+        local e = encode(v)\
+        if e then\
+            want[tostring(fp)] = e\
+            if disk[tostring(fp)] ~= e then puts[#puts + 1] = tostring(fp) end\
+        end\
+    end\
+    for fp in pairs(disk) do\
+        if want[fp] == nil then dels[#dels + 1] = fp end\
+    end\
+    _live[key] = map\
+    if #puts == 0 and #dels == 0 then return true end\
+    local d = db()\
+    if not d then return false end\
+    local ok, err = pcall(function()\
+        d:exec(\"BEGIN;\")\
+        if #puts > 0 then\
+            for _i, fp in ipairs(puts) do\
+                Facts().run(d, \"INSERT OR REPLACE INTO book_kv (kind, fp, v) VALUES (?, ?, ?)\", key, fp, want[fp])\
+            end\
+        end\
+        if #dels > 0 then\
+            for _i, fp in ipairs(dels) do\
+                Facts().run(d, \"DELETE FROM book_kv WHERE kind = ? AND fp = ?\", key, fp)\
+            end\
+        end\
+        d:exec(\"COMMIT;\")\
+    end)\
+    if ok then\
+        _disk[key] = want\
+        return true\
+    end\
+    pcall(function() d:exec(\"ROLLBACK;\") end)\
+    warn(\"write \" .. key, err)\
+    return false\
+end\
+\
+-- The rest of the sub-store shape: rows are written as they are saved.\
+M.saveDeferred = M.save\
+function M.delete(key) M.save(key, nil) end\
+function M.flush() end\
+function M.path() return \"book_facts.sqlite3 (book_kv)\" end\
+\
+-- Tests: forget the session.\
+function M._reset() _live, _disk, _avail = {}, {}, nil end\
+\
+return M\
+",
+    ["lib/bookshelf_book_size"] = "-- lib/bookshelf_book_size.lua\
+-- A book's Size, from Arrange: a percentage of the size its shelf gives it,\
+-- kept per shelf as { [pose key] = pct } in the facts database\
+-- (lib/bookshelf_shelf_looks; the key a hand-set look uses: SpineShelf.poseKey). From MIN to MAX in steps of STEP; 100\
+-- is stored as nothing. The planner scales the book's height and thickness\
+-- by it, held to the row (SpineShelf.plan); it wins over Book sizes. On its\
+-- own so Arrange can read it without the spine planner.\
+local M = {}\
+\
+M.MIN, M.MAX, M.STEP = 70, 130, 5\
+\
+-- pct(sizes, key) -> the book's Size: 100 when unset or not a number, else\
+-- held to MIN..MAX.\
+function M.pct(sizes, key)\
+    local v = type(sizes) == \"table\" and key ~= nil and tonumber(sizes[key]) or nil\
+    if not v then return 100 end\
+    return math.max(M.MIN, math.min(M.MAX, v))\
+end\
+\
+-- scale(sizes, key) -> the factor the book is scaled by, or nil for its\
+-- usual size.\
+function M.scale(sizes, key)\
+    local p = M.pct(sizes, key)\
+    if p == 100 then return nil end\
+    return p / 100\
+end\
+\
+-- snap(pct) -> pct rounded to a STEP and held to MIN..MAX.\
+function M.snap(pct)\
+    pct = math.floor((tonumber(pct) or 100) / M.STEP + 0.5) * M.STEP\
+    return math.max(M.MIN, math.min(M.MAX, pct))\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_description_sources"] = "-- bookshelf_description_sources.lua\
+-- Issue 623: find a book's description online. Asks Apple Books (the iTunes\
+-- Search API), Google Books and Open Library -- all three the Cover tab's\
+-- search already uses, none needing a key -- ISBN first (the exact edition), then title\
+-- and author, and returns every distinct description found, for the\
+-- Description tab to step through. Only on the reader's request (the tab's\
+-- Search online button), behind CoverFetch.runWhenOnline; call inside\
+-- Trapper:wrap so the per-source progress shows and the search can be\
+-- cancelled. Every source is pcall-guarded: one failing never sinks the rest.\
+\
+local CoverFetch   = require(\"lib/bookshelf_cover_fetch\")\
+local CoverSources = require(\"lib/bookshelf_cover_sources\")\
+local _            = require(\"lib/bookshelf_i18n\").gettext\
+\
+local DescriptionSources = {}\
+\
+local MAX_PER_SOURCE = 4\
+local MIN_CHARS = 40   -- shorter is a tagline or a stub, not a description\
+\
+-- The text with its markup and spacing gone, lower-cased: two sources (or two\
+-- editions) carrying the same blurb, one as HTML, show once.\
+local function _key(text)\
+    local plain = text:gsub(\"<[^>]*>\", \" \"):gsub(\"&%a+;\", \" \"):gsub(\"&#%d+;\", \" \")\
+    plain = plain:gsub(\"[%s%p]+\", \" \"):lower():gsub(\"^ \", \"\")\
+    return plain:sub(1, 200)\
+end\
+\
+local function _usable(text)\
+    if type(text) ~= \"string\" then return false end\
+    local plain = text:gsub(\"<[^>]*>\", \"\"):gsub(\"%s+\", \" \")\
+    return #plain >= MIN_CHARS\
+end\
+\
+-- The first few names of a list of authors: Open Library lists everyone any\
+-- edition of a work was ever credited to, sixty and more for a classic.\
+local MAX_AUTHORS = 3\
+function DescriptionSources._authorLine(names)\
+    if type(names) ~= \"table\" then return nil end\
+    local line = table.concat(names, \", \", 1, math.min(#names, MAX_AUTHORS))\
+    if #names > MAX_AUTHORS then line = line .. \"\\xE2\\x80\\xA6\" end\
+    return line ~= \"\" and line or nil\
+end\
+\
+local function _add(out, seen, text, label, title, author)\
+    if not _usable(text) then return false end\
+    local k = _key(text)\
+    if seen[k] then return false end\
+    seen[k] = true\
+    out[#out + 1] = { text = text, source_label = label,\
+        title = type(title) == \"string\" and title or nil,\
+        author = type(author) == \"string\" and author or nil }\
+    return true\
+end\
+\
+-- Apple Books: an ebook result's description is HTML.\
+local function _apple(book, out, seen)\
+    local terms = {}\
+    local isbn = CoverSources.isbnOf(book)\
+    if isbn then terms[#terms + 1] = isbn end\
+    local q = CoverSources.queryOf(book)\
+    if q ~= \"\" then terms[#terms + 1] = q end\
+    local n = 0\
+    for _u, term in ipairs(terms) do\
+        if n >= MAX_PER_SOURCE then break end\
+        local data = CoverFetch.getJson(\"https://itunes.apple.com/search?media=ebook&term=\"\
+            .. CoverSources.enc(term) .. \"&limit=8\")\
+        if data and type(data.results) == \"table\" then\
+            for _i, r in ipairs(data.results) do\
+                if n >= MAX_PER_SOURCE then break end\
+                if _add(out, seen, r.description, _(\"Apple Books\"), r.trackName, r.artistName) then\
+                    n = n + 1\
+                end\
+            end\
+        end\
+    end\
+end\
+\
+-- Google Books: volumeInfo.description, sometimes with simple markup.\
+local function _google(book, out, seen)\
+    local urls = {}\
+    local isbn = CoverSources.isbnOf(book)\
+    if isbn then\
+        urls[#urls + 1] = \"https://www.googleapis.com/books/v1/volumes?q=isbn:\"\
+            .. CoverSources.enc(isbn) .. \"&country=US\"\
+    end\
+    local q = CoverSources.queryOf(book)\
+    if q ~= \"\" then\
+        urls[#urls + 1] = \"https://www.googleapis.com/books/v1/volumes?q=\"\
+            .. CoverSources.enc(q) .. \"&maxResults=8&country=US\"\
+    end\
+    local n = 0\
+    for _u, url in ipairs(urls) do\
+        if n >= MAX_PER_SOURCE then break end\
+        local data = CoverFetch.getJson(url)\
+        if data and type(data.items) == \"table\" then\
+            for _i, item in ipairs(data.items) do\
+                if n >= MAX_PER_SOURCE then break end\
+                local vi = type(item.volumeInfo) == \"table\" and item.volumeInfo or {}\
+                local author = DescriptionSources._authorLine(vi.authors)\
+                if _add(out, seen, vi.description, _(\"Google Books\"), vi.title, author) then\
+                    n = n + 1\
+                end\
+            end\
+        end\
+    end\
+end\
+\
+-- Open Library's descriptions are a little Markdown: \"[text][1]\" and\
+-- \"[text](url)\" links, the references listed at the end (\"  [1]: url\"),\
+-- rules of dashes. Plain text, its paragraphs kept.\
+function DescriptionSources._plainOpenLibrary(text)\
+    if type(text) == \"table\" then text = text.value end\
+    if type(text) ~= \"string\" then return nil end\
+    local lines = {}\
+    for line in (text:gsub(\"\\r\\n\", \"\\n\") .. \"\\n\"):gmatch(\"(.-)\\n\") do\
+        if not line:match(\"^%s*%[[^%]]+%]:%s*%S+%s*$\") and not line:match(\"^%s*%-%-%-+%s*$\") then\
+            lines[#lines + 1] = line\
+        end\
+    end\
+    text = table.concat(lines, \"\\n\")\
+    text = text:gsub(\"%[([^%]]+)%]%[[^%]]*%]\", \"%1\"):gsub(\"%[([^%]]+)%]%(https?://[^%)]*%)\", \"%1\")\
+    text = text:gsub(\"\\n%s*\\n[%s\\n]*\", \"\\n\\n\"):gsub(\"^%s+\", \"\"):gsub(\"%s+$\", \"\")\
+    return text\
+end\
+\
+-- Open Library: a search (ISBN first, then title and author) finds works,\
+-- and each work's own record carries its description, so one request more\
+-- per work; only the first few.\
+local function _openLibrary(book, out, seen)\
+    local urls = {}\
+    local isbn = CoverSources.isbnOf(book)\
+    if isbn then\
+        urls[#urls + 1] = \"https://openlibrary.org/search.json?isbn=\" .. CoverSources.enc(isbn)\
+            .. \"&limit=2&fields=key,title,author_name\"\
+    end\
+    local q = CoverSources.queryOf(book)\
+    if q ~= \"\" then\
+        urls[#urls + 1] = \"https://openlibrary.org/search.json?q=\" .. CoverSources.enc(q)\
+            .. \"&limit=4&fields=key,title,author_name\"\
+    end\
+    local n, works, asked = 0, 0, {}\
+    for _u, url in ipairs(urls) do\
+        if n >= MAX_PER_SOURCE then break end\
+        local data = CoverFetch.getJson(url)\
+        if data and type(data.docs) == \"table\" then\
+            for _i, doc in ipairs(data.docs) do\
+                if n >= MAX_PER_SOURCE or works >= MAX_PER_SOURCE then break end\
+                local key = type(doc.key) == \"string\" and doc.key:match(\"^/works/OL%d+W$\")\
+                if key and not asked[key] then\
+                    asked[key] = true\
+                    works = works + 1\
+                    local work = CoverFetch.getJson(\"https://openlibrary.org\" .. key .. \".json\")\
+                    local text = work and DescriptionSources._plainOpenLibrary(work.description)\
+                    local author = DescriptionSources._authorLine(doc.author_name)\
+                    if _add(out, seen, text, _(\"Open Library\"), doc.title, author) then\
+                        n = n + 1\
+                    end\
+                end\
+            end\
+        end\
+    end\
+end\
+\
+-- searchOnline(book) -> { { text, source_label, title, author }, ... }:\
+-- Apple's first, then Google's, then Open Library's, each source's ISBN\
+-- matches before its title ones. Empty when nothing was found (or the book has no title).\
+function DescriptionSources.searchOnline(book)\
+    local out, seen = {}, {}\
+    if type(book) ~= \"table\" then return out end\
+    local Trapper\
+    local ok_t, T = pcall(require, \"ui/trapper\")\
+    if ok_t then Trapper = T end\
+    local function info(msg)\
+        if Trapper and Trapper.info then pcall(function() Trapper:info(msg) end) end\
+    end\
+    -- Only the sources left on under Online tools > Description search sources.\
+    local Sources = require(\"lib/bookshelf_search_sources\")\
+    local function ask(id, msg, fn)\
+        if not Sources.isOn(\"description\", id) then return end\
+        info(msg); pcall(fn, book, out, seen)\
+    end\
+    ask(\"apple\",        _(\"Searching Apple Books\\xE2\\x80\\xA6\"),  _apple)\
+    ask(\"google\",       _(\"Searching Google Books\\xE2\\x80\\xA6\"), _google)\
+    ask(\"open_library\", _(\"Searching Open Library\\xE2\\x80\\xA6\"), _openLibrary)\
+    if Trapper and Trapper.clear then pcall(function() Trapper:clear() end) end\
+    return out\
+end\
+\
+return DescriptionSources\
+",
+    ["lib/bookshelf_guide"] = "-- lib/bookshelf_guide.lua\
+-- The Bookshelf guide, offline: the docs site's own bundle (offline/guide.json\
+-- and offline/bookshelf-guide.zip, made by the site's hooks/offline.py),\
+-- downloaded only when the reader asks, kept in Bookshelf's cache folder and\
+-- shown by lib/bookshelf_guide_viewer.\
+--\
+-- guide.json at the site says which guide is there (an id, a hash of its\
+-- content), so \"Check for a newer guide\" costs one small request and the zip\
+-- is fetched only when the id differs. The new copy is unpacked beside the\
+-- old one and swapped in only once it reads back whole, so a failed update\
+-- leaves the guide that was there.\
+\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+local T = require(\"ffi/util\").template\
+\
+local M = {}\
+\
+M.FORMAT = 1                -- the bundle format this viewer reads\
+M.MAX_ZIP = 64 * 1024 * 1024\
+\
+function M.base()\
+    local ok, PackPage = pcall(require, \"lib/bookshelf_pack_page\")\
+    local b = ok and PackPage.docsBase and PackPage.docsBase() or nil\
+    return M._base or b or \"https://andyhazz.github.io/bookshelf-docs/\"\
+end\
+\
+function M.dir() return require(\"lib/bookshelf_paths\").cacheDir() .. \"/guide\" end\
+\
+local function lfs() return require(\"libs/libkoreader-lfs\") end\
+\
+-- io.open, or a test's stand-in (a full disk, counted reads).\
+local function fopen(path, mode) return (M._fopen or io.open)(path, mode) end\
+\
+local function readFile(path)\
+    local f = fopen(path, \"rb\")\
+    if not f then return nil end\
+    local s = f:read(\"*a\")\
+    f:close()\
+    return s\
+end\
+\
+local function decode(s)\
+    if type(s) ~= \"string\" or s == \"\" then return nil end\
+    local ok, data = pcall(function() return require(\"json\").decode(s) end)\
+    return ok and type(data) == \"table\" and data or nil\
+end\
+\
+-- A guide.json read from disk, checked enough to show: our format, a home\
+-- page, the nav and the pages.\
+local function valid(g)\
+    return type(g) == \"table\" and g.format == M.FORMAT and type(g.home) == \"string\"\
+        and type(g.nav) == \"table\" and type(g.pages) == \"table\" and type(g.id) == \"string\"\
+end\
+\
+-- installed() -> the guide on this device (guide.json, parsed), or nil.\
+-- The menu asks for it once per row and on every redraw: parsed once while\
+-- the file's time and size stay the same.\
+function M.installed()\
+    local path = M.dir() .. \"/guide.json\"\
+    local a = lfs().attributes(path)\
+    if type(a) ~= \"table\" then\
+        M._cache = nil\
+        return nil\
+    end\
+    local stamp = tostring(a.modification) .. \":\" .. tostring(a.size)\
+    local c = M._cache\
+    if c and c.path == path and c.stamp == stamp then return c.guide end\
+    local g = decode(readFile(path))\
+    if not valid(g) then g = nil end\
+    M._cache = { path = path, stamp = stamp, guide = g }\
+    return g\
+end\
+\
+local function rmrf(path)\
+    local L = lfs()\
+    local mode = L.attributes(path, \"mode\")\
+    if mode == \"directory\" then\
+        for name in L.dir(path) do\
+            if name ~= \".\" and name ~= \"..\" then rmrf(path .. \"/\" .. name) end\
+        end\
+        return lfs().rmdir(path)\
+    elseif mode then\
+        return os.remove(path)\
+    end\
+    return true\
+end\
+M._rmrf = rmrf\
+\
+-- Relative paths stay relative: on Kobo the data folder is \".\".\
+local function mkdirp(path)\
+    local L = lfs()\
+    if L.attributes(path, \"mode\") == \"directory\" then return true end\
+    local parent = path:match(\"^(.*)/[^/]+$\")\
+    if parent and parent ~= \"\" then mkdirp(parent) end\
+    L.mkdir(path)\
+    return L.attributes(path, \"mode\") == \"directory\"\
+end\
+\
+function M.remove()\
+    M._cache = nil\
+    rmrf(M.dir() .. \".new\")\
+    return rmrf(M.dir())\
+end\
+\
+-- remote() -> the site's guide.json, or nil, reason. One small request.\
+function M.remote()\
+    local head = require(\"lib/bookshelf_http\").getJSON(M.base() .. \"offline/guide.json\",\
+        { accept = \"application/json\" })\
+    if type(head) ~= \"table\" or type(head.id) ~= \"string\" then return nil, \"unreachable\" end\
+    if head.format ~= M.FORMAT then return nil, \"format\" end\
+    if type(head.size) ~= \"number\" or head.size <= 0 or head.size > M.MAX_ZIP then return nil, \"size\" end\
+    return head\
+end\
+\
+M.MAX_ENTRIES = 4000\
+M.MAX_UNPACKED = 128 * 1024 * 1024\
+\
+-- A bundle name this guide unpacks: guide.json, style.css, or a plain name\
+-- under pages/ or img/. Nothing else in a zip is written anywhere.\
+function M.safeName(p)\
+    if type(p) ~= \"string\" or #p > 200 or not p:match(\"^[%w%-_./]+$\") then return false end\
+    if p:find(\"%.%.\") or p:find(\"//\") or p:find(\"^/\") or p:find(\"/$\") then return false end\
+    return p == \"guide.json\" or p == \"style.css\" or p:find(\"^pages/[%w%-_]\") ~= nil\
+        or p:find(\"^img/[%w%-_]\") ~= nil\
+end\
+\
+-- The zip's files into `dest`, through the theme pack installer's reader:\
+-- entry bytes in chunks into files opened here at checked names, so the\
+-- archive's own metadata (links, modes) never reaches the disk.\
+local function unpack(zip_path, dest)\
+    local f = io.open(zip_path, \"rb\")\
+    local head = f and f:read(4)\
+    if f then f:close() end\
+    if head ~= \"PK\\3\\4\" then return false, \"open\" end\
+    local open = M._open or function(p) return require(\"lib/bookshelf_pack_zip\").ZipReader.open(p) end\
+    local reader = open(zip_path)\
+    if not reader then return false, \"open\" end\
+    local n, total, err = 0, 0, nil\
+    local next_entry = reader:iterate()\
+    while true do\
+        local e = next_entry()\
+        if not e then break end\
+        n = n + 1\
+        if n > M.MAX_ENTRIES then err = \"incomplete\"; break end\
+        if e.mode == \"file\" and not e.link and M.safeName(e.path) then\
+            local target = dest .. \"/\" .. e.path\
+            mkdirp(target:match(\"^(.*)/[^/]+$\"))\
+            local out = fopen(target, \"wb\")\
+            if not out then err = \"write\"; break end\
+            while true do\
+                local chunk = reader:read(64 * 1024)\
+                if chunk == nil then err = \"incomplete\"; break end\
+                if chunk == \"\" then break end\
+                total = total + #chunk\
+                if total > M.MAX_UNPACKED then err = \"size\"; break end\
+                -- A full disk writes short: the old guide stays.\
+                if not out:write(chunk) then err = \"write\"; break end\
+            end\
+            if not out:close() and not err then err = \"write\" end\
+            if err then break end\
+        end\
+    end\
+    if not err and reader.err then err = \"incomplete\" end\
+    reader:close()\
+    if err then return false, err end\
+    return true\
+end\
+\
+-- install(head) -> true | false, reason. Downloads the zip `head` names,\
+-- unpacks it beside the current guide and swaps it in. Blocks for the\
+-- download: the caller shows a message first.\
+local function installNow(head)\
+    local dir = M.dir()\
+    local parent = dir:match(\"^(.*)/[^/]+$\")\
+    if not mkdirp(parent) then return false, \"folder\" end\
+    local zip = parent .. \"/guide-download.zip\"\
+    local zip_name = type(head.zip) == \"string\" and head.zip:match(\"^[%w._-]+$\") or \"bookshelf-guide.zip\"\
+    local ok, reason = require(\"lib/bookshelf_http\").downloadFile(M.base() .. \"offline/\" .. zip_name, zip)\
+    if not ok then return false, reason end\
+    local size = lfs().attributes(zip, \"size\")\
+    if size ~= head.size then\
+        os.remove(zip)\
+        return false, \"size\"\
+    end\
+    local new = dir .. \".new\"\
+    rmrf(new)\
+    mkdirp(new)\
+    local done, err = unpack(zip, new)\
+    os.remove(zip)\
+    local g = done and decode(readFile(new .. \"/guide.json\"))\
+    if not (done and valid(g) and lfs().attributes(new .. \"/pages/\" .. g.home, \"mode\") == \"file\") then\
+        rmrf(new)\
+        return false, err or \"incomplete\"\
+    end\
+    rmrf(dir .. \".old\")\
+    if lfs().attributes(dir, \"mode\") then os.rename(dir, dir .. \".old\") end\
+    if not os.rename(new, dir) then\
+        if lfs().attributes(dir .. \".old\", \"mode\") then os.rename(dir .. \".old\", dir) end\
+        rmrf(new)\
+        return false, \"swap\"\
+    end\
+    rmrf(dir .. \".old\")\
+    M._cache = nil\
+    return true\
+end\
+\
+-- An error on the way is a failed download, not a crash (issue 661): it runs\
+-- from a timer, where an error ends KOReader.\
+function M.install(head)\
+    local ok, done, reason = pcall(installNow, head)\
+    if ok then return done, reason end\
+    pcall(function() require(\"logger\").warn(\"[bookshelf] guide download:\", done) end)\
+    pcall(function()\
+        os.remove(M.dir():match(\"^(.*)/[^/]+$\") .. \"/guide-download.zip\")\
+        rmrf(M.dir() .. \".new\")\
+    end)\
+    return false, (tostring(done):gsub(\"^[^\\n]-%.lua:%d+: \", \"\"):match(\"^[^\\n]*\"))\
+end\
+\
+-- A guide's date as \"15 Dec 2026\", from its ISO date.\
+function M.dateText(g)\
+    if type(g) ~= \"table\" or type(g.date) ~= \"string\" then return nil end\
+    -- Not \"a and s:match()\": an and-chain keeps only match's first capture.\
+    local y, m, d = g.date:match(\"^(%d%d%d%d)-(%d%d)-(%d%d)\")\
+    if not y then return nil end\
+    local months = { _(\"Jan\"), _(\"Feb\"), _(\"Mar\"), _(\"Apr\"), _(\"May\"), _(\"Jun\"),\
+                     _(\"Jul\"), _(\"Aug\"), _(\"Sep\"), _(\"Oct\"), _(\"Nov\"), _(\"Dec\") }\
+    return string.format(\"%d %s %s\", tonumber(d), months[tonumber(m)] or m, y)\
+end\
+\
+-- A no-break space: \"12\" and \"MB\" stay on one line in a message.\
+function M.sizeText(bytes)\
+    return string.format(\"%.0f\\u{00A0}MB\", math.max(1, (tonumber(bytes) or 0) / (1024 * 1024)))\
+end\
+\
+-- The docs site is in English only: said before a download when KOReader is\
+-- set to another language, so nobody fetches it expecting their own.\
+function M._langNote()\
+    local ok, I = pcall(require, \"lib/bookshelf_i18n\")\
+    local lang = ok and type(I) == \"table\" and type(I.getLang) == \"function\" and I.getLang() or nil\
+    if type(lang) ~= \"string\" or lang == \"\" or lang:match(\"^en\") then return nil end\
+    return _(\"The guide is in English.\")\
+end\
+\
+-- Why a download failed, for the message.\
+local function reasonText(reason)\
+    if reason == \"timeout\" then return _(\"the connection timed out\") end\
+    if reason == \"size\" or reason == \"incomplete\" or reason == \"open\" then return _(\"the download was incomplete\") end\
+    if reason == \"format\" then return _(\"this version of Bookshelf can't read it; update Bookshelf first\") end\
+    if reason == \"unreachable\" or reason == \"connection\" then return _(\"the guide's website couldn't be reached\") end\
+    if reason == \"write\" or reason == \"folder\" or reason == \"rename\" or reason == \"swap\" then return _(\"it couldn't be saved on this device\") end\
+    return tostring(reason or \"?\")\
+end\
+M._reasonText = reasonText\
+\
+local function UI() return require(\"ui/uimanager\") end\
+local function info(text, timeout)\
+    local InfoMessage = require(\"ui/widget/infomessage\")\
+    local m = InfoMessage:new{ text = text, timeout = timeout }\
+    UI():show(m)\
+    return m\
+end\
+\
+-- The download itself, behind a message the screen shows first.\
+local function fetch(head, done)\
+    local msg = info(T(_(\"Downloading the guide (%1)\\xE2\\x80\\xA6\"), M.sizeText(head.size)))\
+    UI():forceRePaint()\
+    UI():scheduleIn(0.1, function()\
+        local ok, reason = M.install(head)\
+        UI():close(msg)\
+        if not ok then\
+            return info(T(_(\"Couldn't download the guide: %1.\"), reasonText(reason)))\
+        end\
+        if done then done() end\
+    end)\
+end\
+\
+-- update(on_ready): asks the site which guide it has; offers it when it is\
+-- not the one on this device. Online only when called.\
+function M.update(on_ready)\
+    -- Wi-Fi on first if it is off (KOReader asks); never a silent connection.\
+    require(\"lib/bookshelf_cover_fetch\").runWhenOnline(function() M._check(on_ready) end)\
+end\
+\
+function M._check(on_ready)\
+    local msg = info(_(\"Checking for the guide\\xE2\\x80\\xA6\"))\
+    UI():forceRePaint()\
+    UI():scheduleIn(0.1, function()\
+        local head, reason = M.remote()\
+        UI():close(msg)\
+        if not head then\
+            return info(T(_(\"Couldn't check for the guide: %1.\"), reasonText(reason)))\
+        end\
+        local have = M.installed()\
+        if have and have.id == head.id then\
+            return info(T(_(\"The guide on this device is the latest (%1).\"), M.dateText(have) or have.id), 4)\
+        end\
+        local ConfirmBox = require(\"ui/widget/confirmbox\")\
+        local text = have\
+            and T(_(\"A newer guide is available (%1, %2). Download it?\"), M.dateText(head) or head.id, M.sizeText(head.size))\
+            or T(_(\"Download the Bookshelf guide to read it on this device without a connection? It is %1.\"), M.sizeText(head.size))\
+        local note = M._langNote()\
+        if note then text = text .. \"\\n\\n\" .. note end\
+        UI():show(ConfirmBox:new{\
+            text = text,\
+            ok_text = _(\"Download\"),\
+            ok_callback = function() fetch(head, on_ready) end,\
+        })\
+    end)\
+end\
+\
+-- menuItems() -> Online tools > Bookshelf guide.\
+function M.menuItems()\
+    local function open()\
+        require(\"lib/bookshelf_guide_viewer\").show()\
+    end\
+    local function readyThenOffer()\
+        local ConfirmBox = require(\"ui/widget/confirmbox\")\
+        UI():show(ConfirmBox:new{\
+            text = _(\"The guide is on this device now. Read it?\"),\
+            ok_text = _(\"Read\"),\
+            ok_callback = open,\
+        })\
+    end\
+    return {\
+        {\
+            text_func = function()\
+                local g = M.installed()\
+                local d = g and M.dateText(g)\
+                return d and T(_(\"Read the guide (%1)\"), d) or _(\"Read the guide\")\
+            end,\
+            enabled_func = function() return M.installed() ~= nil end,\
+            help_text = _(\"The Bookshelf guide, from its website, on this device: no connection needed once it is downloaded.\"),\
+            callback = function(touchmenu_instance)\
+                if touchmenu_instance then UI():close(touchmenu_instance) end\
+                UI():nextTick(open)\
+            end,\
+        },\
+        {\
+            text_func = function()\
+                return M.installed() and _(\"Check for a newer guide\") or _(\"Download the guide\")\
+            end,\
+            help_text = _(\"Asks the guide's website which version it has, and downloads it when it is newer than the one here. Videos are left out; their steps are written out instead.\"),\
+            keep_menu_open = true,\
+            callback = function(touchmenu_instance)\
+                M.update(function()\
+                    if touchmenu_instance and touchmenu_instance.updateItems then touchmenu_instance:updateItems() end\
+                    readyThenOffer()\
+                end)\
+            end,\
+        },\
+        {\
+            text = _(\"Delete the guide\"),\
+            enabled_func = function() return M.installed() ~= nil end,\
+            keep_menu_open = true,\
+            callback = function(touchmenu_instance)\
+                local ConfirmBox = require(\"ui/widget/confirmbox\")\
+                UI():show(ConfirmBox:new{\
+                    text = _(\"Delete the guide from this device? You can download it again later.\"),\
+                    ok_text = _(\"Delete\"),\
+                    ok_callback = function()\
+                        M.remove()\
+                        if touchmenu_instance and touchmenu_instance.updateItems then touchmenu_instance:updateItems() end\
+                    end,\
+                })\
+            end,\
+        },\
+    }\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_guide_viewer"] = "-- lib/bookshelf_guide_viewer.lua\
+-- The Bookshelf guide on the device: one page of the docs site at a time in\
+-- KOReader's HTML widget (MuPDF), laid out like the site. A title bar with the\
+-- page's name and a menu button (Contents, On this page, Search, Home, text\
+-- size), the page itself, and a footer with Back and the previous and next\
+-- pages, as the site's footer has them.\
+--\
+-- The pages come from lib/bookshelf_guide's bundle: body-only HTML, links to\
+-- other pages as bsg:<page>.html#anchor, links to a heading on the same page\
+-- as #anchor (MuPDF resolves those to a page of its own layout), and every\
+-- other link a web address, offered as a QR code since the device may have no\
+-- browser. A link to a heading on another page finds the heading by its title\
+-- in MuPDF's outline, which MuPDF builds from the page's headings.\
+--\
+-- Turning: swipe left/right or tap the right/left half, as in a book; past\
+-- the last screen of a page, the next page.\
+\
+local Button = require(\"ui/widget/button\")\
+local Device = require(\"device\")\
+local FrameContainer = require(\"ui/widget/container/framecontainer\")\
+local Geom = require(\"ui/geometry\")\
+local GestureRange = require(\"ui/gesturerange\")\
+local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
+local InputContainer = require(\"ui/widget/container/inputcontainer\")\
+local LineWidget = require(\"ui/widget/linewidget\")\
+local Size = require(\"ui/size\")\
+local UIManager = require(\"ui/uimanager\")\
+local VerticalGroup = require(\"ui/widget/verticalgroup\")\
+local Blitbuffer = require(\"ffi/blitbuffer\")\
+local Screen = Device.screen\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+local T = require(\"ffi/util\").template\
+\
+local GuideViewer = InputContainer:extend{\
+    covers_fullscreen = true,\
+    dir = nil,          -- the unpacked guide\
+    guide = nil,        -- its guide.json, parsed\
+    start = nil,        -- page to open on (else the last one read, else home)\
+}\
+\
+local FONT_KEY = \"guide_font_size\"\
+local LAST_KEY = \"guide_last_page\"\
+local FONT_STEPS = { 14, 16, 18, 20, 22, 25, 28 }\
+local FONT_DEFAULT = 18\
+\
+local function store() return require(\"lib/bookshelf_settings_store\") end\
+\
+local function readFile(path)\
+    local f = io.open(path, \"rb\")\
+    if not f then return nil end\
+    local s = f:read(\"*a\")\
+    f:close()\
+    return s\
+end\
+\
+local function norm(s)\
+    return (tostring(s or \"\"):gsub(\"%s+\", \" \"):gsub(\"^ \", \"\"):gsub(\" $\", \"\"):lower())\
+end\
+\
+-- The nav tree's pages in reading order (the site's previous / next).\
+local function flatten(nav, out)\
+    out = out or {}\
+    for _i, n in ipairs(nav or {}) do\
+        if n.page then out[#out + 1] = n.page end\
+        if n.children then flatten(n.children, out) end\
+    end\
+    return out\
+end\
+GuideViewer._flatten = flatten\
+\
+-- parseLink(uri) -> \"page\", file, anchor | \"web\", uri | nil\
+function GuideViewer.parseLink(uri)\
+    if type(uri) ~= \"string\" then return nil end\
+    local file, frag = uri:match(\"^bsg:([^#]*)#?(.*)$\")\
+    if file then\
+        if file == \"\" or file:find(\"%.%.\") or file:find(\"^/\") then return nil end\
+        return \"page\", file, frag ~= \"\" and frag or nil\
+    end\
+    if uri:find(\"^https?://\") then return \"web\", uri end\
+    return nil\
+end\
+\
+-- anchorPage(toc, outline, id) -> the layout page holding heading `id`, or nil.\
+-- toc: the bundle's list for this page ({id, title}); outline: MuPDF's\
+-- getToc() ({title, page}). Matched by title; a title used twice is matched\
+-- by its turn.\
+function GuideViewer.anchorPage(toc, outline, id)\
+    if type(toc) ~= \"table\" or type(outline) ~= \"table\" or not id then return nil end\
+    local title, nth = nil, 0\
+    for _i, e in ipairs(toc) do\
+        if e.title and norm(e.title) ~= \"\" then\
+            if title == nil and e.id == id then title = norm(e.title) end\
+        end\
+    end\
+    if not title then return nil end\
+    for _i, e in ipairs(toc) do\
+        if norm(e.title) == title then\
+            nth = nth + 1\
+            if e.id == id then break end\
+        end\
+    end\
+    local seen = 0\
+    for _i, e in ipairs(outline) do\
+        if norm(e.title) == title then\
+            seen = seen + 1\
+            if seen == nth then return e.page end\
+        end\
+    end\
+    return nil\
+end\
+\
+function GuideViewer:init()\
+    self.dimen = Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = Screen:getHeight() }\
+    self.order = flatten(self.guide.nav)\
+    self.css = readFile(self.dir .. \"/style.css\") or \"\"\
+    self.history = {}\
+    local fs = tonumber(store().read(FONT_KEY))\
+    self.font_size = fs or FONT_DEFAULT\
+    if Device:isTouchDevice() then\
+        self.ges_events = {\
+            Swipe = { GestureRange:new{ ges = \"swipe\", range = function() return self.dimen end } },\
+        }\
+    end\
+    if Device:hasKeys() then\
+        self.key_events = {\
+            Close      = { { Device.input.group.Back } },\
+            GuideFwd   = { { Device.input.group.PgFwd } },\
+            GuideBack  = { { Device.input.group.PgBack } },\
+            GuideMenu  = { { \"Menu\" } },\
+        }\
+    end\
+    if Device:hasDPad() then\
+        self.key_events.GuideUp    = { { \"Up\" } }\
+        self.key_events.GuideDown  = { { \"Down\" } }\
+        self.key_events.GuideLeft  = { { \"Left\" } }\
+        self.key_events.GuideRight = { { \"Right\" } }\
+        self.key_events.GuidePress = { { \"Press\" } }\
+    end\
+    local start = self.start\
+    if not (start and self.guide.pages[start]) then\
+        local last = store().read(LAST_KEY)\
+        start = (type(last) == \"string\" and self.guide.pages[last]) and last or self.guide.home\
+    end\
+    -- A page listed but gone from disk (a half-deleted guide): home instead.\
+    -- With no page at all there is nothing to lay out, and show() leaves it.\
+    if not self:_open(start) and not (start ~= self.guide.home and self:_open(self.guide.home)) then\
+        self.broken = true\
+    end\
+end\
+\
+function GuideViewer:_indexOf(file)\
+    for i, f in ipairs(self.order) do if f == file then return i end end\
+end\
+\
+function GuideViewer:_title(file)\
+    local p = self.guide.pages[file]\
+    return p and type(p.title) == \"string\" and p.title or file\
+end\
+\
+-- Lays the viewer out around the current page's body.\
+function GuideViewer:_build(html)\
+    local W, H = self.dimen.w, self.dimen.h\
+    local TitleBar = require(\"ui/widget/titlebar\")\
+    local sub = _(\"Bookshelf guide\")\
+    if self.guide.version then sub = T(_(\"Bookshelf %1 guide\"), self.guide.version) end\
+    self.title_bar = TitleBar:new{\
+        width = W,\
+        title = self:_title(self.file),\
+        subtitle = sub,\
+        left_icon = \"appbar.menu\",\
+        left_icon_tap_callback = function() self:_showMenu() end,\
+        close_callback = function() self:_close() end,\
+        with_bottom_line = true,\
+        show_parent = self,\
+    }\
+    local idx = self:_indexOf(self.file)\
+    local prev = idx and self.order[idx - 1]\
+    local nxt = idx and self.order[idx + 1]\
+    local bw = math.floor(W / 3)\
+    local function btn(text, enabled, cb, w)\
+        return Button:new{\
+            text = text, enabled = enabled, callback = cb, width = w,\
+            bordersize = 0, radius = 0, text_font_bold = false, show_parent = self,\
+        }\
+    end\
+    local footer = HorizontalGroup:new{\
+        btn(_(\"Back\"), #self.history > 0, function() self:_back() end, W - 2 * bw),\
+        btn(prev and (\"\\u{2039} \" .. self:_title(prev)) or \"\\u{2039}\", prev ~= nil,\
+            function() self:_go(prev) end, bw),\
+        btn(nxt and (self:_title(nxt) .. \" \\u{203A}\") or \"\\u{203A}\", nxt ~= nil,\
+            function() self:_go(nxt) end, bw),\
+    }\
+    local line = LineWidget:new{ dimen = Geom:new{ w = W, h = Size.line.thin }, background = Blitbuffer.COLOR_GRAY }\
+    local pad = Size.padding.large\
+    local body_h = H - self.title_bar:getHeight() - footer:getSize().h - line:getSize().h - 2 * Size.padding.small\
+    local ScrollHtmlWidget = require(\"ui/widget/scrollhtmlwidget\")\
+    self.body = ScrollHtmlWidget:new{\
+        html_body = html,\
+        css = self.css,\
+        default_font_size = Screen:scaleBySize(self.font_size),\
+        width = W - 2 * pad,\
+        height = body_h,\
+        dialog = self,\
+        html_resource_directory = self.dir,\
+        html_link_tapped_callback = function(link) self:_onLink(link) end,\
+    }\
+    -- The page buttons are the viewer's, which goes on to the next page of\
+    -- the guide after the last screen of this one.\
+    self.body.key_events = {}\
+    self._foot_btns = { footer[1], footer[2], footer[3] }\
+    self._links, self._key_at = nil, nil\
+    self[1] = FrameContainer:new{\
+        width = W, height = H, padding = 0, bordersize = 0, margin = 0,\
+        background = Blitbuffer.COLOR_WHITE,\
+        VerticalGroup:new{\
+            align = \"center\",\
+            self.title_bar,\
+            FrameContainer:new{\
+                padding = 0, padding_left = pad, padding_right = pad,\
+                padding_top = Size.padding.small, padding_bottom = Size.padding.small,\
+                bordersize = 0, margin = 0,\
+                self.body,\
+            },\
+            line,\
+            footer,\
+        },\
+    }\
+end\
+\
+function GuideViewer:_open(file, anchor)\
+    local html = readFile(self.dir .. \"/pages/\" .. file)\
+    if not html then\
+        local InfoMessage = require(\"ui/widget/infomessage\")\
+        UIManager:show(InfoMessage:new{ text = _(\"That page isn't in the guide on this device. Check for a newer guide.\") })\
+        return false\
+    end\
+    self.file = file\
+    self:_freeBody()\
+    self:_build(html)\
+    if anchor then\
+        local hb = self.body.htmlbox_widget\
+        local ok, outline = pcall(function() return hb.document:getToc() end)\
+        local page = ok and GuideViewer.anchorPage((self.guide.pages[file] or {}).toc, outline, anchor)\
+        if page then self:_setPage(page, true) end\
+    end\
+    -- In memory only: a save rewrites the whole settings file (a tenth of a\
+    -- second on a Kindle), and this runs on every page turned to. Written\
+    -- when the viewer goes (_close, onCloseWidget).\
+    store().saveDeferred(LAST_KEY, file)\
+    UIManager:setDirty(self, \"ui\")\
+    return true\
+end\
+\
+-- Goes to another page, remembering where we were for Back.\
+function GuideViewer:_go(file, anchor)\
+    if not file then return end\
+    -- Recorded first, so the footer laid out for the new page has Back.\
+    table.insert(self.history, { file = self.file, page = self:_page() })\
+    if not self:_open(file, anchor) then table.remove(self.history) end\
+end\
+\
+function GuideViewer:_back()\
+    local h = table.remove(self.history)\
+    if not h then return end\
+    if self:_open(h.file) and h.page and h.page > 1 then self:_setPage(h.page) end\
+end\
+\
+function GuideViewer:_page()\
+    local hb = self.body and self.body.htmlbox_widget\
+    return hb and hb.page_number or 1\
+end\
+\
+function GuideViewer:_pageCount()\
+    local hb = self.body and self.body.htmlbox_widget\
+    return hb and hb.page_count or 1\
+end\
+\
+function GuideViewer:_setPage(n, quiet)\
+    local hb = self.body.htmlbox_widget\
+    n = math.max(1, math.min(n, hb.page_count))\
+    hb:setPageNumber(n)\
+    self.body:_updateScrollBar()\
+    hb:freeBb()\
+    hb:_render()\
+    self._links, self._key_at = nil, nil\
+    if not quiet then UIManager:setDirty(self, \"partial\") end\
+end\
+\
+-- Forward a screen; past the last one, the next page.\
+function GuideViewer:_forward()\
+    if self:_page() < self:_pageCount() then return self:_setPage(self:_page() + 1) end\
+    local idx = self:_indexOf(self.file)\
+    if idx and self.order[idx + 1] then self:_go(self.order[idx + 1]) end\
+end\
+\
+function GuideViewer:_backward()\
+    if self:_page() > 1 then return self:_setPage(self:_page() - 1) end\
+end\
+\
+-- ── The keys ────────────────────────────────────────────────────────────────\
+-- Down and Up go link by link through the screen, then a screen on or back,\
+-- as a browser's do; past the first and the last screen they reach the title\
+-- bar's buttons and the footer's, where Left and Right move along. Press\
+-- follows the link or taps the button. The cursor (_key_at) is { zone, i }:\
+-- \"top\" (title bar), \"text\" (the screen's links; none: just the text) or\
+-- \"foot\"; nil until the first key, and after a page or a screen is turned to.\
+\
+-- _screenLinks() -> the links on the screen shown, each once, in reading\
+-- order: { link =, x =, y =, w =, h = }, from the text's corner. A link over\
+-- two lines is two boxes to MuPDF, and the first stands for both.\
+function GuideViewer:_screenLinks()\
+    if self._links then return self._links end\
+    local hb = self.body and self.body.htmlbox_widget\
+    local out = {}\
+    pcall(function()\
+        local page = hb.document:openPage(hb.page_number)\
+        local links = page:getPageLinks()\
+        page:close()\
+        for _i, l in ipairs(links or {}) do\
+            out[#out + 1] = { link = l, x = l.x0, y = l.y0, w = l.x1 - l.x0, h = l.y1 - l.y0 }\
+        end\
+    end)\
+    table.sort(out, function(a, b)\
+        if math.abs(a.y - b.y) > 4 then return a.y < b.y end\
+        return a.x < b.x\
+    end)\
+    self._links = GuideViewer.oneEach(out)\
+    return self._links\
+end\
+\
+-- oneEach(links) -> links without a box that carries on the one before it.\
+function GuideViewer.oneEach(links)\
+    local out = {}\
+    for _i, l in ipairs(links) do\
+        local last = out[#out]\
+        if not (last and last.link.uri == l.link.uri and last.link.page == l.link.page\
+                and l.y - last.y <= 2 * last.h) then\
+            out[#out + 1] = l\
+        end\
+    end\
+    return out\
+end\
+\
+-- _keyRow(zone) -> the stops in a zone, left to right (top to bottom for the\
+-- text's): { rect = function() -> x, y, w, h, act = function }.\
+function GuideViewer:_keyRow(zone)\
+    local out = {}\
+    local function button(b, act)\
+        if not b or b.enabled == false then return end\
+        out[#out + 1] = { act = act, rect = function()\
+            local d = b.dimen\
+            if d and d.x then return d.x, d.y, d.w, d.h end\
+        end }\
+    end\
+    if zone == \"top\" then\
+        button(self.title_bar.left_button, function() self:_showMenu() end)\
+        button(self.title_bar.right_button, function() self:_close() end)\
+    elseif zone == \"foot\" then\
+        for _i, b in ipairs(self._foot_btns or {}) do button(b, b.callback) end\
+    else\
+        local hb = self.body and self.body.htmlbox_widget\
+        for _i, l in ipairs(self:_screenLinks()) do\
+            out[#out + 1] = { act = function() self:_onLink(l.link) end, rect = function()\
+                local d = hb and hb.dimen\
+                if d and d.x then return d.x + l.x, d.y + l.y, l.w, l.h end\
+            end }\
+        end\
+    end\
+    return out\
+end\
+\
+function GuideViewer:_keyTo(zone, i)\
+    self._key_at = { zone = zone, i = i or 1 }\
+    UIManager:setDirty(self, \"ui\")\
+    return true\
+end\
+\
+-- _keyStep(dir): Down (1) or Up (-1).\
+function GuideViewer:_keyStep(dir)\
+    local at = self._key_at\
+    local zone = at and at.zone or \"text\"\
+    local links = self:_keyRow(\"text\")\
+    if zone == \"text\" then\
+        local i = at and at.i + dir or (dir > 0 and 1 or #links)\
+        if i >= 1 and i <= #links then return self:_keyTo(\"text\", i) end\
+        local n = self:_page() + dir\
+        if n >= 1 and n <= self:_pageCount() then\
+            self:_setPage(n)\
+            -- Up lands on the last link of the screen before.\
+            if dir < 0 then self._key_at = { zone = \"text\", i = #self:_keyRow(\"text\") + 1 } end\
+            return true\
+        end\
+        return self:_keyTo(dir > 0 and \"foot\" or \"top\", 1)\
+    end\
+    -- From the title bar down, or the footer up, back into the text.\
+    if (zone == \"top\") == (dir > 0) then\
+        if #links == 0 then\
+            self._key_at = { zone = \"text\", i = dir > 0 and 0 or 1 }\
+            UIManager:setDirty(self, \"ui\")\
+            return true\
+        end\
+        return self:_keyTo(\"text\", dir > 0 and 1 or #links)\
+    end\
+    return true\
+end\
+\
+function GuideViewer:_keySide(dir)\
+    local at = self._key_at\
+    if not at or at.zone == \"text\" then return self:_keyStep(dir) end\
+    -- The bars are mirrored in a right-to-left UI: by where they are drawn.\
+    local row = self:_keyRow(at.zone)\
+    local first, last = row[1] and row[1].rect(), row[#row] and row[#row].rect()\
+    if first and last and first > last then dir = -dir end\
+    return self:_keyTo(at.zone, math.max(1, math.min(#row, at.i + dir)))\
+end\
+\
+function GuideViewer:onGuideUp()    return self:_keyStep(-1) end\
+function GuideViewer:onGuideDown()  return self:_keyStep(1) end\
+function GuideViewer:onGuideLeft()  return self:_keySide(-1) end\
+function GuideViewer:onGuideRight() return self:_keySide(1) end\
+function GuideViewer:onGuidePress()\
+    local at = self._key_at\
+    local stop = at and self:_keyRow(at.zone)[at.i]\
+    if stop then stop.act() end\
+    return true\
+end\
+function GuideViewer:onGuideFwd()  self:_forward(); return true end\
+function GuideViewer:onGuideBack() self:_backward(); return true end\
+function GuideViewer:onGuideMenu() self:_showMenu(); return true end\
+\
+function GuideViewer:paintTo(bb, x, y)\
+    InputContainer.paintTo(self, bb, x, y)\
+    local at = self._key_at\
+    local stop = at and self:_keyRow(at.zone)[at.i]\
+    local rx, ry, rw, rh\
+    if stop then rx, ry, rw, rh = stop.rect() end\
+    if not rx then return end\
+    -- Round a link rather than over its words.\
+    local Kit = require(\"lib/bookshelf_popup_kit\")\
+    local out = at.zone == \"text\" and Kit.focusWidth() or 0\
+    rx, ry = math.floor(rx - out), math.floor(ry - out)\
+    Kit.invertRing(bb, rx, ry, math.ceil(rw + 2 * out), math.ceil(rh + 2 * out), Kit.focusWidth(), Kit.focusWidth())\
+end\
+\
+function GuideViewer:onSwipe(_arg, ges)\
+    local dir = ges and ges.direction\
+    if dir == \"west\" then self:_forward(); return true end\
+    if dir == \"east\" then self:_backward(); return true end\
+    -- north/south: the HTML widget scrolls itself\
+end\
+\
+function GuideViewer:_onLink(link)\
+    if type(link) ~= \"table\" then return end\
+    if link.page then\
+        -- A heading on this page: MuPDF's pages count from 0.\
+        return self:_setPage(link.page + 1)\
+    end\
+    local kind, a, b = GuideViewer.parseLink(link.uri)\
+    if kind == \"page\" then\
+        if not self.guide.pages[a] then\
+            local InfoMessage = require(\"ui/widget/infomessage\")\
+            return UIManager:show(InfoMessage:new{ text = _(\"That page isn't in the guide on this device. Check for a newer guide.\") })\
+        end\
+        if a == self.file then\
+            local hb = self.body.htmlbox_widget\
+            local ok, outline = pcall(function() return hb.document:getToc() end)\
+            local page = ok and b and GuideViewer.anchorPage((self.guide.pages[a] or {}).toc, outline, b)\
+            return self:_setPage(page or 1)\
+        end\
+        return self:_go(a, b)\
+    elseif kind == \"web\" then\
+        return self:_showWebLink(a)\
+    end\
+end\
+\
+function GuideViewer:_showWebLink(url)\
+    local ButtonDialog = require(\"ui/widget/buttondialog\")\
+    local dlg\
+    dlg = ButtonDialog:new{\
+        title = T(_(\"This link opens on the web:\\n%1\"), url),\
+        buttons = {\
+            {\
+                { text = _(\"Close\"), callback = function() UIManager:close(dlg) end },\
+                { text = _(\"Show QR code\"), callback = function()\
+                    UIManager:close(dlg)\
+                    local QRMessage = require(\"ui/widget/qrmessage\")\
+                    local side = math.floor(math.min(Screen:getWidth(), Screen:getHeight()) * 0.6)\
+                    UIManager:show(QRMessage:new{ text = url, width = side, height = side })\
+                end },\
+            },\
+        },\
+    }\
+    UIManager:show(dlg)\
+end\
+\
+-- A list in KOReader's own Menu, full screen.\
+function GuideViewer:_showList(title, items)\
+    local Menu = require(\"ui/widget/menu\")\
+    local menu\
+    menu = Menu:new{\
+        title = title,\
+        item_table = items,\
+        width = Screen:getWidth(),\
+        height = Screen:getHeight(),\
+        is_borderless = true,\
+        is_popout = false,\
+        covers_fullscreen = true,\
+        single_line = true,\
+        close_callback = function() UIManager:close(menu) end,\
+    }\
+    for _i, it in ipairs(items) do\
+        local cb = it.callback\
+        if cb then it.callback = function() UIManager:close(menu); cb() end end\
+    end\
+    UIManager:show(menu)\
+end\
+\
+function GuideViewer:_showContents()\
+    local items, current = {}, nil\
+    local function walk(nodes, depth)\
+        for _i, n in ipairs(nodes) do\
+            local indent = string.rep(\"    \", depth)\
+            if n.page then\
+                local title = type(n.title) == \"string\" and n.title or self:_title(n.page)\
+                items[#items + 1] = { text = indent .. title, callback = function()\
+                    if n.page ~= self.file then self:_go(n.page) end end }\
+                if n.page == self.file then current = #items end\
+            elseif n.children then\
+                local first = flatten(n.children)[1]\
+                items[#items + 1] = { text = indent .. tostring(type(n.title) == \"string\" and n.title or \"\"), bold = true, callback = first and function()\
+                    if first ~= self.file then self:_go(first) end end or nil }\
+                walk(n.children, depth + 1)\
+            end\
+        end\
+    end\
+    walk(self.guide.nav, 0)\
+    items.current = current\
+    self:_showList(_(\"Contents\"), items)\
+end\
+\
+function GuideViewer:_showOnThisPage()\
+    local toc = (self.guide.pages[self.file] or {}).toc or {}\
+    local items = {}\
+    local hb = self.body.htmlbox_widget\
+    local ok, outline = pcall(function() return hb.document:getToc() end)\
+    for _i, e in ipairs(toc) do\
+        items[#items + 1] = { text = string.rep(\"    \", (tonumber(e.level) or 1) - 1) .. tostring(e.title), callback = function()\
+            local page = ok and GuideViewer.anchorPage(toc, outline, e.id)\
+            self:_setPage(page or 1)\
+        end }\
+    end\
+    self:_showList(self:_title(self.file), items)\
+end\
+\
+-- Plain text of a page body, for search.\
+local function plain(html)\
+    return (html:gsub(\"<[^>]*>\", \" \"):gsub(\"&nbsp;\", \" \"):gsub(\"&amp;\", \"&\"):gsub(\"&lt;\", \"<\")\
+        :gsub(\"&gt;\", \">\"):gsub(\"&#39;\", \"'\"):gsub(\"&quot;\", '\"'):gsub(\"%s+\", \" \"))\
+end\
+\
+-- search(term) -> { {file, title, snippet} } over every page, in reading order.\
+function GuideViewer:search(term)\
+    local q = norm(term)\
+    local out = {}\
+    if q == \"\" then return out end\
+    local files = {}\
+    for _i, f in ipairs(self.order) do files[#files + 1] = f end\
+    for f in pairs(self.guide.pages) do\
+        if not self:_indexOf(f) then files[#files + 1] = f end\
+    end\
+    for _i, f in ipairs(files) do\
+        local html = readFile(self.dir .. \"/pages/\" .. f)\
+        if html then\
+            local text = plain(html)\
+            local at = text:lower():find(q, 1, true)\
+            if at then\
+                local s = math.max(1, at - 40)\
+                local snippet = text:sub(s, at + #q + 60):gsub(\"^%S*%s\", \"\"):gsub(\"%s%S*$\", \"\")\
+                out[#out + 1] = { file = f, title = self:_title(f), snippet = snippet }\
+            end\
+        end\
+    end\
+    return out\
+end\
+\
+-- The first screen of the page on display that holds `term`, or nil.\
+function GuideViewer:_screenWith(term)\
+    local q = norm(term)\
+    local hb = self.body.htmlbox_widget\
+    for i = 1, hb.page_count do\
+        local ok, words = pcall(function()\
+            local p = hb.document:openPage(i)\
+            local t = p:getPageText()\
+            p:close()\
+            return t\
+        end)\
+        if ok and type(words) == \"table\" then\
+            local parts = {}\
+            for _l, line in ipairs(words) do\
+                for _w, w in ipairs(line) do parts[#parts + 1] = w.word end\
+            end\
+            if table.concat(parts, \" \"):lower():find(q, 1, true) then return i end\
+        end\
+    end\
+end\
+\
+function GuideViewer:_showSearch()\
+    local InputDialog = require(\"ui/widget/inputdialog\")\
+    local dlg\
+    dlg = InputDialog:new{\
+        title = _(\"Search the guide\"),\
+        input = self._last_search or \"\",\
+        buttons = { {\
+            { text = _(\"Cancel\"), id = \"close\", callback = function() UIManager:close(dlg) end },\
+            { text = _(\"Search\"), is_enter_default = true, callback = function()\
+                local term = dlg:getInputText()\
+                UIManager:close(dlg)\
+                self._last_search = term\
+                local hits = self:search(term)\
+                if #hits == 0 then\
+                    local InfoMessage = require(\"ui/widget/infomessage\")\
+                    return UIManager:show(InfoMessage:new{ text = T(_(\"Nothing in the guide matches \\\"%1\\\".\"), term) })\
+                end\
+                local items = {}\
+                for _i, h in ipairs(hits) do\
+                    items[#items + 1] = { text = h.title .. \": \" .. h.snippet, callback = function()\
+                        if h.file ~= self.file then self:_go(h.file) end\
+                        local n = self:_screenWith(term)\
+                        if n then self:_setPage(n) end\
+                    end }\
+                end\
+                self:_showList(T(_(\"Search: %1\"), term), items)\
+            end },\
+        } },\
+    }\
+    UIManager:show(dlg)\
+    dlg:onShowKeyboard()\
+end\
+\
+function GuideViewer:_setFont(delta)\
+    local at = 1\
+    for i, v in ipairs(FONT_STEPS) do if v <= self.font_size then at = i end end\
+    local n = FONT_STEPS[math.max(1, math.min(#FONT_STEPS, at + delta))]\
+    if n == self.font_size then return end\
+    -- Keep roughly the same place in the page.\
+    local ratio = (self:_page() - 1) / math.max(1, self:_pageCount())\
+    self.font_size = n\
+    store().saveDeferred(FONT_KEY, n)\
+    self:_open(self.file)\
+    self:_setPage(math.floor(ratio * self:_pageCount()) + 1)\
+end\
+\
+function GuideViewer:_showMenu()\
+    local ButtonDialog = require(\"ui/widget/buttondialog\")\
+    local dlg\
+    local function act(fn) return function() UIManager:close(dlg); fn() end end\
+    local toc = (self.guide.pages[self.file] or {}).toc or {}\
+    dlg = ButtonDialog:new{\
+        buttons = {\
+            { { text = _(\"Contents\"), callback = act(function() self:_showContents() end) } },\
+            { { text = _(\"On this page\"), enabled = #toc > 0, callback = act(function() self:_showOnThisPage() end) } },\
+            { { text = _(\"Search\"), callback = act(function() self:_showSearch() end) } },\
+            { { text = _(\"Home\"), enabled = self.file ~= self.guide.home,\
+                callback = act(function() self:_go(self.guide.home) end) } },\
+            {\
+                { text = _(\"Smaller text\"), callback = function() self:_setFont(-1) end },\
+                { text = _(\"Larger text\"), callback = function() self:_setFont(1) end },\
+            },\
+        },\
+    }\
+    UIManager:show(dlg)\
+end\
+\
+function GuideViewer:onClose()\
+    if #self.history > 0 then self:_back() else self:_close() end\
+    return true\
+end\
+\
+function GuideViewer:_close()\
+    pcall(function() store().flush() end)\
+    UIManager:close(self, \"flashui\")\
+end\
+\
+-- The page's MuPDF document and bitmap, released when the page goes.\
+function GuideViewer:_freeBody()\
+    local hb = self.body and self.body.htmlbox_widget\
+    if hb and hb.free then pcall(function() hb:free() end) end\
+    self.body = nil\
+end\
+\
+function GuideViewer:onCloseWidget()\
+    self:_freeBody()\
+    -- The last page and text size, saved in memory as they changed.\
+    pcall(function() store().flushPending() end)\
+end\
+\
+-- show(opts) -> the viewer, or nil when there is no guide on the device.\
+function GuideViewer.show(opts)\
+    local Guide = require(\"lib/bookshelf_guide\")\
+    local g = Guide.installed()\
+    if not g then return nil end\
+    local v = GuideViewer:new{ dir = Guide.dir(), guide = g, start = opts and opts.page }\
+    if v.broken then return nil end\
+    UIManager:show(v, \"flashui\")\
+    return v\
+end\
+\
+return GuideViewer\
+",
+    ["lib/bookshelf_image_chooser"] = "--[[\
+Image file picker: KOReader's PathChooser, except a tap on a file picks it.\
+\
+PathChooser ignores taps on files (a long press opens \"Choose this file?\"),\
+which suits a picker that might pick a folder too. Bookshelf's image\
+pickers only ever pick a file, and the list is already filtered to images,\
+so a tap that does nothing reads as broken. Folders still open on a tap,\
+and a long press still asks first, with the file's size and date.\
+\
+    ImageChooser.show{ title = ..., path = ..., onConfirm = function(path) end }\
+\
+file_filter defaults to image files; select_file/show_files are set here.\
+]]\
+\
+local ImageChooser = {}\
+\
+local Chooser -- built on first use, so requiring this module stays cheap\
+\
+local function chooserClass()\
+    if Chooser then return Chooser end\
+    local PathChooser = require(\"ui/widget/pathchooser\")\
+    local UIManager = require(\"ui/uimanager\")\
+    local ffiUtil = require(\"ffi/util\")\
+    local lfs = require(\"libs/libkoreader-lfs\")\
+    Chooser = PathChooser:extend{}\
+    function Chooser:onMenuSelect(item)\
+        local path = item and item.path\
+        -- \"/.\" is the current-folder row; \"..\" and folders navigate.\
+        if type(path) == \"string\" and path:sub(-2) ~= \"/.\" then\
+            local real = ffiUtil.realpath(path)\
+            local attr = real and lfs.attributes(real)\
+            if attr and attr.mode == \"file\" then\
+                local onConfirm = self.onConfirm\
+                UIManager:close(self)\
+                if onConfirm then onConfirm(real) end\
+                return true\
+            end\
+        end\
+        return PathChooser.onMenuSelect(self, item)\
+    end\
+    return Chooser\
+end\
+\
+function ImageChooser.new(opts)\
+    local o = {}\
+    for k, v in pairs(opts or {}) do o[k] = v end\
+    o.select_directory = false\
+    o.select_file      = true\
+    o.show_files       = true\
+    if not o.file_filter then\
+        local ImageSource = require(\"lib/bookshelf_image_source\")\
+        o.file_filter = function(file) return ImageSource.isImageFile(file) end\
+    end\
+    return chooserClass():new(o)\
+end\
+\
+function ImageChooser.show(opts)\
+    local chooser = ImageChooser.new(opts)\
+    require(\"ui/uimanager\"):show(chooser)\
+    return chooser\
+end\
+\
+return ImageChooser\
+",
+    ["lib/bookshelf_online_menu"] = "-- lib/bookshelf_online_menu.lua\
+-- Bookshelf > Online tools: everything that reaches the internet, in one\
+-- place. Each row goes online only when it is chosen (nothing here runs on\
+-- its own): Hardcover, MangaDex, the guide to read offline, the theme pack\
+-- upload page, author photos, and which sources a book's Search online asks.\
+\
+local UIManager = require(\"ui/uimanager\")\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+\
+local M = {}\
+\
+-- items(S) -> the submenu. S is the Settings object (self._bw is the shelf).\
+function M.items(S)\
+    local items = {}\
+    items[#items + 1] = {\
+        text = _(\"Hardcover\"),\
+        sub_item_table_func = function() return S:_hardcoverSubItems() end,\
+    }\
+    -- A source most readers will not use: one row, its own menu behind it.\
+    items[#items + 1] = {\
+        text = _(\"MangaDex\"),\
+        sub_item_table_func = function()\
+            return require(\"lib/bookshelf_mangadex_ui\").menuItems()\
+        end,\
+        separator = true,\
+    }\
+    items[#items + 1] = {\
+        text = _(\"Bookshelf guide\"),\
+        help_text = _(\"Download the user guide from its website and read it on this device, with no connection needed.\"),\
+        sub_item_table_func = function() return require(\"lib/bookshelf_guide\").menuItems() end,\
+    }\
+    items[#items + 1] = {\
+        text = _(\"Browse and install theme packs\\xE2\\x80\\xA6\"),\
+        help_text = _(\"Shows an address and a QR code. Open it on a phone or computer on the same Wi-Fi to see the theme packs in the shop and send a pack you have downloaded to this device.\"),\
+        enabled_func = function()\
+            local ok, PackInstall = pcall(require, \"lib/bookshelf_pack_install\")\
+            return ok and type(PackInstall) == \"table\" and PackInstall.available\
+                and PackInstall.available() or false\
+        end,\
+        callback = function(touchmenu_instance)\
+            if touchmenu_instance then UIManager:close(touchmenu_instance) end\
+            UIManager:nextTick(function()\
+                require(\"lib/bookshelf_pack_install\").start()\
+            end)\
+        end,\
+    }\
+    items[#items + 1] = {\
+        text = _(\"Find author images online\\xE2\\x80\\xA6\"),\
+        help_text = _(\"Looks up a photo of every author on your shelves that has no image yet, from Open Library, or Wikipedia when it has none, and saves it in the image library's authors folder. Images you already have are kept. To replace one author's image, long-press the author and choose Find author image online.\"),\
+        -- The menu closes first: the pass reports in the shelf's status\
+        -- line, which the menu would cover.\
+        callback = function(touchmenu_instance)\
+            if touchmenu_instance then UIManager:close(touchmenu_instance) end\
+            UIManager:nextTick(function()\
+                require(\"lib/bookshelf_author_images_flow\").findAll(S._bw)\
+            end)\
+        end,\
+        separator = true,\
+    }\
+    local Sources = require(\"lib/bookshelf_search_sources\")\
+    items[#items + 1] = {\
+        text = _(\"Cover search sources\"),\
+        help_text = _(\"Where a book's Search online looks for covers. With every source off, Search online is greyed out.\"),\
+        sub_item_table_func = function() return Sources.menuItems(\"cover\") end,\
+    }\
+    items[#items + 1] = {\
+        text = _(\"Description search sources\"),\
+        help_text = _(\"Where a book's Search online looks for a description. With every source off, Search online is greyed out.\"),\
+        sub_item_table_func = function() return Sources.menuItems(\"description\") end,\
+    }\
+    return items\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_own_windows"] = "--[[--\
+The windows Bookshelf opened over the shelf, so they can go when it does.\
+\
+Closing Bookshelf took only the shelf off the screen: a shelf editor, a book\
+popup or a picker still open (KOReader's menu opens over all of them, with\
+Close Bookshelf in it) was left standing over the file browser, its buttons\
+acting on a shelf that was gone (issue 654).\
+\
+Most of our windows are KOReader's own dialogs, so a window does not say\
+whose it is. Who called UIManager:show does: the underlay's wrap of it\
+(lib/bookshelf_underlay) tells this module of every window shown while the\
+shelf is up, and the ones our own files showed are remembered. KOReader's\
+menu, another plugin's window and a book are left as they are.\
+]]\
+\
+local M = {}\
+\
+-- A window that opens another as it closes (a picker going back to its\
+-- editor) is followed, but not for ever.\
+M.MAX_CLOSES = 50\
+\
+local _ours  = setmetatable({}, { __mode = \"k\" })  -- [window] = true\
+local _shelf = setmetatable({}, { __mode = \"v\" })  -- [1] = the shelf they are over\
+local _closing = false\
+\
+-- ourFile(source) -> is this chunk one of ours: main.lua, a lib/bookshelf_*\
+-- module, or a micro-module (the ones we ship, or the user's own folder)?\
+-- main.lua is told by the folder it shares with this file, written the same way\
+-- (\"./plugins/...\" and \"plugins/...\" are one place).\
+local function plain(source) return (source:gsub(\"^@\", \"\"):gsub(\"^%./\", \"\")) end\
+local _main = (plain(debug.getinfo(1, \"S\").source):match(\"^(.*)lib/[^/]+$\") or \"\") .. \"main.lua\"\
+local function ourFile(source)\
+    if type(source) ~= \"string\" then return false end\
+    return plain(source) == _main\
+        or source:find(\"lib/bookshelf_[%w_]+%.lua$\") ~= nil\
+        or source:find(\"bookshelf[^/]*/micromodules/[^/]+%.lua$\") ~= nil\
+end\
+\
+--- calledByUs(um, level): did our code call UIManager:show? level is the\
+--- frame of the wrap asking, counted from the function calling this. Another\
+--- plugin may have wrapped show round ours: the caller is then the one above\
+--- the outermost wrap, the function UIManager.show is now.\
+function M.calledByUs(um, level)\
+    local at = level + 1                    -- this function's own frame\
+    local caller = at + 1\
+    for l = at, at + 4 do\
+        local info = debug.getinfo(l, \"f\")\
+        if not info then break end\
+        if info.func == um.show then caller = l + 1; break end\
+    end\
+    local info = debug.getinfo(caller, \"S\")\
+    return info ~= nil and ourFile(info.source)\
+end\
+\
+-- underBook(um, shelf): is a book open over the shelf? What opens then\
+-- belongs to the book's screen, not the shelf's.\
+local function underBook(um, shelf)\
+    local stack = um._window_stack or {}\
+    for i = #stack, 1, -1 do\
+        local w = stack[i].widget\
+        if w == shelf then return false end\
+        if w and w.name == \"ReaderUI\" then return true end\
+    end\
+    return false\
+end\
+\
+--- shown(um, window, shelf): our code showed window while shelf was up.\
+function M.shown(um, window, shelf)\
+    if type(window) ~= \"table\" or window == shelf or window.name == \"bookshelf\" then return end\
+    -- A toast goes by itself, and is often the word on what was just done.\
+    if window.toast or window.invisible then return end\
+    if underBook(um, shelf) then return end\
+    if _shelf[1] ~= shelf then\
+        _ours = setmetatable({}, { __mode = \"k\" })\
+        _shelf[1] = shelf\
+    end\
+    _ours[window] = true\
+end\
+\
+function M.isOurs(window) return _ours[window] == true end\
+\
+--- closing(): the shelf is closing its windows (one that opens now goes too).\
+function M.closing() return _closing end\
+\
+--- closeAll(shelf): the shelf is going; close what we opened over it, the\
+--- top one first, so a picker goes before the editor it came from.\
+function M.closeAll(shelf)\
+    if _closing or _shelf[1] ~= shelf then return end\
+    local um = require(\"ui/uimanager\")\
+    _closing = true\
+    local any = false\
+    for _n = 1, M.MAX_CLOSES do\
+        local window\
+        local stack = um._window_stack or {}\
+        for i = #stack, 1, -1 do\
+            if _ours[stack[i].widget] then window = stack[i].widget; break end\
+        end\
+        if not window then break end\
+        _ours[window] = nil\
+        any = true\
+        local ok, err = pcall(um.close, um, window)\
+        if not ok then require(\"logger\").warn(\"[bookshelf] closing a window with the shelf:\", err) end\
+    end\
+    _closing = false\
+    _ours = setmetatable({}, { __mode = \"k\" })\
+    _shelf[1] = nil\
+    -- The whole screen, as KOReader refreshes it for the shelf closing alone:\
+    -- it does so only when nothing asked for a refresh, and a dialog asks for\
+    -- its own box, which left the shelf showing round it on e-ink.\
+    if any then um:setDirty(nil, \"partial\") end\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_pack_install"] = "-- The install session: a device screen that serves a small web page on the\
+-- local network, so a theme pack zip bought on a phone or computer can be\
+-- uploaded, unpacked into the ornaments folder and applied from there.\
+--\
+-- It owns one session at a time: the web server (bookshelf_web_server), the\
+-- pairing code, the Kindle firewall hole, the work folder and the device\
+-- panel. Every way out (the panel closing by Back or a tap outside, Stop,\
+-- ten minutes idle, five wrong codes, a server error, suspend) goes through\
+-- stopSession(), which runs once however many of them fire together. A tap\
+-- outside is ignored while an upload is receiving or unpacking (Back and\
+-- Stop still end it). The unpack runs in small steps from a timer\
+-- (PackZip.installSteps), so the panel and its Stop answer throughout; a\
+-- stop mid-unpack cancels it cleanly.\
+--\
+-- Routes:\
+--   GET  /        the page (no code needed)\
+--   GET  /status  the status JSON below\
+--   PUT  /upload  the zip as the raw body (Content-Length, at most 300 MB).\
+--                 Optional X-File-Name: the file's name, for display only\
+--                 (send it encodeURIComponent'ed). Answers 202 at once with\
+--                 { state = \"unpacking\" }; the install runs a moment later,\
+--                 so the device panel shows \"Unpacking\" first. Poll /status\
+--                 until state is \"done\" or \"error\". 409 while unpacking, 507\
+--                 (with { error }) when free space is short. Browsers send\
+--                 the body without waiting for an early answer, so a 507 or\
+--                 413 often reads as a dropped connection: the page checks\
+--                 max and free from /status before it sends.\
+--   POST /apply   { pack, mode, shelves, sleep } as JSON (at most 16 KB).\
+--                 200 { ok = true, message } or 400/422 { ok = false, error };\
+--                 409 while an upload is receiving or unpacking.\
+--\
+-- Status JSON (GET /status):\
+--   {\
+--     state    = \"waiting\" | \"receiving\" | \"unpacking\" | \"done\" | \"error\",\
+--     received = bytes of the current or last upload received,\
+--     total    = that upload's Content-Length (0 before any),\
+--     max      = the largest upload taken, in bytes (MAX_UPLOAD),\
+--     free     = free bytes where the upload is kept, or null when unknown\
+--                (an upload needs SPACE_FACTOR times its size free),\
+--     file     = the X-File-Name of the current or last upload, or absent,\
+--     result   = absent until an install finished, else {\
+--         installed     = [names],   -- packs installed by that upload\
+--         replaced      = [names],   -- of those, the ones that replaced a copy\
+--         bad           = [{ name, reason }],   -- packs not installed\
+--         sleep         = [file names],         -- sleep screens installed\
+--         sleep_bad     = [{ name, reason }],\
+--         skipped       = [{ name, reason }],   -- top-level items not used\
+--         skipped_files = n,                     -- disallowed files in packs\
+--     },\
+--     error    = a message for the reader when state is \"error\", else absent,\
+--     shelves  = [{ id, label }],   -- the shelf menu's shelves, for \"Default for\"\
+--     packs    = [names],           -- every pack installed this session\
+--     sleep    = [file names],      -- every sleep screen installed this session\
+--   }\
+-- Lists are always JSON arrays, even when empty.\
+--\
+-- apply modes: \"none\" (just install), \"default\" (the default theme),\
+-- \"shelves\" (each listed shelf's own theme), \"default_clear\" (the default,\
+-- and every shelf's own theme cleared). pack must be one installed this\
+-- session; sleep, when given, a sleep screen installed this session.\
+\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+\
+local PackInstall = {}\
+\
+PackInstall.PORTS = { 8765, 8766, 8767, 8768, 8769 }\
+PackInstall.IDLE = 600\
+PackInstall.MAX_UPLOAD = 300 * 1024 * 1024\
+PackInstall.MAX_APPLY = 16 * 1024\
+PackInstall.SPACE_FACTOR = 2.2\
+PackInstall.PAINT_EVERY = 1   -- seconds between status repaints while receiving or unpacking\
+PackInstall.STEP_DELAY = 0.01 -- seconds between unpack steps: input is handled in between\
+PackInstall.SLOW_STEP = 0.5   -- an unpack step longer than this is logged, with its phase\
+\
+-- Seams for tests.\
+PackInstall._now = nil      -- clock in seconds\
+PackInstall._wall = nil     -- fine clock in seconds, for timing steps\
+PackInstall._execute = nil  -- os.execute\
+PackInstall._random = nil   -- fn(n) -> n random bytes\
+PackInstall._df = nil       -- fn(dir) -> total, free bytes\
+PackInstall._rebuild = nil  -- rebuilds the shelf on screen\
+PackInstall._rename = nil   -- os.rename\
+PackInstall._remove = nil   -- os.remove\
+PackInstall._fs = nil       -- lfs-like: attributes, mkdir, dir, rmdir\
+PackInstall._socket = nil   -- LuaSocket\
+PackInstall._painted = nil  -- fn(text): told of each status repaint\
+\
+local session = nil\
+\
+local function logWarn(...)\
+    local ok, logger = pcall(require, \"logger\")\
+    if ok and type(logger) == \"table\" and logger.warn then logger.warn(\"Bookshelf packs:\", ...) end\
+end\
+\
+local function T(...) return require(\"ffi/util\").template(...) end\
+local function UI() return require(\"ui/uimanager\") end\
+local function now() return (PackInstall._now or os.time)() end\
+local function wall()\
+    if not PackInstall._wall then\
+        local ok, socket = pcall(require, \"socket\")\
+        PackInstall._wall = (ok and type(socket) == \"table\" and socket.gettime) or os.time\
+    end\
+    return PackInstall._wall()\
+end\
+local function execute(c) return (PackInstall._execute or os.execute)(c) end\
+local function fsys() return PackInstall._fs or require(\"libs/libkoreader-lfs\") end\
+local function removeFile(p) return (PackInstall._remove or os.remove)(p) end\
+local function rename(a, b) return (PackInstall._rename or os.rename)(a, b) end\
+local function json() return require(\"rapidjson\") end\
+\
+-- KOReader's data folder as an absolute path: getDataDir() is \".\" on Kindle\
+-- and Kobo, and a sleep screen setting must name the file wherever\
+-- KOReader runs from (the reader's own read /mnt/us/koreader/...).\
+local function fullDataDir()\
+    local DataStorage = require(\"datastorage\")\
+    if DataStorage.getFullDataDir then return DataStorage:getFullDataDir() end\
+    return DataStorage:getDataDir()\
+end\
+\
+local function showInfo(text)\
+    local InfoMessage = require(\"ui/widget/infomessage\")\
+    UI():show(InfoMessage:new{ text = text })\
+end\
+\
+function PackInstall.available()\
+    for _i, m in ipairs({ \"socket\", \"ffi/archiver\", \"rapidjson\" }) do\
+        local ok, mod = pcall(require, m)\
+        if not ok or mod == nil then return false end\
+    end\
+    return true\
+end\
+\
+-- localIp() -> the address this device uses on its network, or nil. Naming a\
+-- UDP peer picks the outgoing interface; no packet is sent.\
+function PackInstall.localIp()\
+    local ok, ip = pcall(function()\
+        local socket = PackInstall._socket or require(\"socket\")\
+        local udp = socket.udp()\
+        if not udp then return nil end\
+        local good = udp:setpeername(\"192.0.2.1\", 9)\
+        local addr = good and udp:getsockname()\
+        udp:close()\
+        return addr\
+    end)\
+    if ok and type(ip) == \"string\" and ip ~= \"\" and ip ~= \"0.0.0.0\" then return ip end\
+    return nil\
+end\
+\
+local function randomBytes(n)\
+    if PackInstall._random then return PackInstall._random(n) end\
+    local f = io.open(\"/dev/urandom\", \"rb\")\
+    if not f then return nil end\
+    local s = f:read(n)\
+    f:close()\
+    return s\
+end\
+\
+-- newCode() -> \"NNNN\" from /dev/urandom (never math.random), or nil.\
+-- Values from 60000 up are drawn again, so every code is equally likely.\
+function PackInstall.newCode()\
+    for _try = 1, 10 do\
+        local s = randomBytes(2)\
+        if type(s) ~= \"string\" or #s < 2 then return nil end\
+        local n = s:byte(1) * 256 + s:byte(2)\
+        if n < 60000 then return string.format(\"%04d\", n % 10000) end\
+    end\
+    return nil\
+end\
+\
+-- The work folder ------------------------------------------------------------\
+\
+local function workDir() return require(\"lib/bookshelf_paths\").cacheDir() .. \"/upload\" end\
+\
+local function mkdirp(p)\
+    local fs = fsys()\
+    if fs.attributes(p, \"mode\") == \"directory\" then return true end\
+    local parent = p:match(\"^(.*)/[^/]+$\")\
+    if parent and parent ~= \"\" then mkdirp(parent) end\
+    pcall(fs.mkdir, p)\
+    return fs.attributes(p, \"mode\") == \"directory\"\
+end\
+\
+local function removeTree(p)\
+    local fs = fsys()\
+    local attr = fs.symlinkattributes or fs.attributes\
+    local mode = attr(p, \"mode\")\
+    if mode == nil then return end\
+    if mode == \"directory\" then\
+        local names = {}\
+        for n in fs.dir(p) do\
+            if n ~= \".\" and n ~= \"..\" then names[#names + 1] = n end\
+        end\
+        for _i, n in ipairs(names) do removeTree(p .. \"/\" .. n) end\
+        fs.rmdir(p)\
+    else\
+        removeFile(p)\
+    end\
+end\
+\
+-- Only the upload's own leftovers. old/ and old_sleep/ hold copies of packs a\
+-- failed swap could not put back, so they are never removed here, and nor is\
+-- the work folder as a whole.\
+local function cleanWork(work)\
+    removeFile(work .. \"/upload.part\")\
+    removeFile(work .. \"/upload.zip\")\
+    pcall(removeTree, work .. \"/staging\")\
+    pcall(removeTree, work .. \"/sleep\")\
+end\
+\
+-- The Kindle firewall, exactly as KOReader's HTTP Inspector opens it.\
+local function firewall(op, port)\
+    execute(string.format(\"%s %s %s\",\
+        \"iptables \" .. op .. \" INPUT -p tcp --dport\", port,\
+        \"-m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT\"))\
+    execute(string.format(\"%s %s %s\",\
+        \"iptables \" .. op .. \" OUTPUT -p tcp --sport\", port,\
+        \"-m conntrack --ctstate ESTABLISHED -j ACCEPT\"))\
+end\
+\
+local function isKindle()\
+    local Device = require(\"device\")\
+    return Device.isKindle and Device:isKindle() and true or false\
+end\
+\
+-- JSON helpers -----------------------------------------------------------------\
+\
+local function arr(t)\
+    local rj = json()\
+    if rj.array then return rj.array(t) end\
+    return setmetatable(t, { __jsontype = \"array\" })\
+end\
+\
+local function copyList(l)\
+    local out = {}\
+    for _i, v in ipairs(l or {}) do out[#out + 1] = v end\
+    return arr(out)\
+end\
+\
+local function pairsList(m)\
+    local names = {}\
+    for k in pairs(m or {}) do names[#names + 1] = k end\
+    table.sort(names)\
+    local out = {}\
+    for _i, k in ipairs(names) do out[#out + 1] = { name = k, reason = m[k] } end\
+    return arr(out)\
+end\
+\
+local function jsonResult(r)\
+    if type(r) ~= \"table\" then return nil end\
+    return {\
+        installed = copyList(r.installed), replaced = copyList(r.replaced),\
+        bad = pairsList(r.bad), sleep = copyList(r.sleep),\
+        sleep_bad = pairsList(r.sleep_bad), skipped = pairsList(r.skipped),\
+        skipped_files = r.skipped_files or 0,\
+    }\
+end\
+\
+local function jsonReply(status, v)\
+    return status, \"application/json; charset=utf-8\", json().encode(v)\
+end\
+\
+-- Status -------------------------------------------------------------------------\
+\
+local function shelves()\
+    local out = {}\
+    local ok, TabModel = pcall(require, \"lib/bookshelf_tab_model\")\
+    if ok and TabModel then\
+        for _i, tab in ipairs(TabModel.getActive() or {}) do\
+            out[#out + 1] = { id = tab.id, label = tab.label or tab.id }\
+        end\
+    end\
+    return arr(out)\
+end\
+\
+-- freeBytes(dir) -> free bytes there, or nil when df cannot tell.\
+local function freeBytes(dir)\
+    local df = PackInstall._df or function(d) return require(\"ffi/util\").df(d) end\
+    local ok, _total, free = pcall(df, dir)\
+    if ok and type(free) == \"number\" and free == free and free >= 0 then return free end\
+    return nil\
+end\
+\
+local function jsonNull()\
+    local ok, rj = pcall(json)\
+    return ok and type(rj) == \"table\" and rj.null or nil\
+end\
+\
+function PackInstall.status()\
+    local s = session\
+    if not s then return { state = \"waiting\", received = 0, total = 0,\
+        max = PackInstall.MAX_UPLOAD, free = jsonNull(),\
+        shelves = arr({}), packs = arr({}), sleep = arr({}) } end\
+    local free = freeBytes(s.work)\
+    if free == nil then free = jsonNull() end\
+    return {\
+        state = s.state, received = s.received, total = s.total, file = s.file,\
+        max = PackInstall.MAX_UPLOAD, free = free,\
+        result = jsonResult(s.result), error = s.error, shelves = shelves(),\
+        packs = copyList(s.packs), sleep = copyList(s.sleep),\
+    }\
+end\
+\
+-- One decimal under 10 MB, as the page shows it: never \"0 MB of 0 MB\".\
+local function mb(n)\
+    local v = (n or 0) / (1024 * 1024)\
+    if v < 10 then return string.format(\"%.1f\", v) end\
+    return string.format(\"%.0f\", v)\
+end\
+\
+local function statusText(s)\
+    if s.state == \"receiving\" then\
+        return T(_(\"Receiving %1 MB of %2 MB\"), mb(s.received), mb(s.total))\
+    elseif s.state == \"unpacking\" then\
+        if s.unpack_phase == \"check\" and (s.check_total or 0) > 0 then\
+            return T(_(\"Checking packs %1 of %2\"), s.check_done or 0, s.check_total)\
+        end\
+        if (s.unpack_total or 0) > 0 then\
+            return T(_(\"Unpacking %1 of %2 files\"), s.unpack_done or 0, s.unpack_total)\
+        end\
+        return _(\"Unpacking\\xE2\\x80\\xA6\")\
+    elseif s.state == \"done\" then\
+        local N_ = require(\"lib/bookshelf_plural\").ngettext\
+        local r = s.result or {}\
+        local np, ns = #(r.installed or {}), #(r.sleep or {})\
+        if np == 0 and ns == 0 then return _(\"Nothing in that zip could be installed.\") end\
+        if ns == 0 then return T(N_(\"Installed %1 pack\", \"Installed %1 packs\", np), np) end\
+        if np == 0 then return T(N_(\"Installed %1 sleep screen\", \"Installed %1 sleep screens\", ns), ns) end\
+        return T(_(\"Installed %1 and %2\"),\
+            T(N_(\"%1 theme pack\", \"%1 theme packs\", np), np), T(N_(\"%1 sleep screen\", \"%1 sleep screens\", ns), ns))\
+    elseif s.state == \"error\" then\
+        return s.error or _(\"Couldn't install that zip.\")\
+    end\
+    return _(\"Waiting for a zip\\xE2\\x80\\xA6\")\
+end\
+\
+-- Repaints the panel's status line when its text changed.\
+-- While receiving the count changes every MB, while unpacking every file:\
+-- on e-ink each repaint costs a refresh and slows the work, so the line is\
+-- painted at most once a PAINT_EVERY whoever asks. A change of state (to\
+-- unpacking, done, error, waiting) is painted at once.\
+local function updatePanel(s)\
+    if not s.status_widget then return end\
+    local text = statusText(s)\
+    if text == s.status_shown then return end\
+    local t = now()\
+    if (s.state == \"receiving\" or s.state == \"unpacking\") and s.painted_state == s.state\
+            and s.painted_at and t - s.painted_at < PackInstall.PAINT_EVERY then\
+        return\
+    end\
+    s.status_shown, s.painted_state, s.painted_at = text, s.state, t\
+    if PackInstall._painted then PackInstall._painted(text) end\
+    pcall(function()\
+        local panel = s.panel\
+        local frame = panel and panel.frame\
+        local old = frame and frame.dimen and frame.dimen:copy()\
+        local old_h = s.status_widget:getSize().h\
+        s.status_widget:setText(text)\
+        if not panel then return end\
+        if s.status_widget:getSize().h == old_h then\
+            -- Same size: the panel alone, a ui refresh of its frame.\
+            UI():setDirty(panel, function() return \"ui\", frame and frame.dimen end)\
+        else\
+            -- A line more or less moves the frame: what was under the old\
+            -- frame is painted again too.\
+            if panel.column and panel.column.resetLayout then panel.column:resetLayout() end\
+            UI():setDirty(\"all\", function()\
+                local now_d = frame and frame.dimen\
+                if old and now_d then return \"ui\", old:combine(now_d) end\
+                return \"ui\", now_d or old\
+            end)\
+        end\
+    end)\
+end\
+\
+-- Stop -----------------------------------------------------------------------------\
+\
+local function stopSession(reason)\
+    local s = session\
+    if not s then return end\
+    session = nil\
+    local ui = UI()\
+    if s.tick_cb then ui:unschedule(s.tick_cb) end\
+    if s.install_cb then ui:unschedule(s.install_cb) end\
+    -- An unpack under way stops between two steps: the reader closed,\
+    -- staging cleared, packs already swapped in kept whole.\
+    if s.job and not s.job.finished then\
+        local ok, err = pcall(s.job.cancel)\
+        if not ok then logWarn(\"cancel failed:\", err) end\
+    end\
+    if s.server then pcall(s.server.stop, s.server) end\
+    if s.kindle and s.port then pcall(firewall, \"-D\", s.port) end\
+    pcall(cleanWork, s.work)\
+    if s.standby then pcall(ui.allowStandby, ui) end\
+    if s.panel and not s.panel_closed then\
+        s.panel_closed = true\
+        pcall(ui.close, ui, s.panel)\
+    end\
+    if reason then showInfo(reason) end\
+    if s.after then\
+        local ok, err = pcall(s.after)\
+        if not ok then logWarn(\"after hook failed:\", err) end\
+    end\
+end\
+\
+function PackInstall.stop() stopSession() end\
+\
+-- raise(): the running session's panel back on top. UIManager has no call\
+-- for it: the panel is taken out of the window stack as it is (no close,\
+-- so the session goes on) and shown again.\
+function PackInstall.raise()\
+    local s = session\
+    if not s or not s.panel or s.panel_closed then return end\
+    pcall(function()\
+        local ui = UI()\
+        local stack = ui._window_stack\
+        if type(stack) == \"table\" then\
+            for i = #stack, 1, -1 do\
+                if stack[i].widget == s.panel then table.remove(stack, i) end\
+            end\
+        end\
+        ui:show(s.panel)\
+        ui:setDirty(\"all\", \"ui\")\
+    end)\
+end\
+\
+-- Upload and install ---------------------------------------------------------------\
+\
+local function displayName(v)\
+    if type(v) ~= \"string\" then return nil end\
+    v = v:gsub(\"%%(%x%x)\", function(h) return string.char(tonumber(h, 16)) end)\
+    v = v:gsub(\"%c\", \"\")\
+    if #v > 80 then\
+        v = v:sub(1, 80):gsub(\"[\\128-\\191]+$\", \"\"):gsub(\"[\\192-\\255]$\", \"\")\
+    end\
+    return v ~= \"\" and v or nil\
+end\
+\
+-- What a result put in place, added to the session's lists for /apply.\
+local function listInstalled(s, res)\
+    for _i, name in ipairs(res.installed or {}) do\
+        if not s.packs_set[name] then\
+            s.packs_set[name] = true\
+            s.packs[#s.packs + 1] = name\
+        end\
+    end\
+    for _i, name in ipairs(res.sleep or {}) do\
+        if not s.sleep_set[name] then\
+            s.sleep_set[name] = true\
+            s.sleep[#s.sleep + 1] = name\
+        end\
+    end\
+end\
+\
+local function finishInstall(s, ok, res, why)\
+    local partial = s.job and s.job.partial\
+    s.install_cb, s.job = nil, nil\
+    removeFile(s.work .. \"/upload.zip\")\
+    s.last = now()\
+    if not ok then\
+        logWarn(\"install failed:\", res)\
+        s.state, s.error = \"error\", _(\"Unpacking failed.\")\
+        -- Packs swapped in before the failure are whole: listed, so they can\
+        -- still be applied.\
+        if type(partial) == \"table\" then\
+            s.result = partial\
+            listInstalled(s, partial)\
+        end\
+    elseif not res then\
+        s.state, s.error = \"error\", _(\"This zip can't be installed:\") .. \" \" .. tostring(why)\
+    else\
+        s.state, s.result = \"done\", res\
+        listInstalled(s, res)\
+    end\
+    updatePanel(s)\
+end\
+\
+-- One step of the unpack, then the next from a timer, so taps (Stop, Back)\
+-- and the server's tick are handled between files.\
+local function installStep(s)\
+    s.install_cb = nil\
+    if session ~= s or not s.job then return end\
+    local job = s.job\
+    local t0 = wall()\
+    local ok, finished, res, why = pcall(job.step)\
+    local dt = wall() - t0\
+    if dt > PackInstall.SLOW_STEP then\
+        logWarn(string.format(\"slow unpack step: %s, file %d of %d, check %d of %d, %d ms\",\
+            tostring(job.phase), job.done or 0, job.total or 0,\
+            job.checked or 0, job.check_total or 0, math.floor(dt * 1000)))\
+    end\
+    if session ~= s then return end\
+    if not ok then return finishInstall(s, false, finished) end\
+    if finished then return finishInstall(s, true, res, why) end\
+    s.unpack_phase = job.phase\
+    s.unpack_done, s.unpack_total = job.done, job.total\
+    s.check_done, s.check_total = job.checked, job.check_total\
+    s.last = now()\
+    updatePanel(s)\
+    s.install_cb = function() installStep(s) end\
+    UI():scheduleIn(PackInstall.STEP_DELAY, s.install_cb)\
+end\
+\
+local function runInstall(s)\
+    s.install_cb = nil\
+    if session ~= s then return end\
+    local ok, job = pcall(require(\"lib/bookshelf_pack_zip\").installSteps, s.work .. \"/upload.zip\", {\
+        packs_dir = require(\"lib/bookshelf_ornaments\").dir(),\
+        sleep_dir = fullDataDir() .. \"/screensavers\",\
+        work_dir = s.work,\
+    })\
+    if not ok then return finishInstall(s, false, job) end\
+    s.job = job\
+    installStep(s)\
+end\
+\
+local function uploadAccept(s, req)\
+    if s.state == \"unpacking\" then\
+        return jsonReply(409, { error = _(\"Still unpacking the last zip. Try again in a moment.\") })\
+    end\
+    local free = freeBytes(s.work)\
+    if free and free < req.length * PackInstall.SPACE_FACTOR then\
+        -- On the panel too: the browser may only see a dropped connection.\
+        s.state = \"error\"\
+        s.error = T(_(\"Not enough free space on the device. This zip needs about %1 MB free.\"),\
+            mb(req.length * PackInstall.SPACE_FACTOR))\
+        updatePanel(s)\
+        return jsonReply(507, { error = s.error })\
+    end\
+    s.state, s.received, s.total = \"receiving\", 0, req.length\
+    s.result, s.error = nil, nil\
+    -- The last upload's unpack counts must never show for this one.\
+    s.unpack_phase, s.unpack_done, s.unpack_total, s.check_done, s.check_total = nil, 0, 0, 0, 0\
+    s.file = displayName(req.headers and req.headers[\"x-file-name\"])\
+    updatePanel(s)\
+    return nil\
+end\
+\
+local function uploadHandler(s, req)\
+    s.received = req.length\
+    local zip = s.work .. \"/upload.zip\"\
+    removeFile(zip)\
+    local t0 = wall()\
+    local moved = req.body_file and rename(req.body_file, zip)\
+    if wall() - t0 > PackInstall.SLOW_STEP then\
+        logWarn(string.format(\"slow rename of the upload: %d ms\", math.floor((wall() - t0) * 1000)))\
+    end\
+    if not moved then\
+        if req.body_file then removeFile(req.body_file) end\
+        s.state, s.error = \"error\", _(\"Couldn't save the upload.\")\
+        updatePanel(s)\
+        return jsonReply(500, { state = s.state, error = s.error })\
+    end\
+    s.state = \"unpacking\"\
+    updatePanel(s)\
+    -- After the answer has gone out and the panel has repainted; from there\
+    -- the unpack runs in steps (installStep).\
+    s.install_cb = function() runInstall(s) end\
+    UI():scheduleIn(0.1, s.install_cb)\
+    return jsonReply(202, { state = s.state })\
+end\
+\
+-- Apply ------------------------------------------------------------------------------\
+\
+local MODES = { none = true, default = true, shelves = true, default_clear = true }\
+\
+local function rebuildShelf()\
+    if PackInstall._rebuild then return PackInstall._rebuild() end\
+    -- The same path the Theme menu takes after a Default theme choice\
+    -- (bookshelf_theme_menu openLibrary: opts.apply = S:_markDirty()): the\
+    -- shelf rebuilt, whose _syncShelfTheme picks up the new look.\
+    local ok, UIManager = pcall(require, \"ui/uimanager\")\
+    local stack = ok and UIManager and UIManager._window_stack\
+    for i = #(stack or {}), 1, -1 do\
+        local w = stack[i].widget\
+        if type(w) == \"table\" and w.name == \"bookshelf\" then\
+            local Settings = require(\"lib/bookshelf_settings\")\
+            Settings._markDirty({ _bw = w })\
+            return\
+        end\
+    end\
+end\
+\
+function PackInstall.apply(body)\
+    local s = session\
+    if not s then return nil, _(\"The install session has ended.\") end\
+    if type(body) ~= \"table\" then return nil, _(\"Nothing to apply.\") end\
+    local mode = body.mode == nil and \"none\" or body.mode\
+    if not MODES[mode] then return nil, _(\"Unknown choice.\") end\
+    local pack = body.pack\
+    if pack ~= nil and (type(pack) ~= \"string\" or not s.packs_set[pack]) then\
+        return nil, _(\"That theme pack wasn't installed in this session.\")\
+    end\
+    if mode ~= \"none\" and pack == nil then return nil, _(\"Choose a theme pack first.\") end\
+    local TabModel = require(\"lib/bookshelf_tab_model\")\
+    local ids = {}\
+    if mode == \"shelves\" then\
+        if type(body.shelves) ~= \"table\" or #body.shelves == 0 then\
+            return nil, _(\"Choose at least one shelf.\")\
+        end\
+        for _i, id in ipairs(body.shelves) do\
+            if type(id) ~= \"string\" or not TabModel.getById(id) then\
+                return nil, _(\"One of those shelves no longer exists.\")\
+            end\
+            ids[id] = true\
+        end\
+    end\
+    local sleep = body.sleep\
+    if sleep ~= nil and (type(sleep) ~= \"string\" or not s.sleep_set[sleep]) then\
+        return nil, _(\"That sleep screen wasn't installed in this session.\")\
+    end\
+\
+    local TP = require(\"lib/bookshelf_theme_pack\")\
+    local function saveTabs(tabs)\
+        -- As the Theme menu's setShelfTheme: deferred while the Theme\
+        -- library holds the settings writes.\
+        local Orn = package.loaded[\"lib/bookshelf_ornaments\"]\
+        if type(Orn) == \"table\" and Orn._defer and TabModel.saveDeferred then\
+            TabModel.saveDeferred(tabs)\
+        else\
+            TabModel.save(tabs)\
+        end\
+    end\
+    if mode == \"default\" or mode == \"default_clear\" then TP.setLibraryTheme(pack) end\
+    if mode == \"shelves\" or mode == \"default_clear\" then\
+        local tabs = TabModel.load()\
+        local changed = false\
+        for _i, tab in ipairs(tabs or {}) do\
+            if mode == \"shelves\" and ids[tab.id] then\
+                tab.theme, changed = pack, true\
+            elseif mode == \"default_clear\" and tab.theme ~= nil then\
+                tab.theme, changed = nil, true\
+            end\
+        end\
+        if changed then saveTabs(tabs) end\
+    end\
+    if sleep then\
+        local path = fullDataDir() .. \"/screensavers/\" .. sleep\
+        G_reader_settings:saveSetting(\"screensaver_type\", \"document_cover\")\
+        G_reader_settings:saveSetting(\"screensaver_document_cover\", path)\
+        G_reader_settings:saveSetting(\"screensaver_img_background\", \"none\")\
+        G_reader_settings:flush()\
+    end\
+    pcall(function() require(\"lib/bookshelf_settings_store\").flush() end)\
+    if mode ~= \"none\" then\
+        local ok, err = pcall(rebuildShelf)\
+        if not ok then logWarn(\"rebuild failed:\", err) end\
+    end\
+    s.last = now()\
+    local msgs = {}\
+    if mode == \"default\" or mode == \"default_clear\" then\
+        msgs[#msgs + 1] = T(_(\"%1 is now the default theme.\"), pack)\
+    elseif mode == \"shelves\" then\
+        msgs[#msgs + 1] = T(_(\"%1 is now the theme of the chosen shelves.\"), pack)\
+    end\
+    -- A sleep screen's note (what changed and where to undo it) is the\
+    -- page's own line, shown after any message here.\
+    if #msgs == 0 and not sleep then msgs[1] = _(\"Nothing was changed.\") end\
+    return true, table.concat(msgs, \" \")\
+end\
+\
+-- The page ---------------------------------------------------------------------------\
+\
+local FALLBACK_PAGE = \"<!DOCTYPE html><html><head><meta charset=\\\"utf-8\\\"><title>Bookshelf</title></head>\"\
+    .. \"<body><p>Bookshelf</p></body></html>\"\
+\
+local function pageHtml()\
+    local ok, PackPage = pcall(require, \"lib/bookshelf_pack_page\")\
+    if ok and type(PackPage) == \"table\" and PackPage.html then\
+        local ok2, html = pcall(PackPage.html)\
+        if ok2 and type(html) == \"string\" then return html end\
+    end\
+    return FALLBACK_PAGE\
+end\
+\
+-- The page's own policy: the generic server's plus the docs origin, which\
+-- only the phone's browser fetches from (previews). Nothing else opens up.\
+local function pageCsp()\
+    local ok, PackPage = pcall(require, \"lib/bookshelf_pack_page\")\
+    if ok and type(PackPage) == \"table\" and PackPage.csp then\
+        local ok2, csp = pcall(PackPage.csp)\
+        if ok2 and type(csp) == \"string\" then return csp end\
+    end\
+    return nil\
+end\
+\
+local function routes(s)\
+    return {\
+        [\"GET /\"] = { needs_code = false, handler = function()\
+            return 200, \"text/html; charset=utf-8\", pageHtml()\
+        end },\
+        [\"GET /favicon.svg\"] = { needs_code = false, handler = function()\
+            return 200, \"image/svg+xml\", require(\"lib/bookshelf_pack_page\").FAVICON\
+        end },\
+        [\"GET /status\"] = { needs_code = true, handler = function()\
+            return jsonReply(200, PackInstall.status())\
+        end },\
+        [\"PUT /upload\"] = {\
+            needs_code = true, to_file = true, max_body = PackInstall.MAX_UPLOAD,\
+            accept = function(req) return uploadAccept(s, req) end,\
+            handler = function(req) return uploadHandler(s, req) end,\
+        },\
+        [\"POST /apply\"] = {\
+            needs_code = true, max_body = PackInstall.MAX_APPLY,\
+            handler = function(req)\
+                -- An upload under way may replace the very packs named.\
+                if s.state == \"receiving\" or s.state == \"unpacking\" then\
+                    return jsonReply(409, { ok = false,\
+                        error = _(\"Wait until the upload has finished, then apply.\") })\
+                end\
+                local ok, body = pcall(json().decode, req.body or \"\")\
+                if not ok or type(body) ~= \"table\" then\
+                    return jsonReply(400, { ok = false, error = _(\"That request couldn't be read.\") })\
+                end\
+                local done, msg = PackInstall.apply(body)\
+                if not done then return jsonReply(422, { ok = false, error = msg }) end\
+                return jsonReply(200, { ok = true, message = msg })\
+            end,\
+        },\
+    }\
+end\
+\
+-- The device panel ---------------------------------------------------------------------\
+\
+local function showPanel(s)\
+    local LinkPanel = require(\"lib/bookshelf_link_panel\")\
+    local url = \"http://\" .. s.ip .. \":\" .. s.port\
+    local panel = LinkPanel.show{\
+        build = function(content_w)\
+            local BFont         = require(\"lib/bookshelf_fonts\")\
+            local TextBoxWidget = require(\"ui/widget/textboxwidget\")\
+            local VerticalSpan  = require(\"ui/widget/verticalspan\")\
+            local Space         = require(\"lib/bookshelf_space\")\
+            local tface, tbold = BFont:getFace(\"cfont\", 22, { bold = true })\
+            local face, bold = BFont:getFace(\"cfont\", 16)\
+            local function box(text, f, b, align)\
+                return TextBoxWidget:new{ text = text, face = f, bold = b,\
+                    width = content_w, alignment = align or \"center\" }\
+            end\
+            local out = {\
+                box(_(\"Install from phone or computer\"), tface, tbold),\
+                VerticalSpan:new{ width = Space.padding.large },\
+                box(_(\"On a phone or computer on the same Wi-Fi, open:\"), face, bold),\
+                VerticalSpan:new{ width = Space.padding.default },\
+                box(url, face, true),\
+                VerticalSpan:new{ width = Space.padding.default },\
+            }\
+            local qr = LinkPanel.qr(url .. \"/#\" .. s.code, math.min(content_w, LinkPanel.qrSide()))\
+            if qr then\
+                out[#out + 1] = qr\
+                out[#out + 1] = VerticalSpan:new{ width = Space.padding.default }\
+            end\
+            out[#out + 1] = box(T(_(\"Code: %1\"), s.code), face, true)\
+            out[#out + 1] = VerticalSpan:new{ width = Space.padding.large }\
+            s.status_shown = statusText(s)\
+            s.status_widget = box(s.status_shown, face, bold)\
+            out[#out + 1] = s.status_widget\
+            out[#out + 1] = VerticalSpan:new{ width = Space.padding.large }\
+            -- Bookshelf's own small rounded button, as the Theme library's\
+            -- Add theme pack and Reset (a stock Button is square and heavier).\
+            out[#out + 1] = require(\"lib/bookshelf_popup_kit\").headerButton{\
+                text = _(\"Stop\"), font_size = 16,\
+                on_tap = function() PackInstall.stop() end,\
+            }\
+            return out\
+        end,\
+        -- A tap outside is a slip while an upload is under way: ignored then.\
+        hold = function()\
+            return session == s and (s.state == \"receiving\" or s.state == \"unpacking\")\
+        end,\
+        -- Back, a tap outside, or Stop: the session ends with the panel.\
+        on_close = function()\
+            if session == s then\
+                s.panel_closed = true\
+                stopSession()\
+            end\
+        end,\
+    }\
+    -- The panel hears Suspend (and power off) as every shown widget does:\
+    -- the session never outlives it, so this is the one place it is heard.\
+    -- Returns nothing, so the event still reaches everything else.\
+    local function onSleep()\
+        if session == s then stopSession() end\
+    end\
+    panel.onSuspend, panel.onPowerOff, panel.onReboot = onSleep, onSleep, onSleep\
+    return panel\
+end\
+\
+-- One tick a second: progress on the panel, a dropped upload back to\
+-- waiting, and the idle timeout. A body streaming counts as activity (the\
+-- server only reports activity per request).\
+local function tick(s)\
+    if session ~= s then return end\
+    local got, total = s.server:progress()\
+    local t = now()\
+    -- Any body streaming is activity, but only the upload's (state set by\
+    -- its accept hook) is progress: a POST /apply body must not overwrite\
+    -- the counts or the last result's state.\
+    if got then s.last = t end\
+    if s.state == \"receiving\" then\
+        if got then\
+            s.received, s.total = got, total\
+        else\
+            -- The client went away mid-body; the server already dropped the part.\
+            s.state = \"waiting\"\
+        end\
+    end\
+    if s.state == \"unpacking\" then s.last = t end\
+    if t - s.last >= PackInstall.IDLE then\
+        return stopSession(_(\"Stopped after 10 minutes without use.\"))\
+    end\
+    updatePanel(s)\
+    UI():scheduleIn(1, s.tick_cb)\
+end\
+\
+local function begin(before, after)\
+    if session then return end\
+    local ip = PackInstall.localIp()\
+    if not ip then\
+        return showInfo(_(\"Couldn't find this device's network address.\"))\
+    end\
+    local code = PackInstall.newCode()\
+    if not code then\
+        return showInfo(_(\"Couldn't make a pairing code on this device.\"))\
+    end\
+    local work = workDir()\
+    cleanWork(work)\
+    if not mkdirp(work) then\
+        return showInfo(_(\"Couldn't make a folder for the upload.\"))\
+    end\
+\
+    local s = {\
+        ip = ip, code = code, work = work, state = \"waiting\", received = 0, total = 0,\
+        packs = {}, packs_set = {}, sleep = {}, sleep_set = {}, last = now(),\
+    }\
+    local WebServer = require(\"lib/bookshelf_web_server\")\
+    for _i, port in ipairs(PackInstall.PORTS) do\
+        local server = WebServer.new({\
+            port = port,\
+            code = code,\
+            body_dir = work,\
+            host_ok = function(host) return host == ip .. \":\" .. port end,\
+            routes = routes(s),\
+            csp = pageCsp(),\
+            on_activity = function() s.last = now() end,\
+            on_lockout = function()\
+                if session == s then stopSession(_(\"Stopped after 5 wrong codes.\")) end\
+            end,\
+            on_error = function(err)\
+                logWarn(\"server error:\", err)\
+                if session == s then stopSession(_(\"Stopped: the web server failed.\")) end\
+            end,\
+        })\
+        if server:start() then\
+            s.server, s.port = server, port\
+            break\
+        end\
+    end\
+    if not s.server then\
+        return showInfo(T(_(\"Couldn't start: ports %1 to %2 are all in use.\"),\
+            PackInstall.PORTS[1], PackInstall.PORTS[#PackInstall.PORTS]))\
+    end\
+    -- Only now, past the Wi-Fi prompt and with a server running: what the\
+    -- caller closes (the Theme library) stays if the session never starts.\
+    if before then\
+        local ok, err = pcall(before)\
+        if not ok then logWarn(\"before hook failed:\", err) end\
+    end\
+    s.after = after\
+    session = s\
+    local ui = UI()\
+    -- The ticker first: from here on, whatever fails, stopSession can undo\
+    -- it all and the idle timeout still runs.\
+    s.tick_cb = function() tick(s) end\
+    ui:scheduleIn(1, s.tick_cb)\
+    local ok, err = pcall(function()\
+        s.kindle = isKindle()\
+        if s.kindle then\
+            -- A crash may have left the rule behind: cleared first, failures\
+            -- ignored. Stop always runs -D on a Kindle, even if -A failed\
+            -- partway: deleting a rule that isn't there is harmless.\
+            firewall(\"-D\", s.port)\
+            firewall(\"-A\", s.port)\
+        end\
+        ui:preventStandby()\
+        s.standby = true   -- allowStandby only balances a preventStandby that ran\
+        s.panel = showPanel(s)\
+    end)\
+    if not ok then\
+        logWarn(\"start failed:\", err)\
+        if session == s then stopSession(_(\"Couldn't start the install screen.\")) end\
+    end\
+end\
+\
+-- start(before, after): from a tap only. With a session running, its panel\
+-- is brought to the front instead (raise). KOReader's usual Wi-Fi prompt runs\
+-- first when the network is off; the local network is enough, not the\
+-- internet.\
+-- before (optional): runs once connected, as the session starts, e.g. the\
+-- Theme library closing itself, so the reader comes back to a library\
+-- opened fresh, listing the new packs.\
+-- after (optional): runs as the session ends, however it ends (in pcall),\
+-- e.g. the shelf editor reading back a theme /apply set on its shelf.\
+function PackInstall.start(before, after)\
+    -- A session already running: its panel may have ended up under another\
+    -- window, so it is brought back to the front. The new hooks are not\
+    -- taken; the running session keeps its own.\
+    if session then return PackInstall.raise() end\
+    local NetworkMgr = require(\"ui/network/manager\")\
+    NetworkMgr:runWhenConnected(function() begin(before, after) end)\
+end\
+\
+return PackInstall\
+",
+    ["lib/bookshelf_pack_page"] = "-- The install web page: the one page a phone or computer browser opens to\
+-- upload a theme pack zip to the device and apply what was installed.\
+--\
+-- One static page with its CSS and JS inline (the server's CSP allows nothing\
+-- else). Its words come from STRINGS() through gettext, put in at serve time\
+-- as JSON in <script id=\"s\" type=\"application/json\">. Every \"<\" in that JSON\
+-- becomes the escape \\u003c, so no translation can close the tag or open a comment\
+-- (\"<!--\" in a script changes how the HTML parser finds its end).\
+--\
+-- The page talks to the routes in lib/bookshelf_pack_install.lua. It reads\
+-- the pairing code from the URL fragment (the QR code carries it there, so it\
+-- never reaches the server in a URL) or asks for it, and sends it on every\
+-- request as X-Bookshelf-Code. The fragment is read again before each\
+-- request and when it changes (a second scan of the QR code). A wrong code\
+-- is never retried on its own: five wrong ones stop the server. After one,\
+-- the fragment is cleared, so a reload does not send it again.\
+-- Before an upload the page checks /status's max and free: a browser sends\
+-- the whole body before it reads an early 413 or 507, and then usually\
+-- reports a dropped connection instead. /status is polled only while an upload is\
+-- receiving or unpacking, since every request keeps the device's idle timer\
+-- from running out.\
+--\
+-- All text from the device (pack names, reasons, shelf labels, messages) is\
+-- set with textContent or option.text, never parsed as HTML: pack names come\
+-- from zip paths, which whoever made the zip controls.\
+--\
+-- Previews: the phone's browser (never the e-reader) fetches a small manifest\
+-- from the docs site, <base>assets/showcase/packs.json, and builds the header\
+-- strip and the \"More from the shop\" section from it, once. The manifest is\
+-- validated strictly in the page (validManifest, between the <validate>\
+-- markers; the tests run it under node): known keys only, image paths only\
+-- under showcase/, so every image URL is the base, \"assets/\", then that path.\
+-- Without the manifest (offline phone, docs down, bad data) both stay\
+-- hidden and the install works as before.\
+\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+\
+local PackPage = {}\
+\
+-- Seam for tests: the JSON encoder.\
+PackPage._encode = nil\
+\
+-- The browser tab's icon, served by the device at /favicon.svg: the same\
+-- filled drawing as the docs site's favicon (four spines over the logo's two\
+-- planks), dark on light and light on dark. Without it every browser asks for\
+-- /favicon.ico and gets a 404.\
+PackPage.FAVICON = '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\">'\
+    .. '<style>g{fill:#1e1c19}@media (prefers-color-scheme:dark){g{fill:#f1ebe0}}</style>'\
+    .. '<g><rect x=\"6\" y=\"9.5\" width=\"7\" height=\"20.5\" rx=\"1\"/>'\
+    .. '<rect x=\"15\" y=\"13\" width=\"6\" height=\"17\" rx=\"1\"/>'\
+    .. '<rect x=\"23\" y=\"6.5\" width=\"9\" height=\"23.5\" rx=\"1\"/>'\
+    .. '<rect x=\"34\" y=\"11.5\" width=\"7\" height=\"18.5\" rx=\"1\"/>'\
+    .. '<rect x=\"3\" y=\"31.5\" width=\"42\" height=\"4\" rx=\"1\"/>'\
+    .. '<rect x=\"3\" y=\"37.5\" width=\"42\" height=\"4\" rx=\"1\"/></g></svg>'\
+\
+-- Where the docs site lives. Only the phone's browser fetches from it (theme\
+-- pack previews); the e-reader makes no request.\
+PackPage.DOCS_BASE = \"https://andyhazz.github.io/bookshelf-docs/\"\
+-- Seam for tests and the device check: a different base (e.g. a laptop copy).\
+PackPage._docs_base = nil\
+\
+function PackPage.docsBase()\
+    return PackPage._docs_base or PackPage.DOCS_BASE\
+end\
+\
+-- scheme://host[:port] of the docs base, no path. Strict on purpose: the\
+-- result goes into a response header, so anything but a plain host (and\
+-- digits for a port) gives nil.\
+function PackPage.origin()\
+    local base = PackPage.docsBase()\
+    if type(base) ~= \"string\" then return nil end\
+    local o, rest = base:match(\"^(https?://[%w%.%-]+)(.*)$\")\
+    if not o then return nil end\
+    local port, tail = rest:match(\"^(:%d+)(.*)$\")\
+    if port then o, rest = o .. port, tail end\
+    if rest ~= \"\" and rest:sub(1, 1) ~= \"/\" then return nil end\
+    return o\
+end\
+\
+-- The page's Content-Security-Policy: the server's own, plus images and the\
+-- manifest fetch from the docs origin only.\
+function PackPage.csp()\
+    local o = PackPage.origin()\
+    if not o then\
+        return \"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'\"\
+    end\
+    return \"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; \"\
+        .. \"img-src 'self' \" .. o .. \"; connect-src 'self' \" .. o\
+end\
+\
+-- The base the page fetches previews from: the docs base when the CSP allows\
+-- its origin and its path is plain, ending in \"/\"; else \"\" (no previews).\
+local function pageBase()\
+    local o = PackPage.origin()\
+    if not o then return \"\" end\
+    local path = PackPage.docsBase():sub(#o + 1)\
+    if path == \"\" then path = \"/\" end\
+    if not path:match(\"^/[%w%-%._~/]*$\") then return \"\" end\
+    if path:sub(-1) ~= \"/\" then path = path .. \"/\" end\
+    return o .. path\
+end\
+\
+function PackPage.STRINGS()\
+    return {\
+        title = _(\"Add theme packs\"),\
+        subtitle = _(\"Send theme packs to your e-reader over this Wi-Fi.\"),\
+        done_one = _(\"Installed 1 pack\"),\
+        done_n = _(\"Packs installed: %1\"),\
+        code_label = _(\"Code shown on the device\"),\
+        code_ok = _(\"OK\"),\
+        code_wrong = _(\"That code is wrong. Check the code on the device and type it again.\"),\
+        zip_label = _(\"Choose a zip\"),\
+        drop_title = _(\"Choose a pack or bundle\"),\
+        drop_note = _(\"The zip you downloaded from the shop\"),\
+        install = _(\"Install\"),\
+        reinstall_note = _(\"Installing a pack you already have resets it to the original.\"),\
+        no_file = _(\"Choose a zip file first.\"),\
+        uploading = _(\"Uploading %1 MB of %2 MB\"),\
+        unpacking = _(\"Unpacking\\xE2\\x80\\xA6\"),\
+        busy = _(\"The device is still unpacking the last zip. Try again in a moment.\"),\
+        busy_other = _(\"The device is busy with another upload. Try again in a moment.\"),\
+        too_big = _(\"That file is too big. The most the device takes is 300 MB.\"),\
+        no_space = _(\"Not enough free space on the device.\"),\
+        no_space_need = _(\"Not enough free space on the device. This zip needs about %1 MB free.\"),\
+        failed = _(\"The upload failed. Check the device is still on the same network, then try again.\"),\
+        lost = _(\"Lost contact with the device. Is the install screen still open?\"),\
+        installed_new = _(\"Installed\"),\
+        badge_new = _(\"new\"),\
+        badge_updated = _(\"updated\"),\
+        sleep_installed = _(\"Sleep screens\"),\
+        skipped = _(\"Skipped\"),\
+        skipped_files = _(\"Files inside packs skipped (not images or JSON): %1\"),\
+        bad = _(\"Not installed\"),\
+        sleep_bad = _(\"Sleep screens not installed\"),\
+        item_reason = _(\"%1: %2\"),\
+        nothing = _(\"Nothing was installed from that zip.\"),\
+        apply_title = _(\"Use one now\"),\
+        pack_label = _(\"Theme pack\"),\
+        mode_none = _(\"Just install\"),\
+        mode_default = _(\"Set as default\"),\
+        mode_shelves = _(\"Default for selected shelves\"),\
+        mode_default_clear = _(\"Set as default and clear shelf overrides\"),\
+        use_sleep = _(\"Use as sleep screen\"),\
+        apply = _(\"Apply\"),\
+        sleep_set = _(\"Sleep screen set. To change it: Settings > Screen > Sleep screen.\"),\
+        shop_title = _(\"More from the shop\"),\
+        shop_note = _(\"Packs for color and black and white screens.\"),\
+        kofi = _(\"Visit the Ko-fi shop\"),\
+        how_packs = _(\"How theme packs work\"),\
+        guide = _(\"Bookshelf user guide\"),\
+    }\
+end\
+\
+local PAGE_HEAD = [==[<!DOCTYPE html>\
+<html><head><meta charset=\"utf-8\">\
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
+<title>Bookshelf</title>\
+<link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\">\
+<style>\
+:root{--ink:#2a2622;--mut:#6b635a;--acc:#8a4b2a;--btn:#9c5428;--dk:#16140f;--ln:#e6dccb}\
+*{box-sizing:border-box}\
+[hidden]{display:none!important}\
+body{font:16px/1.5 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;margin:0;color:var(--ink);background:#f4efe6}\
+.hd{position:relative;overflow:hidden;background:var(--dk);color:#f6efe3}\
+.hd.has{height:230px}\
+.done .hd.has{height:170px}\
+.plane{position:absolute;inset:-30px -30% auto -30%;transform:rotateX(14deg) rotateZ(-6deg);display:flex;flex-direction:column;gap:12px;padding-top:14px}\
+.row{display:flex;gap:12px;width:max-content;animation:slide 60s linear infinite}\
+#r2{animation-direction:reverse}\
+.done #r2{display:none}\
+@keyframes slide{to{transform:translateX(-50%)}}\
+.mini{flex:none;width:84px;aspect-ratio:3/4;border-radius:8px;background:#1d1b19;padding:4px 4px 9px;box-shadow:0 8px 18px #0006}\
+.mini img,.layer img{width:100%;height:100%;object-fit:cover;display:block}\
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,#16140f22,#16140fbb 55%,#16140f)}\
+.hd:not(.has) .shade{display:none}\
+.title{position:relative;padding:1.4rem 1.2rem 1rem;max-width:34rem;margin:0 auto}\
+.has .title{position:absolute;left:0;right:0;bottom:0}\
+.tag{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.1rem .5rem;border-radius:999px;background:var(--acc);color:#fff}\
+h1{font:1.6rem/1.15 Georgia,serif;margin:.3rem 0 0}\
+.title p{margin:.15rem 0 0;opacity:.85;font-size:.88rem}\
+main{max-width:34rem;margin:0 auto}\
+section{margin:1rem;background:#fff;border-radius:16px;padding:1rem;box-shadow:0 2px 12px #0000000d}\
+section>:first-child{margin-top:0}\
+h2{font-size:1rem;margin:0 0 .5rem}\
+h3{font-size:.95rem;margin:.9rem 0 .2rem}\
+label{display:block;margin:.35rem 0}\
+select,input[type=text]{font:inherit;width:100%;padding:.5rem;border-radius:10px;border:1px solid #ddd2c0;background:#fff;margin:.2rem 0}\
+#code{width:7em;letter-spacing:.2em}\
+button{font:inherit;font-weight:600;padding:.55rem 1.2rem;margin-top:.6rem;border-radius:10px;border:0;background:var(--btn);color:#fff}\
+button:disabled{opacity:.5}\
+.btn{display:block;width:100%;text-align:center;padding:.75rem;margin-top:.8rem;border-radius:10px;font-weight:600;color:#fff;background:var(--btn);text-decoration:none}\
+.kofi{background:#1b6f9c}\
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}\
+.drop{border:2px dashed #d6c8b2;border-radius:12px;padding:1.1rem;text-align:center;color:var(--mut);cursor:pointer;margin:0;overflow-wrap:anywhere}\
+.drop b{display:block;color:var(--ink)}\
+.vh:focus-visible+.drop{outline:2px solid var(--btn);outline-offset:2px}\
+progress{-webkit-appearance:none;appearance:none;width:100%;height:10px;border:0;border-radius:999px;background:#eee5d6;overflow:hidden;margin-top:.8rem}\
+progress::-webkit-progress-bar{background:#eee5d6}\
+progress::-webkit-progress-value{background:#c9773f}\
+progress::-moz-progress-bar{background:#c9773f}\
+ul{margin:.2rem 0;padding-left:1.3rem}\
+.note{color:var(--mut);font-size:.85rem;margin:.5rem 0 0}\
+.msg{margin:.6rem 0 0}\
+.bad{color:#a00}\
+.sub{margin-left:1.6rem}\
+select.sub{width:calc(100% - 1.6rem)}\
+.ok{display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #f1eadf;font-size:.95rem;overflow-wrap:anywhere}\
+.thumb{flex:none;width:38px;height:38px;border-radius:8px;background:#efe6d6;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:600;overflow:hidden}\
+.thumb img{width:100%;height:100%;object-fit:cover}\
+.badge{margin-left:auto;flex:none;font-size:.75rem;padding:.1rem .5rem;border-radius:999px;background:#e8f2e3;color:#2f5a23}\
+.badge.r{background:#f3ece0;color:var(--acc)}\
+.modes{display:grid;gap:3px;padding:3px;border:1px solid #ddd2c0;border-radius:10px;margin:.4rem 0}\
+.modes label{margin:0;position:relative}\
+.modes input{position:absolute;opacity:0}\
+.modes span{display:block;padding:.4rem .6rem;border-radius:8px;font-size:.9rem;color:var(--mut)}\
+.modes input:checked+span{background:var(--ink);color:#fff}\
+.modes input:focus-visible+span{outline:2px solid var(--btn)}\
+.shop{background:linear-gradient(135deg,#f6efe3,#e9dfcd)}\
+.shop p{margin:.1rem 0 .7rem;color:var(--mut);font-size:.88rem}\
+.big{position:relative;width:220px;margin:0 auto;aspect-ratio:3/4;border-radius:14px;background:#1d1b19;box-shadow:0 12px 26px #0004}\
+.layer{position:absolute;inset:8px 8px 18px;border-radius:3px;overflow:hidden}\
+.wipe{clip-path:circle(0% at 50% 50%)}\
+.wipe.go{clip-path:circle(75% at 50% 50%);transition:clip-path .9s cubic-bezier(.6,0,.2,1)}\
+.shop #shopline{text-align:center;margin:.7rem 0 0;color:var(--ink);min-height:2.8em}\
+.chips{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 0 .2rem;scrollbar-width:none}\
+.chip{flex:none;display:flex;align-items:center;gap:.35rem;margin:0;padding:.2rem .7rem .2rem .2rem;border-radius:999px;background:#fff;color:var(--ink);border:1px solid #e1d6c3;font-size:.85rem;font-weight:400;min-height:34px}\
+.chip img{width:26px;height:26px;border-radius:50%;object-fit:cover}\
+.chip.on{border-color:var(--acc);box-shadow:0 0 0 2px #8a4b2a55}\
+footer{text-align:center;font-size:.88rem;color:var(--mut);padding:0 1rem 1.6rem}\
+footer a{color:var(--acc)}\
+@media (prefers-reduced-motion:reduce){.row{animation:none}.wipe.go{transition:none}}\
+</style>\
+</head><body><header id=\"hd\" class=\"hd\">\
+<div id=\"strip\" class=\"plane\" aria-hidden=\"true\" hidden><div class=\"row\" id=\"r1\"></div><div class=\"row\" id=\"r2\"></div></div>\
+<div class=\"shade\"></div>\
+<div class=\"title\"><span class=\"tag\">Bookshelf</span><h1 id=\"h1\" data-s=\"title\"></h1><p data-s=\"subtitle\"></p></div>\
+</header><main>\
+<section id=\"codebox\" hidden>\
+<label for=\"code\" data-s=\"code_label\"></label>\
+<input id=\"code\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" maxlength=\"8\">\
+<button id=\"codeok\" type=\"button\" data-s=\"code_ok\"></button>\
+<p id=\"codemsg\" class=\"msg bad\" hidden></p>\
+</section>\
+<section id=\"up\">\
+<h2 data-s=\"zip_label\"></h2>\
+<input id=\"file\" class=\"vh\" type=\"file\" accept=\".zip,application/zip\">\
+<label class=\"drop\" for=\"file\"><b data-s=\"drop_title\"></b><span id=\"fname\" data-s=\"drop_note\"></span></label>\
+<button id=\"install\" class=\"btn\" type=\"button\" data-s=\"install\"></button>\
+<p class=\"note\" data-s=\"reinstall_note\"></p>\
+<progress id=\"prog\" value=\"0\" max=\"1\" hidden></progress>\
+<p id=\"upmsg\" class=\"msg\" hidden></p>\
+</section>\
+<section id=\"res\" hidden></section>\
+<section id=\"ap\" hidden>\
+<h2 data-s=\"apply_title\"></h2>\
+<div id=\"packbox\">\
+<label for=\"pack\" data-s=\"pack_label\"></label>\
+<select id=\"pack\"></select>\
+<div id=\"modes\" class=\"modes\"></div>\
+<div id=\"shelves\" class=\"sub\" hidden></div>\
+</div>\
+<div id=\"sleepbox\" hidden>\
+<label><input id=\"usesleep\" type=\"checkbox\"> <span data-s=\"use_sleep\"></span></label>\
+<select id=\"sleep\" class=\"sub\"></select>\
+</div>\
+<button id=\"apply\" class=\"btn\" type=\"button\" data-s=\"apply\"></button>\
+<p id=\"apmsg\" class=\"msg\" hidden></p>\
+<p id=\"apsleep\" class=\"msg\" hidden></p>\
+</section>\
+<section id=\"shop\" class=\"shop\" hidden>\
+<h2 data-s=\"shop_title\"></h2>\
+<p id=\"shopnote\"></p>\
+<div class=\"big\"><div class=\"layer\"><img id=\"bigbase\" alt=\"\"></div><div id=\"wipe\" class=\"layer wipe\" aria-hidden=\"true\"><img id=\"wipeimg\" alt=\"\"></div></div>\
+<p id=\"shopline\"></p>\
+<div id=\"chips\" class=\"chips\"></div>\
+<a class=\"btn kofi\" href=\"https://ko-fi.com/andyhazz/shop\" target=\"_blank\" rel=\"noopener noreferrer\" data-s=\"kofi\"></a>\
+</section>\
+</main>\
+<footer><a href=\"https://andyhazz.github.io/bookshelf-docs/customise/packs/\" target=\"_blank\" rel=\"noopener noreferrer\" data-s=\"how_packs\"></a> · <a href=\"https://andyhazz.github.io/bookshelf-docs/\" target=\"_blank\" rel=\"noopener noreferrer\" data-s=\"guide\"></a></footer>\
+<script id=\"s\" type=\"application/json\">]==]\
+\
+local PAGE_MID = [==[</script>\
+<script id=\"c\" type=\"application/json\">]==]\
+\
+local PAGE_TAIL = [==[</script>\
+<script>\
+(function () {\
+  var S = JSON.parse(document.getElementById('s').textContent);\
+  function $(id) { return document.getElementById(id); }\
+  function T(s) {\
+    var a = arguments;\
+    return String(s).replace(/%(\\d)/g, function (m, n) { return a[+n] !== undefined ? String(a[+n]) : m; });\
+  }\
+  function say(el, text, bad) {\
+    el.textContent = text || '';\
+    el.className = bad ? 'msg bad' : 'msg';\
+    el.hidden = !text;\
+  }\
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }\
+  function add(parent, tag, text) {\
+    var e = document.createElement(tag);\
+    if (text !== undefined) e.textContent = text;\
+    parent.appendChild(e);\
+    return e;\
+  }\
+  // One decimal under 10 MB, so a small zip never reads \"0 MB of 0 MB\".\
+  function mb(n) {\
+    var v = (n || 0) / 1048576;\
+    return v < 10 ? v.toFixed(1) : String(Math.round(v));\
+  }\
+  // The space an upload needs free on the device: as SPACE_FACTOR in\
+  // bookshelf_pack_install (the zip, its unpacked copy, and room to spare).\
+  var SPACE_FACTOR = 2.2;\
+\
+  var nodes = document.querySelectorAll('[data-s]');\
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = S[nodes[i].getAttribute('data-s')] || '';\
+  document.title = S.title;\
+\
+  $('file').onchange = function () {\
+    var f = this.files[0];\
+    $('fname').textContent = f ? f.name : S.drop_note;\
+  };\
+\
+  // <code>\
+  // The code goes out as a header, and setRequestHeader throws on anything\
+  // past U+00FF: Arabic-Indic, Persian or full-width digits (what some phone\
+  // keyboards type in a numeric box) become ASCII; anything else that is not\
+  // plain printable ASCII is dropped, spaces included.\
+  function plainCode(s) {\
+    return String(s).replace(/[\\u0660-\\u0669\\u06f0-\\u06f9\\uff10-\\uff19]/g, function (c) {\
+      var n = c.charCodeAt(0);\
+      return String(n - (n >= 0xff10 ? 0xff10 : n >= 0x06f0 ? 0x06f0 : 0x0660));\
+    }).replace(/[^\\x21-\\x7e]/g, '');\
+  }\
+  // </code>\
+  function hashCode() {\
+    try { return plainCode(decodeURIComponent(location.hash.replace(/^#/, ''))); } catch (e) { return ''; }\
+  }\
+  var code = hashCode();\
+  var working = false;\
+  // The fragment wins when it holds a code: read before every request.\
+  function useHash() {\
+    var h = hashCode();\
+    if (h) code = h;\
+  }\
+  window.addEventListener('hashchange', function () {\
+    var h = hashCode();\
+    if (!h) return;\
+    code = h;\
+    $('codebox').hidden = true;\
+    if (!working) poll();\
+  });\
+\
+  function askCode(wrong) {\
+    code = '';\
+    if (wrong && location.hash) {\
+      // The wrong code is not sent again by a reload.\
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}\
+    }\
+    $('codebox').hidden = false;\
+    say($('codemsg'), wrong ? S.code_wrong : '', true);\
+    $('code').focus();\
+  }\
+  $('codeok').onclick = function () {\
+    var v = plainCode($('code').value);\
+    if (!v) return;\
+    code = v;\
+    $('codebox').hidden = true;\
+    poll();\
+  };\
+  $('code').onkeydown = function (e) { if (e.key === 'Enter') $('codeok').onclick(); };\
+\
+  function setWorking(on) {\
+    working = on;\
+    $('install').disabled = on;\
+    $('apply').disabled = on;\
+  }\
+\
+  // One request with the code; cb(status, parsed JSON or null). Status 0 is\
+  // a network failure.\
+  function req(method, path, body, cb) {\
+    useHash();\
+    var x = new XMLHttpRequest();\
+    x.open(method, path);\
+    x.setRequestHeader('X-Bookshelf-Code', code);\
+    if (body !== null) x.setRequestHeader('Content-Type', 'application/json');\
+    x.onload = function () {\
+      var d = null;\
+      try { d = JSON.parse(x.responseText); } catch (e) { d = null; }\
+      cb(x.status, d);\
+    };\
+    x.onerror = function () { cb(0, null); };\
+    x.send(body);\
+  }\
+\
+  function poll() {\
+    if (!code) return askCode(false);\
+    req('GET', '/status', null, function (st, d) {\
+      if (st === 403) { setWorking(false); return askCode(true); }\
+      if (st === 503) { setWorking(false); return say($('upmsg'), S.busy_other, true); }\
+      if (st !== 200 || !d) { setWorking(false); return say($('upmsg'), S.lost, true); }\
+      render(d);\
+      if (d.state === 'receiving' || d.state === 'unpacking') setTimeout(poll, 2000);\
+    });\
+  }\
+\
+  $('install').onclick = function () {\
+    var f = $('file').files[0];\
+    if (!f) return say($('upmsg'), S.no_file, true);\
+    useHash();\
+    if (!code) return askCode(false);\
+    $('res').hidden = true;\
+    say($('apmsg'), '');\
+    say($('apsleep'), '');\
+    setWorking(true);\
+    // Size and space first: refused mid-body, the browser would only say\
+    // the connection dropped.\
+    req('GET', '/status', null, function (st, d) {\
+      if (st === 403) { setWorking(false); say($('upmsg'), ''); return askCode(true); }\
+      if (st === 503) { setWorking(false); return say($('upmsg'), S.busy_other, true); }\
+      if (st !== 200 || !d) { setWorking(false); return say($('upmsg'), S.lost, true); }\
+      if (d.state === 'unpacking') { setWorking(false); return say($('upmsg'), S.busy, true); }\
+      if (typeof d.max === 'number' && f.size > d.max) {\
+        setWorking(false);\
+        return say($('upmsg'), S.too_big, true);\
+      }\
+      if (typeof d.free === 'number' && f.size * SPACE_FACTOR > d.free) {\
+        setWorking(false);\
+        return say($('upmsg'), T(S.no_space_need, mb(f.size * SPACE_FACTOR)), true);\
+      }\
+      send(f);\
+    });\
+  };\
+\
+  function send(f) {\
+    useHash();\
+    compact();\
+    var x = new XMLHttpRequest();\
+    x.open('PUT', '/upload');\
+    x.setRequestHeader('X-Bookshelf-Code', code);\
+    x.setRequestHeader('X-File-Name', encodeURIComponent(f.name));\
+    var prog = $('prog');\
+    prog.hidden = false;\
+    prog.value = 0;\
+    x.upload.onprogress = function (e) {\
+      if (!e.lengthComputable) return;\
+      prog.max = e.total;\
+      prog.value = e.loaded;\
+      say($('upmsg'), T(S.uploading, mb(e.loaded), mb(e.total)));\
+    };\
+    x.onload = function () {\
+      var d = null;\
+      try { d = JSON.parse(x.responseText); } catch (e) { d = null; }\
+      var err = d && d.error;\
+      prog.hidden = true;\
+      if (x.status === 202) { say($('upmsg'), S.unpacking); setTimeout(poll, 2000); return; }\
+      setWorking(false);\
+      if (x.status === 403) { say($('upmsg'), ''); return askCode(true); }\
+      if (x.status === 409) return say($('upmsg'), S.busy, true);\
+      if (x.status === 503) return say($('upmsg'), S.busy_other, true);\
+      if (x.status === 413) return say($('upmsg'), S.too_big, true);\
+      if (x.status === 507) return say($('upmsg'), err || S.no_space, true);\
+      say($('upmsg'), err || S.failed, true);\
+    };\
+    x.onerror = function () { prog.hidden = true; setWorking(false); say($('upmsg'), S.failed, true); };\
+    x.send(f);\
+  }\
+\
+  function list(parent, title, items) {\
+    if (!items || !items.length) return;\
+    add(parent, 'h3', title);\
+    var ul = add(parent, 'ul');\
+    for (var i = 0; i < items.length; i++) {\
+      var it = items[i];\
+      add(ul, 'li', typeof it === 'string' ? it : T(S.item_reason, it.name, it.reason));\
+    }\
+  }\
+\
+  // An installed row: the pack's shop square when the manifest has a pack\
+  // of that name, else its initial (swapped in later if the manifest comes\
+  // after the result).\
+  var THUMBS = [];\
+  function packFor(name) {\
+    if (!MAN) return null;\
+    var n = String(name).toLowerCase();\
+    for (var i = 0; i < MAN.packs.length; i++) {\
+      var p = MAN.packs[i];\
+      if (p.name.toLowerCase() === n || p.slug === n.replace(/\\s+/g, '-')) return p;\
+    }\
+    return null;\
+  }\
+  function chipFor(t) {\
+    var p = packFor(t.bsName);\
+    if (!p || !p.chip || t.bsImg) return;\
+    t.bsImg = true;\
+    var im = document.createElement('img');\
+    im.alt = '';\
+    im.onload = function () { clear(t); t.appendChild(im); };\
+    im.src = asset(p.chip);\
+  }\
+  function thumb(row, name) {\
+    var t = add(row, 'span', String(name).charAt(0).toUpperCase());\
+    t.className = 'thumb';\
+    t.bsName = name;\
+    THUMBS.push(t);\
+    chipFor(t);\
+  }\
+  function item(parent, name, badge, cls) {\
+    var r = add(parent, 'div');\
+    r.className = 'ok';\
+    thumb(r, name);\
+    add(r, 'span', name);\
+    if (badge) add(r, 'span', badge).className = 'badge' + (cls || '');\
+  }\
+\
+  function showResult(r) {\
+    var box = $('res');\
+    clear(box);\
+    THUMBS = [];\
+    var rep = {}, fresh = [];\
+    for (var i = 0; i < r.replaced.length; i++) rep[r.replaced[i]] = true;\
+    for (i = 0; i < r.installed.length; i++) if (!rep[r.installed[i]]) fresh.push(r.installed[i]);\
+    if (r.installed.length) add(box, 'h2', S.installed_new);\
+    for (i = 0; i < fresh.length; i++) item(box, fresh[i], S.badge_new, '');\
+    for (i = 0; i < r.replaced.length; i++) item(box, r.replaced[i], S.badge_updated, ' r');\
+    if (r.sleep.length) add(box, 'h3', S.sleep_installed);\
+    for (i = 0; i < r.sleep.length; i++) item(box, r.sleep[i]);\
+    list(box, S.skipped, r.skipped);\
+    if (r.skipped_files) add(box, 'p', T(S.skipped_files, r.skipped_files)).className = 'note';\
+    list(box, S.bad, r.bad);\
+    list(box, S.sleep_bad, r.sleep_bad);\
+    if (!r.installed.length && !r.sleep.length) add(box, 'p', S.nothing).className = 'msg bad';\
+    var n = r.installed.length;\
+    $('h1').textContent = n === 1 ? S.done_one : n > 1 ? T(S.done_n, n) : S.title;\
+    box.hidden = false;\
+  }\
+\
+  var MODES = ['none', 'default', 'shelves', 'default_clear'];\
+  function mode() {\
+    var r = document.querySelector('input[name=mode]:checked');\
+    return r ? r.value : 'none';\
+  }\
+  function fill(sel, names, pick) {\
+    clear(sel);\
+    for (var i = 0; i < names.length; i++) {\
+      var o = document.createElement('option');\
+      o.value = names[i];\
+      o.text = names[i];\
+      o.selected = names[i] === pick;\
+      sel.appendChild(o);\
+    }\
+  }\
+\
+  function showApply(d, r) {\
+    var packs = d.packs || [], sleep = d.sleep || [];\
+    $('ap').hidden = !packs.length && !sleep.length;\
+    $('packbox').hidden = !packs.length;\
+    var one = r && r.installed.length === 1 ? r.installed[0] : null;\
+    fill($('pack'), packs, one);\
+    var modes = $('modes');\
+    clear(modes);\
+    for (var i = 0; i < MODES.length; i++) {\
+      var lab = add(modes, 'label');\
+      var rb = document.createElement('input');\
+      rb.type = 'radio';\
+      rb.name = 'mode';\
+      rb.value = MODES[i];\
+      rb.checked = MODES[i] === (one ? 'default' : 'none');\
+      rb.onchange = function () { $('shelves').hidden = mode() !== 'shelves'; };\
+      lab.appendChild(rb);\
+      add(lab, 'span', S['mode_' + MODES[i]]);\
+    }\
+    var sh = $('shelves');\
+    clear(sh);\
+    sh.hidden = true;\
+    var shelves = d.shelves || [];\
+    for (i = 0; i < shelves.length; i++) {\
+      var l = add(sh, 'label');\
+      var cb = document.createElement('input');\
+      cb.type = 'checkbox';\
+      cb.value = shelves[i].id;\
+      l.appendChild(cb);\
+      l.appendChild(document.createTextNode(' ' + shelves[i].label));\
+    }\
+    $('sleepbox').hidden = !sleep.length;\
+    $('usesleep').checked = false;\
+    fill($('sleep'), sleep, null);\
+  }\
+\
+  // One header row once anything has started; only a class changes, so the\
+  // strip that is running keeps running.\
+  function compact() { document.body.className = 'done'; }\
+\
+  function render(d) {\
+    if (d.state !== 'waiting') compact();\
+    if (d.state === 'receiving') {\
+      say($('upmsg'), T(S.uploading, mb(d.received), mb(d.total)));\
+    } else if (d.state === 'unpacking') {\
+      setWorking(true);\
+      say($('upmsg'), S.unpacking);\
+    } else if (d.state === 'error') {\
+      setWorking(false);\
+      say($('upmsg'), d.error || S.failed, true);\
+      // Packs already in place when the unpack failed are still listed.\
+      if (d.result) showResult(d.result);\
+      showApply(d, null);\
+    } else {\
+      setWorking(false);\
+      if (d.state === 'done') say($('upmsg'), '');\
+      if (d.state === 'done' && d.result) showResult(d.result);\
+      showApply(d, d.state === 'done' ? d.result : null);\
+    }\
+  }\
+\
+  $('apply').onclick = function () {\
+    var body = { mode: mode() };\
+    if (!$('packbox').hidden && $('pack').value) body.pack = $('pack').value;\
+    if (body.mode === 'shelves') {\
+      body.shelves = [];\
+      var boxes = $('shelves').querySelectorAll('input:checked');\
+      for (var i = 0; i < boxes.length; i++) body.shelves.push(boxes[i].value);\
+    }\
+    var withSleep = !$('sleepbox').hidden && $('usesleep').checked && $('sleep').value;\
+    if (withSleep) body.sleep = $('sleep').value;\
+    say($('apmsg'), '');\
+    say($('apsleep'), '');\
+    setWorking(true);\
+    req('POST', '/apply', JSON.stringify(body), function (st, d) {\
+      setWorking(false);\
+      if (st === 403) return askCode(true);\
+      if (st === 503) return say($('apmsg'), S.busy_other, true);\
+      if (st === 200 && d && d.ok) {\
+        say($('apmsg'), d.message || '');\
+        if (withSleep) say($('apsleep'), S.sleep_set);\
+        return;\
+      }\
+      say($('apmsg'), (d && d.error) || S.lost, true);\
+    });\
+  };\
+\
+  // Previews from the docs site ------------------------------------------\
+\
+  // <validate>\
+  // The manifest comes off the network: keep only known keys of the right\
+  // type and size, image paths only as plain names under showcase/. Own keys\
+  // only, so a \"__proto__\" key stays data. Returns null when nothing is left.\
+  function validManifest(m) {\
+    var PATH = /^showcase\\/[a-z0-9-]+\\.webp$/, SLUG = /^[a-z0-9-]+$/;\
+    var VARS = ['light', 'dark', 'grey'];\
+    function obj(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }\
+    function own(o, k) { return obj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; }\
+    function str(s, max) { return typeof s === 'string' && s.length > 0 && s.length <= max; }\
+    function path(p) { return str(p, 100) && PATH.test(p) ? p : null; }\
+    function vars(o) {\
+      var out = {}, n = 0;\
+      for (var k = 0; k < VARS.length; k++) {\
+        var p = path(own(o, VARS[k]));\
+        if (p) { out[VARS[k]] = p; n++; }\
+      }\
+      return n ? out : null;\
+    }\
+    if (own(m, 'version') !== 1) return null;\
+    var src = own(m, 'packs'), lk = own(m, 'looks'), packs = [], looks = [], i;\
+    if (Array.isArray(src)) {\
+      for (i = 0; i < src.length && i < 40; i++) {\
+        var p = src[i], name = own(p, 'name'), slug = own(p, 'slug'), line = own(p, 'line');\
+        if (!str(name, 40) || !str(slug, 40) || !SLUG.test(slug)) continue;\
+        packs.push({ name: name, slug: slug, line: str(line, 160) ? line : '', chip: path(own(p, 'chip')),\
+          shots: vars(own(p, 'shots')), small: vars(own(p, 'small')) });\
+      }\
+    }\
+    if (Array.isArray(lk)) {\
+      for (i = 0; i < lk.length && i < 60; i++) if (path(lk[i])) looks.push(lk[i]);\
+    }\
+    return packs.length ? { packs: packs, looks: looks } : null;\
+  }\
+  // </validate>\
+\
+  var BASE = '', MAN = null;\
+  try { BASE = JSON.parse($('c').textContent).base; } catch (e) {}\
+  if (typeof BASE !== 'string' || !/^https?:\\/\\/[A-Za-z0-9.-]+(:\\d+)?\\/([A-Za-z0-9._~-]+\\/)*$/.test(BASE)) BASE = '';\
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);\
+  function asset(p) {\
+    return BASE + 'assets/' + p;\
+  }\
+  function firstOf(v) { return v && (v.light || v.dark || v.grey); }\
+\
+  // Mini frames in two drifting rows; each row's list twice over, so the\
+  // loop (translateX -50%) has no seam.\
+  // About 2 MB of screens in the live list: the strip shows a few of them.\
+  var STRIP_MAX = 18;\
+  function buildStrip(m) {\
+    var packFrames = [], frames = [], k, i;\
+    for (k = 0; k < 3; k++) {\
+      for (i = 0; i < m.packs.length; i++) {\
+        var s = m.packs[i].small, v = s && s[['light', 'dark', 'grey'][k]];\
+        if (v) packFrames.push(v);\
+      }\
+    }\
+    for (i = 0; i < Math.max(packFrames.length, m.looks.length); i++) {\
+      if (packFrames[i]) frames.push(packFrames[i]);\
+      if (m.looks[i]) frames.push(m.looks[i]);\
+    }\
+    if (!frames.length) return;\
+    frames = frames.slice(0, STRIP_MAX);\
+    var rows = [$('r1'), $('r2')];\
+    for (var r = 0; r < 2; r++) {\
+      var row = rows[r], half = [];\
+      for (i = r; i < frames.length; i += 2) half.push(frames[i]);\
+      if (!half.length) half = frames.slice();\
+      while (half.length < 10) half = half.concat(half);\
+      row.style.animationDuration = (half.length * (r ? 5 : 4)) + 's';\
+      half = half.concat(half);\
+      for (i = 0; i < half.length; i++) mini(row, half[i]);\
+    }\
+    $('strip').hidden = false;\
+    $('hd').className = 'hd has';\
+  }\
+  function mini(row, p) {\
+    var d = add(row, 'div');\
+    d.className = 'mini';\
+    var im = add(d, 'img');\
+    im.alt = '';\
+    im.onerror = function () {\
+      if (d.parentNode) row.removeChild(d);\
+      if (!$('r1').firstChild && !$('r2').firstChild) { $('strip').hidden = true; $('hd').className = 'hd'; }\
+    };\
+    im.src = asset(p);\
+  }\
+\
+  // Chips for every pack with a screenshot; a tap reveals its shot in the\
+  // frame with a circular wipe. A pack whose shot fails to load is dropped;\
+  // the section shows only once a shot has loaded.\
+  function buildShop(m) {\
+    var chips = $('chips'), big = $('bigbase'), wipe = $('wipe'), wimg = $('wipeimg'), seq = 0, n = 0, i;\
+    function show(c, now) {\
+      var my = ++seq, p = c.bsPack, u = asset(firstOf(p.shots)), pre = new Image();\
+      for (var k = chips.firstChild; k; k = k.nextSibling) {\
+        k.className = k === c ? 'chip on' : 'chip';\
+        k.setAttribute('aria-pressed', k === c ? 'true' : 'false');\
+      }\
+      pre.onload = function () {\
+        if (my !== seq) return;\
+        $('shopline').textContent = p.line;\
+        big.alt = p.name;\
+        $('shop').hidden = false;\
+        if (now || REDUCED) { big.src = u; return; }\
+        wimg.src = u;\
+        wipe.className = 'layer wipe';\
+        void wipe.offsetWidth;\
+        wipe.className = 'layer wipe go';\
+        setTimeout(function () {\
+          if (my !== seq) return;\
+          big.src = u;\
+          wipe.className = 'layer wipe';\
+        }, 950);\
+      };\
+      pre.onerror = function () {\
+        if (my !== seq) return;\
+        chips.removeChild(c);\
+        if (chips.firstChild) show(chips.firstChild, true);\
+        else $('shop').hidden = true;\
+      };\
+      pre.src = u;\
+    }\
+    for (i = 0; i < m.packs.length; i++) {\
+      var p = m.packs[i];\
+      if (!firstOf(p.shots)) continue;\
+      var c = add(chips, 'button');\
+      c.type = 'button';\
+      c.className = 'chip';\
+      c.bsPack = p;\
+      if (p.chip) {\
+        var ci = add(c, 'img');\
+        ci.alt = '';\
+        ci.loading = 'lazy';\
+        ci.onerror = function () { this.parentNode.removeChild(this); };\
+        ci.src = asset(p.chip);\
+      }\
+      add(c, 'span', p.name);\
+      c.onclick = function () { show(this, false); };\
+      n++;\
+    }\
+    if (!n) return;\
+    $('shopnote').textContent = S.shop_note;\
+    show(chips.firstChild, true);\
+  }\
+\
+  // Once per page load; a failure leaves both hidden, and the install as it was.\
+  function loadPreviews() {\
+    if (!BASE || !window.fetch) return;\
+    fetch(BASE + 'assets/showcase/packs.json', { credentials: 'omit' }).then(function (r) {\
+      return r.ok ? r.text() : '';\
+    }).then(function (t) {\
+      if (!t || t.length > 65536) return;\
+      var m = validManifest(JSON.parse(t));\
+      if (!m) return;\
+      MAN = m;\
+      buildStrip(m);\
+      buildShop(m);\
+      for (var i = 0; i < THUMBS.length; i++) chipFor(THUMBS[i]);\
+    }).catch(function () {});\
+  }\
+\
+  poll();\
+  loadPreviews();\
+})();\
+</script>\
+</body></html>\
+]==]\
+\
+local function encode(t)\
+    if PackPage._encode then return PackPage._encode(t) end\
+    return require(\"rapidjson\").encode(t)\
+end\
+\
+-- html() -> the whole page, with the translated strings and the docs base in.\
+function PackPage.html()\
+    -- No \"<\" at all: neither \"</script\" nor \"<!--\" can reach the HTML parser.\
+    local json = encode(PackPage.STRINGS()):gsub(\"<\", \"\\\\u003c\")\
+    local cfg = encode({ base = pageBase() }):gsub(\"<\", \"\\\\u003c\")\
+    return PAGE_HEAD .. json .. PAGE_MID .. cfg .. PAGE_TAIL\
+end\
+\
+return PackPage\
+",
+    ["lib/bookshelf_pack_zip"] = "-- Checks the entry list of an uploaded shop zip before anything is written to\
+-- disk, and reads image sizes from file headers. Pure Lua, no KOReader\
+-- dependencies, so the rules can be tested exhaustively.\
+--\
+-- The gate is strict on anything that could escape the destination folder or\
+-- exhaust the device (odd paths, links, devices, huge or numerous files) and\
+-- lenient on files it simply will not install (they are counted and skipped).\
+\
+local PackZip = {}\
+\
+PackZip.LIMITS = {\
+    entries = 2000,\
+    total   = 400 * 1024 * 1024,\
+    file    = 40 * 1024 * 1024,\
+    path    = 255,\
+    depth   = 3,\
+    image   = 4096,\
+}\
+\
+-- Seam for tests: the theme pack module, loaded on first use.\
+PackZip._tp = nil\
+\
+local PACK_EXT = { png = true, jpg = true, jpeg = true, svg = true, json = true }\
+local SLEEP_EXT = { png = true, jpg = true, jpeg = true }\
+-- Readme files loose at the top of a zip (the shop puts Instructions.txt\
+-- there), or a top folder holding only readmes (a bundle's \"Pack\
+-- instructions\"): never a pack, so they are left out of the skipped list.\
+local README_EXT = { txt = true, md = true, pdf = true, html = true, htm = true, rtf = true }\
+local FALLBACK_RESERVED = { mine = true, plain = true, none = true, own = true }\
+\
+-- The reader's own file in the packs folder (Ornaments.JSON_NAME): a pack\
+-- folder of that name would stand where it is read and written.\
+local READER_FILE = \"ornaments.json\"\
+\
+local function isReserved(name)\
+    if name:lower() == READER_FILE then return true end\
+    local tp = PackZip._tp\
+    if not tp then\
+        local ok, mod = pcall(require, \"lib/bookshelf_theme_pack\")\
+        if ok and type(mod) == \"table\" and mod.isReserved then tp = mod end\
+    end\
+    if tp then return tp.isReserved(name) == true end\
+    return FALLBACK_RESERVED[name:lower()] == true\
+end\
+\
+-- One path component: safe to use as a file or folder name on any platform.\
+-- safeName(s) -> true | false, kind. kind \"storage\": a character the FAT\
+-- storage of most e-readers refuses (named apart, so the reader is told why).\
+function PackZip.safeName(s)\
+    if type(s) ~= \"string\" or s == \"\" or #s > PackZip.LIMITS.path then return false end\
+    if s == \".\" or s == \"..\" then return false end\
+    if s:sub(1, 1) == \".\" then return false end\
+    if s:find(\"[/\\\\%c]\") then return false end\
+    if s:find('[:*?\"<>|]') then return false, \"storage\" end\
+    -- vfat strips trailing dots and spaces, so \"A.\" would land on \"A\".\
+    if s:find(\"[. ]$\") then return false end\
+    return true\
+end\
+\
+local function ext(name)\
+    local e = name:match(\"%.([^.]+)$\")\
+    return e and e:lower() or nil\
+end\
+\
+local function validSize(n)\
+    return type(n) == \"number\" and n == n and n >= 0 and n < math.huge\
+end\
+\
+-- check(entries) -> plan | nil, reason\
+function PackZip.check(entries)\
+    local L = PackZip.LIMITS\
+    if type(entries) ~= \"table\" then return nil, \"No file list\" end\
+    if #entries > L.entries then\
+        return nil, \"Too many files in the zip (limit \" .. L.entries .. \")\"\
+    end\
+\
+    local seen, total = {}, 0\
+    local items = {}\
+    local files, dirs = {}, {}\
+    local plan = { packs = {}, pack_names = {}, sleep = {}, skipped = {}, skipped_files = 0 }\
+    for _, e in ipairs(entries) do\
+        local path = e and e.path\
+        if type(path) ~= \"string\" or path == \"\" then\
+            return nil, \"A file in the zip has no name\"\
+        end\
+        local shown = path\
+        -- macOS re-zips add a __MACOSX folder of \"._\" shadow files. It is\
+        -- never extracted, so it is skipped before the path rules apply.\
+        local mac = path:match(\"^([^/]*)/\")\
+        if mac and mac:lower() == \"__macosx\" then\
+            plan.skipped[mac] = \"macOS metadata\"\
+            goto continue\
+        end\
+        -- A link of either kind refuses, whatever type its entry claims.\
+        if (e.mode ~= \"file\" and e.mode ~= \"directory\") or e.link then\
+            return nil, \"Not a plain file or folder: \" .. shown\
+        end\
+        local clean = path\
+        if e.mode == \"directory\" then clean = clean:gsub(\"/$\", \"\") end\
+        local parts = {}\
+        for comp in (clean .. \"/\"):gmatch(\"([^/]*)/\") do parts[#parts + 1] = comp end\
+        -- Hidden files (.DS_Store, .git ...) are skipped like __MACOSX and\
+        -- never extracted: under a folder they count as skipped files, at the\
+        -- top they are a skipped item (so a dot folder is never a pack).\
+        -- \".\" and \"..\" are not hidden names; they still refuse the zip below.\
+        local hidden = false\
+        for _, comp in ipairs(parts) do\
+            if comp == \".\" or comp == \"..\" then hidden = false; break end\
+            if comp:sub(1, 1) == \".\" then hidden = true end\
+        end\
+        if hidden then\
+            if parts[1]:sub(1, 1) == \".\" then\
+                plan.skipped[parts[1]] = \"Hidden file\"\
+            elseif e.mode == \"file\" then\
+                plan.skipped_files = plan.skipped_files + 1\
+            end\
+            goto continue\
+        end\
+        if #clean > L.path then return nil, \"Path too long: \" .. shown end\
+        for _, comp in ipairs(parts) do\
+            local ok, kind = PackZip.safeName(comp)\
+            if not ok then\
+                if kind == \"storage\" then\
+                    return nil, \"Name not allowed on e-reader storage: \" .. shown\
+                end\
+                return nil, \"Unsafe path: \" .. shown\
+            end\
+        end\
+        local key = clean:lower()\
+        if seen[key] then return nil, \"Duplicate path: \" .. shown end\
+        seen[key] = true\
+        -- Every ancestor is a folder; a file may not share its key.\
+        for i = 1, #parts - 1 do\
+            dirs[table.concat(parts, \"/\", 1, i):lower()] = true\
+        end\
+        if e.mode == \"directory\" then dirs[key] = true else files[key] = true end\
+\
+        local size = 0\
+        if e.mode == \"file\" then\
+            if not validSize(e.size) then return nil, \"Bad size for: \" .. shown end\
+            if e.size > L.file then return nil, \"File too big: \" .. shown end\
+            total = total + e.size\
+            if total > L.total then return nil, \"Zip unpacks to too much data\" end\
+            size = e.size\
+        end\
+        items[#items + 1] = { path = clean, parts = parts, mode = e.mode, size = size }\
+        ::continue::\
+    end\
+    for key in pairs(files) do\
+        if dirs[key] then return nil, \"A file and a folder share a name: \" .. key end\
+    end\
+\
+    -- Group by top-level folder; find which have theme/.\
+    local tops, order = {}, {}\
+    local topkeys = {}\
+    for _, it in ipairs(items) do\
+        local top = it.parts[1]\
+        if #it.parts == 1 and it.mode == \"file\" then\
+            if not README_EXT[ext(top) or \"\"] then plan.skipped[top] = \"Not in a folder\" end\
+        else\
+            local tk = top:lower()\
+            if topkeys[tk] and topkeys[tk] ~= top then\
+                return nil, \"Two folders differ only by case: \" .. top\
+            end\
+            topkeys[tk] = top\
+            if not tops[top] then\
+                tops[top] = { has_theme = false, items = {} }\
+                order[#order + 1] = top\
+            end\
+            local g = tops[top]\
+            g.items[#g.items + 1] = it\
+            if it.parts[2] == \"theme\" and (#it.parts > 2 or it.mode == \"directory\") then\
+                g.has_theme = true\
+            end\
+        end\
+    end\
+\
+    for _, top in ipairs(order) do\
+        local g = tops[top]\
+        local low = top:lower()\
+        if low == \"screensaver\" or low == \"screensavers\" then\
+            for _, it in ipairs(g.items) do\
+                if it.mode == \"file\" and #it.parts == 2 and SLEEP_EXT[ext(it.parts[2]) or \"\"] then\
+                    plan.sleep[#plan.sleep + 1] = { path = it.path, name = it.parts[2], size = it.size }\
+                end\
+            end\
+        elseif g.has_theme then\
+            if isReserved(top) then\
+                return nil, \"Reserved pack name: \" .. top\
+            end\
+            local files = {}\
+            for _, it in ipairs(g.items) do\
+                if it.mode == \"file\" then\
+                    if PACK_EXT[ext(it.parts[#it.parts]) or \"\"] then\
+                        local depth = #it.parts - 2\
+                        if depth > L.depth then\
+                            return nil, \"Folders nested too deeply: \" .. it.path\
+                        end\
+                        files[#files + 1] = {\
+                            path = it.path,\
+                            rel = table.concat(it.parts, \"/\", 2),\
+                            size = it.size,\
+                        }\
+                    else\
+                        plan.skipped_files = plan.skipped_files + 1\
+                    end\
+                end\
+            end\
+            plan.packs[top] = files\
+            plan.pack_names[#plan.pack_names + 1] = top\
+        else\
+            -- A bundle's \"Pack instructions\" folder: only readmes, never a pack.\
+            local files, readmes = 0, 0\
+            for _, it in ipairs(g.items) do\
+                if it.mode == \"file\" then\
+                    files = files + 1\
+                    if README_EXT[ext(it.parts[#it.parts]) or \"\"] then readmes = readmes + 1 end\
+                end\
+            end\
+            if files == 0 or readmes < files then plan.skipped[top] = \"No theme folder\" end\
+        end\
+    end\
+    table.sort(plan.pack_names)\
+    return plan\
+end\
+\
+local function be16(s, i) return s:byte(i) * 256 + s:byte(i + 1) end\
+local function be32(s, i)\
+    return ((s:byte(i) * 256 + s:byte(i + 1)) * 256 + s:byte(i + 2)) * 256 + s:byte(i + 3)\
+end\
+\
+-- imageSize(head) -> w, h | nil. PNG IHDR or JPEG SOF0/SOF2 (also the other\
+-- baseline/progressive SOF markers) from the first bytes of a file.\
+function PackZip.imageSize(head)\
+    if type(head) ~= \"string\" then return nil end\
+    if head:sub(1, 8) == \"\\137PNG\\r\\n\\26\\n\" then\
+        if #head >= 24 and head:sub(13, 16) == \"IHDR\" then\
+            return be32(head, 17), be32(head, 21)\
+        end\
+        return nil\
+    end\
+    if head:sub(1, 2) == \"\\255\\216\" then\
+        -- Walked strictly: anything a decoder might read differently from\
+        -- this walk is unreadable, so a decoy size cannot hide a real one.\
+        local i, n = 3, #head\
+        while i + 1 <= n do\
+            if head:byte(i) ~= 0xFF then return nil end\
+            local m = head:byte(i + 1)\
+            if m == 0xFF then\
+                i = i + 1\
+            elseif m == 0x01 or (m >= 0xD0 and m <= 0xD7) then\
+                i = i + 2\
+            elseif m == 0x00 or (m >= 0x02 and m <= 0xBF) or m == 0xD8 or m == 0xDA or m == 0xD9 then\
+                return nil\
+            else\
+                if i + 3 > n then return nil end\
+                local len = be16(head, i + 2)\
+                if (m >= 0xC0 and m <= 0xCF) and m ~= 0xC4 and m ~= 0xC8 and m ~= 0xCC then\
+                    if i + 8 > n then return nil end\
+                    return be16(head, i + 7), be16(head, i + 5)\
+                end\
+                if len < 2 then return nil end\
+                i = i + 2 + len\
+            end\
+        end\
+    end\
+    return nil\
+end\
+\
+-- Seams for tests. All default to the real KOReader pieces, loaded on first use.\
+PackZip._open = nil        -- path -> reader {iterate, seek, read, close, err} (ZipReader below)\
+PackZip._fs = nil          -- lfs-like: attributes, mkdir, dir, rmdir\
+PackZip._io = nil          -- io-like: open\
+PackZip._rename = nil      -- os.rename\
+PackZip._remove = nil      -- os.remove\
+PackZip._decode = nil      -- JSON decoder\
+PackZip._rescan = nil      -- called once packs changed\
+PackZip._invalidate = nil  -- called once packs changed\
+\
+local function fsys() return PackZip._fs or require(\"libs/libkoreader-lfs\") end\
+local function iolib() return PackZip._io or io end\
+local function rename(a, b) return (PackZip._rename or os.rename)(a, b) end\
+local function removeFile(p) return (PackZip._remove or os.remove)(p) end\
+\
+-- ZipReader: libarchive through its FFI, zip format only, reading entry data\
+-- in bounded chunks into one reusable buffer. KOReader's ffi/archiver is not\
+-- used: it opens every format and filter, its extractToPath hands the\
+-- entry's own metadata (type, links) to a disk writer, and extractToMemory\
+-- mallocs a buffer the size of the file. Here nothing from the archive but\
+-- bytes reaches the disk, into files this module opens at names it checked.\
+--   ZipReader.open(path) -> reader | nil\
+--   reader:iterate() -> iterator of { path, mode, size, link } from the\
+--       start; size is nil when the entry sets none; link is true for a\
+--       hard or symbolic link. reader.err is set when a header fails.\
+--   reader:seek(path) -> true once positioned at that entry's data\
+--   reader:read(max) -> a string of at most max bytes, \"\" at the entry's\
+--       end, or nil on a read error\
+--   reader:close()\
+PackZip.CHUNK = 64 * 1024\
+\
+PackZip._lib = nil         -- seam for tests: () -> library, ffi\
+\
+local la, la_ffi\
+local function libarchive()\
+    if PackZip._lib then return PackZip._lib() end\
+    if la then return la, la_ffi end\
+    local ffi = require(\"ffi\")\
+    require(\"ffi/loadlib\")\
+    require(\"ffi/libarchive_h\")\
+    -- Not in KOReader's header; declared one by one, each only if missing.\
+    for _, decl in ipairs({\
+        \"int archive_read_support_format_zip(struct archive *);\",\
+        \"const char *archive_entry_hardlink(struct archive_entry *);\",\
+        \"const char *archive_entry_symlink(struct archive_entry *);\",\
+        \"int archive_entry_size_is_set(struct archive_entry *);\",\
+    }) do\
+        pcall(ffi.cdef, decl)\
+    end\
+    la, la_ffi = ffi.loadlib(\"archive\", \"13\"), ffi\
+    return la, la_ffi\
+end\
+\
+-- optional(lib, name) -> the function, or nil when this KOReader has none.\
+-- Its Android build links every library into one that offers only what is in\
+-- KOReader's own headers, so the four declared above are not there, and only\
+-- asking for one raises (issue 661).\
+local function optional(lib, name)\
+    local ok, fn = pcall(function() return lib[name] end)\
+    return ok and fn or nil\
+end\
+\
+local ENTRY_MODE = { [32768] = \"file\", [16384] = \"directory\", [40960] = \"link\" }\
+\
+local ZipReader = {}\
+ZipReader.__index = ZipReader\
+\
+function ZipReader.open(path)\
+    local self = setmetatable({ path = path }, ZipReader)\
+    if not self:_reopen() then return nil end\
+    return self\
+end\
+\
+function ZipReader:_reopen()\
+    local lib, ffi = libarchive()\
+    self:_closeArchive()\
+    local a = lib.archive_read_new()\
+    if a == nil then return false end\
+    a = ffi.gc(a, lib.archive_free)\
+    -- Without the zip-only call, every format is on: the caller has seen the\
+    -- file start as a zip, and what is in it is checked the same either way.\
+    local zip_only = optional(lib, \"archive_read_support_format_zip\")\
+    if zip_only then zip_only(a) else lib.archive_read_support_format_all(a) end\
+    if lib.archive_read_open_filename(a, self.path, PackZip.CHUNK) ~= lib.ARCHIVE_OK then\
+        self.err = \"Could not open\"\
+        return false\
+    end\
+    self.a = a\
+    self.entry = self.entry or ffi.gc(lib.archive_entry_new(), lib.archive_entry_free)\
+    self.buf = self.buf or ffi.new(\"uint8_t[?]\", PackZip.CHUNK)\
+    self.cur, self.at_end = nil, false\
+    return true\
+end\
+\
+-- Freed at once, not left to the finaliser.\
+function ZipReader:_closeArchive()\
+    if self.a then\
+        local lib, ffi = libarchive()\
+        local a = self.a\
+        self.a = nil\
+        lib.archive_read_close(a)\
+        ffi.gc(a, nil)\
+        lib.archive_free(a)\
+    end\
+end\
+\
+-- The next header, as a plain table, or nil at the end (err set on failure).\
+function ZipReader:_next()\
+    local lib, ffi = libarchive()\
+    if not self.a then return nil end\
+    local rc = lib.archive_read_next_header2(self.a, self.entry)\
+    if rc ~= lib.ARCHIVE_OK then\
+        if rc ~= lib.ARCHIVE_EOF then self.err = \"Could not read a header\" end\
+        self.cur, self.at_end = nil, true\
+        return nil\
+    end\
+    local e = self.entry\
+    local p = lib.archive_entry_pathname(e)\
+    -- Not on Android: a symbolic link still shows as one by its file type.\
+    local hardlink, symlink = optional(lib, \"archive_entry_hardlink\"), optional(lib, \"archive_entry_symlink\")\
+    local size_is_set = optional(lib, \"archive_entry_size_is_set\")\
+    local hard, sym = hardlink and hardlink(e), symlink and symlink(e)\
+    local info = {\
+        path = p ~= nil and ffi.string(p) or nil,\
+        mode = ENTRY_MODE[tonumber(lib.archive_entry_filetype(e))] or \"other\",\
+        size = (not size_is_set or size_is_set(e) ~= 0) and tonumber(lib.archive_entry_size(e)) or nil,\
+        link = ((hardlink and hard ~= nil) or (symlink and sym ~= nil)) or nil,\
+    }\
+    self.cur = info.path\
+    return info\
+end\
+\
+function ZipReader:iterate()\
+    self.err = nil\
+    if not self:_reopen() then return function() return nil end end\
+    return function() return self:_next() end\
+end\
+\
+function ZipReader:_scan(path)\
+    while true do\
+        local e = self:_next()\
+        if not e then return false end\
+        if e.path == path then\
+            self.started = false\
+            return true\
+        end\
+    end\
+end\
+\
+function ZipReader:seek(path)\
+    if self.cur == path and not self.started then return true end\
+    -- At the end (the listing just ran), straight from the start. Otherwise\
+    -- forward first (jobs come in archive order), then once from the start.\
+    if not self.at_end and self:_scan(path) then return true end\
+    if not self:_reopen() then return false end\
+    return self:_scan(path)\
+end\
+\
+function ZipReader:read(max)\
+    local lib, ffi = libarchive()\
+    if not self.a then return nil end\
+    self.started = true\
+    local n = tonumber(lib.archive_read_data(self.a, self.buf, math.min(max or PackZip.CHUNK, PackZip.CHUNK)))\
+    if n < 0 then\
+        self.err = \"Could not read data\"\
+        return nil\
+    end\
+    return ffi.string(self.buf, n)\
+end\
+\
+function ZipReader:close()\
+    self:_closeArchive()\
+    if self.entry then\
+        local lib, ffi = libarchive()\
+        ffi.gc(self.entry, nil)\
+        lib.archive_entry_free(self.entry)\
+        self.entry = nil\
+    end\
+end\
+\
+PackZip.ZipReader = ZipReader\
+\
+local function defaultOpen(path) return ZipReader.open(path) end\
+\
+local function isDir(p)\
+    return fsys().attributes(p, \"mode\") == \"directory\"\
+end\
+\
+local function exists(p)\
+    return fsys().attributes(p, \"mode\") ~= nil\
+end\
+\
+-- Creates p and any missing parents.\
+local function mkdirp(p)\
+    if isDir(p) then return true end\
+    local parent = p:match(\"^(.*)/[^/]+$\")\
+    if parent and parent ~= \"\" and not mkdirp(parent) then return false end\
+    local ok = fsys().mkdir(p)\
+    return ok and true or isDir(p)\
+end\
+\
+-- Removes a file or a folder and everything in it. Links are removed, not followed.\
+local function removeTree(p)\
+    local fs = fsys()\
+    local attr = fs.symlinkattributes or fs.attributes\
+    local mode = attr(p, \"mode\")\
+    if mode == nil then return end\
+    if mode == \"directory\" then\
+        local names = {}\
+        for n in fs.dir(p) do\
+            if n ~= \".\" and n ~= \"..\" then names[#names + 1] = n end\
+        end\
+        for _, n in ipairs(names) do removeTree(p .. \"/\" .. n) end\
+        fs.rmdir(p)\
+    else\
+        removeFile(p)\
+    end\
+end\
+\
+local function readHeadOf(path)\
+    local f = iolib().open(path, \"rb\")\
+    if not f then return nil end\
+    local d = f:read(4)\
+    f:close()\
+    return d\
+end\
+\
+-- The decoder, or nil when none can be loaded.\
+local function getDecode()\
+    if PackZip._decode then return PackZip._decode end\
+    local ok, rj = pcall(require, \"rapidjson\")\
+    return ok and rj and rj.decode or nil\
+end\
+\
+-- Fails closed: a png or jpeg must have a readable size within the limit.\
+-- SVG is not size-checked. Returns nil or a reason.\
+local function checkImage(data, rel)\
+    local e = ext(rel)\
+    if e ~= \"png\" and e ~= \"jpg\" and e ~= \"jpeg\" then return nil end\
+    local w, h = PackZip.imageSize(data)\
+    if not w or w < 1 or h < 1 then return \"Image size unreadable: \" .. rel end\
+    local limit = PackZip.LIMITS.image\
+    if w > limit or h > limit then return \"Image too large: \" .. rel end\
+    return nil\
+end\
+\
+local function readAll(path)\
+    local fh = iolib().open(path, \"rb\")\
+    if not fh then return nil end\
+    local data = fh:read(\"*a\")\
+    fh:close()\
+    return data\
+end\
+\
+-- Reads back a staged pack and checks what a sloppy zip could break: a theme\
+-- folder, JSON that parses, images within the size limit. Returns nil or a\
+-- reason. after_read(bytes) runs after each file read and returns true to\
+-- stop (a cancel): verifyPack then returns false.\
+local function verifyPack(staged, files, after_read)\
+    if not isDir(staged .. \"/theme\") then return \"No theme folder\" end\
+    local decode = getDecode()\
+    for _, f in ipairs(files) do\
+        local e = ext(f.rel)\
+        local full = staged .. \"/\" .. f.rel\
+        local why, n\
+        if e == \"json\" then\
+            if not decode then return \"No JSON decoder available\" end\
+            local data = readAll(full)\
+            if not data then return \"Could not read \" .. f.rel end\
+            n = #data\
+            local ok, doc = pcall(decode, data)\
+            if not ok or type(doc) ~= \"table\" then why = \"Bad JSON: \" .. f.rel end\
+        elseif e == \"png\" or e == \"jpg\" or e == \"jpeg\" then\
+            local data = readAll(full)\
+            if not data then return \"Could not read \" .. f.rel end\
+            n = #data\
+            why = checkImage(data, f.rel)\
+        end\
+        if why then return why end\
+        if n and after_read and after_read(n) then return false end\
+    end\
+    return nil\
+end\
+\
+-- Moves src to dest. An existing dest is moved to a backup first and put back\
+-- if the move fails. The backup is base, or base.1, base.2 ... (first free), so\
+-- a copy kept by an earlier failure never blocks this swap.\
+-- Returns ok, replaced, backup, kept, reason. kept: the old copy could not be\
+-- put back and stays at backup. A folder only ever replaces a folder, and a\
+-- file a file: anything else in the way is not an older copy, and stays.\
+local function swapIn(src, dest, base)\
+    local had = exists(dest)\
+    if had and isDir(dest) ~= isDir(src) then\
+        return false, false, nil, false, \"Something else has that name\"\
+    end\
+    local backup = base\
+    if had then\
+        if not mkdirp(base:match(\"^(.*)/[^/]+$\")) then return false, true, nil, false, \"Could not make a backup folder\" end\
+        local n = 0\
+        while exists(backup) do\
+            n = n + 1\
+            if n > 100 then\
+                return false, true, nil, false,\
+                    \"Too many old copies kept in \" .. base:match(\"^(.*)/[^/]+$\")\
+            end\
+            backup = base .. \".\" .. n\
+        end\
+        if not rename(dest, backup) then return false, true, nil, false, \"Could not move the old copy aside\" end\
+    end\
+    if not rename(src, dest) then\
+        if had and not rename(backup, dest) then return false, true, backup, true end\
+        return false\
+    end\
+    if had then removeTree(backup) end\
+    return true, had, backup\
+end\
+\
+-- Files are read in CHUNK-sized pieces through one reusable buffer and\
+-- written by this module. KOReader's extractToMemory mallocs a buffer the\
+-- size of each file, freed only when its cdata is collected, which LuaJIT's\
+-- GC does not count; keeping that in check took forced full collections,\
+-- about 540 ms each on a PW5 with a 48 MB heap (a 155 MB bundle spent most\
+-- of two minutes in them). The chunks and the verify reads are Lua strings,\
+-- which the GC paces itself, so no collection is forced.\
+-- A file stops being written the moment it passes its declared size (or\
+-- the whole passes LIMITS.total): a lying entry can't fill the disk.\
+-- STEP_BYTES: a file bigger than this yields between chunks too.\
+PackZip.STEP_BYTES = 1024 * 1024\
+PackZip.LIST_BATCH = 25       -- entries listed per step at most\
+PackZip.LIST_BUDGET = 0.05    -- seconds of listing per step at most\
+PackZip._clock = nil          -- seam for tests: a clock in seconds\
+\
+local function clock()\
+    if not PackZip._clock then\
+        local ok, socket = pcall(require, \"socket\")\
+        PackZip._clock = (ok and type(socket) == \"table\" and socket.gettime) or os.clock\
+    end\
+    return PackZip._clock()\
+end\
+\
+-- The install itself, run inside a coroutine by installSteps. pause() yields\
+-- one unit of work and returns true once the job is cancelled; every pause\
+-- comes between whole steps, so a cancel never interrupts a swap. ctx holds\
+-- what the job must undo if the body fails: the reader and clearWork.\
+local function installBody(zip_path, opts, job, ctx, pause)\
+    local packs_dir, sleep_dir, work = opts.packs_dir, opts.sleep_dir, opts.work_dir\
+    local head = readHeadOf(zip_path)\
+    if head ~= \"PK\\3\\4\" then return nil, \"Not a zip file\" end\
+    local reader = (PackZip._open or defaultOpen)(zip_path)\
+    if not reader then return nil, \"Could not open the zip\" end\
+    ctx.reader = reader\
+    local function closeReader()\
+        if ctx.reader then ctx.reader = nil; reader:close() end\
+    end\
+    job.phase = \"list\"\
+\
+    -- The listing, in batches: libarchive reads a block at every entry's\
+    -- local header (64 KB each; 21 MB for a 415-entry bundle, about 3 s on a\
+    -- PW5), so it yields every LIST_BATCH entries or LIST_BUDGET seconds.\
+    -- One reader, one pass: what check() sees is exactly what was listed.\
+    local entries, order = {}, {}\
+    job.listed = 0\
+    local next_entry = reader:iterate()\
+    local batch_n, batch_t = 0, clock()\
+    while true do\
+        local e = next_entry()\
+        if not e then break end\
+        if #entries >= PackZip.LIMITS.entries then\
+            closeReader()\
+            return nil, \"Too many files in the zip (limit \" .. PackZip.LIMITS.entries .. \")\"\
+        end\
+        entries[#entries + 1] = { path = e.path, mode = e.mode, size = e.size and tonumber(e.size), link = e.link }\
+        if e.mode == \"file\" then order[e.path] = #entries end\
+        job.listed = #entries\
+        batch_n = batch_n + 1\
+        if batch_n >= PackZip.LIST_BATCH or clock() - batch_t >= PackZip.LIST_BUDGET then\
+            batch_n = 0\
+            if pause() then\
+                closeReader()\
+                return nil, \"Cancelled\"\
+            end\
+            batch_t = clock()\
+        end\
+    end\
+    -- A corrupt header ends the listing early and looks like the end of the zip.\
+    if reader.err then\
+        closeReader()\
+        return nil, \"Could not read the zip\"\
+    end\
+    if pause() then\
+        closeReader()\
+        return nil, \"Cancelled\"\
+    end\
+    local plan, reason = PackZip.check(entries)\
+    if not plan then\
+        closeReader()\
+        return nil, reason\
+    end\
+\
+    local result = {\
+        installed = {}, replaced = {}, bad = {}, sleep = {}, sleep_bad = {},\
+        skipped = plan.skipped, skipped_files = plan.skipped_files,\
+    }\
+    -- Only staging and sleep are cleared in bulk, never work_dir itself (the\
+    -- caller keeps the uploaded zip in it). Old copies under old/ and old_sleep/\
+    -- go one by one, right after their own swap succeeded, so a copy that could\
+    -- not be put back survives later installs.\
+    ctx.result = result\
+    local stage, sleep_stage = work .. \"/staging\", work .. \"/sleep\"\
+    local function clearWork()\
+        for _, d in ipairs({ \"staging\", \"sleep\" }) do\
+            removeTree(work .. \"/\" .. d)\
+        end\
+        -- The now-empty holders go too; a holder with a kept copy stays.\
+        for _, d in ipairs({ \"old\", \"old_sleep\" }) do\
+            local p = work .. \"/\" .. d\
+            if isDir(p) then\
+                local empty = true\
+                for n in fsys().dir(p) do\
+                    if n ~= \".\" and n ~= \"..\" then empty = false; break end\
+                end\
+                if empty then fsys().rmdir(p) end\
+            end\
+        end\
+    end\
+    ctx.clear = clearWork\
+    clearWork()\
+\
+    local function announce()\
+        if ctx.announced then return end\
+        ctx.announced = true\
+        if #result.installed > 0 then\
+            local rescan = PackZip._rescan or function()\
+                require(\"lib/bookshelf_theme_pack\").rescan()\
+            end\
+            local invalidate = PackZip._invalidate or function()\
+                require(\"lib/bookshelf_ornaments\").invalidate()\
+            end\
+            pcall(rescan)\
+            pcall(invalidate)\
+        end\
+    end\
+    ctx.announce = announce\
+    -- A cancel: the reader closed, staging and sleep cleared. Packs already\
+    -- swapped in are complete and stay (and are announced); nothing is ever\
+    -- half swapped, since a swap runs whole between two pauses.\
+    local function cancelled()\
+        closeReader()\
+        clearWork()\
+        announce()\
+        return nil, \"Cancelled\", result\
+    end\
+\
+    -- The plan is the allowlist: only these paths are ever extracted, and every\
+    -- destination is built from the checked names, never from the archive path.\
+    local jobs = {}\
+    for _, name in ipairs(plan.pack_names) do\
+        local files = plan.packs[name]\
+        if #files == 0 then\
+            result.bad[name] = \"No usable files\"\
+        else\
+            for _, f in ipairs(files) do\
+                jobs[#jobs + 1] = { pack = name, file = f, dest = stage .. \"/\" .. name .. \"/\" .. f.rel }\
+            end\
+        end\
+    end\
+    for _, f in ipairs(plan.sleep) do\
+        jobs[#jobs + 1] = { sleep = true, file = f, dest = sleep_stage .. \"/\" .. f.name }\
+    end\
+    -- Archive order keeps the reader moving forward.\
+    table.sort(jobs, function(a, b) return (order[a.file.path] or 0) < (order[b.file.path] or 0) end)\
+    job.total = #jobs\
+    -- The second phase, as a count of its own: one read back per file\
+    -- verified, one swap per pack, one per sleep screen.\
+    local units = {}\
+    local check_total = 0\
+    for _, name in ipairs(plan.pack_names) do\
+        local n = 1\
+        for _, f in ipairs(plan.packs[name]) do\
+            local e = ext(f.rel)\
+            if e == \"json\" or e == \"png\" or e == \"jpg\" or e == \"jpeg\" then n = n + 1 end\
+        end\
+        units[name] = n\
+        check_total = check_total + n\
+    end\
+    job.checked, job.check_total = 0, check_total + #plan.sleep\
+    job.phase = \"extract\"\
+    if pause() then return cancelled() end\
+\
+    local sleep_ok = {}\
+    local written = 0\
+    for i, j in ipairs(jobs) do\
+        local f = j.file\
+        if j.sleep or not result.bad[j.pack] then\
+            local fail\
+            local parent = j.dest:match(\"^(.*)/[^/]+$\")\
+            local out = mkdirp(parent) and iolib().open(j.dest, \"wb\")\
+            ctx.out = out or nil\
+            if not out then\
+                fail = \"Could not write \" .. f.path\
+            elseif not reader:seek(f.path) then\
+                fail = \"Could not read \" .. f.path\
+            else\
+                local got, since = 0, 0\
+                while true do\
+                    local chunk = reader:read(PackZip.CHUNK)\
+                    if chunk == nil then fail = \"Could not read \" .. f.path; break end\
+                    if chunk == \"\" then break end\
+                    got, since = got + #chunk, since + #chunk\
+                    written = written + #chunk\
+                    if got > f.size then fail = \"Size mismatch: \" .. f.path; break end\
+                    if written > PackZip.LIMITS.total then\
+                        out:close(); ctx.out = nil\
+                        removeTree(j.dest)\
+                        closeReader()\
+                        clearWork()\
+                        return nil, \"Zip unpacks to too much data\"\
+                    end\
+                    if not out:write(chunk) then fail = \"Could not write \" .. f.path; break end\
+                    chunk = nil\
+                    if since >= PackZip.STEP_BYTES then\
+                        since = 0\
+                        if pause() then\
+                            out:close(); ctx.out = nil\
+                            return cancelled()\
+                        end\
+                    end\
+                end\
+                if not fail and got ~= f.size then fail = \"Size mismatch: \" .. f.path end\
+            end\
+            if out then out:close() end\
+            ctx.out = nil\
+            if fail then\
+                if j.sleep then\
+                    removeTree(j.dest)\
+                else\
+                    result.bad[j.pack] = fail\
+                    removeTree(stage .. \"/\" .. j.pack)\
+                end\
+            elseif j.sleep then\
+                sleep_ok[#sleep_ok + 1] = f.name\
+            end\
+        end\
+        job.done = i\
+        if opts.on_progress then opts.on_progress(i, #jobs) end\
+        if pause() then return cancelled() end\
+    end\
+    closeReader()\
+\
+    -- Verify, then swap each good pack in.\
+    job.phase = \"check\"\
+    local done_units = 0\
+    for _, name in ipairs(plan.pack_names) do\
+        local staged = stage .. \"/\" .. name\
+        if not result.bad[name] then\
+            local why = verifyPack(staged, plan.packs[name], function()\
+                job.checked = job.checked + 1\
+                return pause()\
+            end)\
+            if why == false then return cancelled() end\
+            if why then\
+                result.bad[name] = why\
+                removeTree(staged)\
+            end\
+        end\
+        if not result.bad[name] then\
+            if not mkdirp(packs_dir) then\
+                result.bad[name] = \"Could not write the packs folder\"\
+            else\
+                local backup = work .. \"/old/\" .. name\
+                local ok, had, used, kept, why = swapIn(staged, packs_dir .. \"/\" .. name, backup)\
+                if kept then\
+                    result.bad[name] = \"Could not move the pack into place; the previous copy is kept at \" .. used\
+                elseif why then\
+                    result.bad[name] = why\
+                elseif not ok then\
+                    result.bad[name] = \"Could not move the pack into place\"\
+                else\
+                    result.installed[#result.installed + 1] = name\
+                    if had then result.replaced[#result.replaced + 1] = name end\
+                end\
+            end\
+        end\
+        -- A pack left out early, or stopped by a bad file, still counts whole.\
+        done_units = done_units + units[name]\
+        job.checked = done_units\
+        if pause() then return cancelled() end\
+    end\
+\
+    if #sleep_ok > 0 and mkdirp(sleep_dir) then\
+        for _, name in ipairs(sleep_ok) do\
+            local staged = sleep_stage .. \"/\" .. name\
+            local data = readAll(staged)\
+            local why\
+            if data then why = checkImage(data, name) else why = \"Could not read \" .. name end\
+            data = nil\
+            if why then\
+                result.sleep_bad[name] = why\
+            else\
+                local backup = work .. \"/old_sleep/\" .. name\
+                local ok, _, used, kept, why2 = swapIn(staged, sleep_dir .. \"/\" .. name, backup)\
+                if kept then\
+                    result.sleep_bad[name] = \"Could not move into place; the previous copy is kept at \" .. used\
+                elseif why2 then\
+                    result.sleep_bad[name] = why2\
+                elseif not ok then\
+                    result.sleep_bad[name] = \"Could not move into place\"\
+                else\
+                    result.sleep[#result.sleep + 1] = name\
+                end\
+            end\
+            job.checked = job.checked + 1\
+            if pause() then return cancelled() end\
+        end\
+    end\
+\
+    clearWork()\
+    announce()\
+    return result\
+end\
+\
+-- installSteps(zip_path, opts) -> job: the install in small steps, so the\
+-- caller can run it from a timer and keep the UI answering in between.\
+-- opts as install's.\
+--   job:step() -> finished, result, reason. Does one unit of work: the open\
+--       and the check of the entry list, then one file extracted and written,\
+--       one file read back to verify, one pack or sleep screen swapped in.\
+--       Once finished, result and reason are install's (and stay so).\
+--       Raises what the install raised (the reader closed, staging cleared).\
+--   job:cancel() -> stops at once: the reader closed, staging and sleep\
+--       cleared (never old/ or old_sleep/). Packs already swapped in stay.\
+--       Finished with nil, \"Cancelled\".\
+--   job.phase: \"list\" (reading the entry list, job.listed so far), \"extract\",\
+--       then \"check\"\
+--       (reading back, verifying, swapping in).\
+--   job.done, job.total: files extracted so far, of how many (0 until known).\
+--   job.checked, job.check_total: the check phase's steps done, of how many.\
+--   job.partial: after a raise, the result so far, its installed packs and\
+--       sleep screens already in place and announced (rescan, invalidate).\
+function PackZip.installSteps(zip_path, opts)\
+    local job = { done = 0, total = 0, checked = 0, check_total = 0, finished = false }\
+    local ctx = {}\
+    local cancel_flag = false\
+    local function pause() return coroutine.yield() or cancel_flag end\
+    local co = coroutine.create(function()\
+        return installBody(zip_path, opts, job, ctx, pause)\
+    end)\
+    local started = false\
+    local function finish(r, why)\
+        job.finished, job.result, job.reason = true, r, why\
+        return true, r, why\
+    end\
+    function job.step()\
+        if job.finished then return true, job.result, job.reason end\
+        if cancel_flag and not started then return finish(nil, \"Cancelled\") end\
+        started = true\
+        local ok, r, why = coroutine.resume(co, cancel_flag)\
+        if not ok then\
+            job.finished = true\
+            if ctx.out then pcall(ctx.out.close, ctx.out); ctx.out = nil end\
+            if ctx.reader then pcall(ctx.reader.close, ctx.reader); ctx.reader = nil end\
+            if ctx.clear then pcall(ctx.clear) end\
+            -- Packs swapped in before the failure are complete: announced\
+            -- and handed back, so they can be listed and applied.\
+            if ctx.announce then pcall(ctx.announce) end\
+            job.partial = ctx.result\
+            error(r, 0)\
+        end\
+        if coroutine.status(co) == \"dead\" then return finish(r, why) end\
+        return false\
+    end\
+    function job.cancel()\
+        if job.finished then return end\
+        cancel_flag = true\
+        return job.step()\
+    end\
+    return job\
+end\
+\
+-- install(zip_path, opts) -> result | nil, reason. All of installSteps in one\
+-- go (tests, and any caller that can hold the UI).\
+-- opts: packs_dir, sleep_dir, work_dir, on_progress(done, total)\
+function PackZip.install(zip_path, opts)\
+    local job = PackZip.installSteps(zip_path, opts)\
+    while true do\
+        local finished, r, why = job.step()\
+        if finished then return r, why end\
+    end\
+end\
+\
+return PackZip\
+",
+    ["lib/bookshelf_search_sources"] = "-- lib/bookshelf_search_sources.lua\
+-- Which online sources a book's \"Search online\" asks: one list for covers,\
+-- one for descriptions, each source on or off (Online tools > Cover search\
+-- sources / Description search sources). The order stays fixed: Apple and\
+-- Google first, as they carry the high-resolution covers.\
+--\
+-- Every source can be off: a book's Search online is then greyed out\
+-- (anyOn), rather than searching nowhere.\
+--\
+-- Stored as the set of sources turned OFF, so every source is on for a reader\
+-- who never opens the menu, and a source added later starts on.\
+\
+local _ = require(\"lib/bookshelf_i18n\").gettext\
+\
+local M = {}\
+\
+M.KEYS = { cover = \"cover_sources_off\", description = \"description_sources_off\" }\
+\
+-- id -> label, in search order. The ids are the ones the search modules use.\
+function M.list(kind)\
+    if kind == \"cover\" then\
+        return {\
+            { id = \"apple\",        label = _(\"Apple Books\") },\
+            { id = \"google\",       label = _(\"Google Books\") },\
+            { id = \"open_library\", label = _(\"Open Library\") },\
+            { id = \"wikidata\",     label = _(\"Wikidata\") },\
+            { id = \"hardcover\",    label = _(\"Hardcover\") },\
+        }\
+    end\
+    return {\
+        { id = \"apple\",        label = _(\"Apple Books\") },\
+        { id = \"google\",       label = _(\"Google Books\") },\
+        { id = \"open_library\", label = _(\"Open Library\") },\
+    }\
+end\
+\
+local function store() return require(\"lib/bookshelf_settings_store\") end\
+\
+-- An unreadable store reads as every source on: a search never goes quiet\
+-- because a setting could not be read.\
+local function offSet(kind)\
+    local ok, v = pcall(function() return store().read(M.KEYS[kind]) end)\
+    return ok and type(v) == \"table\" and v or {}\
+end\
+\
+function M.isOn(kind, id)\
+    return offSet(kind)[id] ~= true\
+end\
+\
+-- How many of the kind's sources are on.\
+function M.countOn(kind)\
+    local n = 0\
+    for _i, s in ipairs(M.list(kind)) do\
+        if M.isOn(kind, s.id) then n = n + 1 end\
+    end\
+    return n\
+end\
+\
+-- anyOn(kind) -> whether a search of this kind has anywhere to look.\
+function M.anyOn(kind)\
+    return M.countOn(kind) > 0\
+end\
+\
+-- set(kind, id, on) -> true once stored.\
+function M.set(kind, id, on)\
+    local off = {}\
+    for k, v in pairs(offSet(kind)) do off[k] = v end\
+    off[id] = (not on) or nil\
+    local S = store()\
+    if next(off) then S.save(M.KEYS[kind], off) else S.delete(M.KEYS[kind]) end\
+    S.flush()\
+    return true\
+end\
+\
+-- Menu rows for one kind: a tick per source.\
+function M.menuItems(kind)\
+    local items = {}\
+    for _i, s in ipairs(M.list(kind)) do\
+        items[#items + 1] = {\
+            text = s.label,\
+            checked_func = function() return M.isOn(kind, s.id) end,\
+            keep_menu_open = true,\
+            callback = function()\
+                M.set(kind, s.id, not M.isOn(kind, s.id))\
+            end,\
+        }\
+    end\
+    return items\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_settle"] = "-- lib/bookshelf_settle.lua\
+--\
+-- A redraw a menu owes the shelf behind it, drawn once for a run of taps.\
+-- A shelf takes about half a second to lay out and paint on the PW5: drawn\
+-- on every tap, a run of taps queued behind it.\
+--\
+--   local owed = Settle.new(draw)\
+--   owed:later(delay)   draw after delay seconds, in place of one already\
+--                       owed. 0: once the taps already waiting are dealt\
+--                       with (they arrive together after a redraw), which\
+--                       costs a single tap nothing\
+--   owed:now()          draw at once if one is owed (before anything that\
+--                       reads the page on screen)\
+--   owed:take()         -> true if one was owed; it is the caller's to draw\
+\
+local UIManager = require(\"ui/uimanager\")\
+\
+local Settle = {}\
+Settle.__index = Settle\
+\
+-- The pause after a nudge of a value the menu itself shows: long enough\
+-- for the next tap, as the ornament menu's.\
+Settle.PAUSE = 0.35\
+\
+function Settle.new(draw)\
+    local self = setmetatable({ owed = false }, Settle)\
+    self.run = function()\
+        if not self.owed then return end\
+        self.owed = false\
+        draw()\
+    end\
+    return self\
+end\
+\
+function Settle:later(delay)\
+    UIManager:unschedule(self.run)\
+    self.owed = true\
+    UIManager:scheduleIn(delay or 0, self.run)\
+end\
+\
+function Settle:take()\
+    local owed = self.owed\
+    if owed then\
+        UIManager:unschedule(self.run)\
+        self.owed = false\
+    end\
+    return owed\
+end\
+\
+function Settle:now()\
+    if self.owed then\
+        UIManager:unschedule(self.run)\
+        self.run()\
+    end\
+end\
+\
+return Settle\
+",
+    ["lib/bookshelf_shelf_looks"] = "-- lib/bookshelf_shelf_looks.lua\
+-- What Arrange sets book by book on a shelf: how a book stands (Face out,\
+-- Spine, Lay flat) and its Size. One row per book per shelf, in the facts\
+-- database (lib/bookshelf_book_facts_db, table shelf_looks).\
+--\
+-- WHY NOT THE SHELF RECORD. These were maps on the shelf (tab.spine_poses,\
+-- tab.spine_sizes), so they lived in the settings file, which is rewritten in\
+-- full on every save: each book arranged made every later save of anything\
+-- bigger, and each tap on Arrange's Size stepper rewrote the lot (a tenth of a\
+-- second on a Kindle). Maintainer: nothing that grows goes in the settings\
+-- file. Here a change is one row.\
+--\
+-- READ SHAPE. A shelf asks for its whole map as it is planned: read in one\
+-- statement the first time, then kept for the session; writes go to the\
+-- memo and the row together.\
+--\
+-- MOVED ONCE (migrate): the shelf maps, and a 6.7.0 \"Choose for each book\"\
+-- shelf's own sets (spine_face_out.spine / .flat), go into rows; the rows are\
+-- written before the shelf records are saved without them, so a run cut short\
+-- repeats harmlessly.\
+--\
+-- WITHOUT A DATABASE (SQLite missing or failing to open) it falls back to the\
+-- shelf record as before, so nothing set is lost at a restart.\
+--\
+-- A change bumps the settings' and shelves' generations, as the shelf save\
+-- it replaces did: the shelf's caches keyed on them rebuild.\
+\
+local M = {}\
+\
+M.POSES = { out = true, spine = true, flat = true }\
+\
+local _shelves = {}     -- chip -> { poses = {key = pose}, sizes = {key = pct} }\
+local _migrated = false\
+\
+local function Facts() return require(\"lib/bookshelf_book_facts_db\") end\
+local function TabModel() return require(\"lib/bookshelf_tab_model\") end\
+\
+local function db()\
+    local store = package.loaded[\"lib/bookshelf_settings_store\"]\
+    if store and store.preserveBookSettings and store.preserveBookSettings() then return nil end\
+    local ok, d = pcall(function() return Facts().open() end)\
+    return ok and d or nil\
+end\
+\
+local function warn(what, err)\
+    pcall(function() require(\"logger\").warn(\"[bookshelf] shelf looks:\", what, tostring(err)) end)\
+end\
+\
+local function bump()\
+    pcall(function() require(\"lib/bookshelf_settings_store\").bump() end)\
+    pcall(function() local TM = TabModel(); TM._generation = (TM._generation or 0) + 1 end)\
+end\
+\
+local function tabOf(chip)\
+    local ok, t = pcall(function() return TabModel().getById(chip) end)\
+    return ok and type(t) == \"table\" and t or nil\
+end\
+\
+-- foldChosen(t, poses): a \"Choose for each book\" shelf's sets into poses (a\
+-- book already there keeps its own); the shelf becomes All books, which\
+-- looks the same. -> true when the record changed.\
+local function foldChosen(t, poses)\
+    local v = t.spine_face_out\
+    if type(v) ~= \"table\" or not v.chosen then return false end\
+    for _i, k in ipairs({ \"spine\", \"flat\" }) do\
+        for fp, on in pairs(type(v[k]) == \"table\" and v[k] or {}) do\
+            if on and poses[fp] == nil then poses[fp] = k end\
+        end\
+    end\
+    t.spine_face_out = \"all\"\
+    return true\
+end\
+\
+-- migrate(): once a session, the shelf records' maps into rows.\
+function M.migrate()\
+    if _migrated then return end\
+    _migrated = true\
+    local d = db()\
+    if not d then return end\
+    local TM = TabModel()\
+    local ok_l, tabs = pcall(TM.load)\
+    if not ok_l or type(tabs) ~= \"table\" then return end\
+    local moves, touched = {}, false\
+    for _i, t in ipairs(tabs) do\
+        if type(t) == \"table\" and t.id ~= nil then\
+            local poses = {}\
+            for k, p in pairs(type(t.spine_poses) == \"table\" and t.spine_poses or {}) do\
+                if M.POSES[p] then poses[k] = p end\
+            end\
+            local folded = foldChosen(t, poses)\
+            local sizes = {}\
+            for k, v in pairs(type(t.spine_sizes) == \"table\" and t.spine_sizes or {}) do\
+                if tonumber(v) then sizes[k] = tonumber(v) end\
+            end\
+            if folded or t.spine_poses ~= nil or t.spine_sizes ~= nil then\
+                moves[#moves + 1] = { chip = tostring(t.id), poses = poses, sizes = sizes }\
+                t.spine_poses, t.spine_sizes = nil, nil\
+                touched = true\
+            end\
+        end\
+    end\
+    if not touched then return end\
+    local ok_w, err = pcall(function()\
+        d:exec(\"BEGIN;\")\
+        for _i, m in ipairs(moves) do\
+            local keys = {}\
+            for k in pairs(m.poses) do keys[k] = true end\
+            for k in pairs(m.sizes) do keys[k] = true end\
+            for k in pairs(keys) do\
+                Facts().run(d, \"INSERT OR IGNORE INTO shelf_looks (chip, key, pose, size) VALUES (?, ?, ?, ?)\",\
+                    m.chip, tostring(k), m.poses[k], m.sizes[k])\
+            end\
+        end\
+        d:exec(\"COMMIT;\")\
+    end)\
+    if not ok_w then\
+        pcall(function() d:exec(\"ROLLBACK;\") end)\
+        warn(\"move\", err)\
+        return\
+    end\
+    _shelves = {}\
+    pcall(TM.save, tabs)\
+end\
+\
+-- load(chip) -> the shelf's memo entry.\
+local function load(chip)\
+    chip = tostring(chip)\
+    local e = _shelves[chip]\
+    if e then return e end\
+    M.migrate()\
+    e = { poses = {}, sizes = {} }\
+    local d = db()\
+    if d then\
+        local ok, err = pcall(function()\
+            local st = d:prepare(\"SELECT key, pose, size FROM shelf_looks WHERE chip = ?\")\
+            st:reset():bind(chip)\
+            local row = st:step()\
+            while row do\
+                local k = tostring(row[1])\
+                if row[2] ~= nil and M.POSES[tostring(row[2])] then e.poses[k] = tostring(row[2]) end\
+                if tonumber(row[3]) then e.sizes[k] = tonumber(row[3]) end\
+                row = st:step()\
+            end\
+        end)\
+        if not ok then warn(\"read\", err) end\
+    else\
+        -- No database: the shelf record, as before.\
+        local t = tabOf(chip)\
+        for k, p in pairs(t and type(t.spine_poses) == \"table\" and t.spine_poses or {}) do\
+            if M.POSES[p] then e.poses[k] = p end\
+        end\
+        for k, v in pairs(t and type(t.spine_sizes) == \"table\" and t.spine_sizes or {}) do\
+            if tonumber(v) then e.sizes[k] = tonumber(v) end\
+        end\
+    end\
+    _shelves[chip] = e\
+    return e\
+end\
+\
+-- store(chip, key): the book's row as the memo has it (no row when it holds\
+-- nothing).\
+local function store(chip, key)\
+    chip = tostring(chip)\
+    local e = load(chip)\
+    local pose, size = e.poses[key], e.sizes[key]\
+    local d = db()\
+    if d then\
+        local ok, err = pcall(function()\
+            if pose == nil and size == nil then\
+                Facts().run(d, \"DELETE FROM shelf_looks WHERE chip = ? AND key = ?\", chip, key)\
+            else\
+                Facts().run(d, \"INSERT OR REPLACE INTO shelf_looks (chip, key, pose, size) VALUES (?, ?, ?, ?)\",\
+                    chip, key, pose, size)\
+            end\
+        end)\
+        if not ok then warn(\"write\", err) end\
+    else\
+        local TM = TabModel()\
+        local ok, err = pcall(function()\
+            local tabs = TM.load()\
+            for _i, t in ipairs(tabs) do\
+                if tostring(t.id) == chip then\
+                    t.spine_poses = next(e.poses) and e.poses or nil\
+                    t.spine_sizes = next(e.sizes) and e.sizes or nil\
+                    TM.saveDeferred(tabs)\
+                    break\
+                end\
+            end\
+        end)\
+        if not ok then warn(\"write\", err) end\
+    end\
+    bump()\
+end\
+\
+local function copyOrNil(map)\
+    if not next(map) then return nil end\
+    local out = {}\
+    for k, v in pairs(map) do out[k] = v end\
+    return out\
+end\
+\
+-- poses(chip) -> { [key] = \"out\" | \"spine\" | \"flat\" } or nil.\
+function M.poses(chip)\
+    if chip == nil then return nil end\
+    return copyOrNil(load(chip).poses)\
+end\
+\
+-- sizes(chip) -> { [key] = pct } or nil.\
+function M.sizes(chip)\
+    if chip == nil then return nil end\
+    return copyOrNil(load(chip).sizes)\
+end\
+\
+-- setPose(chip, key, pose | nil): nil puts the book back to the shelf's own.\
+function M.setPose(chip, key, pose)\
+    if chip == nil or key == nil then return end\
+    if pose ~= nil and not M.POSES[pose] then return end\
+    key = tostring(key)\
+    load(chip).poses[key] = pose\
+    store(chip, key)\
+end\
+\
+-- setSize(chip, key, pct | nil): nil (or 100) is the book's usual size.\
+function M.setSize(chip, key, pct)\
+    if chip == nil or key == nil then return end\
+    pct = tonumber(pct)\
+    if pct == 100 then pct = nil end\
+    key = tostring(key)\
+    load(chip).sizes[key] = pct\
+    store(chip, key)\
+end\
+\
+-- dropBook(chip, key): the book's look and Size both go (off the shelf).\
+function M.dropBook(chip, key)\
+    if chip == nil or key == nil then return end\
+    key = tostring(key)\
+    local e = load(chip)\
+    if e.poses[key] == nil and e.sizes[key] == nil then return end\
+    e.poses[key], e.sizes[key] = nil, nil\
+    store(chip, key)\
+end\
+\
+-- clearPoses(chip): every book on the shelf stands as its Face out says.\
+-- Sizes stay.\
+function M.clearPoses(chip)\
+    if chip == nil then return end\
+    local e = load(chip)\
+    local keys = {}\
+    for k in pairs(e.poses) do keys[#keys + 1] = k end\
+    if #keys == 0 then return end\
+    -- One transaction: a row each in their own commit was 8x slower.\
+    local d = db()\
+    if d then pcall(function() d:exec(\"BEGIN;\") end) end\
+    for _i, k in ipairs(keys) do\
+        e.poses[k] = nil\
+        store(chip, k)\
+    end\
+    if d then pcall(function() d:exec(\"COMMIT;\") end) end\
+end\
+\
+-- dropShelf(chip): the shelf is gone; its id may be given to a new one.\
+function M.dropShelf(chip)\
+    if chip == nil then return end\
+    chip = tostring(chip)\
+    _shelves[chip] = nil\
+    local d = db()\
+    if not d then return end\
+    local ok, err = pcall(function()\
+        Facts().run(d, \"DELETE FROM shelf_looks WHERE chip = ?\", chip)\
+    end)\
+    if not ok then warn(\"drop\", err) end\
+end\
+\
+-- Tests: forget the session's memo and the migration.\
+function M._reset()\
+    _shelves = {}\
+    _migrated = false\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_spine_colors"] = "-- lib/bookshelf_spine_colors.lua\
+-- Spine colors, a Spines shelf's choice (its Books page): where a spine's\
+-- colour comes from.\
+--\
+--   cover    the cover's own colour (the default; the plan's look as is)\
+--   rainbow  a full spectrum along each row\
+--   ombre    one colour, light at the row's start to dark at its end\
+--   random   a colour of its own for each book, from a palette, fixed by the\
+--            book's path so it is the same wherever and whenever it stands\
+--   one      every spine one colour\
+--\
+-- Applied per row, as the row is built (SpineShelf.rowWidget): the row is\
+-- what a reader sees as a run of colour, and only then are its books known.\
+-- A book's cover look is kept aside (_cover_look) and put back for \"cover\",\
+-- so the plan's cached entries never keep a colour the shelf has left.\
+-- Every colour is held at or under MAX_LUMA, the ceiling that keeps the\
+-- spines' light lettering legible (the same as a cover's colour), hue kept.\
+-- Face-out covers, shelf modules and spine-out series boxes (their spines\
+-- take the strip of the cover behind them) keep their own looks.\
+local M = {}\
+\
+M.MODES = { \"cover\", \"rainbow\", \"ombre\", \"random\", \"one\" }\
+M.MAX_LUMA = 110\
+-- One color's and Ombre's starting colour when none is picked yet.\
+M.DEFAULT_HEX = \"#2F5D8C\"\
+\
+-- Book-cloth colours for Random: deep enough for white lettering, apart\
+-- enough to tell neighbours apart (on a greyscale screen too: their lumas\
+-- spread over the band).\
+local PALETTE = {\
+    { 122, 30, 36 },   -- oxblood\
+    { 31, 52, 94 },    -- navy\
+    { 34, 84, 58 },    -- forest\
+    { 150, 112, 24 },  -- mustard\
+    { 22, 98, 104 },   -- teal\
+    { 88, 42, 96 },    -- plum\
+    { 150, 64, 30 },   -- rust\
+    { 70, 82, 96 },    -- slate\
+    { 96, 98, 40 },    -- olive\
+    { 58, 40, 30 },    -- walnut\
+    { 128, 88, 60 },   -- tan\
+    { 40, 40, 44 },    -- charcoal\
+}\
+\
+local function luma(r, g, b) return 0.299 * r + 0.587 * g + 0.114 * b end\
+\
+-- capped(r, g, b) -> r, g, b with luma at most MAX_LUMA, hue kept.\
+local function capped(r, g, b)\
+    local L = luma(r, g, b)\
+    if L > M.MAX_LUMA then\
+        local f = M.MAX_LUMA / L\
+        r, g, b = r * f, g * f, b * f\
+    end\
+    local function c(v) return math.floor(math.max(0, math.min(255, v)) + 0.5) end\
+    return c(r), c(g), c(b)\
+end\
+\
+-- hsv(h, s, v) -> r, g, b (0..255); h in degrees.\
+local function hsv(h, s, v)\
+    h = (h % 360) / 60\
+    local i = math.floor(h)\
+    local f = h - i\
+    local p, q, u = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))\
+    local r, g, b\
+    if i == 0 then r, g, b = v, u, p\
+    elseif i == 1 then r, g, b = q, v, p\
+    elseif i == 2 then r, g, b = p, v, u\
+    elseif i == 3 then r, g, b = p, q, v\
+    elseif i == 4 then r, g, b = u, p, v\
+    else r, g, b = v, p, q end\
+    return r * 255, g * 255, b * 255\
+end\
+\
+-- hueOf(look) -> degrees (0..360): a look's hue, for tests and anyone\
+-- comparing colours.\
+function M.hueOf(c)\
+    local r, g, b = c.r / 255, c.g / 255, c.b / 255\
+    local mx, mn = math.max(r, g, b), math.min(r, g, b)\
+    local d = mx - mn\
+    if d == 0 then return 0 end\
+    local h\
+    if mx == r then h = ((g - b) / d) % 6\
+    elseif mx == g then h = (b - r) / d + 2\
+    else h = (r - g) / d + 4 end\
+    return math.floor(h * 60 + 0.5) % 360\
+end\
+\
+local function hexRGB(hex)\
+    hex = type(hex) == \"string\" and hex:match(\"^#?(%x%x%x%x%x%x)$\")\
+    if not hex then hex = M.DEFAULT_HEX:sub(2) end\
+    return tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)\
+end\
+\
+local function pathHash(fp)\
+    local h = 5381\
+    fp = tostring(fp or \"?\")\
+    for i = 1, #fp do h = (h * 33 + fp:byte(i)) % 2147483647 end\
+    return h\
+end\
+\
+-- colorAt(spec, i, n, fp) -> r, g, b: the i-th of n spines on a row.\
+function M.colorAt(spec, i, n, fp)\
+    local mode = spec.mode\
+    local t = (n > 1) and (i - 1) / (n - 1) or 0\
+    if mode == \"rainbow\" then\
+        -- Red through violet, not back to red: the row's ends differ.\
+        return capped(hsv(300 * t, 0.62, 0.78))\
+    elseif mode == \"ombre\" then\
+        -- The colour's hue, its luma stepped from the ceiling down to a\
+        -- deep shade.\
+        local r, g, b = hexRGB(spec.hex)\
+        local L = math.max(1, luma(r, g, b))\
+        local target = M.MAX_LUMA - (M.MAX_LUMA - 28) * t\
+        local f = target / L\
+        return capped(r * f, g * f, b * f)\
+    elseif mode == \"random\" then\
+        local c = PALETTE[pathHash(fp) % #PALETTE + 1]\
+        return capped(c[1], c[2], c[3])\
+    elseif mode == \"one\" then\
+        return capped(hexRGB(spec.hex))\
+    end\
+end\
+\
+local function painted(e)\
+    return e and not e.face_out and not e.shelf_module and not e.series_box\
+end\
+\
+-- apply(entries, first, last, spec): colour the row entries[first..last] by\
+-- spec = { mode = one of MODES, hex = \"#RRGGBB\" for ombre and one }, or\
+-- nil / mode \"cover\" for the covers' own colours. A stack's books count one\
+-- by one along the row.\
+function M.apply(entries, first, last, spec)\
+    local mode = spec and spec.mode\
+    local on = mode and mode ~= \"cover\"\
+    local books = {}\
+    for k = first, last do\
+        local e = entries[k]\
+        if e and e.stack and e.stack.books then\
+            for _, b in ipairs(e.stack.books) do books[#books + 1] = b end\
+            books[#books + 1] = e   -- the stack's own look: its top book's\
+        elseif painted(e) then\
+            books[#books + 1] = e\
+        end\
+    end\
+    -- The stack entry itself carries the top book's look; it takes the top\
+    -- book's colour rather than a place of its own.\
+    local placed, n = {}, 0\
+    for _, b in ipairs(books) do\
+        if not (b.stack and b.stack.books) then n = n + 1; placed[#placed + 1] = b end\
+    end\
+    local IC = require(\"lib/bookshelf_image_contrast\")\
+    for i, b in ipairs(placed) do\
+        if b._cover_look == nil then b._cover_look = b.look or false end\
+        if on then\
+            local cover = b._cover_look or {}\
+            local r, g, bl = M.colorAt(spec, i, n, b.book and b.book.filepath)\
+            b.look = IC.spineLook({ r = r, g = g, b = bl, aspect = cover.aspect,\
+                                    sampled = true, flat_ramp = cover.flat_ramp }, M.MAX_LUMA)\
+        elseif b._cover_look ~= false then\
+            b.look = b._cover_look\
+        end\
+    end\
+    for _, b in ipairs(books) do\
+        if b.stack and b.stack.books then\
+            local top = b.stack.books[#b.stack.books]\
+            if b._cover_look == nil then b._cover_look = b.look or false end\
+            if on and top then b.look = top.look\
+            elseif b._cover_look ~= false then b.look = b._cover_look end\
+        end\
+    end\
+end\
+\
+return M\
+",
+    ["lib/bookshelf_web_server"] = "-- A small, non-blocking HTTP/1.1 server on LuaSocket for the local network.\
+--\
+-- It knows nothing about what it serves: the owner passes routes, a Host\
+-- check, a pairing code and callbacks. Everything runs from tick(), which the\
+-- UIManager calls every 50 ms while idle and every 10 ms while a body is\
+-- streaming (never at 0 s, which would starve input), so the UI never waits\
+-- on the network.\
+--\
+-- One request is served at a time. A few connections may sit in the header\
+-- phase together (browsers open spare connections that never carry a\
+-- request, and one of those must not hold up the real one), but while a\
+-- request body is streaming every new connection gets 503.\
+--\
+-- Hostile clients are expected: headers are capped in size and lines, silent\
+-- clients are dropped, bodies need an exact Content-Length within the route's\
+-- limit, the code is compared in constant time and five wrong codes call\
+-- on_lockout so the owner can stop (and lock every coded route meanwhile).\
+--\
+--   local server = WebServer.new({\
+--       port = 8765,\
+--       host_ok = function(host_header) return ... end,\
+--       code = \"4821\",\
+--       routes = { [\"PUT /upload\"] = {\
+--           handler = fn(req) -> status, content_type, body,\
+--           max_body = n, to_file = bool, needs_code = bool,\
+--           accept = fn(req) -> nil | status, content_type, body (optional:\
+--               a status answers before any body is read) } },\
+--       on_lockout = fn(), on_activity = fn(), on_error = fn(err) (optional;\
+--           on_activity: a request got past the Host, Origin and code checks),\
+--       body_dir = \"/path/to/work/dir\",\
+--   })\
+--   server:start() -> ok, err\
+--   server:stop()\
+\
+local WebServer = {}\
+WebServer.__index = WebServer\
+\
+WebServer.LIMITS = {\
+    header_bytes   = 8 * 1024,\
+    header_lines   = 50,       -- header fields, not counting the request line\
+    header_timeout = 5,        -- seconds since the last header byte\
+    header_deadline = 10,      -- seconds since accept, however the bytes drip in\
+    body_timeout   = 30,       -- seconds since the last body byte\
+    send_timeout   = 30,       -- seconds since the last byte of a response went out\
+    read_size      = 65536,    -- bytes per body read\
+    tick_bytes     = 512 * 1024, -- body bytes read in one tick, at most\
+    tick_time      = 0.02,     -- seconds of body reading in one tick, at most\
+    strikes        = 5,        -- wrong codes before on_lockout\
+    pending        = 4,        -- connections still sending headers; a new one evicts the oldest\
+    outgoing       = 8,        -- responses still being sent\
+    linger         = 4,        -- connections being drained after an early answer\
+    linger_time    = 2,\
+    linger_bytes   = 8 * 1024 * 1024,\
+}\
+local L = WebServer.LIMITS\
+\
+-- Seams for tests: LuaSocket, UIManager and the clock.\
+WebServer._socket = nil\
+WebServer._ui = nil\
+WebServer._now = nil\
+\
+local IDLE_DELAY = 0.05\
+-- Never 0: UIManager runs tasks due \"now\" in a loop before it polls input,\
+-- so a 0 s reschedule would starve taps (Stop included) until the body ends.\
+-- A positive delay lets each pass end in an input wait until the next tick.\
+local BUSY_DELAY = 0.01\
+local PART_NAME = \"upload.part\"\
+local CODE_HEADER = \"x-bookshelf-code\"\
+local CSP = \"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'\"\
+\
+local REASONS = {\
+    [100] = \"Continue\", [200] = \"OK\", [201] = \"Created\", [204] = \"No Content\",\
+    [400] = \"Bad Request\", [403] = \"Forbidden\", [404] = \"Not Found\",\
+    [405] = \"Method Not Allowed\", [409] = \"Conflict\", [411] = \"Length Required\",\
+    [413] = \"Payload Too Large\", [415] = \"Unsupported Media Type\",\
+    [421] = \"Misdirected Request\", [422] = \"Unprocessable Entity\",\
+    [431] = \"Request Header Fields Too Large\", [500] = \"Internal Server Error\",\
+    [501] = \"Not Implemented\", [503] = \"Service Unavailable\", [507] = \"Insufficient Storage\",\
+}\
+\
+local function socketLib()\
+    if not WebServer._socket then WebServer._socket = require(\"socket\") end\
+    return WebServer._socket\
+end\
+\
+local function uiManager()\
+    if not WebServer._ui then WebServer._ui = require(\"ui/uimanager\") end\
+    return WebServer._ui\
+end\
+\
+local function now()\
+    if not WebServer._now then\
+        local ok, s = pcall(require, \"socket\")\
+        WebServer._now = (ok and type(s) == \"table\" and s.gettime) or os.time\
+    end\
+    return WebServer._now()\
+end\
+\
+local function logWarn(...)\
+    local ok, logger = pcall(require, \"logger\")\
+    if ok and type(logger) == \"table\" and logger.warn then logger.warn(\"Bookshelf web:\", ...) end\
+end\
+\
+local function closeSock(s)\
+    if s then pcall(s.close, s) end\
+end\
+\
+-- True when given equals expected. Every byte of the expected code is looked\
+-- at whatever the input, so the time taken does not say how much matched.\
+-- An empty or missing expected code never matches.\
+function WebServer._codeMatches(given, expected)\
+    if type(expected) ~= \"string\" or expected == \"\" or type(given) ~= \"string\" then\
+        return false\
+    end\
+    local diff = (#given == #expected) and 0 or 1\
+    for i = 1, #expected do\
+        local a, b = given:byte(i) or 0, expected:byte(i)\
+        diff = diff + ((a == b) and 0 or 1)\
+    end\
+    return diff == 0\
+end\
+\
+local function buildResponse(status, ctype, body, csp)\
+    ctype = tostring(ctype or \"text/plain; charset=utf-8\"):gsub(\"[\\r\\n]\", \"\")\
+    local head = {\
+        \"HTTP/1.1 \" .. status .. \" \" .. (REASONS[status] or \"Status\"),\
+        \"Content-Type: \" .. ctype,\
+        \"Content-Length: \" .. #body,\
+        \"Connection: close\",\
+        \"Cache-Control: no-store\",\
+        \"X-Content-Type-Options: nosniff\",\
+    }\
+    if ctype:lower():find(\"^text/html\") then\
+        head[#head + 1] = \"Content-Security-Policy: \" .. (csp and csp:gsub(\"[\\r\\n]\", \"\") or CSP)\
+    end\
+    return table.concat(head, \"\\r\\n\") .. \"\\r\\n\\r\\n\" .. body\
+end\
+\
+function WebServer.new(opts)\
+    local self = setmetatable({}, WebServer)\
+    self.opts = opts or {}\
+    self.routes = self.opts.routes or {}\
+    self.pending = {}      -- connections still sending their request headers\
+    self.outgoing = {}     -- responses not fully sent yet\
+    self.lingering = {}    -- answered early; reading and dropping what is left\
+    self.active = nil      -- the one request whose body is streaming\
+    self.strikes = 0\
+    self.locked = false\
+    self.running = false\
+    self._queued = false\
+    self._tick_cb = function()\
+        self._queued = false\
+        self:tick()\
+    end\
+    return self\
+end\
+\
+function WebServer:_partPath()\
+    local dir = self.opts.body_dir\
+    if type(dir) ~= \"string\" or dir == \"\" then return nil end\
+    return dir .. \"/\" .. PART_NAME\
+end\
+\
+function WebServer:start()\
+    if self.running then return true end\
+    local listener, err = socketLib().bind(\"*\", self.opts.port)\
+    if not listener then return nil, err end\
+    listener:settimeout(0)\
+    self.listener = listener\
+    self.running = true\
+    self.strikes, self.locked = 0, false\
+    self:_schedule()\
+    return true\
+end\
+\
+function WebServer:stop()\
+    self.running = false\
+    if self._queued then\
+        self._queued = false\
+        pcall(function() uiManager():unschedule(self._tick_cb) end)\
+    end\
+    if self.active then self:_abortBody() end\
+    for _, list in ipairs({ self.pending, self.outgoing, self.lingering }) do\
+        for i = #list, 1, -1 do\
+            closeSock(list[i].sock)\
+            list[i] = nil\
+        end\
+    end\
+    if self.listener then\
+        closeSock(self.listener)\
+        self.listener = nil\
+    end\
+    local part = self:_partPath()\
+    if part then os.remove(part) end\
+end\
+\
+-- received, total while a body is streaming; nil otherwise.\
+function WebServer:progress()\
+    local a = self.active\
+    if a then return a.got, a.total end\
+    return nil\
+end\
+\
+function WebServer:_schedule()\
+    local ui = uiManager()\
+    if self._queued then ui:unschedule(self._tick_cb) end\
+    local busy = self.active ~= nil or #self.outgoing > 0\
+    self._queued = true\
+    ui:scheduleIn(busy and BUSY_DELAY or IDLE_DELAY, self._tick_cb)\
+end\
+\
+function WebServer:tick()\
+    if not self.running then return end\
+    local ok, err = pcall(self._step, self)\
+    if not ok then\
+        logWarn(\"tick failed:\", err)\
+        if self.active then self:_abortBody() end\
+        if self.opts.on_error then pcall(self.opts.on_error, err) end\
+    end\
+    if self.running then self:_schedule() end\
+end\
+\
+function WebServer:_step()\
+    local t = now()\
+    self:_accept(t)\
+    if self.active then self:_readBody(t) end\
+    if not self.running then return end\
+    self:_readHeaders(t)\
+    if not self.running then return end\
+    self:_flush(t)\
+    self:_drain(t)\
+end\
+\
+-- Accepting ----------------------------------------------------------------\
+\
+function WebServer:_accept(t)\
+    for _ = 1, 8 do\
+        local c = self.listener and self.listener:accept()\
+        if not c then return end\
+        c:settimeout(0)\
+        if self.active then\
+            self:_respond(c, 503)\
+        else\
+            -- The newest connection is the likeliest to be a real request;\
+            -- the oldest waiting one is the likeliest to be a stalling client.\
+            if #self.pending >= L.pending then\
+                closeSock(table.remove(self.pending, 1).sock)\
+            end\
+            self.pending[#self.pending + 1] = { sock = c, lines = {}, partial = \"\", bytes = 0,\
+                last = t, accepted = t }\
+        end\
+    end\
+end\
+\
+-- Headers ----------------------------------------------------------------\
+\
+-- Reads what is available of one connection's headers. Returns nil while\
+-- more is needed, \"done\" at the blank line, \"closed\" when the peer went away,\
+-- or \"error\", status.\
+local function readHeaderLines(p, t)\
+    while true do\
+        local line, err, partial = p.sock:receive(\"*l\")\
+        if line then\
+            line = (p.partial .. line):gsub(\"\\r$\", \"\")\
+            p.partial = \"\"\
+            p.last = t\
+            p.bytes = p.bytes + #line + 2\
+            if p.bytes > L.header_bytes then return \"error\", 431 end\
+            if line == \"\" then\
+                -- Stray blank lines before the request line are allowed;\
+                -- the byte cap still counts them.\
+                if #p.lines > 0 then return \"done\" end\
+            else\
+                p.lines[#p.lines + 1] = line\
+                if #p.lines > L.header_lines + 1 then return \"error\", 431 end\
+            end\
+        else\
+            if partial and partial ~= \"\" then\
+                p.partial = p.partial .. partial\
+                p.last = t\
+            end\
+            if p.bytes + #p.partial > L.header_bytes then return \"error\", 431 end\
+            if err == \"timeout\" then return nil end\
+            return \"closed\"\
+        end\
+    end\
+end\
+\
+function WebServer:_readHeaders(t)\
+    local i = 1\
+    while i <= #self.pending do\
+        local p = self.pending[i]\
+        local state, status = readHeaderLines(p, t)\
+        if state == nil then\
+            if t - p.last > L.header_timeout or t - p.accepted > L.header_deadline then\
+                closeSock(p.sock)\
+                table.remove(self.pending, i)\
+            else\
+                i = i + 1\
+            end\
+        else\
+            table.remove(self.pending, i)\
+            if state == \"done\" then\
+                local ok, err = pcall(self._dispatch, self, p, t)\
+                if not ok then\
+                    -- A callback (host_ok, on_activity, accept) threw: drop\
+                    -- this connection, keep serving.\
+                    logWarn(\"dispatch failed:\", err)\
+                    if self.active and self.active.sock == p.sock then\
+                        self:_abortBody()\
+                    else\
+                        closeSock(p.sock)\
+                    end\
+                end\
+            elseif state == \"error\" then\
+                self:_respond(p.sock, status)\
+            else\
+                closeSock(p.sock)\
+            end\
+            if not self.running then return end\
+        end\
+    end\
+end\
+\
+-- Routing ----------------------------------------------------------------\
+\
+function WebServer:_activity()\
+    if self.opts.on_activity then self.opts.on_activity() end\
+end\
+\
+function WebServer:_dispatch(p, t)\
+    local sock = p.sock\
+    if self.active then return self:_respond(sock, 503) end\
+\
+    local method, target = p.lines[1]:match(\"^(%u+) (/%S*) HTTP/1%.[01]$\")\
+    if not method then return self:_respond(sock, 400) end\
+    local headers = {}\
+    for k = 2, #p.lines do\
+        local name, value = p.lines[k]:match(\"^([%w!#$%%&'*+%-.^_`|~]+):[ \\t]*(.-)[ \\t]*$\")\
+        if not name then return self:_respond(sock, 400) end\
+        name = name:lower()\
+        headers[name] = headers[name] and (headers[name] .. \", \" .. value) or value\
+    end\
+\
+    local cl = headers[\"content-length\"]\
+    local te = headers[\"transfer-encoding\"]\
+    -- A body is on its way: answers given before reading it drain it first,\
+    -- so the client sees the answer instead of a reset connection.\
+    local has_body = te ~= nil or (cl ~= nil and cl ~= \"0\")\
+    local function reject(status) return self:_respond(sock, status, nil, nil, has_body) end\
+\
+    local host = headers.host\
+    local host_ok = self.opts.host_ok\
+    if not host or not host_ok or not host_ok(host) then return reject(421) end\
+    if headers.origin and headers.origin ~= \"http://\" .. host then return reject(403) end\
+    if method == \"OPTIONS\" then return reject(405) end\
+\
+    local path = target:match(\"^[^?#]*\")\
+    local route = self.routes[method .. \" \" .. path]\
+    if not route then return reject(404) end\
+\
+    -- Browsers label cross-site requests; a page elsewhere (an <img> tag\
+    -- needs no CORS) is turned away here without counting a strike.\
+    local site = headers[\"sec-fetch-site\"]\
+    if site and site ~= \"same-origin\" and site ~= \"none\" then return reject(403) end\
+\
+    if route.needs_code then\
+        -- After lockout nothing that needs the code is served, even with the\
+        -- right one, whether or not the owner has stopped yet.\
+        if self.locked then return reject(403) end\
+        local given = headers[CODE_HEADER]\
+        -- A missing code is what a stray cross-site request looks like, so it\
+        -- is refused without a strike; only a wrong code counts.\
+        if given == nil then return reject(403) end\
+        if not WebServer._codeMatches(given, self.opts.code) then\
+            self.strikes = self.strikes + 1\
+            reject(403)\
+            if self.strikes >= L.strikes and not self.locked then\
+                self.locked = true\
+                if self.opts.on_lockout then self.opts.on_lockout() end\
+            end\
+            return\
+        end\
+    end\
+    -- Activity only past the Host, Origin and code checks: stray requests on\
+    -- the network must not keep the owner's idle timer from running out.\
+    self:_activity()\
+    if not self.running then return closeSock(sock) end\
+\
+    if te then return reject(501) end\
+    local length = 0\
+    if cl then\
+        if not cl:match(\"^%d+$\") or #cl > 15 then return reject(400) end\
+        length = tonumber(cl)\
+    elseif route.max_body then\
+        return reject(411)\
+    end\
+    if length > (route.max_body or 0) then return reject(413) end\
+\
+    local req = { method = method, path = path, headers = headers, length = length }\
+    -- The owner's last word before any body is read or written, e.g. not\
+    -- enough free space for this length.\
+    if route.accept then\
+        local status, ctype, body = route.accept(req)\
+        if status ~= nil then\
+            if type(status) ~= \"number\" or status < 100 or status > 599 then\
+                status, ctype, body = 500, nil, nil\
+            end\
+            if body ~= nil then body = tostring(body) end\
+            return self:_respond(sock, status, ctype, body, has_body)\
+        end\
+    end\
+    if not route.max_body then return self:_serve(sock, route, req) end\
+\
+    local a = { sock = sock, route = route, req = req, total = length, got = 0, last = t }\
+    if route.to_file then\
+        local part = self:_partPath()\
+        local f = part and io.open(part, \"wb\")\
+        if not f then\
+            logWarn(\"cannot write\", tostring(part))\
+            return reject(500)\
+        end\
+        a.file, a.path = f, part\
+    else\
+        a.chunks = {}\
+    end\
+    self.active = a\
+    if length > 0 and headers.expect and headers.expect:lower() == \"100-continue\" then\
+        local interim = \"HTTP/1.1 100 Continue\\r\\n\\r\\n\"\
+        local sent = sock:send(interim)\
+        if sent ~= #interim then return self:_abortBody() end\
+    end\
+    if length == 0 then self:_completeBody() end\
+end\
+\
+function WebServer:_serve(sock, route, req)\
+    local ok, status, ctype, body = pcall(route.handler, req)\
+    if not ok then logWarn(\"handler failed:\", status) end\
+    if not ok or type(status) ~= \"number\" or status < 100 or status > 599 then\
+        status, ctype, body = 500, nil, nil\
+    end\
+    if body ~= nil then body = tostring(body) end\
+    self:_respond(sock, status, ctype, body)\
+end\
+\
+-- Bodies -------------------------------------------------------------------\
+\
+-- Reads body chunks while full ones keep coming, within this tick's byte and\
+-- time budget, so a fast link is not held to one 64 KB read per tick.\
+function WebServer:_readBody(t)\
+    local got0, start = self.active.got, now()\
+    while self:_readBodyOnce(t) == \"more\" do\
+        local a = self.active\
+        if not a or a.got - got0 >= L.tick_bytes or now() - start >= L.tick_time then return end\
+    end\
+end\
+\
+-- One read. Returns \"more\" when a full read came back and body remains.\
+function WebServer:_readBodyOnce(t)\
+    local a = self.active\
+    local want = math.min(L.read_size, a.total - a.got)\
+    local data, err, partial = a.sock:receive(want)\
+    local chunk = data or partial\
+    if chunk and #chunk > 0 then\
+        a.last = t\
+        a.got = a.got + #chunk\
+        if a.file then\
+            local ok, werr = a.file:write(chunk)\
+            if not ok then\
+                logWarn(\"write failed:\", werr)\
+                local sock = a.sock\
+                a.sock = nil\
+                self:_abortBody()\
+                return self:_respond(sock, 500, nil, nil, true)\
+            end\
+        else\
+            a.chunks[#a.chunks + 1] = chunk\
+        end\
+    end\
+    if a.got >= a.total then return self:_completeBody() end\
+    if (err and err ~= \"timeout\") or t - a.last > L.body_timeout then\
+        return self:_abortBody()\
+    end\
+    if data then return \"more\" end\
+end\
+\
+function WebServer:_completeBody()\
+    local a = self.active\
+    self.active = nil\
+    local req = a.req\
+    req.length = a.total\
+    if a.file then\
+        -- Timed: on some e-reader storage the close waits for the data to\
+        -- reach flash, seconds for a big upload.\
+        local t0 = now()\
+        a.file:close()\
+        local dt = now() - t0\
+        if dt > 0.5 then logWarn(string.format(\"closing the upload took %d ms\", math.floor(dt * 1000))) end\
+        req.body_file = a.path\
+    else\
+        req.body = table.concat(a.chunks)\
+    end\
+    self:_serve(a.sock, a.route, req)\
+end\
+\
+-- Drops the streaming request: closes the connection and removes the part file.\
+function WebServer:_abortBody()\
+    local a = self.active\
+    self.active = nil\
+    if not a then return end\
+    if a.file then\
+        pcall(a.file.close, a.file)\
+        os.remove(a.path)\
+    end\
+    closeSock(a.sock)\
+end\
+\
+-- Responses ------------------------------------------------------------------\
+\
+-- Pushes out as much of o as the socket takes now. True when finished (sent\
+-- or the peer is gone), false when the rest must wait for a later tick.\
+local function sendSome(o, t)\
+    while o.i <= #o.out do\
+        local last, err, partial_last = o.sock:send(o.out, o.i)\
+        if last then\
+            o.i = last + 1\
+            o.last = t\
+        else\
+            if partial_last and partial_last >= o.i then\
+                o.i = partial_last + 1\
+                o.last = t\
+            end\
+            if err ~= \"timeout\" then\
+                o.dead = true\
+                return true\
+            end\
+            return false\
+        end\
+    end\
+    return true\
+end\
+\
+function WebServer:_finish(o)\
+    if o.linger and not o.dead then\
+        if o.sock.shutdown then pcall(o.sock.shutdown, o.sock, \"send\") end\
+        if #self.lingering >= L.linger then\
+            closeSock(table.remove(self.lingering, 1).sock)\
+        end\
+        self.lingering[#self.lingering + 1] = { sock = o.sock, start = now(), bytes = 0 }\
+    else\
+        closeSock(o.sock)\
+    end\
+end\
+\
+function WebServer:_respond(sock, status, ctype, body, linger)\
+    if body == nil then\
+        body = (REASONS[status] or \"Error\") .. \"\\n\"\
+        ctype = \"text/plain; charset=utf-8\"\
+    end\
+    local t = now()\
+    local o = { sock = sock, out = buildResponse(status, ctype, body, self.opts.csp), i = 1, last = t, linger = linger }\
+    if sendSome(o, t) or not self.running then\
+        self:_finish(o)\
+        return\
+    end\
+    if #self.outgoing >= L.outgoing then\
+        closeSock(table.remove(self.outgoing, 1).sock)\
+    end\
+    self.outgoing[#self.outgoing + 1] = o\
+end\
+\
+function WebServer:_flush(t)\
+    local i = 1\
+    while i <= #self.outgoing do\
+        local o = self.outgoing[i]\
+        if sendSome(o, t) then\
+            table.remove(self.outgoing, i)\
+            self:_finish(o)\
+        elseif t - o.last > L.send_timeout then\
+            table.remove(self.outgoing, i)\
+            closeSock(o.sock)\
+        else\
+            i = i + 1\
+        end\
+    end\
+end\
+\
+function WebServer:_drain(t)\
+    local i = 1\
+    while i <= #self.lingering do\
+        local g = self.lingering[i]\
+        local done = false\
+        for _ = 1, 4 do\
+            local data, err, partial = g.sock:receive(L.read_size)\
+            g.bytes = g.bytes + #(data or partial or \"\")\
+            if not data then\
+                done = err ~= \"timeout\"\
+                break\
+            end\
+        end\
+        if done or t - g.start > L.linger_time or g.bytes > L.linger_bytes then\
+            closeSock(g.sock)\
+            table.remove(self.lingering, i)\
+        else\
+            i = i + 1\
+        end\
+    end\
+end\
+\
+return WebServer\
+",
     ["lib/bookshelf_anti_ghost"] = "-- lib/bookshelf_anti_ghost.lua\
 --\
 -- Performance tweaks > Anti-ghosting: how hard the shelf works against the\
@@ -5426,15 +11087,18 @@ function FlatStack.limit(row_h)\
     return SpineLayout.spineHeight(row_h, SpineLayout.DEFAULT_ASPECT)\
 end\
 \
--- stackLimit(row_h) -> px: the tallest a loose stack of laid-flat books may\
--- pile on a row: the row's whole height. A stack never lifts when one of\
--- its books is picked, so it needs none of the strip above the row that a\
--- lifted spine rises into, and it may stand as tall as the tallest spine\
--- (and a little over), not only as a spine of the default shape. A series\
--- box keeps limit(): its books are a box's, sized as one.\
-function FlatStack.stackLimit(row_h)\
+-- stackLimit(row_h, room) -> px: the tallest a loose stack of laid-flat\
+-- books may pile on a row. A stack never lifts when one of its books is\
+-- picked, so it may stand as tall as the tallest spine (and a little over),\
+-- not only as a spine of the default shape: up to the row's height, and no\
+-- higher than room (px, optional: the clear height above the books' feet,\
+-- SpineShelf.stackHeadroom), so its top stays under the shelf above.\
+function FlatStack.stackLimit(row_h, room)\
     row_h = math.floor(tonumber(row_h) or 0)\
-    return (row_h > 0) and row_h or 1\
+    local lim = row_h\
+    room = tonumber(room)\
+    if room and room < lim then lim = math.floor(room) end\
+    return (lim > 0) and lim or 1\
 end\
 \
 -- faceOf(e) -> px: the top face a book shows lying on top of a stack, its\
@@ -5449,8 +11113,7 @@ end\
 -- as its length (L = e.h) and its standing width as its thickness (t =\
 -- e.w); the top book's cover, seen from above, is its cover width (D)\
 -- foreshortened by the camera. The height is the highest face's far edge:\
--- a lower book's face can rise past the top one's (FlatStack.peak). A flat\
--- box set's members pile through here too (series_boxes.flatGeometry).\
+-- a lower book's face can rise past the top one's (FlatStack.peak).\
 function FlatStack.shape(run)\
     local lengths, thick, depths, face_hs = {}, {}, {}, {}\
     local w, sum_t, h = 0, 0, 0\
@@ -5473,8 +11136,8 @@ end\
 \
 -- peak(h, sum_t, e) -> px: a stack's height (h, the highest face's far edge\
 -- so far, 0 for none) once e lies on books sum_t thick: e's own top plus its\
--- face, if that is higher. What shape gives and what fold and a flat box's\
--- cap hold under the limit.\
+-- face, if that is higher. What shape gives and what fold holds under the\
+-- limit.\
 function FlatStack.peak(h, sum_t, e)\
     return math.max(h or 0, sum_t + e.w + FlatStack.faceOf(e))\
 end\
@@ -6241,8 +11904,8 @@ end\
 -- (its index, bottom first): steps under different books stay apart even\
 -- at one height, so a turned book moves only its own (the stack widget's\
 -- _syncRecess). The columns do not overlap and span the stack's width.\
--- foot_h (px, optional): a band the books stand on, as wide as the stack (a\
--- flat box set's name band), counted into every column.\
+-- foot_h (px, optional): a band the books stand on, as wide as the stack,\
+-- counted into every column (nil: none).\
 -- without (optional): a book left out (a turned one, which casts nothing),\
 -- the others where they lie: no column where none of them is, and where the\
 -- lowest of them lies over it, foot is how far over the stack's foot the\
@@ -6369,11 +12032,22 @@ function FlatStack.pockets(stack, w, drawn, spans, cols, cols_x0)\
 end\
 \
 -- entryBooks(en) -> n: how many books a plan entry stands for on the page\
--- counter: a loose stack's books, else one (a box set counts once, as\
+-- counter: a loose stack's books, else one (a series box counts once, as\
 -- BookshelfWidget:_spineUpdateBookCounts counts it).\
 function FlatStack.entryBooks(en)\
     local st = en and en.stack\
     return (st and st.books and #st.books > 0) and #st.books or 1\
+end\
+\
+-- booksIn(entries, n) -> how many books the first n plan entries stand for: a\
+-- page that starts n spines into a series has that many of its books behind\
+-- it, and a spine there may be a whole stack.\
+function FlatStack.booksIn(entries, n)\
+    local books = 0\
+    for i = 1, math.min(tonumber(n) or 0, #entries) do\
+        books = books + FlatStack.entryBooks(entries[i])\
+    end\
+    return books\
 end\
 \
 -- entryRecords(en) -> { book ... }: the book records a plan entry shows, a\
@@ -6402,11 +12076,6 @@ return FlatStack\
 -- above at the shelf camera's angle, or its spine colour when it has none.\
 -- The book above paints over it, so a lower book's face shows only where it\
 -- is longer than the book on it (FlatStack.faces).\
---\
--- A flat box set (Series boxes: Lay flat; entry.series_box.style \"flat\")\
--- is drawn the same way from its members (series_boxes.flatGeometry), on a\
--- band at the foot carrying the series name, the box's own cover on the top\
--- face, and every tap drills into the box as other box styles do.\
 --\
 -- The turned spines are made once and kept on the widget (for the night\
 -- state and ground they were made on). The mapped faces live in a small\
@@ -6558,8 +12227,7 @@ local function _edge(bb, x, y, w, h, night, fill)\
 end\
 \
 local Stack = InputContainer:extend{\
-    entry     = nil,   -- the stack entry (FlatStack.fold), or a flat box's\
-                       -- (its series_box carries the stack)\
+    entry     = nil,   -- the stack entry (FlatStack.fold)\
     width     = nil,   -- px, the entry's width\
     height    = nil,   -- px, the row's standing height; books stand on its foot\
     callbacks = nil,\
@@ -6571,9 +12239,8 @@ local Stack = InputContainer:extend{\
                        -- the gap before it, the margin at a row's start): a\
                        -- turned book may reach that far, never further\
     room_right = nil,  -- the same right of it (nil, either: no limit)\
-    twist      = nil,  -- true: a loose stack rests untidy, each book a\
-                       -- little turned and slid (FlatStack.twistOf); never\
-                       -- a box set\
+    twist      = nil,  -- true: the stack rests untidy, each book a\
+                       -- little turned and slid (FlatStack.twistOf)\
     twist_room_left  = nil,  -- the room a resting twist may reach into\
     twist_room_right = nil,  -- either side (nil: room_left, room_right)\
 }\
@@ -6591,19 +12258,10 @@ end\
 \
 function Stack:init()\
     self.dimen = Geom:new{ w = self.width, h = self.height }\
-    local sb = self.entry and self.entry.series_box\
-    if sb and sb.style == \"flat\" then\
-        -- A box set laid flat: the box, which every tap drills into, and the\
-        -- band its books stand on.\
-        self._box = self.entry.book\
-        self._band = sb.band_h or 0\
-    else\
-        self._band = 0\
-        -- The top book, for a tap on the wall above. Not .book: tree walks\
-        -- that find a book's tile by .book (BookshelfWidget:_shelfSlotRect)\
-        -- take every book of a stack from the row's registry, turn and all.\
-        self._top = self.entry and self.entry.book\
-    end\
+    -- The top book, for a tap on the wall above. Not .book: tree walks\
+    -- that find a book's tile by .book (BookshelfWidget:_shelfSlotRect)\
+    -- take every book of a stack from the row's registry, turn and all.\
+    self._top = self.entry and self.entry.book\
     self._drop = math.max(1, Screen:scaleBySize(DROP_DP))\
     self._side = Screen:scaleBySize(_shadowDP().side or 16)\
     -- The widget and what a turned or twisted book reaches past it: its page\
@@ -6612,7 +12270,7 @@ function Stack:init()\
     -- proxies' dimen), the same for every book of the stack, so a repaint\
     -- that sets one down and turns another covers both.\
     local left, right, below = 0, 0, 0\
-    if not self._box and self:_stack() then\
+    if self:_stack() then\
         for i, p in ipairs(self:_layout().books) do\
             for _, pose in ipairs({ self:_poseOf(i) or false, self:_twistOf(i) or false }) do\
                 if pose then\
@@ -6638,21 +12296,21 @@ function Stack:init()\
         DoubleTap = { GestureRange:new{ ges = \"double_tap\", range = range } },\
     }\
     local sel = self.selected_filepath\
-    if sel and not self._box and self:_indexOf(sel) then self._swung_fp = sel end\
+    if sel and self:_indexOf(sel) then self._swung_fp = sel end\
 end\
 \
 function Stack:getSize() return self.dimen end\
 \
--- _stack() -> the stack drawn: a loose stack's, or a flat box's.\
+-- _stack() -> the stack drawn.\
 function Stack:_stack()\
     local e = self.entry\
-    return e and (e.stack or (e.series_box and e.series_box.stack))\
+    return e and e.stack\
 end\
 \
--- _twisted() -> true for a loose stack resting untidy (twist; never a box\
--- set): every book posed at its twist.\
+-- _twisted() -> true for a stack resting untidy (twist): every book posed\
+-- at its twist.\
 function Stack:_twisted()\
-    return (self.twist and not self._box) and true or false\
+    return self.twist and true or false\
 end\
 \
 -- _lieOf(i) -> L, t, fh, D, x | nil: book i as it lies, for a pose: its\
@@ -6694,8 +12352,8 @@ end\
 \
 -- _twistOf(i) -> FlatStack.twistPose | nil: book i resting twisted on an\
 -- untidy stack: its own twist and slide (FlatStack.twistOf, from its pose\
--- key), kept to the twist room. nil unless the stack is twisted (never a box\
--- set) and book i can be posed. A book fitted square and unslid still gets\
+-- key), kept to the twist room. nil unless the stack is twisted and book i\
+-- can be posed. A book fitted square and unslid still gets\
 -- its pose, so its whole face is drawn under a twisted or slid book. Its\
 -- clip cuts its face and end rows that rise above the book on it, over\
 -- that book's twisted outline: square paint shows none of them there, and\
@@ -6817,7 +12475,7 @@ function Stack:_hit(ges)\
     for _, tt in ipairs(st.thick or {}) do sum_t = sum_t + tt end\
     local n = #(st.thick or {})\
     local face = (st.face_hs and st.face_hs[n]) or st.face_h or 0\
-    local foot = (d.y or 0) + self.height - (self._band or 0)\
+    local foot = (d.y or 0) + self.height\
     local y = ges.pos.y - (foot - sum_t - face)\
     local x = ges.pos.x - (d.x or 0)\
     local i = FlatStack.bookAt(st, y, x, self.width, self:_drawn(), self:_turnMap(), true)\
@@ -6827,12 +12485,6 @@ end\
 \
 function Stack:onTap(_arg, ges)\
     local cbs = self.callbacks\
-    if self._box then\
-        -- A flat box set opens as every box style does, wherever it is tapped.\
-        local cb = cbs and cbs.on_series_tap\
-        if cb then cb(self._box) return true end\
-        return false\
-    end\
     local b = self:_hit(ges)\
     if not b then return false end\
     local cb = _shelf()._itemCallback(cbs, b, \"tap\")\
@@ -6843,11 +12495,6 @@ function Stack:onTap(_arg, ges)\
 end\
 \
 function Stack:onHold(_arg, ges)\
-    if self._box then\
-        local cb = self.callbacks and self.callbacks.on_series_hold\
-        if cb then cb(self._box) return true end\
-        return false\
-    end\
     local b = self:_hit(ges)\
     if not b then return false end\
     local cb = _shelf()._itemCallback(self.callbacks, b, \"hold\")\
@@ -6855,7 +12502,6 @@ function Stack:onHold(_arg, ges)\
 end\
 \
 function Stack:onDoubleTap(_arg, ges)\
-    if self._box then return self:onTap(_arg, ges) end\
     local b = self:_hit(ges)\
     if not b then return false end\
     local cbs = self.callbacks\
@@ -7089,12 +12735,8 @@ function Stack:_proxy(fp)\
         local widget = self\
         px = { dimen = self._reach, book = be and be.book,\
                _setLifted = function(_, on) return widget:_setSwung(fp, on) end,\
-               hitRect = function() return widget:_lyingRect(fp) end }\
-        -- A flat box drills in: none of its members opens from the pile,\
-        -- so none is drawn out of it if opened some other way.\
-        if not self._box then\
-            px.paintOpenFlat = function() return widget:_paintOpen(fp) end\
-        end\
+               hitRect = function() return widget:_lyingRect(fp) end,\
+               paintOpenFlat = function() return widget:_paintOpen(fp) end }\
         self._proxies[fp] = px\
     end\
     return px\
@@ -7217,8 +12859,7 @@ end\
 function Stack:_bulk()\
     local out, key = {}, {}\
     local sel = self.selection\
-    -- A box set's members are not picked one by one.\
-    if sel and not self._box then\
+    if sel then\
         local ok, active = pcall(function() return sel:isActive() end)\
         if ok and active then\
             for i, be in ipairs(self:_stack().books) do\
@@ -7232,13 +12873,12 @@ function Stack:_bulk()\
 end\
 \
 -- _layout() -> { books = { { e, x, y, L, t, D } ... } }: where each book\
--- goes, relative to the widget, unturned, and its cover width. A flat box's\
--- books stand on its band.\
+-- goes, relative to the widget, unturned, and its cover width.\
 function Stack:_layout()\
     local st = self:_stack()\
     local w = self.width\
-    local y = self.height - (self._band or 0)\
-    -- Read, never changed: kept for the stack and box it was made for\
+    local y = self.height\
+    -- Read, never changed: kept for the stack and size it was made for\
     -- (each book's twist asks it, and the one on it, before the build).\
     local got = self._lay\
     if got and got.st == st and got.w == w and got.y == y then return got end\
@@ -7357,131 +12997,14 @@ local function _faceKey(book, L, fh, turn, night)\
                           \"b\" .. tostring(boost) }, \"|\")\
 end\
 \
--- ── The box's cover across its pile's front ───────────────────────────────\
--- As a spine-out box carries its first cover across its spines\
--- (lib/bookshelf_series_box_widget), a laid-flat box's pile shows its cover\
--- across the front of its books: each book its own band of the picture,\
--- quietened as that box quietens it, under the book's lettering. The same\
--- strengths, so the two styles match.\
--- Stronger than the spine-out box's (0.75, -0.5): lying books show the\
--- picture in thin bands, and that box's toning left them one flat mid grey\
--- on a PW5 (its greys are 16 bands wide).\
-local ART_MIX = 0.88\
-local ART_CONTRAST = -0.15  -- wallpaperLUT's c: -1 is one flat grey\
-local ART_DARKEN = 0        -- wallpaperLUT's b: toward black\
--- Each book's relief over the art, as the thickness of a lying spine runs\
--- down the screen: a light top edge, a shade toward its bottom, an inked\
--- outline (relief(), after the turn).\
+-- A lying book's relief, as the thickness of its spine runs down the\
+-- screen: a light top edge, a shade toward its bottom, an inked outline\
+-- (relief(), after the turn).\
 local RELIEF_LIGHT = 0.30   -- lightenRect's strength at the top row\
 local RELIEF_SHADE = 0.42   -- darkenRect's at the bottom row\
 \
--- _frontArt(src, W, H, turn, night) -> bb | nil: src's cover filling a pile\
--- front W wide and H tall, turned with the books (as the top face is: its\
--- height runs along their length), the upper middle of the picture where it\
--- must be cropped, quietened. Kept in the faces cache, so it is scaled once\
--- per pile size, not per paint or per build. nil when src has no cover on\
--- the device.\
-local function _frontArt(src, W, H, turn, night)\
-    if not (src and W and H and W >= 1 and H >= 1) then return nil end\
-    local key = _faceKey(src, W, H, turn, night) .. \"|art\"\
-    local hit = _faces[key]\
-    if hit then return hit end\
-    local quarter = (turn % 180) ~= 0\
-    local pw, ph = quarter and H or W, quarter and W or H\
-    local cover, owned = _coverBB(src, pw, ph)\
-    if not cover then return nil end\
-    local out\
-    local ok = pcall(function()\
-        local cw, ch = cover:getWidth(), cover:getHeight()\
-        if cw < 1 or ch < 1 then return end\
-        local k = math.max(pw / cw, ph / ch)\
-        local sw = math.max(pw, math.ceil(cw * k))\
-        local sh = math.max(ph, math.ceil(ch * k))\
-        local scaled = require(\"lib/bookshelf_scale\").cover(cover, sw, sh)\
-        local IC = _contrast()\
-        if IC then\
-            if IC.derive then IC.derive(cover, scaled) end\
-            if IC.boostImage then IC.boostImage(scaled) end\
-        end\
-        local crop = Blitbuffer.new(pw, ph, scaled:getType())\
-        crop:blitFrom(scaled, 0, 0, math.floor((sw - pw) / 2),\
-                      math.floor((sh - ph) * 0.25), pw, ph)\
-        _free(scaled)\
-        pcall(function()\
-            local _lo, med = IC.levels(crop)\
-            if med then IC.applyLUT(crop, IC.wallpaperLUT(med, ART_DARKEN, ART_CONTRAST)) end\
-        end)\
-        local ok_r, turned = pcall(crop.rotatedCopy, crop, turn)\
-        _free(crop)\
-        if not (ok_r and turned) then return end\
-        out = turned\
-        -- Shown as itself in night mode, as the top face is.\
-        if night then out:invertRect(0, 0, out:getWidth(), out:getHeight()) end\
-    end)\
-    if owned then _free(cover) end\
-    if not ok then _free(out) return nil end\
-    if out then _facePut(key, out) end\
-    return out\
-end\
-\
--- _artFace(stand, night, opts, art, ax, ay, turn) -> face, look | nil: a\
--- book's spine face (as renderSpineFace gives it, upright) with its band of\
--- the pile's art (art's L x t region at ax, ay, as the turned spine lies)\
--- between its body and its lettering, as a spine-out box paints its spines,\
--- and the look it took from that band (its body and its title's band match\
--- the picture). The caller owns the face.\
-local function _artFace(stand, night, opts, art, ax, ay, turn)\
-    local SpineShelf = _shelf()\
-    local qt = (turn % 180) ~= 0\
-    local L = qt and stand.h or stand.w\
-    local face_out, look\
-    local strip, up, c\
-    local ok, err = pcall(function()\
-        local edge0 = SpineShelf.carvedTopEdge(stand.h, stand.look and stand.look.aspect, stand.no_top_edge)\
-        local fh = stand.h - edge0\
-        local bw, bh = qt and fh or stand.w, qt and stand.w or fh\
-        -- RGB32, as the face it is added onto (addblitFrom takes no mix).\
-        strip = Blitbuffer.new(bw, bh, Blitbuffer.TYPE_BBRGB32)\
-        strip:blitFrom(art, 0, 0, ax, ay, math.min(bw, art:getWidth() - ax), math.min(bh, art:getHeight() - ay))\
-        local ok_l, l = pcall(SpineShelf.lookFromRegion, strip, 0, 0, bw, bh, night)\
-        up = strip:rotatedCopy((360 - turn) % 360)\
-        local e = {}\
-        for k, v in pairs(stand) do e[k] = v end\
-        if ok_l and type(l) == \"table\" then\
-            l = (function() local m = {} for k, v in pairs(l) do m[k] = v end return m end)()\
-            l.aspect = stand.look and stand.look.aspect\
-            l.flat_ramp = true\
-            e.look = l\
-        end\
-        look = e.look\
-        local slot = SpineShelf._SpineBookSlot:new{ book = e.book, entry = e, width = e.w, height = e.h,\
-            show_author = opts.show_author, is_bulk_selected = opts.is_bulk_selected }\
-        local edge = SpineShelf.carvedTopEdge(e.h, e.look and e.look.aspect, e.no_top_edge)\
-        c = Blitbuffer.new(e.w, e.h, Blitbuffer.TYPE_BBRGB32)\
-        if not SpineShelf.seeThrough() then\
-            c:paintRectRGB32(0, 0, e.w, e.h, Blitbuffer.ColorRGB32(0xFF, 0xFF, 0xFF, 0xFF))\
-        end\
-        e.body, e.marks = nil, false\
-        slot:_renderInto(c, night)\
-        c:addblitFrom(up, 0, edge, 0, 0, math.min(e.w, up:getWidth()),\
-                      math.min(e.h - edge, up:getHeight()), ART_MIX)\
-        e.body, e.marks = false, nil\
-        slot:_renderInto(c, night)\
-        face_out = Blitbuffer.new(e.w, e.h - edge, c:getType())\
-        face_out:blitFrom(c, 0, 0, 0, edge, e.w, e.h - edge)\
-    end)\
-    _free(strip); _free(up); _free(c)\
-    if not ok then\
-        logger.dbg(\"[bookshelf] flat box: no art face\", tostring(err))\
-        _free(face_out)\
-        return nil\
-    end\
-    return face_out, look\
-end\
-\
 -- relief(bb, night): a lying book's shape (bb as it lies, its thickness down\
--- the screen), over the art a box's pile wears or its own spine: its top\
--- rows lit and its lower ones\
+-- the screen), over its own spine: its top rows lit and its lower ones\
 -- shaded, as a rounded spine catches the light, and a 1 px outline at full\
 -- ink, as a plain spine's edge, so books stay apart where the picture runs\
 -- on from one to the next. In night mode the stored picture is inverted, so\
@@ -7518,39 +13041,6 @@ local function relief(bb, night, binding)\
     bb:paintRectRGB32(W - 1, 0, 1, T, ink)\
 end\
 \
--- _boxCover(box) -> the book record whose cover a flat box's top face shows:\
--- what its slipcase front shows (Series boxes: Cover), the series' own image\
--- when it has one, else its first book's (the top one), from the picture\
--- the shelf shows for it when it has one (a source's book is no file for\
--- KOReader to find a cover in), else the box's own cover (a source's series\
--- comes with one: a server's title cover, once it is on the device), else\
--- the first book's own cover.\
-local function _boxCover(box)\
-    local first = box and box.first_book or (box and box.books and box.books[1]) or {}\
-    local out = { filepath = first.filepath, title = first.title }\
-    local function usable(p) return type(p) == \"string\" and p ~= \"\" end\
-    local sname = box and box.series_name\
-    if type(sname) == \"string\" and sname ~= \"\" then\
-        local ok, path = pcall(function()\
-            return require(\"lib/bookshelf_image_source\").resolveStackImage(\"series\", sname)\
-        end)\
-        if ok and usable(path) then out.cover_image_path = path return out end\
-    end\
-    if usable(first.cover_image_path) then\
-        out.cover_image_path = first.cover_image_path\
-    elseif box and usable(box.cover_image_path) then\
-        out.cover_image_path = box.cover_image_path\
-    end\
-    return out\
-end\
-\
--- _boxFace() -> a flat box's _boxCover, looked up once per widget: a build\
--- runs again on every night or selection change.\
-function Stack:_boxFace()\
-    if not self._box_face then self._box_face = _boxCover(self._box) end\
-    return self._box_face\
-end\
-\
 -- dropFaces(fp): forget every mapped face of one book (its cover changed).\
 function Stack.dropFaces(fp)\
     if not fp then return end\
@@ -7582,20 +13072,6 @@ function Stack:_build(night, see, bulk, bulk_key)\
     local turn = FlatStack.turn(SpineShelf.titleRotation())\
     local lay = self:_layout()\
     local built = { night = night, see = see, bulk = bulk_key, books = {}, turn = turn }\
-    -- A box's cover across its pile's front (_frontArt), once it is on the\
-    -- device; until then its books keep their own looks.\
-    local art, ax0, ay0\
-    if self._box and #lay.books > 0 then\
-        local W, H = 0, 0\
-        ax0, ay0 = math.huge, lay.books[#lay.books].y\
-        for _, p in ipairs(lay.books) do\
-            if p.L > W then W = p.L end\
-            if p.x < ax0 then ax0 = p.x end\
-            H = H + p.t\
-        end\
-        art = _frontArt(self:_boxFace(), W, H, turn, night)\
-    end\
-    built.art = art and true or nil\
     for i, p in ipairs(lay.books) do\
         local be = p.e\
         local aspect = (be.look and be.look.aspect) or SpineLayout.DEFAULT_ASPECT\
@@ -7614,18 +13090,8 @@ function Stack:_build(night, see, bulk, bulk_key)\
         local rec = { x = p.x, y = p.y, L = p.L, t = p.t, D = p.D, book = be.book,\
                       look = be.look, binding = be.binding }\
         local ok, err = pcall(function()\
-            local face, owned\
-            if art then\
-                local look\
-                face, look = _artFace(stand, night,\
-                    { show_author = self.show_author, is_bulk_selected = bulk[i] or nil },\
-                    art, p.x - ax0, p.y - ay0, turn)\
-                if face then owned = true; rec.look = look or rec.look; rec.art = true end\
-            end\
-            if not face then\
-                face, owned = SpineShelf.renderSpineFace(stand, night,\
-                    { show_author = self.show_author, is_bulk_selected = bulk[i] or nil })\
-            end\
+            local face, owned = SpineShelf.renderSpineFace(stand, night,\
+                { show_author = self.show_author, is_bulk_selected = bulk[i] or nil })\
             if not face then error(\"renderSpineFace gave nothing\") end\
             rec.bb = face:rotatedCopy(turn)\
             if owned then _free(face) end\
@@ -7653,10 +13119,6 @@ function Stack:_build(night, see, bulk, bulk_key)\
         rec.faded = SpineShelf.spineFaded(be.book) and true or false\
         built.books[i] = rec\
     end\
-    -- A flat box's top face is the box's cover: the series' own image, or\
-    -- its first book's (the top one).\
-    local top = built.books[#built.books]\
-    if self._box and top then top.face_book = self:_boxFace() end\
     self._built = built\
     -- The poses and the turned columns follow the spines as drawn now. A\
     -- twist is kept where its book and the one on it lie as before\
@@ -7683,7 +13145,7 @@ end\
 -- if it is not there), or its spine colour when it has no cover.\
 function Stack:_faceOf(rec, fw, fh, turn, night)\
     if not rec.no_cover then\
-        local src = rec.face_book or rec.book\
+        local src = rec.book\
         local key = _faceKey(src, fw, fh, turn, night)\
         local mapped = _faces[key]\
         if not mapped then\
@@ -7696,8 +13158,8 @@ function Stack:_faceOf(rec, fw, fh, turn, night)\
     return nil, rec.fill\
 end\
 \
--- _toneOf(rec, night) -> ColorRGB32: a book's tone, its spine's own color (a\
--- box member's may be its series' look), inverted at night: its face where it\
+-- _toneOf(rec, night) -> ColorRGB32: a book's tone, its spine's own color,\
+-- inverted at night: its face where it\
 -- has no cover, and a twisted face no faces() span decodes. Never decodes.\
 function Stack:_toneOf(rec, night)\
     local look = rec.look or _shelf().shownLook(rec.book) or {}\
@@ -7753,7 +13215,6 @@ end\
 function Stack:paintTo(bb, x, y)\
     self.dimen.x, self.dimen.y = x, y\
     self._reach.x, self._reach.y = x - (self._left or 0), y\
-    if self._box then self:_paintBand(bb, x, y, _night()) end\
     local built, night, see = self:_ready()\
     -- The faces follow the spines as built: worked out once a build.\
     local faces = built.faces\
@@ -8360,7 +13821,7 @@ end\
 -- page block's corners show it) and the edge's width.\
 function Stack:_twistKey(rec, pose, night, kind)\
     local built = self._built\
-    local src = rec.face_book or rec.book\
+    local src = rec.book\
     local tone = self:_toneOf(rec, night)\
     local clip = pose.clip\
     local e = rec.end_bb\
@@ -8411,43 +13872,11 @@ function Stack:_paintTurned(bb, x, y, i, pose, night, see, f)\
     if keep then SeeThrough.put(keep, bb, require(\"lib/bookshelf_cover_progress\").FADE_STRENGTH) end\
 end\
 \
--- _paintBand(bb, x, y, night): a flat box's band at the foot, the full\
--- width, the series name centred in it, in the slipcase's board, font and\
--- ink (lib/bookshelf_series_box_widget).\
-function Stack:_paintBand(bb, x, y, night)\
-    local band = self._band or 0\
-    if band < 1 then return end\
-    local SpineShelf = _shelf()\
-    local by = y + self.height - band\
-    local box = self._box\
-    if not self._band_look then\
-        self._band_look = SpineShelf.shownLook(self:_boxFace()) or { r = 60, g = 60, b = 60 }\
-    end\
-    -- The series' own colours when it has them (lib/bookshelf_box_looks).\
-    local board, ink = require(\"lib/bookshelf_series_boxes\").lookColors(\
-        box and box.series_name, self._band_look, night)\
-    bb:paintRectRGB32(x, by, self.width, band, board)\
-    local BoxWidget = require(\"lib/bookshelf_series_box_widget\")\
-    local sb = self.entry.series_box\
-    if not self._name then\
-        local pad = math.max(1, Screen:scaleBySize(3))\
-        local font = require(\"lib/bookshelf_fonts\").getUIFontFace() or \"cfont\"\
-        self._name = BoxWidget.fitName(box.series_name or \"\", sb.label_size,\
-                                       math.max(1, self.width - 2 * pad), font)\
-    end\
-    local sz = self._name:getSize()\
-    self._name.fgcolor = ink\
-    self._name:paintTo(bb, x + math.floor((self.width - sz.w) / 2),\
-                       by + math.floor((band - sz.h) / 2))\
-end\
-\
-Stack._mapFace, Stack._faceKey, Stack._frontArt, Stack._relief = _mapFace, _faceKey, _frontArt, relief\
+Stack._mapFace, Stack._faceKey, Stack._relief = _mapFace, _faceKey, relief\
 Stack._faceShear, Stack._faceEdges, Stack._twistEnds = _faceShear, _faceEdges, _twistEnds\
 \
 function Stack:free()\
     self:_dropBuilt()\
-    if self._name and self._name.free then self._name:free() end\
-    self._name = nil\
 end\
 \
 return Stack\
@@ -11319,7 +16748,7 @@ local M = {}\
 \
 M.ID = \"mangadex\"\
 \
--- enabled() -> MangaDex is switched on (Bookshelf > Settings > MangaDex).\
+-- enabled() -> MangaDex is switched on (Bookshelf > Online tools > MangaDex).\
 function M.enabled()\
     local ok, v = pcall(function()\
         return require(\"lib/bookshelf_settings_store\").read(\"mangadex_enabled\")\
@@ -11361,7 +16790,7 @@ end\
 -- offCard(ctx) -> a placed card while MangaDex is off.\
 function M.offCard(ctx)\
     return (M.message(ctx, { tab = \"MangaDex\", title = _(\"MangaDex is off\"),\
-        hint = _(\"Turn it on under Bookshelf > Settings > MangaDex.\") }))\
+        hint = _(\"Turn it on under Bookshelf > Online tools > MangaDex.\") }))\
 end\
 \
 -- ago(at, now) -> how long ago, in words, or nil without a time.\
@@ -12328,7 +17757,7 @@ as chapters downloaded to the device.\
 \
 A shelf source in fetch mode (lib/bookshelf_sources), registered by\
 lib/bookshelf_builtin_sources like any other plugin's source would be, and\
-only offered once the reader switches MangaDex on (Bookshelf > Settings > MangaDex).\
+only offered once the reader switches MangaDex on (Bookshelf > Online tools > MangaDex).\
 \
   shelf level     titles (folders standing as series)\
   a title         its volumes (folders, as box sets on Spines) and the\
@@ -12595,7 +18024,7 @@ end\
 function M.errorText(err, detail)\
     if err == \"offline\" then return _(\"Could not reach MangaDex. Check the Wi-Fi connection.\") end\
     if err == \"ratelimited\" then return _(\"MangaDex asked us to slow down. Try again in a minute.\") end\
-    if err == \"auth\" then return _(\"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Settings > MangaDex.\") end\
+    if err == \"auth\" then return _(\"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Online tools > MangaDex.\") end\
     if err == \"forbidden\" then return _(\"MangaDex refused the request. Try again later.\") end\
     if err == \"not_found\" then return _(\"MangaDex could not find that.\") end\
     if err == \"no_pages\" then return _(\"This chapter has no pages on MangaDex.\") end\
@@ -13774,7 +19203,7 @@ function M.empty(source, drill)\
             _(\"Open a title on another MangaDex shelf and tap a chapter to download it.\")\
     end\
     if listNeedsAuth(source) and not Account.signedIn() then\
-        return _(\"Not signed in to MangaDex\"), _(\"Sign in under Bookshelf > Settings > MangaDex to see this list.\")\
+        return _(\"Not signed in to MangaDex\"), _(\"Sign in under Bookshelf > Online tools > MangaDex to see this list.\")\
     end\
     if not M.online() then\
         return _(\"MangaDex needs Wi-Fi\"), _(\"Turn on Wi-Fi, then swipe down to load this shelf.\")\
@@ -13788,7 +19217,7 @@ function M.empty(source, drill)\
         if l and not l.from_disk then\
             if #l.items > 0 and (M.setting(\"hide_empty\", true) ~= false or M.setting(\"hide_partway\", true) ~= false) then\
                 return _(\"Nothing to read here\"),\
-                    _(\"These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Settings > MangaDex.\")\
+                    _(\"These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Online tools > MangaDex.\")\
             end\
             return _(\"Nothing here yet\"), nil\
         end\
@@ -14080,7 +19509,7 @@ local function loadThen(manga_id, opts, retry)\
 end\
 \
 -- embedCoverUrl(manga, volume) -> the full-size cover a whole volume's\
--- download puts first in its file (Settings > MangaDex > Cover in the\
+-- download puts first in its file (Online tools > MangaDex > Cover in the\
 -- downloaded file, on by default): the volume's own, else the title's. nil\
 -- when the setting is off. On by default: of 41 volumes sampled from the\
 -- most followed titles, about one opened on its cover already (most open on\
@@ -18387,7 +23816,7 @@ return M\
     ["lib/bookshelf_mangadex_ui"] = "--[[\
 bookshelf_mangadex_ui.lua -- the MangaDex shelves' dialogs and menu: which\
 list a shelf shows, a title's and a chapter's details (with the downloads),\
-signing in, and Bookshelf > Settings > MangaDex.\
+signing in, and Bookshelf > Online tools > MangaDex.\
 ]]\
 \
 local A = require(\"lib/bookshelf_mangadex_api\")\
@@ -20230,7 +25659,7 @@ function M.addShelf(label, source)\
     return tab\
 end\
 \
--- allItems() -> every row of Bookshelf > Settings > MangaDex; menuItems() leaves out\
+-- allItems() -> every row of Bookshelf > Online tools > MangaDex; menuItems() leaves out\
 -- what a parent's lock takes away.\
 local function allItems()\
     local function radioMenu(list, key, default, nameOf)\
@@ -20467,7 +25896,7 @@ local function allItems()\
     }\
 end\
 \
--- menuItems() -> Bookshelf > Settings > MangaDex. With a content lock set by hand in\
+-- menuItems() -> Bookshelf > Online tools > MangaDex. With a content lock set by hand in\
 -- Bookshelf's settings file (Src.ratingLock), the Content row is not there\
 -- at all: nothing on the device changes it.\
 function M.menuItems()\
@@ -21654,15 +27083,15 @@ return M\
 ",
     ["lib/bookshelf_shelf_poses"] = "-- lib/bookshelf_shelf_poses.lua\
 --\
--- A hand-ordered shelf's hand-set looks: books the reader faced out, turned\
--- spine out or laid flat from Arrange, kept on the shelf as\
--- tab.spine_poses = { [filepath] = \"out\" | \"spine\" | \"flat\" }. On its own so\
--- the Arrange code can read it without the spine planner.\
+-- A shelf's hand-set looks: books the reader faced out, turned spine out or\
+-- laid flat from Arrange, { [pose key] = \"out\" | \"spine\" | \"flat\" }, kept in\
+-- the facts database (lib/bookshelf_shelf_looks). On its own so the Arrange\
+-- code can read it without the spine planner.\
 \
 local M = {}\
 \
 -- posesOf(tab) -> { [filepath] = \"out\" | \"spine\" | \"flat\" } or nil: the books\
--- on this shelf the reader set by hand from Arrange (tab.spine_poses), over\
+-- on this shelf the reader set by hand from Arrange (shelf_looks), over\
 -- whatever the shelf's Face out reasons say. Lay flat and Face out are on\
 -- offer on every hand-ordered Spines shelf. Before, they were a \"Choose for\
 -- each book\" shelf's alone and kept inside that choice (spine_face_out.spine\
@@ -21681,10 +27110,9 @@ function M.posesOf(tab)\
             end\
         end\
     end\
-    if type(tab.spine_poses) == \"table\" then\
-        for fp, p in pairs(tab.spine_poses) do\
-            if p == \"out\" or p == \"spine\" or p == \"flat\" then out[fp] = p; any = true end\
-        end\
+    local hand = tab.id ~= nil and require(\"lib/bookshelf_shelf_looks\").poses(tab.id) or nil\
+    for fp, p in pairs(hand or {}) do\
+        out[fp] = p; any = true\
     end\
     return any and out or nil\
 end\
@@ -30926,7 +36354,7 @@ return Panel\
     ["infra/sui_compat_check"] = "-- Compatibility checks at plugin startup.\
 -- Detects conflicting plugins and patches and verifies CoverBrowser.\
 \
-local _ = require(\"gettext\")\
+local _ = require(\"infra/sui_i18n\").translate\
 \
 -- ---------------------------------------------------------------------------\
 -- Helpers\
@@ -33946,6 +39374,9 @@ return M\
 --             allow_none (a tap on the active one un-picks it): label at the\
 --             left, the control at the right (full width with no label)\
 --   stepper   label, value (text), on_dec, on_inc: label, then  -  value  +\
+--             seg {items, active, on_pick} (optional): a segmented control\
+--             in the label's place, filling the line up to the stepper;\
+--             on_reset (optional): a tap on the value puts it back\
 --             big, on_big_dec, on_big_inc (optional): \"-N\" \"+N\" grey cards\
 --             outside them, as the slider's big step (a margin, an offset:\
 --             a number with no range for a slider)\
@@ -34024,12 +39455,27 @@ local function leftRight(left, right, w)\
     return hg\
 end\
 \
--- tapCard(content, w, h, on, callback, enabled, outline, pad, instant) -> a\
--- Kit.card as a w x h tap target, its focus ring the card's corner. instant:\
--- a choice, shown by the page drawn again rather than pressed (Kit.tapCell).\
-local function tapCard(content, w, h, on, callback, enabled, outline, pad, instant)\
+-- opensSomething(it) -> true for a chip whose tap opens a page, picker or\
+-- dialog: it says so (it.opens), or its label ends as Bookshelf marks one\
+-- (\"...\" for a dialog, the arrow for a page). Those are grey cards; every\
+-- other chip acts in place and is a plain outline (STYLE.md).\
+local ELLIPSIS, ARROW = \"\\xE2\\x80\\xA6\", \"\\xE2\\x80\\xBA\"\
+local function opensSomething(it)\
+    if it.opens ~= nil then return it.opens end\
+    local t = type(it.text) == \"string\" and it.text:gsub(\"%s+$\", \"\") or \"\"\
+    return t:sub(-#ELLIPSIS) == ELLIPSIS or t:sub(-#ARROW) == ARROW\
+end\
+Page._opensSomething = opensSomething   -- for tests\
+\
+-- tapCard(content, w, h, on, callback, enabled, outline, pad, instant, plain)\
+-- -> a Kit.card as a w x h tap target, its focus ring the card's corner.\
+-- instant: a choice, shown by the page drawn again rather than pressed\
+-- (Kit.tapCell). plain: white and outlined, not a grey card (a tap that acts\
+-- in place and opens nothing, STYLE.md).\
+local function tapCard(content, w, h, on, callback, enabled, outline, pad, instant, plain)\
     pad = pad or Space.px(12)\
-    local card = Kit.card{ width = w, height = h, on = on, outline = outline,\
+    local card = Kit.card{ width = w, height = h, on = on, outline = outline, plain = plain,\
+        enabled = enabled,\
         padding_left = pad, padding_right = pad,\
         LeftContainer:new{ dimen = Geom:new{ w = w - 2 * pad, h = h }, content } }\
     local cell = Kit.tapCell(card, w, h, callback, enabled, nil, instant)\
@@ -34084,12 +39530,37 @@ Page._shortenPath = shortenPath   -- for tests\
 \
 local R = {}\
 \
+-- shelfLabel(ctx, a) -> a summary button's label: a.template (\"Edit %1\
+-- shelf\"), with the shelf's name drawn at %1 as the chips draw\
+-- it, icons and [icon=NAME] pictures in it; the name cut short past 40% of\
+-- the line, so the words either side of it stay. nil on any failure: the\
+-- plain a.label then.\
+local function shelfLabel(ctx, a)\
+    local ok, w = pcall(function()\
+        local face = Kit.sourceFace(ctx.fs)\
+        local pre, post = (a.template or \"\"):match(\"^(.-)%%1(.*)$\")\
+        if not pre then return nil end\
+        local name = require(\"lib/bookshelf_chip_bar\").buildLabel(a.shelf,\
+            math.max(10, ctx.fs - 2), math.floor(ctx.w * 0.4), Blitbuffer.COLOR_BLACK, face)\
+        local hg = HorizontalGroup:new{ align = \"center\" }\
+        local function words(t)\
+            if t ~= \"\" then\
+                hg[#hg + 1] = require(\"lib/bookshelf_cap_centre\").centre(TextWidget:new{\
+                    text = t, face = face, fgcolor = Blitbuffer.COLOR_BLACK })\
+            end\
+        end\
+        words(pre); hg[#hg + 1] = name; words(post)\
+        return hg\
+    end)\
+    return ok and w or nil\
+end\
+\
 function R.summary(ctx, b)\
     local btns, focus = HorizontalGroup:new{ align = \"center\" }, {}\
     for i, a in ipairs(b.actions or {}) do\
         if i > 1 then btns[#btns + 1] = HorizontalSpan:new{ width = Space.px(10) } end\
-        local btn = Kit.headerButton{ text = a.label, icon = a.icon, font_size = ctx.fs,\
-            on_tap = a.callback }\
+        local btn = Kit.headerButton{ text = a.label, label = a.shelf and shelfLabel(ctx, a),\
+            icon = a.icon, font_size = ctx.fs, on_tap = a.callback }\
         btns[#btns + 1] = btn\
         focus[#focus + 1] = btn\
     end\
@@ -34153,10 +39624,32 @@ local function fillPlan(n, width, gap, need)\
 end\
 Page._fillPlan = fillPlan   -- for tests\
 \
+-- fillRows(n, width, gap, need, wrap) -> rows of cells: how many of n\
+-- cells go on each row of a filled block. One row, unless wrap and the\
+-- labels do not fit their cells: then the fewest rows that hold them, the\
+-- cells shared out evenly (4 > 2 + 2, 3 > 2 + 1), icons and labels kept.\
+local function fillRows(n, width, gap, need, wrap)\
+    if not wrap or n <= 1 or not fillPlan(n, width, gap, need).icons_only then return { n } end\
+    for rows = 2, n do\
+        local per = math.ceil(n / rows)\
+        if not fillPlan(per, width, gap, need).icons_only or per == 1 then\
+            local out, left = {}, n\
+            for r = 1, rows do\
+                local k = math.ceil(left / (rows - r + 1))\
+                out[r], left = k, left - k\
+            end\
+            return out\
+        end\
+    end\
+    return { n }\
+end\
+Page._fillRows = fillRows   -- for tests\
+\
 -- A chips block with fill: one row the page's whole width, its cells equal\
 -- and their contents centered: a set of moves that belong together (an\
 -- Arrange menu's six). Where the labels do not fit beside their icons (a\
--- small screen), every cell shows its icon alone.\
+-- small screen), every cell shows its icon alone; with fill = \"wrap\" (a\
+-- menu's actions, which need their words) the row splits in two instead.\
 local function fillChips(ctx, b)\
     local items = b.items or {}\
     local face = ctx.chip_face\
@@ -34167,7 +39660,11 @@ local function fillChips(ctx, b)\
         local ink = ctx:ink(it.on, it.enabled ~= false)\
         local icon = it.icon and ctx:text(it.icon, { face = icon_face, fgcolor = ink })\
         if icon and icons_only then return icon end\
-        local label = ctx:text(it.text, { bold = it.on, fgcolor = ink, face = face, max_width = max_w })\
+        -- A shelf named in it (it.template, it.shelf: \"Edit %1 shelf\"), drawn\
+        -- as the bar draws the shelf's chip, icons and pictures too.\
+        local label = it.shelf and not icons_only and shelfLabel(ctx, it)\
+        if label and max_w and label:getSize().w > max_w then label = nil end\
+        label = label or ctx:text(it.text, { bold = it.on, fgcolor = ink, face = face, max_width = max_w })\
         if not icon then return label end\
         return HorizontalGroup:new{ align = \"center\", icon, HorizontalSpan:new{ width = Space.px(6) }, label }\
     end\
@@ -34175,20 +39672,30 @@ local function fillChips(ctx, b)\
     for _i, it in ipairs(items) do\
         need = math.max(need, content(it, false):getSize().w + 2 * pad)\
     end\
-    local plan = fillPlan(#items, ctx.w, ctx.gap, need)\
-    local line, focus = HorizontalGroup:new{ align = \"top\" }, {}\
-    ctx.layout[#ctx.layout + 1] = focus\
-    for i, it in ipairs(items) do\
-        if i > 1 then line[#line + 1] = HorizontalSpan:new{ width = ctx.gap } end\
-        local cw = plan.widths[i]\
-        local card = Kit.card{ width = cw, height = h, on = it.on, padding_left = pad, padding_right = pad,\
-            CenterContainer:new{ dimen = Geom:new{ w = cw - 2 * pad, h = h },\
-                content(it, plan.icons_only, cw - 2 * pad) } }\
-        local cell = Kit.tapCell(card, cw, h, it.callback, it.enabled ~= false, nil, it.on ~= nil)\
-        cell.focus_radius = Kit.RADIUS\
-        line[#line + 1], focus[#focus + 1] = cell, cell\
+    local vg, first = VerticalGroup:new{ align = \"left\" }, 0\
+    for _r, count in ipairs(fillRows(#items, ctx.w, ctx.gap, need, b.fill == \"wrap\")) do\
+        local plan = fillPlan(count, ctx.w, ctx.gap, need)\
+        local line, focus = HorizontalGroup:new{ align = \"top\" }, {}\
+        ctx.layout[#ctx.layout + 1] = focus\
+        for i = 1, count do\
+            local it = items[first + i]\
+            if i > 1 then line[#line + 1] = HorizontalSpan:new{ width = ctx.gap } end\
+            local cw = plan.widths[i]\
+            -- A chip that acts in place (a choice, a move) is plain and\
+            -- outlined (STYLE.md); one that opens something is a grey card.\
+            local card = Kit.card{ width = cw, height = h, on = it.on, padding_left = pad, padding_right = pad,\
+                plain = it.on ~= nil or not opensSomething(it), enabled = it.enabled,\
+                CenterContainer:new{ dimen = Geom:new{ w = cw - 2 * pad, h = h },\
+                    content(it, plan.icons_only, cw - 2 * pad) } }\
+            local cell = Kit.tapCell(card, cw, h, it.callback, it.enabled ~= false, nil, it.on ~= nil)\
+            cell.focus_radius = Kit.RADIUS\
+            line[#line + 1], focus[#focus + 1] = cell, cell\
+        end\
+        if first > 0 then vg[#vg + 1] = VerticalSpan:new{ width = ctx.gap } end\
+        vg[#vg + 1] = line\
+        first = first + count\
     end\
-    return line\
+    return vg\
 end\
 \
 function R.chips(ctx, b)\
@@ -34223,8 +39730,9 @@ function R.chips(ctx, b)\
             line[#line + 1] = HorizontalSpan:new{ width = ctx.gap }\
             line_w = line_w + ctx.gap\
         end\
-        -- A chip that is on or off is a choice; one without (Edit collection\
-        -- order >) goes somewhere and is shown pressed.\
+        -- A chip that is on or off is a choice, plain and outlined; one\
+        -- without is shown pressed: plain if it acts in place, a grey card\
+        -- if it opens something (Edit collection order >).\
         -- On the grey strip (Clear all filters) the strip's own button, as\
         -- the pickers' Clear: white, outlined, no shadow (maintainer).\
         local cell\
@@ -34234,7 +39742,8 @@ function R.chips(ctx, b)\
                 on_tap = it.callback }\
             cw = cell:getSize().w\
         else\
-            cell = tapCard(label, cw, h, it.on, it.callback, enabled, nil, pad, it.on ~= nil)\
+            cell = tapCard(label, cw, h, it.on, it.callback, enabled, nil, pad, it.on ~= nil,\
+                it.on ~= nil or not opensSomething(it))\
         end\
         line[#line + 1] = cell\
         focus[#focus + 1] = cell\
@@ -34285,40 +39794,83 @@ function R.slider(ctx, b)\
     return VerticalGroup:new{ align = \"left\", head, VerticalSpan:new{ width = Space.px(4) }, w }\
 end\
 \
--- The stepper's - and + nudge a value in place, so they are grey cards\
--- (STYLE.md: a card nudges or opens, an outline chooses or commits), with the\
--- kit's minus and plus (Kit.MINUS, Kit.PLUS; Kit is loaded on the first\
--- render, so read where they are used).\
--- nudgeCard(glyph, callback, h, enabled, size) -> a square grey card with\
--- a symbols-font glyph: a stepper's - and +, a Shelf order row's up and down.\
+-- The stepper's - and + nudge a value in place, so they are plain outlined\
+-- buttons, inverted the moment they are tapped (STYLE.md: a grey card opens\
+-- something; what acts in place is an outline), with drawn signs\
+-- (Kit.button{ sign }; Kit is loaded on the first render, so read where it\
+-- is used).\
+-- nudgeCard(glyph, callback, h, enabled, size) -> a square outlined nudge\
+-- with a symbols-font glyph: a Shelf order row's up and down.\
 function Ctx:nudgeCard(glyph, callback, h, enabled, size)\
-    return Kit.button{ icon_glyph = glyph, card = true,\
+    return Kit.button{ icon_glyph = glyph, nudge = true,\
         icon_face = Font:getFace(\"symbols\", size or math.max(10, self.fs - 4)), width = h,\
-        height = h, instant = true, enabled = enabled, on_tap = callback }\
+        height = h, enabled = enabled, on_tap = callback }\
 end\
 \
 function R.stepper(ctx, b)\
     local h = ctx:cardH() - Space.px(8)\
-    local minus = ctx:nudgeCard(Kit.MINUS, b.on_dec, h)\
-    local plus = ctx:nudgeCard(Kit.PLUS, b.on_inc, h)\
+    -- The minus and plus drawn (sign), one stroke; with the big step all\
+    -- four one width, the widest's (Kit.nudgeWidth), as every stepper's.\
+    local big_label = b.big and tostring(b.big) or nil\
+    local nudge_w = h\
+    local function stepCard(sign, text, callback)\
+        return Kit.button{ sign = sign, sign_px = ctx.small.size, text = text,\
+            face = text and ctx.small or nil, gap = Space.px(2), pad_h = Kit.NUDGE_PAD,\
+            width = nudge_w, centre = true, nudge = true, height = h, on_tap = callback }\
+    end\
+    if big_label then\
+        nudge_w = Kit.nudgeWidth({ stepCard(-1, big_label), stepCard(1, big_label) }, h)\
+    end\
+    local minus = stepCard(-1, nil, b.on_dec)\
+    local plus = stepCard(1, nil, b.on_inc)\
     local value = CenterContainer:new{ dimen = Geom:new{ w = Space.px(84), h = h },\
         ctx:text(b.value, { bold = true }) }\
+    -- on_reset: a tap on the value puts it back (as the ornament menu's\
+    -- values); without one (at its default) the value is a plain label.\
+    local value_key\
+    if b.on_reset then\
+        value = Kit.tapCell(value, Space.px(84), h, b.on_reset, true, nil, true)\
+        value_key = value\
+    end\
+    if b.seg then\
+        -- A segmented control in the label's place (Arrange: Spine, Face\
+        -- out, Lay flat, then the book's Size), filling the line up to the\
+        -- stepper; over it, the stepper at the right, where the two do not\
+        -- fit side by side.\
+        local ctl = HorizontalGroup:new{ align = \"center\", minus, value, plus }\
+        local cw = ctl:getSize().w\
+        local face = require(\"lib/bookshelf_fonts\"):getFace(\"cfont\", math.max(10, ctx.fs - 2))\
+        local probe = Kit.segmented{ items = b.seg.items, active = b.seg.active, face = face,\
+            pad_v = Space.px(8), pad_h = Space.px(14) }\
+        local room = ctx.w - cw - 2 * ctx.gap\
+        local side = probe:getSize().w <= room\
+        local seg, rows = Kit.segmented{ items = b.seg.items, active = b.seg.active,\
+            on_pick = b.seg.on_pick, face = face, pad_v = Space.px(8),\
+            width = side and room or ctx.w }\
+        local focus = {}\
+        for _i, c in ipairs(rows[1] or {}) do focus[#focus + 1] = c end\
+        local keys = { minus }\
+        if value_key then keys[#keys + 1] = value_key end\
+        keys[#keys + 1] = plus\
+        if side then\
+            for _i, k in ipairs(keys) do focus[#focus + 1] = k end\
+            ctx.layout[#ctx.layout + 1] = focus\
+            return leftRight(seg, ctl, ctx.w)\
+        end\
+        ctx.layout[#ctx.layout + 1] = focus\
+        ctx.layout[#ctx.layout + 1] = keys\
+        return VerticalGroup:new{ align = \"left\", seg, VerticalSpan:new{ width = ctx.gap },\
+            leftRight(nil, ctl, ctx.w) }\
+    end\
     if not b.big then\
-        ctx.layout[#ctx.layout + 1] = { minus, plus }\
+        ctx.layout[#ctx.layout + 1] = value_key and { minus, value_key, plus } or { minus, plus }\
         local ctl = HorizontalGroup:new{ align = \"center\", minus, value, plus }\
         return labelled(ctx, b.label, ctl)\
     end\
     -- The big step outside, labelled with it (\"-10\" \"+10\"), as the slider's.\
-    local label = tostring(b.big)\
-    local glyph_face = Font:getFace(\"symbols\", math.max(10, ctx.fs - 4))\
-    local function bigCard(glyph, callback)\
-        return Kit.button{ text = label, face = ctx.small, icon_glyph = glyph,\
-            icon_face = glyph_face, gap = Space.px(2), pad_h = Space.px(8), card = true,\
-            height = h, instant = true, on_tap = callback }\
-    end\
-    local big_minus = bigCard(Kit.MINUS, b.on_big_dec)\
-    local big_plus = bigCard(Kit.PLUS, b.on_big_inc)\
-    local gap = function() return HorizontalSpan:new{ width = Space.px(6) } end\
+    local big_minus = stepCard(-1, big_label, b.on_big_dec)\
+    local big_plus = stepCard(1, big_label, b.on_big_inc)\
+    local gap = function() return HorizontalSpan:new{ width = Kit.NUDGE_GAP } end\
     ctx.layout[#ctx.layout + 1] = { big_minus, minus, plus, big_plus }\
     local ctl = HorizontalGroup:new{ align = \"center\",\
         big_minus, gap(), minus, value, plus, gap(), big_plus }\
@@ -34455,7 +40007,7 @@ function Ctx:option(b, w, min_h)\
     if b.desc then\
         vg[#vg + 1] = VerticalSpan:new{ width = Space.px(2) }\
         vg[#vg + 1] = require(\"ui/widget/textboxwidget\"):new{ text = b.desc, width = text_w,\
-            face = self.small, fgcolor = b.on and Blitbuffer.COLOR_GRAY_E or Kit.DIM_ON_GREY,\
+            face = self.small, fgcolor = b.on and Blitbuffer.COLOR_GRAY_E or Kit.DIM,\
             bgcolor = b.on and Blitbuffer.COLOR_BLACK or Kit.STRIP_BG }\
     end\
     local h = math.max(vg:getSize().h, links:getSize().h) + 2 * Space.px(b.desc and 12 or 6)\
@@ -34524,7 +40076,7 @@ function R.slot(ctx, b)\
         right[#right + 1] = cross\
     end\
     local inner = ctx.w - 2 * pad\
-    local badge = ctx:text(b.badge or \"\", { bold = true, fgcolor = Blitbuffer.COLOR_DARK_GRAY })\
+    local badge = ctx:text(b.badge or \"\", { bold = true, fgcolor = Kit.DIM })\
     local bw = Space.px(36)\
     local label = ctx:text(b.text, { bold = true,\
         max_width = math.max(Space.px(40), inner - bw - right:getSize().w - ctx.gap) })\
@@ -34799,8 +40351,18 @@ function Page.toButtons(model)\
                     rows[#rows][4] = { text = require(\"lib/bookshelf_i18n\").gettext(\"Edit\"), callback = b.on_edit }\
                 end\
             elseif t == \"stepper\" then\
+                if b.seg then\
+                    local row = {}\
+                    for _j, it in ipairs(b.seg.items) do\
+                        local key = it.key\
+                        row[#row + 1] = { text = mark(key == b.seg.active) .. it.label,\
+                            callback = function() if key ~= b.seg.active then b.seg.on_pick(key) end end }\
+                    end\
+                    rows[#rows + 1] = row\
+                end\
                 rows[#rows + 1] = { { text = \"\\u{2212}\", callback = b.on_dec },\
-                    { text = b.label .. \": \" .. tostring(b.value), enabled = false },\
+                    { text = (b.label and (b.label .. \": \") or \"\") .. tostring(b.value),\
+                      callback = b.on_reset, enabled = b.on_reset ~= nil },\
                     { text = \"+\", callback = b.on_inc } }\
             elseif t == \"row\" then\
                 local row = { { text = b.label .. (b.value and (\": \" .. b.value) or \"\"),\
@@ -34841,11 +40403,17 @@ return Page\
 -- with no browser, copy) a URL; and a QR code of a URL, so a reader on an\
 -- e-reader with no browser can open it on their phone (maintainer,\
 -- 2026-10-31). About, Add theme pack and Add ornaments use it.\
---   LinkPanel.show{ build = function(content_w) -> { widgets }, pad_top }\
+--   LinkPanel.show{ build = function(content_w) -> { widgets }, pad_top,\
+--     on_close = fn() (optional: runs as the panel closes, however),\
+--     hold = fn() -> true while a tap outside must not close it (optional;\
+--       Back still does) }\
+--     -> the panel; its .frame and .column are kept for partial repaints\
 --   LinkPanel.linkButton(display, url) -> a Button\
 --   LinkPanel.qr(text, side) -> an ImageWidget about side px square, or nil\
---   LinkPanel.showShop{ title, text, shop } -> a panel that says how to add\
---     something, then where to get ready-made ones: the shop's QR and link\
+--   LinkPanel.showShop{ title, text, shop, extra } -> a panel that says how\
+--     to add something, then where to get ready-made ones: the shop's QR and\
+--     link. extra (optional): { text, callback }, a button under the link\
+--     that closes the panel, then runs callback\
 \
 local Blitbuffer = require(\"ffi/blitbuffer\")\
 local Device     = require(\"device\")\
@@ -34878,11 +40446,11 @@ end\
 \
 function M.linkButton(display, url)\
     local Button = require(\"ui/widget/button\")\
-    return Button:new{\
+    return require(\"lib/bookshelf_popup_kit\").ringFocus(Button:new{\
         text = display, bordersize = 0, padding = 0, margin = 0,\
         text_font_face = \"cfont\", text_font_size = 14,\
         callback = function() M.openLink(url) end,\
-    }\
+    }, 0, Space.radius.button)\
 end\
 \
 -- qr(text, side): whole pixels a module, so no module blurs into the next;\
@@ -34930,7 +40498,14 @@ function M.show(o)\
     local FRAME_PAD = Space.px(24)\
     local content_w = frame_w - FRAME_PAD * 2\
     local column = VerticalGroup:new{ align = \"center\" }\
-    for _i, w in ipairs(o.build(content_w)) do column[#column + 1] = w end\
+    -- Its buttons (the link, Stop, Install from phone or computer), top to\
+    -- bottom, for the keys.\
+    local Kit = require(\"lib/bookshelf_popup_kit\")\
+    local layout = {}\
+    for _i, w in ipairs(o.build(content_w)) do\
+        column[#column + 1] = w\
+        if type(w.onFocus) == \"function\" then layout[#layout + 1] = { w } end\
+    end\
     local frame = FrameContainer:new{\
         radius      = Space.radius.window,\
         padding     = FRAME_PAD,\
@@ -34939,19 +40514,23 @@ function M.show(o)\
         background  = Blitbuffer.COLOR_WHITE,\
         column,\
     }\
+    local focus = require(\"ui/widget/focusmanager\"):new{ layout = layout, frame }\
     local dialog = InputContainer:new{\
         align = \"center\",\
         dimen = Geom:new{ x = 0, y = 0, w = sw, h = sh },\
         CenterContainer:new{\
             dimen = Geom:new{ w = sw, h = sh },\
-            MovableContainer:new{ frame },\
+            MovableContainer:new{ focus },\
         },\
     }\
+    focus.show_parent = dialog\
+    Kit.keyFocus(focus, {}, 1)\
     if Device:isTouchDevice() then\
         dialog.ges_events = {\
             TapClose = { GestureRange:new{ ges = \"tap\", range = Geom:new{ x = 0, y = 0, w = sw, h = sh } } },\
         }\
         dialog.onTapClose = function(self_d, _arg, ges_ev)\
+            if o.hold and o.hold() then return true end\
             if not frame.dimen or ges_ev.pos:notIntersectWith(frame.dimen) then\
                 UIManager:close(self_d)\
             end\
@@ -34976,7 +40555,9 @@ function M.show(o)\
     function dialog:onCloseWidget()\
         -- Anti-ghosting: a full refresh under Ghostbusters.\
         require(\"lib/bookshelf_anti_ghost\").dirty(nil, \"ui\", frame.dimen, UIManager)\
+        if o.on_close then o.on_close() end\
     end\
+    dialog.frame, dialog.column = frame, column\
     UIManager:show(dialog)\
     return dialog\
 end\
@@ -34984,14 +40565,15 @@ end\
 M.SHOP_URL = \"https://ko-fi.com/andyhazz/shop\"\
 M.SHOP_DISPLAY = \"ko-fi.com/andyhazz/shop\"\
 \
--- showShop{ title, text, shop }: the title in the menus' bold, the text,\
--- then shop (a line such as \"Ready-made theme packs\") over the shop's QR\
--- code and its link.\
+-- showShop{ title, text, shop, extra }: the title in the menus' bold, the\
+-- text, then shop (a line such as \"Ready-made theme packs\") over the shop's\
+-- QR code and its link, then extra's button when given.\
 function M.showShop(o)\
+    local dialog\
     local BFont         = require(\"lib/bookshelf_fonts\")\
     local TextBoxWidget = require(\"ui/widget/textboxwidget\")\
     local VerticalSpan  = require(\"ui/widget/verticalspan\")\
-    return M.show{ build = function(content_w)\
+    dialog = M.show{ build = function(content_w)\
         local tface, tbold = BFont:getFace(\"cfont\", 22, { bold = true })\
         local face, bold = BFont:getFace(\"cfont\", 16)\
         local function box(text, f, b, align)\
@@ -35012,8 +40594,21 @@ function M.showShop(o)\
             out[#out + 1] = VerticalSpan:new{ width = Space.padding.default }\
         end\
         out[#out + 1] = M.linkButton(M.SHOP_DISPLAY, M.SHOP_URL)\
+        if o.extra then\
+            out[#out + 1] = VerticalSpan:new{ width = Space.padding.large }\
+            -- Bookshelf's own small rounded button (the Theme library's\
+            -- header actions), not a stock square Button.\
+            out[#out + 1] = require(\"lib/bookshelf_popup_kit\").headerButton{\
+                text = o.extra.text, font_size = 16,\
+                on_tap = function()\
+                    if dialog then UIManager:close(dialog) end\
+                    o.extra.callback()\
+                end,\
+            }\
+        end\
         return out\
     end }\
+    return dialog\
 end\
 \
 return M\
@@ -35094,7 +40689,9 @@ function PageDialog:init()\
         self.frame }\
     -- The footer runs to the frame's edge: its border is drawn again over it.\
     local frame = self.frame\
+    local page_dialog = self\
     function frame:paintTo(bb, x, y)\
+        page_dialog._unpainted = nil\
         FrameContainer.paintTo(self, bb, x, y)\
         local sz = self:getSize()\
         bb:paintBorder(x, y, sz.w, sz.h, self.bordersize, Blitbuffer.COLOR_BLACK, self.radius)\
@@ -35197,6 +40794,15 @@ function PageDialog:_anchorRect()\
     return a\
 end\
 \
+-- catchUp(): paint a page laid out again since it was last painted. A button\
+-- learns where it is when it is painted, and taps made while a shelf is\
+-- drawn arrive together, with no repaint between them: the first laid the\
+-- page out again and the others met buttons that were nowhere, and were lost.\
+-- Called before a gesture is looked at, here and by a menu that looks first.\
+function PageDialog:catchUp()\
+    if self._unpainted and UIManager:isWidgetShown(self) then UIManager:forceRePaint() end\
+end\
+\
 -- refresh(): lay the page out again from its model and repaint it in place;\
 -- what it no longer covers (a shorter page) is repainted from underneath.\
 function PageDialog:refresh()\
@@ -35204,6 +40810,7 @@ function PageDialog:refresh()\
     local d = self.frame.dimen\
     local prev = d and d.x and Geom:new{ x = d.x, y = d.y, w = d.w, h = d.h }\
     self:_build()\
+    self._unpainted = true\
     local size = self.frame:getSize()\
     -- Anchored: only when what it is anchored to moved (a module nudged\
     -- along the shelf) is it somewhere else; the windows underneath were\
@@ -35290,6 +40897,7 @@ end\
 -- KOReader's own gestures (the menu, brightness) keep working around it,\
 -- as over the shelf (GestureZones.overlayEvent; maintainer, PW5).\
 function PageDialog:handleEvent(event)\
+    if event.handler == \"onGesture\" then self:catchUp() end\
     -- Outside the frame KOReader's zones go first (the top menu, brightness:\
     -- maintainer), then a tap no zone took closes it (onTapClose).\
     -- A swipe from the top menu band opens KOReader's menu even over the\
@@ -35421,6 +41029,7 @@ function Kit.tapCell(widget, w, h, on_tap, enabled, on_hold, instant)\
             -- one. focus_radius: round it to a rounded card's corner.\
             -- focus_inset: set it in from the cell's edge, clear of an\
             -- outline drawn round the cell (a segmented control's).\
+            if Kit.focusCard(widget, bb) then return end\
             local i = self.focus_inset or 0\
             Kit.invertRing(bb, x + i, y + i, w - 2 * i, h - 2 * i, Kit.focusWidth(),\
                 self.focus_radius or 0)\
@@ -35524,6 +41133,34 @@ function Kit.quietFocus(fm)\
     return fm\
 end\
 \
+-- sideMove(fm, args) -> true when it moved a FocusManager's cursor along its\
+-- row: in a right-to-left UI, to the control drawn next that way. KOReader's\
+-- own move turns Left and Right round there, taking every row as mirrored,\
+-- and ours are not all: a segmented control, a slider's steps and a tab\
+-- strip stay left to right, some beside controls that are mirrored. Nothing\
+-- to do (nil) in a left-to-right UI, up or down, or before a paint.\
+function Kit.sideMove(fm, args)\
+    local dx = args and args[1] or 0\
+    if dx == 0 or not require(\"ui/bidi\").mirroredUILayout() then return nil end\
+    local row = fm.layout and fm.selected and fm.layout[fm.selected.y]\
+    if not row or #row < 2 then return nil end\
+    local seen = {}\
+    for i, w in ipairs(row) do\
+        local d = w.dimen\
+        if not (d and d.x and d.w) then return nil end\
+        seen[i] = { i = i, x = d.x + d.w / 2 }\
+    end\
+    table.sort(seen, function(a, b) return a.x < b.x end)\
+    for at, s in ipairs(seen) do\
+        if s.i == fm.selected.x then\
+            -- Past an end, round to the other, as KOReader's does.\
+            local to = seen[(at - 1 + (dx > 0 and 1 or -1)) % #seen + 1]\
+            fm:moveFocusTo(to.i, fm.selected.y)\
+            return true\
+        end\
+    end\
+end\
+\
 -- keyFocus(fm, state, seed_y): the keys on a FocusManager our popup rebuilds\
 -- (STYLE.md): the cursor seeded on row seed_y (the first thing a reader\
 -- would reach for, not the strip above it), hidden until the first key,\
@@ -35595,7 +41232,10 @@ function Kit.keyFocus(fm, state, seed_y, page)\
         local w = row and row[fm.selected.x]\
         local d = w and w.dimen\
         if d and d.x then\
-            UIManager:setDirty(target, function() return \"ui\", d end)\
+            -- And a little round it: a ring can stand off its control.\
+            local m = 2 * Kit.focusWidth()\
+            local r = Geom:new{ x = d.x - m, y = d.y - m, w = d.w + 2 * m, h = d.h + 2 * m }\
+            UIManager:setDirty(target, function() return \"ui\", r end)\
         else\
             UIManager:setDirty(target, \"ui\")\
         end\
@@ -35608,13 +41248,31 @@ function Kit.keyFocus(fm, state, seed_y, page)\
             repaint()\
             return true\
         end\
-        local r = move(self, args)\
+        local r = Kit.sideMove(self, args) or move(self, args)\
         local from = back[self.selected.y] and back[self.selected.y][self.selected.x]\
         if from then state.sel = { x = from.x, y = from.y } end\
         return r\
     end\
     -- Rebuilt with the cursor already showing: show it again where it was.\
     if state.shown then fm:moveFocusTo(x, y, FocusManager.FORCED_FOCUS) end\
+end\
+\
+-- scrollIntoView(scroll, item): scroll a ScrollableContainer so item (a\
+-- widget in it, the keys' cursor on it) shows whole, by as little as that\
+-- takes, with a margin. Its rect is where it was last painted: inside the\
+-- scroll that is its place less the offset, so off the view when above or\
+-- below the scroll's own rect.\
+function Kit.scrollIntoView(scroll, item)\
+    if not (scroll and scroll._is_scrollable and scroll.dimen and scroll.dimen.y) then return end\
+    local d = item and item.dimen\
+    if not (d and d.y and d.h) then return end\
+    local top, bottom = scroll.dimen.y, scroll.dimen.y + scroll.dimen.h\
+    local margin = Space.px(12)\
+    if d.y < top then\
+        scroll:_scrollBy(0, d.y - top - margin)\
+    elseif d.y + d.h > bottom then\
+        scroll:_scrollBy(0, d.y + d.h - bottom + margin)\
+    end\
 end\
 \
 -- findCard(widget) -> the kit card in widget (itself, or a few levels in),\
@@ -35628,6 +41286,26 @@ function Kit.findCard(widget, depth)\
         if c then return c end\
     end\
     return nil\
+end\
+\
+-- focusCard(widget, bb) -> true when widget is (or holds) a grey card, whose\
+-- cursor is one black line and no ring (maintainer: \"takes the shadow made\
+-- black and extends it all the way around without changing the size of the\
+-- shape\"): round the card and its shadow, where they were just painted. A\
+-- card outlined as the one in use has its outline drawn thicker: a ring\
+-- inverted it away. Not a black card, on which no black line shows.\
+function Kit.focusCard(widget, bb)\
+    local card = Kit.findCard(widget)\
+    local d = card and card._focus_line and card.dimen\
+    if not (d and d.x) then return false end\
+    local sz, s = card:getSize(), Kit.shadowSize()\
+    local w, h = card.width or sz.w, card.height or sz.h\
+    if card._focus_line == \"outline\" then\
+        bb:paintBorder(d.x, d.y, w, h, Space.px(8), Blitbuffer.COLOR_BLACK, Kit.RADIUS)\
+    else\
+        bb:paintBorder(d.x, d.y, w + s, h + s, s, Blitbuffer.COLOR_BLACK, Kit.RADIUS)\
+    end\
+    return true\
 end\
 \
 -- segmented(o) -> widget, focus_rows: one rounded control split into cells,\
@@ -35971,12 +41649,41 @@ function Kit.pressThen(cell, card, action)\
     end)\
 end\
 \
+-- flashThen(cell, frame, action): a nudge's press. The outlined button\
+-- shows inverted at once, in a black and white refresh (the quickest e-ink\
+-- has, and it suits a black and white button: a grey card could not take\
+-- it), then the action runs straight away and the button is let up. The\
+-- value it changed is the rest of the feedback, so no wait for the panel.\
+-- Without dimen yet (not painted, or headless), just the action.\
+function Kit.flashThen(cell, frame, action)\
+    if not action then return end\
+    local d = cell and cell.dimen\
+    if not (frame and d and d.x) then return action() end\
+    local UIManager = require(\"ui/uimanager\")\
+    local box = Geom:new{ x = d.x, y = d.y, w = d.w + 2, h = d.h + 2 }\
+    frame._pressed = true\
+    UIManager:widgetRepaint(cell, d.x, d.y)\
+    UIManager:setDirty(nil, \"fast\", box)\
+    UIManager:forceRePaint()\
+    frame._pressed = false\
+    local top = UIManager:getTopmostVisibleWidget()\
+    action()\
+    -- Let it up: drawn again unpressed and refreshed. Where the action\
+    -- rebuilt the page, the page's own repaint comes after and covers it.\
+    -- Not when the action closed its window: the button would be drawn\
+    -- back over whatever is under it (as pressThen checks).\
+    if top and not UIManager:isWidgetShown(top) then return end\
+    UIManager:widgetRepaint(cell, d.x, d.y)\
+    UIManager:setDirty(nil, \"ui\", box)\
+end\
+\
 -- card(o) -> a light grey card with a hairline shadow down and right: the\
 -- book popup's action cards and the start menu's module rows. Black when on.\
 --   o[1] the content, o.width/o.height (optional; else sized to content),\
 --   o.on, o.padding (default 0), o.padding_top..., o.radius (Kit.RADIUS),\
 --   o.background (Kit.STRIP_BG), o.outline (a heavy black outline: picked)\
 function Kit.card(o)\
+    if o.plain then return Kit.plainCard(o) end\
     local radius = o.radius or Kit.RADIUS\
     local card = FrameContainer:new{\
         bordersize = 0, margin = 0, radius = radius,\
@@ -35988,7 +41695,37 @@ function Kit.card(o)\
         o[1],\
     }\
     card._kit_card = true\
+    card._focus_line = not o.on and (o.outline and \"outline\" or \"shadow\")   -- Kit.focusCard\
     function card:paintTo(bb, x, y) paintCard(self, bb, x, y, o.outline) end\
+    return card\
+end\
+\
+-- plainCard(o) -> Kit.card's options as a plain button's look: white, a\
+-- black border, no shadow; black when on (STYLE.md: a tap that acts in place\
+-- and opens nothing). The border is drawn over the card's edge, inside its\
+-- size, so content laid out for a borderless card fits as it did.\
+-- o.enabled == false: the border light grey, as a kit button that can't act.\
+function Kit.plainCard(o)\
+    local radius = o.radius or Kit.RADIUS\
+    local card = FrameContainer:new{\
+        bordersize = 0, margin = 0, radius = radius,\
+        padding = o.padding or 0,\
+        padding_top = o.padding_top, padding_bottom = o.padding_bottom,\
+        padding_left = o.padding_left, padding_right = o.padding_right,\
+        background = o.on and Blitbuffer.COLOR_BLACK or (o.background or Blitbuffer.COLOR_WHITE),\
+        width = o.width, height = o.height,\
+        o[1],\
+    }\
+    card._kit_card = true\
+    card._plain = true\
+    local ink = o.enabled == false and Blitbuffer.COLOR_LIGHT_GRAY or Blitbuffer.COLOR_BLACK\
+    function card:paintTo(bb, x, y)\
+        local sz = self:getSize()\
+        local w, h = self.width or sz.w, self.height or sz.h\
+        FrameContainer.paintTo(self, bb, x, y)\
+        bb:paintBorder(x, y, w, h, o.outline and Space.px(4) or Kit.BORDER, ink, radius)\
+        if self._pressed then Kit.invertRounded(bb, x, y, w, h, radius) end\
+    end\
     return card\
 end\
 \
@@ -36001,6 +41738,7 @@ function Kit.cardify(frame, o)\
     frame.radius = Kit.RADIUS\
     if not o.keep_bg then frame.background = Kit.STRIP_BG end\
     frame._kit_card = true\
+    frame._focus_line = not o.keep_bg and (o.outline and \"outline\" or \"shadow\")   -- Kit.focusCard\
     function frame:paintTo(bb, x, y) paintCard(self, bb, x, y, o.outline) end\
     return frame\
 end\
@@ -36012,7 +41750,7 @@ function Kit.heading(text, font_size, fgcolor, max_width)\
     local BFont = require(\"lib/bookshelf_fonts\")\
     local face, bold = BFont:getFace(\"cfont\", math.max(10, (font_size or 20) - 4), { bold = true })\
     return TextWidget:new{ text = require(\"lib/bookshelf_text_segments\").upper(text),\
-        face = face, bold = bold, fgcolor = fgcolor or Blitbuffer.COLOR_DARK_GRAY,\
+        face = face, bold = bold, fgcolor = fgcolor or Kit.DIM,\
         max_width = max_width }\
 end\
 \
@@ -36022,7 +41760,7 @@ end\
 -- faint); a greyed card's grey as it is.\
 function Kit.headInk(ink)\
     -- `not ink`: a Color8 raises when compared with nil.\
-    if not ink or ink == Blitbuffer.COLOR_BLACK then return Kit.DIM_ON_GREY end\
+    if not ink or ink == Blitbuffer.COLOR_BLACK then return Kit.DIM end\
     if ink == Blitbuffer.COLOR_WHITE then return Blitbuffer.COLOR_LIGHT_GRAY end\
     return ink\
 end\
@@ -36049,13 +41787,13 @@ end\
 -- width: the box it wraps in (else TextBoxWidget's default, 400 at 160 dpi,\
 -- whatever the room); align: \"center\" to centre it in that box.\
 -- o.face: a face of its own (else a step under font_size); o.bg: the grey\
--- strip or card it sits on, which takes the darker DIM_ON_GREY.\
+-- strip or card it sits on.\
 function Kit.hintText(text, font_size, width, align, o)\
     o = o or {}\
     local TextBoxWidget = require(\"ui/widget/textboxwidget\")\
     return TextBoxWidget:new{ text = text, width = width, alignment = align,\
         face = o.face or require(\"lib/bookshelf_fonts\"):getFace(\"cfont\", math.max(10, (font_size or 20) - 3)),\
-        fgcolor = o.bg and Kit.DIM_ON_GREY or Blitbuffer.COLOR_DARK_GRAY,\
+        fgcolor = Kit.DIM,\
         bgcolor = o.bg }\
 end\
 \
@@ -36130,17 +41868,41 @@ function Kit.footerRow(actions, w, o)\
         hg }, btns\
 end\
 \
--- The steppers' minus and plus: the symbols font's pair (U+F068, U+F44D),\
--- one width, where the text minus ran wider than its +.\
+-- The symbols font's minus and plus (U+F068, U+F44D). The steppers draw\
+-- theirs instead (Kit.button{ sign = -1 / 1 }): this minus ran wider and\
+-- heavier than its plus.\
 Kit.MINUS, Kit.PLUS = \"\\xEF\\x81\\xA8\", \"\\xEF\\x91\\x8D\"\
+\
+-- Every stepper's nudges (- and +, -10 and +10, chevrons): one width a row\
+-- (Kit.nudgeWidth), NUDGE_PAD inside them at the least, NUDGE_GAP between\
+-- the big step and the small one (maintainer: one look throughout).\
+Kit.NUDGE_PAD = Space.px(10)\
+Kit.NUDGE_GAP = Space.px(10)\
+\
+-- nudgeWidth(buttons, at_least) -> the widest of the built buttons (and\
+-- at_least): build each row's nudges once without a width, then again\
+-- with this one.\
+function Kit.nudgeWidth(buttons, at_least)\
+    local w = at_least or 0\
+    for _i, b in ipairs(buttons) do w = math.max(w, b:getSize().w) end\
+    return w\
+end\
 \
 -- button(opts) -> a small rounded button (lib/bookshelf_chip_button) with the\
 -- popup's border and corner. Takes ChipButton.build's options, and\
--- opts.card: a grey card with no border (STYLE.md: it nudges a value or\
--- opens a thing) rather than an outline.\
+-- opts.card: a grey card with no border (STYLE.md: it opens a thing) rather\
+-- than an outline; opts.nudge: an outline that nudges a value in place,\
+-- inverted at once when tapped.\
 function Kit.button(opts)\
     local card = opts.card\
     opts.card = nil\
+    -- A nudge (a stepper's - and +, a slider's steps, a d-pad key): an\
+    -- outline, shown inverted the moment it is tapped (Kit.flashThen).\
+    if opts.nudge then\
+        opts.nudge = nil\
+        opts.instant = nil\
+        opts.flash = true\
+    end\
     if card then opts.border = 0 end\
     opts.border = opts.border or Kit.BORDER\
     opts.radius = opts.radius or Kit.RADIUS\
@@ -36153,7 +41915,8 @@ end\
 -- a small rounded button, label then icon, the same height as a source\
 -- switch, so every tab's top row holds the same control. Tabs put these at\
 -- the right end of their first row (headerRow).\
---   o.text, o.icon (a symbols-font glyph, optional), o.icon_size (its face\
+--   o.text, o.label (a label widget in place of o.text), o.icon (a\
+--   symbols-font glyph, optional), o.icon_size (its face\
 --   size, default font_size - 2), o.font_size (the popup's), o.inverted\
 --   (busy or on), o.enabled (false: greyed), o.on_tap\
 function Kit.headerButton(o)\
@@ -36161,6 +41924,7 @@ function Kit.headerButton(o)\
     local probe = TextWidget:new{ text = \"Hg\", face = face }\
     return Kit.button{\
         text       = o.text,\
+        label      = o.label,\
         face       = face,\
         icon_glyph = o.icon,\
         icon_face  = o.icon and require(\"ui/font\"):getFace(\"symbols\",\
@@ -36182,9 +41946,10 @@ end\
 \
 -- The light grey strip a tab's controls sit in, edge to edge under the tabs.\
 Kit.STRIP_BG = Blitbuffer.COLOR_GRAY_E\
--- Secondary text (a summary, a description, a hint) on a grey card or\
--- strip: dark grey (0x88) on 0xEE was too faint to read (maintainer).\
-Kit.DIM_ON_GREY = Blitbuffer.COLOR_GRAY_5\
+-- The one grey for text (headings, hints, details), on white and on the grey\
+-- cards and strips: KOReader's dark grey (0x88) is 3.5:1 on white and 3.1:1\
+-- on 0xEE, too faint to read (maintainer); this is 7.5:1 and 6.4:1.\
+Kit.DIM = Blitbuffer.COLOR_GRAY_5\
 \
 -- The hairline shadow under a strip and the action cards: the light grey\
 -- alone is faint on e-ink with no border.\
@@ -36446,30 +42211,36 @@ function Slider.new(o)\
     end\
 \
     local btn_h = TextWidget:new{ text = \"Hg\", face = o.face }:getSize().h + Space.px(12)\
-    -- stepButton(d, by): a grey card stepping by d * by, labelled with the\
+    -- stepButton(d, by): an outlined nudge stepping by d * by, labelled with the\
     -- step (\"-10\", \"+5\"): the fine step beside the track, the big one\
     -- outside it (maintainer: keep both nudges).\
-    -- The kit's minus and plus before the number.\
-    local MINUS, PLUS = Kit.MINUS, Kit.PLUS\
-    local glyph_face = require(\"ui/font\"):getFace(\"symbols\", math.max(10, (o.face and o.face.orig_size or 18) - 4))\
+    -- A drawn minus or plus before the number (sign, one stroke), and all\
+    -- of them one width, the widest's (Kit.nudgeWidth), as every stepper's.\
+    local nudge_w\
     local function stepButton(d, by, label)\
         local enabled = (d < 0 and value > o.min) or (d > 0 and value < o.max)\
-        return Kit.button{ text = label, face = o.face, icon_glyph = d < 0 and MINUS or PLUS,\
-            icon_face = glyph_face, gap = Space.px(2), pad_h = Space.px(8), card = true,\
-            height = btn_h, enabled = enabled, instant = true,\
+        return Kit.button{ text = label, face = o.face, sign = d < 0 and -1 or 1,\
+            gap = Space.px(2), pad_h = Kit.NUDGE_PAD, width = nudge_w, centre = true,\
+            nudge = true, height = btn_h, enabled = enabled,\
             on_tap = function() commit(value + d * by) end }\
     end\
     local step = o.step or 1\
     local fine_label = o.step_label or tostring(step)\
+    local big_label = o.big and (o.big_label or tostring(o.big)) or nil\
+    local probes = { stepButton(-1, step, fine_label), stepButton(1, step, fine_label) }\
+    if big_label then\
+        probes[3] = stepButton(-1, o.big, big_label)\
+        probes[4] = stepButton(1, o.big, big_label)\
+    end\
+    nudge_w = Kit.nudgeWidth(probes)\
     local minus = stepButton(-1, step, fine_label)\
     local plus  = stepButton(1, step, fine_label)\
     local big_minus, big_plus\
-    if o.big then\
-        local big_label = o.big_label or tostring(o.big)\
+    if big_label then\
         big_minus = stepButton(-1, o.big, big_label)\
         big_plus  = stepButton(1, o.big, big_label)\
     end\
-    local gap = Space.px(10)\
+    local gap = Kit.NUDGE_GAP\
     local side = minus:getSize().w + gap\
     if big_minus then side = side + big_minus:getSize().w + gap end\
     local track_w = math.max(Space.px(60), o.width - 2 * side)\
@@ -36550,7 +42321,7 @@ function Slider.new(o)\
     for _i, tv in ipairs(Slider.ticks(o)) do\
         local text = (tv == o.default) and _(\"Default\") or fmt(tv)\
         local lw = TextWidget:new{ text = text, face = o.small,\
-            fgcolor = Blitbuffer.COLOR_DARK_GRAY }\
+            fgcolor = Kit.DIM }\
         local w = lw:getSize().w\
         local cx = r + Slider.xOf(tv, inner, o)\
         local lx = math.max(0, math.min(track_w - w, cx - math.floor(w / 2)))\
@@ -38206,6 +43977,20 @@ function M.settle()\
     end\
 end\
 \
+-- watchQuit(UIManager): quitting on purpose is not a freeze, however soon.\
+-- Exit and Restart say so with an event (main.lua's onExit), but leaving for\
+-- USB storage and a few other exits only call quit.\
+function M.watchQuit(UIManager)\
+    if not M.managesBytecode() then return end\
+    if M._watching or type(UIManager) ~= \"table\" or type(UIManager.quit) ~= \"function\" then return end\
+    M._watching = true\
+    local quit = UIManager.quit\
+    UIManager.quit = function(...)\
+        pcall(M.settle)\
+        return quit(...)\
+    end\
+end\
+\
 -- bytecodeOn([sdir]) -> whether our modules load from compiled copies.\
 function M.bytecodeOn(sdir)\
     if not M.managesBytecode() then return false end\
@@ -38227,6 +44012,9 @@ function M.setBytecode(on, sdir, dir)\
         os.remove(sdir .. \"/\" .. M.TRIP_NAME)\
     else\
         writeFile(L, sdir .. \"/\" .. M.OFF_NAME, \"user\")\
+        -- Nor the ones still waiting to be written.\
+        local BC = package.loaded[\"lib/bookshelf_bytecode\"]\
+        if type(BC) == \"table\" and BC.drop then BC.drop() end\
         if dir and L.symlinkattributes and L.symlinkattributes(dir, \"mode\") == \"directory\" then\
             pcall(removeTree, L, dir .. \"/bytecode\")\
         end\
@@ -38263,6 +44051,7 @@ return M\
 -- A copy that will not load (cut short by a power loss) is passed over and\
 -- written again. Nothing is written on a nearly full disk.\
 local M = {}\
+local unpack = unpack or table.unpack\
 \
 M.PREFIX   = \"lib/bookshelf_\"\
 -- Below this much free space, no copies are written (the source still loads).\
@@ -38351,10 +44140,8 @@ M._writeFile = function(path, code)\
     return (f:close() and wrote) and true or false\
 end\
 \
-local function store(L, dir, base, file, fn)\
+local function writeCopy(L, dir, base, file, code)\
     if not mkdirs(L, dir) or not freeOk(dir) then return end\
-    local ok, code = pcall(string.dump, fn)\
-    if not ok or not code then return end\
     local tmp = dir .. \"/.\" .. file .. \".tmp\"\
     local wrote = M._writeFile(tmp, code)\
     if not wrote or not os.rename(tmp, dir .. \"/\" .. file) then os.remove(tmp); return end\
@@ -38367,6 +44154,39 @@ local function store(L, dir, base, file, fn)\
             end\
         end\
     end)\
+end\
+\
+-- Copies are written once the shelf is up. Each is synced to disk, and the\
+-- first start after an install or an update makes over a hundred: written as\
+-- the modules loaded, a third of that start's shelf opening was the disk.\
+-- hold() keeps them in memory; release(later) then writes one a step,\
+-- later(fn) running fn a little on, and keeps doing so for modules loaded\
+-- after. A start that ends first just compiles the rest again next time.\
+local _held, _later, _stepping\
+\
+local function step()\
+    local c = _held and table.remove(_held, 1)\
+    if c then pcall(writeCopy, unpack(c, 1, 5)) end\
+    _stepping = (_held and #_held > 0) and true or false\
+    if _stepping then _later(step) end\
+end\
+\
+function M.hold() _held = _held or {} end\
+function M.drop() if _held then _held = {} end end\
+\
+function M.release(later)\
+    _held, _later = _held or {}, later\
+    if #_held > 0 and not _stepping then _stepping = true; _later(step) end\
+end\
+\
+-- The dump is made at once (a module's own code, before it has run): only\
+-- the disk waits.\
+local function store(L, dir, base, file, fn)\
+    local ok, code = pcall(string.dump, fn)\
+    if not ok or not code then return end\
+    if not _held then return writeCopy(L, dir, base, file, code) end\
+    _held[#_held + 1] = { L, dir, base, file, code }\
+    if _later and not _stepping then _stepping = true; _later(step) end\
 end\
 \
 -- _search(name) -> a loader for one of our modules, or nil to let the usual\
@@ -38511,6 +44331,41 @@ M.MAX = 6\
 -- Off switch, for tests and the rig's comparison runs.\
 M.enabled = true\
 \
+-- Kept pages are a convenience, so they only hold memory the system has to\
+-- spare: below this much available the oldest pixel copies go first, then\
+-- the oldest pages. MAX stays the ceiling. A pixel copy is 2 MB on a PW5 but\
+-- about 6 MB on a 32-bit colour screen (issue 658: a Clara Colour rose\
+-- 6-10 MB a swipe until the cache was full).\
+M.MIN_FREE_BYTES = 64 * 1024 * 1024\
+M.MIN_FREE_SHARE = 0.10\
+\
+-- memInfo() -> available, total in bytes, or nil when unknown (off Linux,\
+-- tests): then nothing is dropped for memory. KOReader's util.calcFreeMem\
+-- reads /proc/meminfo, with the MemAvailable fallback for old kernels.\
+function M.memInfo()\
+    local ok, util = pcall(require, \"util\")\
+    if not (ok and type(util) == \"table\" and util.calcFreeMem) then return nil end\
+    local ok2, avail, total = pcall(util.calcFreeMem)\
+    if ok2 and tonumber(avail) and tonumber(total) and total > 0 then return avail, total end\
+    return nil\
+end\
+\
+-- shortBy() -> bytes below the floor, or nil when there is room (or no\
+-- telling).\
+local function shortBy()\
+    local avail, total = M.memInfo()\
+    if not avail then return nil end\
+    local need = math.max(M.MIN_FREE_BYTES, total * M.MIN_FREE_SHARE) - avail\
+    return need > 0 and need or nil\
+end\
+\
+local function pxBytes(px)\
+    local bb = px and px.bb\
+    if not bb then return 0 end\
+    local ok, n = pcall(function() return bb:getWidth() * bb:getHeight() * bb:getBpp() / 8 end)\
+    return ok and tonumber(n) or 0\
+end\
+\
 function M.new()\
     return { list = {} }\
 end\
@@ -38562,6 +44417,29 @@ function M.put(pc, entry)\
     table.insert(pc.list, 1, entry)\
     while #pc.list > M.MAX do\
         free(table.remove(pc.list))\
+    end\
+    M._fitMemory(pc)\
+end\
+\
+-- _fitMemory(pc): drop what the cache keeps, oldest first, until the system\
+-- has its floor available again: pixel copies first (their size is known,\
+-- and the page can still be shown from its rows), then whole pages, asking\
+-- again after each, since what a page's rows held is not known.\
+function M._fitMemory(pc)\
+    local need = shortBy()\
+    if not need then return end\
+    for i = #pc.list, 1, -1 do\
+        local e = pc.list[i]\
+        if e.px then\
+            need = need - pxBytes(e.px)\
+            if e.px.bb and e.px.bb.free then pcall(function() e.px.bb:free() end) end\
+            e.px = nil\
+            if need <= 0 then return end\
+        end\
+    end\
+    while #pc.list > 0 do\
+        free(table.remove(pc.list))\
+        if not shortBy() then return end\
     end\
 end\
 \
@@ -39088,6 +44966,18 @@ function M.set(mark, surface, on)\
     BookshelfSettings.save(m.covers, on == true)\
 end\
 \
+-- Issue 653: the series number's \"#N\" pill on a book facing out on a spine\
+-- shelf. Off until chosen: the spines beside it carry their numbers on the\
+-- foot, and a face-out dropped the pill for that reason (05c32180). Shown\
+-- only while the series number shows on spine shelves at all; which books\
+-- get it then follows the Show series # choice, as on covers.\
+M.FACE_OUT_SERIES_KEY = \"show_series_num_faceout\"\
+\
+function M.faceOutSeriesNum()\
+    return M.shown(\"series_num\", \"spines\")\
+        and BookshelfSettings.read(M.FACE_OUT_SERIES_KEY) == true\
+end\
+\
 -- signature(surface) -> a short string that changes whenever any mark's\
 -- switch for this surface does, for a cache of rendered books to key on.\
 -- Each mark gives two characters: whether it is shown, then what the reader\
@@ -39101,6 +44991,9 @@ function M.signature(surface)\
         local e = M.explicit(mark, surface)\
         out[i] = (M.shown(mark, surface) and \"1\" or \"0\")\
             .. (e == nil and \"-\" or (e and \"y\" or \"n\"))\
+    end\
+    if surface == \"spines\" then\
+        out[#out + 1] = M.faceOutSeriesNum() and \"f\" or \"-\"\
     end\
     return table.concat(out)\
 end\
@@ -41309,7 +47202,7 @@ local function statsLine(text, width)\
         local last = i == #Row.STATS_SIZES\
         w = TextWidget:new{\
             text = text, face = BFont:getFace(\"cfont\", size),\
-            fgcolor = Blitbuffer.COLOR_DARK_GRAY,\
+            fgcolor = require(\"lib/bookshelf_popup_kit\").DIM,\
             max_width = last and width or nil,\
         }\
         if last or w:getSize().w <= width then return w end\
@@ -41361,7 +47254,7 @@ function Row.render(item, dimen, opts)\
             CenterContainer:new{\
                 dimen = Geom:new{ w = cover_w, h = cover_h },\
                 TextWidget:new{ text = require(\"lib/bookshelf_i18n\").gettext(\"No cover\"),\
-                    face = BFont:getFace(\"cfont\", 11), fgcolor = Blitbuffer.COLOR_DARK_GRAY,\
+                    face = BFont:getFace(\"cfont\", 11), fgcolor = require(\"lib/bookshelf_popup_kit\").DIM,\
                     max_width = cover_w - Space.px(4) },\
             },\
         }\
@@ -42088,7 +47981,6 @@ local Geom            = require(\"ui/geometry\")\
 local GestureRange    = require(\"ui/gesturerange\")\
 local Size            = require(\"ui/size\")\
 local Space           = require(\"lib/bookshelf_space\")\
-local Font            = require(\"ui/font\")\
 local BFont           = require(\"lib/bookshelf_fonts\")\
 local UIManager       = require(\"ui/uimanager\")\
 local Blitbuffer      = require(\"ffi/blitbuffer\")\
@@ -42664,7 +48556,7 @@ function BookshelfWidget:_buildBookMenuHeader(book, override_width, pill_specs, 
             text  = table.concat(meta_parts, \"  \\xC2\\xB7  \"),  -- middle-dot\
             face  = meta_face,\
             bold  = meta_bold,\
-            fgcolor = rich and (band and require(\"lib/bookshelf_popup_kit\").DIM_ON_GREY or Blitbuffer.COLOR_DARK_GRAY) or nil,\
+            fgcolor = rich and PopupKit.DIM or nil,\
             width = text_w,\
         }\
     end\
@@ -42945,6 +48837,10 @@ function BookshelfWidget:_buildBookMenuHeader(book, override_width, pill_specs, 
     -- Expose the cover thumb frame (stamps its painted dimen) so the detail\
     -- popup can flex it open as tap feedback on its Open button.\
     result._cover_thumb = thumb_widget and thumb_widget[1] or nil\
+    -- What of it a tap does, for the keys: the cover, shown full screen\
+    -- (ReviewsModal:_assemble puts it above the tabs).\
+    result._key_cover = thumb_widget\
+        and require(\"lib/bookshelf_popup_kit\").ringFocus(thumb_widget, 0, 0) or nil\
     return result\
 end\
 \
@@ -43201,7 +49097,7 @@ function BookshelfWidget:_sectionHeadingBar(text, content_w, font_size, inset)\
     local TextWidget     = require(\"lib/bookshelf_colour_text\")\
     local face, bold = BFont:getFace(\"cfont\", math.max(10, (font_size or 18) - 4), { bold = true })\
     local label = TextWidget:new{ text = TextSegments.upper(text), face = face, bold = bold,\
-        fgcolor = Blitbuffer.COLOR_DARK_GRAY }\
+        fgcolor = PopupKit.DIM }\
     local pad_top, pad_bottom = Space.px(22), Space.px(10)\
     local widget = label\
     return FrameContainer:new{\
@@ -43649,10 +49545,8 @@ end\
 -- + on_tab_close) for a book's description(s), or nil when the book has no\
 -- usable description. Shared by _showFullDescription and the combined\
 -- book-detail popup (_showBookDetail).\
-function BookshelfWidget:_descriptionArgs(book)\
-    if not book then return nil end\
-    local Tokens = require(\"lib/bookshelf_tokens\")\
-    -- Render a raw description (either source) to HTML. Two shapes:\
+-- _descriptionHtml(raw) -> a raw description (any source) rendered to HTML,\
+-- or nil when there is nothing in it. Two shapes:\
     --   * EPUB / Calibre blurbs are HTML (<p>, <b>, <br>, …) -> keep the markup\
     --     via the shared sanitiser (whitelisted tags, attributes stripped).\
     --   * Hardcover blurbs are PLAIN TEXT with \\n\\n paragraph breaks and no\
@@ -43661,19 +49555,24 @@ function BookshelfWidget:_descriptionArgs(book)\
     -- A real tag is \"<\" immediately followed by an (optional \"/\" then a) letter\
     -- -- e.g. <p> or </p>. This deliberately does NOT match prose like \"x < y\"\
     -- (space after \"<\"), so plain-text blurbs with a stray angle bracket still\
-    -- take the plain-text path.\
-    local function toHtml(raw)\
-        if type(raw) ~= \"string\" or raw == \"\" then return nil end\
-        local html\
-        if raw:find(\"</?%a\") then html = Tokens.sanitiseReviewHtml(raw) end\
-        if not html or html:gsub(\"%s+\", \"\") == \"\" then\
-            local text = Tokens.cleanDescription(raw) or \"\"\
-            if text == \"\" then return nil end\
-            local esc = text:gsub(\"&\", \"&amp;\"):gsub(\"<\", \"&lt;\"):gsub(\">\", \"&gt;\")\
-            html = \"<p>\" .. (esc:gsub(\"\\n\\n+\", \"</p><p>\"):gsub(\"\\n\", \"<br>\")) .. \"</p>\"\
-        end\
-        return html\
+-- take the plain-text path.\
+function BookshelfWidget._descriptionHtml(raw)\
+    if type(raw) ~= \"string\" or raw == \"\" then return nil end\
+    local Tokens = require(\"lib/bookshelf_tokens\")\
+    local html\
+    if raw:find(\"</?%a\") then html = Tokens.sanitiseReviewHtml(raw) end\
+    if not html or html:gsub(\"%s+\", \"\") == \"\" then\
+        local text = Tokens.cleanDescription(raw) or \"\"\
+        if text == \"\" then return nil end\
+        local esc = text:gsub(\"&\", \"&amp;\"):gsub(\"<\", \"&lt;\"):gsub(\">\", \"&gt;\")\
+        html = \"<p>\" .. (esc:gsub(\"\\n\\n+\", \"</p><p>\"):gsub(\"\\n\", \"<br>\")) .. \"</p>\"\
     end\
+    return html\
+end\
+\
+function BookshelfWidget:_descriptionArgs(book)\
+    if not book then return nil end\
+    local toHtml = BookshelfWidget._descriptionHtml\
 \
     -- The book's OWN (embedded / Calibre) description and Hardcover's. enrichBook\
     -- stashes file_description (the original, even when Hardcover's is the one\
@@ -43753,6 +49652,177 @@ function BookshelfWidget:_descriptionArgs(book)\
         if hc_html and not file_html then args.subtitle = _(\"(from Hardcover)\") end\
     end\
     return args\
+end\
+\
+-- _descriptionTab(book, getModal) -> tab, empty: the book-detail popup's\
+-- Description tab for a local book. Its sources are the book's own\
+-- description and Hardcover's (as _descriptionArgs gives them), and, after a\
+-- search, \"Online\": what Apple Books and Google Books have for it (issue\
+-- 623), one at a time with arrows, kept only by Use this -- closing on one\
+-- keeps nothing. Use this writes it as the book's description in KOReader's\
+-- own metadata (Repo.setDescription). empty: the book has no description of\
+-- its own or from Hardcover.\
+-- _sameTitle(found, own) -> true when an online result's title names the\
+-- book: the same letters and digits, case and punctuation aside, one the\
+-- start of the other (\"The Traveler: A Novel\" for \"The Traveler\").\
+function BookshelfWidget._sameTitle(found, own)\
+    local function squash(s) return (tostring(s or \"\"):lower():gsub(\"[%W_]\", \"\")) end\
+    local a, b = squash(found), squash(own)\
+    if a == \"\" or b == \"\" then return false end\
+    return a:sub(1, #b) == b or b:sub(1, #a) == a\
+end\
+\
+function BookshelfWidget:_descriptionTab(book, getModal)\
+    local bw = self\
+    local toHtml = BookshelfWidget._descriptionHtml\
+    local online, at = nil, 1   -- the search's results, the one on show\
+    local tab = { id = \"description\", label = _(\"Description\") }\
+    local close_cb             -- _descriptionArgs' on_tab_close (1 own, 2 Hardcover)\
+    local empty = false\
+\
+    local function esc(s)\
+        return (tostring(s):gsub(\"&\", \"&amp;\"):gsub(\"<\", \"&lt;\"):gsub(\">\", \"&gt;\"))\
+    end\
+    -- The result's own title and author over it only when it names another\
+    -- book (a search on a title can find a different one, maintainer): for\
+    -- this book they said what the menu says already.\
+    local function onlineHtml(r)\
+        local body = toHtml(r.text) or \"\"\
+        if BookshelfWidget._sameTitle(r.title, book.title) then return body end\
+        local from = r.title and (r.author and T(_(\"%1: %2, %3\"), r.source_label, r.title, r.author)\
+            or T(_(\"%1: %2\"), r.source_label, r.title)) or r.source_label\
+        return \"<p><i>\" .. esc(from) .. \"</i></p>\" .. body\
+    end\
+    -- (Re)build the sources from the book as it now is, the online one last.\
+    local function build(want)\
+        local a = bw:_descriptionArgs(book) or {}\
+        local list = {}\
+        close_cb = a.on_tab_close\
+        if a.tabs then\
+            list[1] = { kind = \"file\", label = a.tabs[1].label, html = a.tabs[1].html }\
+            list[2] = { kind = \"hardcover\", label = a.tabs[2].label, html = a.tabs[2].html }\
+        elseif a.html_body then\
+            local hc = a.subtitle ~= nil\
+            list[1] = { kind = hc and \"hardcover\" or \"file\",\
+                label = hc and _(\"Hardcover\") or _(\"Embedded\"), html = a.html_body }\
+        else\
+            empty = true\
+            -- With every description source off, Search online is greyed out:\
+            -- the note doesn't point at it.\
+            local any = require(\"lib/bookshelf_search_sources\").anyOn(\"description\")\
+            list[1] = { kind = \"none\", label = _(\"Embedded\"), html = \"<p><i>\"\
+                .. esc(any and _(\"This book has no description. Search online to find one.\")\
+                    or _(\"This book has no description.\"))\
+                .. \"</i></p>\" }\
+        end\
+        local active = a.active_tab or 1\
+        if online and online[at] then\
+            list[#list + 1] = { kind = \"online\", html = onlineHtml(online[at]),\
+                label = #online > 1 and T(_(\"Online %1/%2\"), at, #online) or _(\"Online\") }\
+            if want == \"online\" then active = #list end\
+        end\
+        tab.sources = list\
+        tab._active_source = active\
+        tab.active_source = active\
+    end\
+    build()\
+\
+    local function refresh(want)\
+        local keep = tab.sources[tab._active_source or 1]\
+        build(want or (keep and keep.kind))\
+        if not want and keep then\
+            for i, src in ipairs(tab.sources) do\
+                if src.kind == keep.kind then tab._active_source = i end\
+            end\
+        end\
+        local m = getModal()\
+        if m and m.refreshSources then m:refreshSources() end\
+    end\
+\
+    local function search()\
+        -- Every source off (Online tools): nowhere to look.\
+        if not require(\"lib/bookshelf_search_sources\").anyOn(\"description\") then return end\
+        local CoverFetch = require(\"lib/bookshelf_cover_fetch\")\
+        CoverFetch.runWhenOnline(function()\
+            local function run()\
+                local found = require(\"lib/bookshelf_description_sources\").searchOnline(book)\
+                if #found == 0 then\
+                    bw:_hardcoverToast(_(\"No descriptions found\"))\
+                    return\
+                end\
+                online, at = found, 1\
+                refresh(\"online\")\
+            end\
+            local ok_t, Trapper = pcall(require, \"ui/trapper\")\
+            if ok_t and Trapper and Trapper.wrap then Trapper:wrap(run) else run() end\
+        end, function(err)\
+            bw:_hardcoverToast(_(\"Description search failed\"))\
+            logger.warn(\"[bookshelf description] online search error\", tostring(err))\
+        end)\
+    end\
+\
+    local function use()\
+        local r = online and online[at]\
+        if not r then return end\
+        local function apply()\
+            Repo.setDescription(book.filepath, r.text)\
+            -- The book's own description now; Hardcover's stands down.\
+            if book.hardcover_description then\
+                local ok_hc, Hardcover = pcall(require, \"lib/bookshelf_hardcover\")\
+                if ok_hc and Hardcover and Hardcover.setUseDescription then\
+                    Hardcover.setUseDescription(book.filepath, false)\
+                end\
+            end\
+            book.description = r.text\
+            book.file_description = r.text\
+            book.hardcover_description = nil\
+            online, at = nil, 1\
+            refresh(\"file\")\
+            bw:_refreshHardcoverEnrichmentView(\"online-description\", book.filepath)\
+            bw:_hardcoverToast(_(\"Description saved\"))\
+        end\
+        if Repo.customDescription(book.filepath) then\
+            UIManager:show(require(\"ui/widget/confirmbox\"):new{\
+                text = _(\"Replace the description set for this book in Book information?\"),\
+                ok_text = _(\"Replace\"),\
+                ok_callback = apply,\
+            })\
+        else\
+            apply()\
+        end\
+    end\
+\
+    tab.header_buttons = function(m, t)\
+        local fs = (m and m.font_size) or 18\
+        local src = t.sources[t._active_source or 1]\
+        if not (src and src.kind == \"online\") then\
+            return { PopupKit.headerButton{ text = _(\"Search online\\xE2\\x80\\xA6\"),\
+                icon = \"\\xEE\\xB8\\x8D\", font_size = fs, -- search-web\
+                enabled = require(\"lib/bookshelf_search_sources\").anyOn(\"description\"),\
+                on_tap = search } }\
+        end\
+        local btns = {}\
+        if #online > 1 then\
+            btns[#btns + 1] = PopupKit.iconButton{ icon = \"\\xEE\\xA1\\x80\", font_size = fs, -- chevron-left\
+                enabled = at > 1,\
+                on_tap = function() if at > 1 then at = at - 1; refresh(\"online\") end end }\
+            btns[#btns + 1] = PopupKit.iconButton{ icon = \"\\xEE\\xA1\\x81\", font_size = fs, -- chevron-right\
+                enabled = at < #online,\
+                on_tap = function() if at < #online then at = at + 1; refresh(\"online\") end end }\
+        end\
+        btns[#btns + 1] = PopupKit.headerButton{ text = _(\"Use this\"), font_size = fs, on_tap = use }\
+        return btns\
+    end\
+\
+    -- On close, the own / Hardcover choice is adopted as before; an online\
+    -- result on show is not (only Use this keeps one).\
+    tab.on_source_close = function(idx)\
+        local src = tab.sources[idx]\
+        if close_cb and src and (src.kind == \"file\" or src.kind == \"hardcover\") then\
+            close_cb(src.kind == \"hardcover\" and 2 or 1)\
+        end\
+    end\
+    return tab, empty\
 end\
 \
 -- Tapping the description opens the unified book-detail popup (pills always on\
@@ -43911,7 +49981,7 @@ function BookshelfWidget:_actionTileGrid(o)\
     local tile_border = PopupKit.BORDER\
     local gap = Space.px(12)\
     local icon_face  = BFont:getFace(\"symbols\", font_size + 10)\
-    local label_face = Font:getFace(\"cfont\", math.max(10, font_size - 3))\
+    local label_face = BFont:getFace(\"cfont\", math.max(10, font_size - 3))\
     local pad_v = Space.px(12)\
     local function innerW(c)\
         return math.floor((w - (c - 1) * gap) / c) - 2 * tile_border - 2 * Space.px(6)\
@@ -44307,7 +50377,7 @@ function BookshelfWidget:_buildBookEditTab(book, modal, avail_w, avail_h)\
     -- Curated shelves (issue 390), straight after Favorite: the way books get\
     -- onto one. The chooser opens over this menu and stays while shelves are\
     -- ticked; the card is lit when the book is on any of them. (Arranging a\
-    -- book on a hand-ordered shelf is a long-press on it there: _holdBook\
+    -- book is a long-press on it on a hand-ordered or Spines shelf: _holdBook\
     -- opens Arrange, which has a way back here.)\
     do\
         local CUI = require(\"lib/bookshelf_curated_ui\")\
@@ -44505,7 +50575,7 @@ function BookshelfWidget:_buildBookEditTab(book, modal, avail_w, avail_h)\
             }\
             local seg, seg_focus = PopupKit.segmented{\
                 items = items, active = BookList.getBookStatus(book.filepath),\
-                face = Font:getFace(\"cfont\", font_size), width = content_w - 2 * inset,\
+                face = BFont:getFace(\"cfont\", font_size), width = content_w - 2 * inset,\
                 on_pick = function(key)\
                     bw:_commitBookStatus(book, key)\
                     -- The header's reading line says the status too.\
@@ -44734,7 +50804,7 @@ function BookshelfWidget:_buildBookEditTab(book, modal, avail_w, avail_h)\
         local function colHeading(text, w, tighten)\
             local face, bold = BFont:getFace(\"cfont\", math.max(10, font_size - 4), { bold = true })\
             local t = TextWidget:new{ text = require(\"lib/bookshelf_text_segments\").upper(text),\
-                face = face, bold = bold, fgcolor = Blitbuffer.COLOR_DARK_GRAY, max_width = w }\
+                face = face, bold = bold, fgcolor = PopupKit.DIM, max_width = w }\
             return FrameContainer:new{ bordersize = 0, margin = 0, padding = 0,\
                 padding_top = Space.px(22),\
                 padding_bottom = math.max(0, Space.px(10) - (tighten or 0)), t }\
@@ -44765,7 +50835,7 @@ function BookshelfWidget:_buildBookEditTab(book, modal, avail_w, avail_h)\
             if note then\
                 col[#col + 1] = VerticalSpan:new{ width = Space.px(4) }\
                 col[#col + 1] = TextBoxWidget:new{ text = note,\
-                    face = src_face, fgcolor = Blitbuffer.COLOR_DARK_GRAY, width = w }\
+                    face = src_face, fgcolor = PopupKit.DIM, width = w }\
             end\
             return col\
         end\
@@ -44946,7 +51016,7 @@ function BookshelfWidget:_buildBookEditTab(book, modal, avail_w, avail_h)\
             local line = TextBoxWidget:new{\
                 text = T(_(\"Hardcover linked to: %1\"), hc_linked_label),\
                 face = BFont:getFace(\"cfont\", math.max(10, font_size - 3)),\
-                fgcolor = Blitbuffer.COLOR_DARK_GRAY, width = content_w - 2 * inset }\
+                fgcolor = PopupKit.DIM, width = content_w - 2 * inset }\
             local tap = InputContainer:new{ dimen = Geom:new{ w = line:getSize().w, h = line:getSize().h }, line }\
             tap.ges_events = { TapHcLinked = { GestureRange:new{ ges = \"tap\",\
                 range = function() return tap.dimen end } } }\
@@ -45326,7 +51396,7 @@ function BookshelfWidget:_buildMyReviewBody(book, modal, avail_w, avail_h, above
             padding_left = inset, padding_right = inset,\
             padding_top = Space.px(16), padding_bottom = 0,\
             TextWidget:new{ text = _(\"No review yet.\"), face = text_face,\
-                fgcolor = Blitbuffer.COLOR_DARK_GRAY, max_width = content_w },\
+                fgcolor = PopupKit.DIM, max_width = content_w },\
         }\
         local used = 0\
         for _i, w in ipairs(col) do used = used + w:getSize().h end\
@@ -45417,8 +51487,11 @@ function BookshelfWidget:_buildBookCoverTab(book, show_parent, avail_w, avail_h,
     local device_btn = PopupKit.headerButton{ text = _(\"Choose from device\"),\
         icon = \"\\xEE\\xA5\\x8E\", font_size = base, -- folder-image\
         on_tap = function() bw:_pickBookCoverFromDevice(book, modal, state) end }\
+    -- Greyed out with every cover source off (Online tools).\
+    local online_on = require(\"lib/bookshelf_search_sources\").anyOn(\"cover\")\
     local online_btn = PopupKit.headerButton{ text = _(\"Search online\\xE2\\x80\\xA6\"),\
         icon = \"\\xEE\\xB8\\x8D\", font_size = base, -- search-web\
+        enabled = online_on,\
         on_tap = function() bw:_searchOnlineCovers(book, state, modal) end }\
     local strip = PopupKit.headerRow{ width = avail_w, inset = side_pad,\
         buttons = { device_btn, online_btn } }\
@@ -45477,7 +51550,8 @@ function BookshelfWidget:_buildBookCoverTab(book, show_parent, avail_w, avail_h,
         col[#col + 1] = CenterContainer:new{\
             dimen = Geom:new{ w = content_w, h = math.max(cell_h, Screen:scaleBySize(80)) },\
             TextWidget:new{\
-                text = _(\"No covers stored yet. Use Search online or Choose from device.\"),\
+                text = online_on and _(\"No covers stored yet. Use Search online or Choose from device.\")\
+                    or _(\"No covers stored yet. Use Choose from device.\"),\
                 face = BFont:getFace(\"cfont\", 15),\
                 max_width = content_w - Space.px(20),\
             },\
@@ -45695,15 +51769,14 @@ function BookshelfWidget:_applyCoverCandidate(book, candidate, modal, state)\
         and _(\"Reverted to embedded cover\") or _(\"Cover updated\"))\
 end\
 \
--- File picker (any image) -> apply as cover. Same PathChooser shape as\
+-- File picker (any image) > apply as cover. Same image picker as\
 -- _pickFolderImage; routes through _applyCoverCandidate so refresh/reopen match.\
 function BookshelfWidget:_pickBookCoverFromDevice(book, modal, state)\
     if not (book and book.filepath) then return end\
-    local ImagePicker = require(\"lib/bookshelf_image_picker\")\
     local bw = self\
     local start_path = require(\"lib/bookshelf_home_dir\").get()\
         or (book.filepath:match(\"^(.*)/[^/]+$\")) or \"/\"\
-    UIManager:show(ImagePicker.new{\
+    require(\"lib/bookshelf_image_chooser\").show{\
         title            = _(\"Choose cover image\"),\
         path             = start_path,\
         onConfirm        = function(image_path)\
@@ -45711,13 +51784,15 @@ function BookshelfWidget:_pickBookCoverFromDevice(book, modal, state)\
                 { kind = \"device\", local_path = image_path, source_label = _(\"Device\") },\
                 modal, state)\
         end,\
-    })\
+    }\
 end\
 \
 -- \"Search online\" -> fetch candidates (Wi-Fi-gated, user-initiated), then drop\
 -- them into the grid. Wrapped in Trapper so per-source progress shows and the\
 -- user can cancel; never auto-fetches (privacy invariant).\
 function BookshelfWidget:_searchOnlineCovers(book, state, modal)\
+    -- Every source off (Online tools): nowhere to look.\
+    if not require(\"lib/bookshelf_search_sources\").anyOn(\"cover\") then return end\
     local CoverFetch = require(\"lib/bookshelf_cover_fetch\")\
     local bw = self\
     CoverFetch.runWhenOnline(function()\
@@ -45839,7 +51914,7 @@ function BookshelfWidget:_buildSourceActionsTab(model, modal, avail_w, avail_h)\
                     { label = _(\"Finished\"), key = \"complete\" },\
                 },\
                 active = active,\
-                face = Font:getFace(\"cfont\", font_size), width = content_w - 2 * inset,\
+                face = BFont:getFace(\"cfont\", font_size), width = content_w - 2 * inset,\
                 on_pick = function(key)\
                     if st.path then self:_commitBookStatus({ filepath = st.path }, key) end\
                     if st.on_pick then st.on_pick(key) end\
@@ -46128,7 +52203,7 @@ function BookshelfWidget:_showBookDetail(book, opts)\
                             padding_top = 0, padding_bottom = Space.px(4),\
                             TextBoxWidget:new{ text = empty_msg,\
                                 face = BFont:getFace(\"cfont\", base),\
-                                fgcolor = Blitbuffer.COLOR_DARK_GRAY, width = pills_w },\
+                                fgcolor = PopupKit.DIM, width = pills_w },\
                         }\
                     end\
                 end\
@@ -46687,8 +52762,16 @@ function BookshelfWidget:_showBookDetail(book, opts)\
     -- Hardcover tab -- making it obvious both are descriptions and keeping the\
     -- tab strip short. The chosen source persists on close (on_source_close).\
     local desc_args = remote and { html_body = self._sourceDetailHtml(remote) }\
-        or self:_descriptionArgs(book) or {}\
-    if desc_args.tabs then\
+        or (not book.filepath and self:_descriptionArgs(book)) or {}\
+    local desc_empty = false\
+    if not remote and book.filepath then\
+        -- A local book's tab is always there, with Search online (issue 623):\
+        -- a book with no description is the one most in want of it.\
+        local dtab\
+        dtab, desc_empty = self:_descriptionTab(book, function() return modal end)\
+        desc_idx = #tabs + 1\
+        tabs[desc_idx] = dtab\
+    elseif desc_args.tabs then\
         desc_idx = #tabs + 1\
         tabs[desc_idx] = {\
             id = \"description\", label = _(\"Description\"),\
@@ -46736,7 +52819,7 @@ function BookshelfWidget:_showBookDetail(book, opts)\
         -- A count with nothing under it: say why, not \"no reviews\".\
         local empty_text\
         if Hardcover.reviewsWithheld and Hardcover.reviewsWithheld(result) then\
-            empty_text = _(\"Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Hardcover enrichment > Hardcover API key. You stay signed in.\")\
+            empty_text = _(\"Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Online tools > Hardcover > Hardcover API key. You stay signed in.\")\
         end\
         return Tokens.reviewsHtml{ reviews = list, empty_text = empty_text }\
     end\
@@ -46900,7 +52983,7 @@ function BookshelfWidget:_showBookDetail(book, opts)\
         active_tab = cover_idx\
     elseif opts.active == \"highlights\" and highlights_idx then\
         active_tab = highlights_idx\
-    elseif desc_idx then\
+    elseif desc_idx and not desc_empty then\
         active_tab = desc_idx  -- the chip bar defaults to the hero's source\
     else\
         active_tab = edit_idx or 1\
@@ -47569,13 +53652,9 @@ function BookshelfWidget:_curatedTakeOff(fp)\
                     end\
                 end\
             end\
-            if type(t.spine_poses) == \"table\" and t.spine_poses[fp] then\
-                t.spine_poses[fp] = nil\
-                if not next(t.spine_poses) then t.spine_poses = nil end\
-                dirty = true\
-            end\
             return dirty\
         end)\
+        require(\"lib/bookshelf_shelf_looks\").dropBook(self.chip, fp)\
     end\
     return gone\
 end\
@@ -47600,8 +53679,9 @@ end\
 -- _poseShelf() -> the shelf on screen when its books' looks can be set by\
 -- hand (Face out, Lay flat): any shelf on Spines, at any level but inside a\
 -- box set, where every book stands cover forward. The looks are the\
--- shelf's own (tab.spine_poses), whatever its source.\
+-- shelf's own (lib/bookshelf_shelf_looks), whatever its source.\
 function BookshelfWidget:_poseShelf()\
+    if self.profile then return nil end -- fixed profiles are not editable TabModel records\
     if not (self._isSpineMode and self:_isSpineMode()) then return nil end\
     if self._inBoxSet and self:_inBoxSet() then return nil end\
     return TabModel().getById(self.chip)\
@@ -47678,7 +53758,7 @@ end\
 \
 -- _curatedSetPose(fp, pose) -> true when the book's look changed (and was\
 -- saved). pose: \"out\", \"spine\", \"flat\", or \"reason\" (back to whatever the\
--- shelf's Face out says). Kept in tab.spine_poses, and only where it differs\
+-- shelf's Face out says). Kept in lib/bookshelf_shelf_looks, and only where it differs\
 -- from the reasons, so a book turned back is no exception. A Choose for each\
 -- book shelf's own sets (spine_face_out.spine / .flat, from before) move into\
 -- the map on the first change.\
@@ -47691,29 +53771,59 @@ function BookshelfWidget:_curatedSetPose(fp, pose)\
     local want = pose\
     if pose == \"reason\" then want = reason_out and \"out\" or \"spine\" end\
     if was == want then return false end\
-    local changed = false\
-    withMods(self, function(_mods, t)\
-        local poses = type(t.spine_poses) == \"table\" and t.spine_poses or {}\
-        local v = faceChoice(t)\
-        if v then\
-            -- Choose for each book (6.7.0) is All books now, its turned and\
-            -- flat books kept as looks of their own.\
+    local Looks = require(\"lib/bookshelf_shelf_looks\")\
+    local chip = tab0.id\
+    -- Choose for each book (6.7.0) is All books now, its turned and flat\
+    -- books kept as looks of their own. Moved when the looks left the\
+    -- settings file (Looks.migrate); here for a shelf that missed it.\
+    if faceChoice(tab0) then\
+        withMods(self, function(_mods, t)\
+            local v = faceChoice(t)\
+            if not v then return false end\
+            local have = Looks.poses(chip) or {}\
             for _i, k in ipairs({ \"spine\", \"flat\" }) do\
-                if type(v[k]) == \"table\" then\
-                    for p2, on in pairs(v[k]) do\
-                        if on and poses[p2] == nil then poses[p2] = k end\
-                    end\
+                for p2, on in pairs(type(v[k]) == \"table\" and v[k] or {}) do\
+                    if on and have[p2] == nil then Looks.setPose(chip, p2, k) end\
                 end\
             end\
             t.spine_face_out = \"all\"\
-        end\
-        local default = reason_out and \"out\" or \"spine\"\
-        poses[self:_poseKey(fp)] = (want ~= default) and want or nil\
-        t.spine_poses = next(poses) and poses or nil\
-        changed = true\
-        return true\
-    end)\
-    return changed\
+            return true\
+        end)\
+    end\
+    local default = reason_out and \"out\" or \"spine\"\
+    -- One row in the facts database: the settings file is not written.\
+    Looks.setPose(chip, self:_poseKey(fp), (want ~= default) and want or nil)\
+    return true\
+end\
+\
+-- _curatedSize(fp) -> the book's Size on this shelf, a percentage (100 is\
+-- its usual size; SpineShelf.sizePct).\
+function BookshelfWidget:_curatedSize(fp)\
+    local tab = self:_poseShelf()\
+    return require(\"lib/bookshelf_book_size\").pct(\
+        tab and require(\"lib/bookshelf_shelf_looks\").sizes(tab.id), self:_poseKey(fp))\
+end\
+\
+-- _curatedSetSize(fp, pct) -> true when the book's Size changed (and was\
+-- saved): held to SIZE_MIN..SIZE_MAX in SIZE_STEP steps, 100 stored as\
+-- nothing.\
+function BookshelfWidget:_curatedSetSize(fp, pct)\
+    if not fp or not self:_poseShelf() then return false end\
+    if not tonumber(pct) then return false end\
+    pct = require(\"lib/bookshelf_book_size\").snap(pct)\
+    if pct == self:_curatedSize(fp) then return false end\
+    -- One row in the facts database: the settings file is not written.\
+    require(\"lib/bookshelf_shelf_looks\").setSize(self:_poseShelf().id, self:_poseKey(fp), pct)\
+    return true\
+end\
+\
+-- _curatedPoseItems() -> Arrange's three ways to stand a book, as a\
+-- segmented control's items: Spine, Face out, Lay flat (keys are\
+-- _curatedSetPose's).\
+function BookshelfWidget:_curatedPoseItems()\
+    return { { key = \"spine\", label = _(\"Spine\") },\
+             { key = \"out\",   label = _(\"Face out\") },\
+             { key = \"flat\",  label = _(\"Lay flat\") } }\
 end\
 \
 -- _curatedSetFaceOut(fp, on) -> true when the book was turned (and saved).\
@@ -47937,7 +54047,8 @@ function BookshelfWidget:_curatedShow(fp, follow)\
                 if ok and type(firsts) == \"table\" then\
                     for i = 1, #firsts do if firsts[i] <= pos then from = firsts[i] end end\
                 end\
-                self._cursor = math.max(1, from)\
+                from = math.max(1, from)\
+                if from ~= self._cursor then self:_goToItem(from) end\
             end\
         elseif not (self._activeShelfModules and self:_activeShelfModules()) then\
             -- A cover shelf with pieces on it pages by SLOTS, not books:\
@@ -48091,11 +54202,11 @@ function BookshelfWidget:_arrangeShelf(any)\
     return book and self:_curatedMoveMenu(book) or nil\
 end\
 \
--- _holdBook(book): a long-press on a book on the shelf. On a hand-ordered\
--- shelf that can be arranged (or only waits for \"Place by hand\"), Arrange,\
--- which has a way to the book menu; anywhere else the book menu\
--- (maintainer: the Arrange card in the book menu goes, a long-press on the\
--- shelf opens Arrange).\
+-- _holdBook(book): a long-press on a book on the shelf. Arrange, which has\
+-- a way to the book menu, wherever the book can be arranged: on a\
+-- hand-ordered shelf that can be (or only waits for \"Place by hand\"), and\
+-- on any Spines shelf, for its looks (maintainer: a long-press is how\
+-- books get arranged). Anywhere else the book menu.\
 function BookshelfWidget:_holdBook(book)\
     local fp = book and book.filepath\
     local list = fp and self:_curatedList()\
@@ -48103,31 +54214,10 @@ function BookshelfWidget:_holdBook(book)\
         local ok, why = self:_curatedArrangeable()\
         if ok or why == \"unordered\" then return self:_curatedMoveMenu(book) end\
     end\
-    return self:_showBookDetail(book, { active = \"edit\" })\
-end\
-\
--- The two pose chips of a book's hold menu: Face out and Lay flat, on any\
--- hand-ordered Spines shelf. A lit chip is how the book stands now (by hand\
--- or by the shelf's reasons). Face out lit turns it spine out, unlit faces it\
--- out; Lay flat unlit lays it down, lit stands it back as the shelf's reasons\
--- would. on_change runs after the look actually changed.\
-function BookshelfWidget:_curatedPoseChips(fp, on_change)\
-    local UI, pose = CuratedUI(), self:_curatedPose(fp)\
-    local chips = {}\
-    for _i, c in ipairs({\
-        { icon = UI.ICON_FACE, text = _(\"Face out\"), pose = \"out\" },\
-        { icon = UI.ICON_FLAT, text = _(\"Lay flat\"), pose = \"flat\" },\
-    }) do\
-        chips[#chips + 1] = { icon = c.icon, text = c.text, on = pose == c.pose,\
-            callback = function()\
-                local to = c.pose\
-                if pose == c.pose then to = (c.pose == \"flat\") and \"reason\" or \"spine\" end\
-                if self:_curatedSetPose(fp, to) and on_change then\
-                    on_change()\
-                end\
-            end }\
+    if fp and self:_poseShelf() and plainBook(book) then\
+        return self:_curatedMoveMenu(book)\
     end\
-    return chips\
+    return self:_showBookDetail(book, { active = \"edit\" })\
 end\
 \
 -- _arrangeOpen() -> true when the shelf must be drawn again: an Arrange\
@@ -48187,6 +54277,15 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- title bar cuts a long one at its end.\
     local function titleText() return require(\"ffi/util\").template(_(\"Arrange: %1\"), title) end\
     local function close() if d then UIManager:close(d) end end\
+    -- The shelf's redraw for a run of taps (lib/bookshelf_settle): drawn on\
+    -- every one, quick taps on Size or Right queued behind it.\
+    local Settle = require(\"lib/bookshelf_settle\")\
+    local owed = Settle.new(function()\
+        -- Closed some other way (a book opened): nothing left to draw for.\
+        if not (d and UIManager:isWidgetShown(d)) then return end\
+        bw:_curatedShow(fp)\
+        d:refresh()\
+    end)\
     -- putDown(redraw, taken): Arrange left by anything but the piece's menu\
     -- (_arrangeClose), the shelf drawn again once for that and for a caller\
     -- with its own reason to. The books leaning again, a page holds fewer of\
@@ -48197,17 +54296,22 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     -- the page on screen did not show.\
     local function putDown(redraw, taken)\
         local shown = not taken and fp and bw:_bookOnPage(fp)\
+        -- One still owed is drawn here, on the page that now holds the book.\
+        local due = owed:take()\
         local lean = bw:_arrangeClose()\
-        if lean or redraw then bw:_curatedRedraw((lean and shown) and { fp = fp } or nil) end\
+        if lean or redraw or due then\
+            bw:_curatedRedraw(((lean or due) and shown) and { fp = fp } or nil)\
+        end\
     end\
     -- Handed over to a pinned piece's menu (onTapPiece): Arrange goes on.\
     local handing = false\
     local function after(moved)\
         if not moved then return end\
+        owed:take()\
         bw:_curatedShow(fp)\
         if d then d:refresh() end\
     end\
-    local function step(dir) after(bw:_curatedStep(fp, dir)) end\
+    local function step(dir) if bw:_curatedStep(fp, dir) then owed:later(0) end end\
     local function edge(dir) after(bw:_curatedToEdge(fp, dir)) end\
     local function takeOff()\
         close()\
@@ -48226,43 +54330,36 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             end)\
         end\
     end\
-    -- The strip at the top: which collection the shelf is, and the two ways\
-    -- out of arranging (maintainer): the shelf's editor, and the book's menu\
-    -- for the book picked up (what a long-press opened before it opened\
-    -- this).\
-    local function strip()\
+    -- The ways out of arranging (maintainer): the shelf's editor, named\
+    -- with the shelf as the bar names it (icons and pictures too), and the\
+    -- book's menu for the book picked up (what a long-press opened before\
+    -- it opened this). Both open a page: grey cards, at the menu's foot.\
+    local function openers()\
         local T = require(\"ffi/util\").template\
-        local text\
-        if hand then\
-            local _l, tab = bw:_curatedList()\
-            text = T(_(\"This shelf uses the %1 collection.\"), CuratedUI().collectionName(tab) or \"\")\
-        else\
-            -- A sorted shelf: its sort, which is why its books do not move,\
-            -- short enough to sit beside the buttons.\
-            local ok, line = pcall(function()\
-                return require(\"lib/bookshelf_chip_editor\").sortLine(TabModel().getById(bw.chip))\
-            end)\
-            text = (ok and line) or \"\"\
+        local tab = TabModel().getById(bw.chip)\
+        local name = tab and tab.label\
+        local edit = { text = _(\"Edit shelf\") .. \"\\xE2\\x80\\xA6\" }\
+        if name and name ~= \"\" then\
+            edit = { text = T(_(\"Edit %1 shelf\"), name) .. \"\\xE2\\x80\\xA6\",\
+                     template = _(\"Edit %1 shelf\") .. \"\\xE2\\x80\\xA6\", shelf = name }\
         end\
-        return { { type = \"summary\", text = text,\
-            -- Edit shelf, then \"Edit\" with a book at the right, as a pinned\
-            -- piece's Arrange menu has \"Edit\" with its cup: the same two\
-            -- buttons in both, the icon the one that changes (maintainer).\
-            actions = {\
-                { label = _(\"Edit shelf\"), callback = function()\
-                    close()\
-                    putDown()\
-                    local t2 = TabModel().getById(bw.chip)\
-                    if t2 then\
-                        require(\"lib/bookshelf_chip_editor\"):editTab(t2.id, { bw = bw, on_change = function(info) bw:_afterChipEdit(info) end })\
-                    end\
-                end },\
-                { icon = \"\\xEE\\x9E\\xBD\", label = _(\"Edit\"), callback = function()   -- book-open-variant\
-                    close()\
-                    putDown()\
-                    bw:_showBookDetail(book_now(), { active = \"edit\" })\
-                end },\
-            } } }\
+        return {\
+            -- The book menu: its details as well as its Edit tab, so not\
+            -- plain \"Edit\", which read as editing the arrangement.\
+            { text = _(\"Book details\") .. \"\\xE2\\x80\\xA6\", callback = function()\
+                close()\
+                putDown()\
+                bw:_showBookDetail(book_now(), { active = \"edit\" })\
+            end },\
+            { text = edit.text, template = edit.template, shelf = edit.shelf, callback = function()\
+                close()\
+                putDown()\
+                local t2 = TabModel().getById(bw.chip)\
+                if t2 then\
+                    require(\"lib/bookshelf_chip_editor\"):editTab(t2.id, { bw = bw, on_change = function(info) bw:_afterChipEdit(info) end })\
+                end\
+            end },\
+        }\
     end\
     local function standPiece()\
         require(\"lib/bookshelf_ornament_browser\").show(nil, {\
@@ -48278,6 +54375,17 @@ function BookshelfWidget:_curatedMoveMenu(book)\
                 end\
             end,\
         })\
+    end\
+    -- size(delta) -> the Size stepper's button: one step larger or smaller.\
+    local function size(delta)\
+        return function()\
+            local STEP = require(\"lib/bookshelf_book_size\").STEP\
+            if bw:_curatedSetSize(fp, bw:_curatedSize(fp) + delta * STEP) then\
+                -- The size in the menu at once, the shelf when the taps pause.\
+                owed:later(Settle.PAUSE)\
+                if d then d:refresh() end\
+            end\
+        end\
     end\
     local function page()\
         local ok, why = bw:_curatedArrangeable()\
@@ -48300,7 +54408,9 @@ function BookshelfWidget:_curatedMoveMenu(book)\
                         or (c.page and bw:_curatedCanPage(fp, c.page)) or false,\
                     callback = function()\
                         if c.step then step(c.step)\
-                        elseif c.page then after(bw:_curatedToPage(fp, c.page))\
+                        elseif c.page then\
+                            owed:now()   -- the next page counts from the one on screen\
+                            after(bw:_curatedToPage(fp, c.page))\
                         else edge(c.edge) end\
                     end }\
             end\
@@ -48340,21 +54450,29 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             end\
             if #items > 0 then blocks[#blocks + 1] = { type = \"chips\", items = items } end\
         end\
+        local function changed() after(true) end\
         local extras = {}\
-        -- Cover forward, spine out or lying flat, this book: any Spines\
-        -- shelf (_poseShelf).\
         if bw:_curatedPoseOffered() then\
-            for _i, chip in ipairs(bw:_curatedPoseChips(fp, function()\
-                bw:_curatedShow(fp)\
-                if d then d:refresh() end\
-            end)) do\
-                extras[#extras + 1] = chip\
-            end\
+            -- How the book stands, one of three, and its Size, on one line\
+            -- (maintainer): Spine is a choice of its own, so the way back to\
+            -- it shows, and the one picked is always lit.\
+            blocks[#blocks + 1] = { type = \"stepper\",\
+                seg = { items = bw:_curatedPoseItems(), active = bw:_curatedPose(fp),\
+                        on_pick = function(key)\
+                            if bw:_curatedSetPose(fp, key) then changed() end\
+                        end },\
+                value = tostring(bw:_curatedSize(fp)) .. \"%\",\
+                on_dec = size(-1), on_inc = size(1),\
+                -- A tap on the size puts it back to 100% (as the ornament\
+                -- menu's values); at 100% a plain label.\
+                on_reset = bw:_curatedSize(fp) ~= 100 and function()\
+                    if bw:_curatedSetSize(fp, 100) then changed() end\
+                end or nil }\
         end\
         if hand then\
             extras[#extras + 1] = { icon = UI.ICON_REMOVE, text = _(\"Remove from collection\"), callback = takeOff }\
         end\
-        -- Add ornament last (after the book's own actions, maintainer). Only\
+        -- Add ornament after the book's own actions (maintainer). Only\
         -- where a piece would show: a spine shelf's top level, with Modules >\
         -- On the shelf on.\
         local on_shelf = true\
@@ -48367,8 +54485,12 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             extras[#extras + 1] = { icon = UI.ICON_ORNAMENT, text = _(\"Add ornament\") .. \"\\xE2\\x80\\xA6\",\
                 callback = standPiece }\
         end\
-        if #extras > 0 then blocks[#blocks + 1] = { type = \"chips\", items = extras } end\
-        return { strip = strip(), blocks = blocks }\
+        for _i, o in ipairs(openers()) do extras[#extras + 1] = o end\
+        -- The menu's whole width, in even rows where the words do not fit\
+        -- one line (a collection's four: two and two). No Reset (maintainer):\
+        -- each control above undoes itself.\
+        blocks[#blocks + 1] = { type = \"chips\", fill = \"wrap\", items = extras }\
+        return { blocks = blocks }\
     end\
     bw._tap_selected_fp = fp\
     -- The books stand upright while one is arranged among them; drawn again\
@@ -48383,7 +54505,11 @@ function BookshelfWidget:_curatedMoveMenu(book)\
             -- upright under it.\
             local down = bw._tap_selected_fp == fp\
             if down then bw._tap_selected_fp = nil end\
-            if not handing then putDown(down) elseif down then bw:_curatedRedraw() end\
+            if not handing then putDown(down)\
+            else\
+                local due = owed:take()\
+                if down or due then bw:_curatedRedraw(due and { fp = fp } or nil) end\
+            end\
         end,\
         anchor = function()\
             local cw = d and d.frame and d.frame:getSize().w\
@@ -48420,7 +54546,7 @@ function BookshelfWidget:_curatedMoveMenu(book)\
         if cur_book.filepath ~= other then cur_book = { filepath = other, title = title } end\
         fp = other\
         bw._tap_selected_fp = fp\
-        bw:_curatedRedraw()\
+        bw:_curatedRedraw(owed:take() and { fp = fp } or nil)\
         d:refresh()\
     end\
     -- A tap on another book on the shelf: that one is picked up (maintainer:\
@@ -48482,24 +54608,31 @@ function BookshelfWidget:_curatedMoveMenu(book)\
     end\
     -- A swipe on the shelf, off the picked-up book: the page turns and the\
     -- menu stays, so a book can be sent to a place on another page.\
-    local function onSwipeShelf(ges)\
-        if not (ges and ges.pos) then return false end\
-        local frame = d.frame and d.frame.dimen\
-        if frame and ges.pos:intersectWith(frame) then return false end\
-        local by = UI.swipeStep(ges.direction, mirrored)\
-        if not by then return false end\
-        if by == -1 then\
+    local function turnShelf(dir)\
+        owed:now()   -- the page turned from is the one the last tap left\
+        if dir > 0 then\
             if bw._paginateNext then bw:_paginateNext() end\
         elseif bw._paginatePrev then\
             bw:_paginatePrev()\
         end\
         -- The turn keeps the book lifted while arranging (_paginateNext),\
         -- so the page turned to is drawn once, with it up when it is there.\
+    end\
+    local function onSwipeShelf(ges)\
+        if not (ges and ges.pos) then return false end\
+        local frame = d.frame and d.frame.dimen\
+        if frame and ges.pos:intersectWith(frame) then return false end\
+        local by = UI.swipeStep(ges.direction, mirrored)\
+        if not by then return false end\
+        turnShelf(by == -1 and 1 or -1)\
         return true\
     end\
+    -- The page buttons turn it too (GestureZones.takePageKey).\
+    function d:onPageKey(dir) turnShelf(dir) end\
     local handle = d.handleEvent\
     function d:handleEvent(event)\
         local ev = event.handler == \"onGesture\" and event.args and event.args[1]\
+        if ev and self.catchUp then self:catchUp() end\
         if ev and ev.ges == \"swipe\" and (onSwipeBook(ev) or onSwipeShelf(ev)) then return true end\
         if ev and ev.ges == \"tap\" and onTapPiece(ev) then return true end\
         if ev and ev.ges == \"tap\" and onTapBook(ev) then return true end\
@@ -48725,7 +54858,8 @@ function BookshelfWidget:_opdsResetFlattenedChildren(server_key, win)\
         for _i = 1, #page do\
             local rec = page[_i]\
             local url = rec and rec.is_opds_nav and rec.opds and rec.opds.feed_url\
-            if url and Repo.opdsLoneChildBook(server_key, url) then\
+            if url and not require(\"lib/bookshelf_opds_feed\").keepsFolder(rec)\
+                    and Repo.opdsLoneChildBook(server_key, url) then\
                 OpdsWindow.reset(server_key, url)\
                 n = n + 1\
             end\
@@ -49462,8 +55596,13 @@ local function _opdsNavResolveQueue(records, chip)\
                 -- 13 seconds on device for no visual change whatsoever.\
                 -- Unknown count still gets fetched -- most catalogs say\
                 -- nothing, and those are exactly the ones worth asking.\
+                -- nav_keep_folder (a count in the entry's own text, as\
+                -- calibre's author lists give it) never flattens at all, so\
+                -- even a stated 1 has nothing to resolve (issue 650: 28\
+                -- fetches a page of authors).\
                 local declared = tonumber(rec.nav_item_count)\
-                local one_book_possible = not declared or declared <= 1\
+                local one_book_possible = not OpdsFeed.keepsFolder(rec)\
+                    and (not declared or declared <= 1)\
                 local win = OpdsWindow.load(sk, rec.opds.feed_url)\
                 if one_book_possible and (win.fetched_at or 0) <= 0 then\
                     local server = OpdsSource.getServer(sk)\
@@ -52184,7 +58323,10 @@ function BookshelfWidget:_expandOpdsNav(rec, no_fetch)\
             function() self:_expandOpdsNav(rec, true) end)\
         return\
     end\
-    local lone = Repo.opdsLoneChildBook(server_key, feed_url)\
+    -- A folder that states its count stays a folder (issue 650), so the tap\
+    -- drills just as the tile looks; the render path makes the same check.\
+    local lone = not require(\"lib/bookshelf_opds_feed\").keepsFolder(rec)\
+        and Repo.opdsLoneChildBook(server_key, feed_url)\
     if lone then\
         -- Same journey as a plain book tap: the first tap stages the\
         -- flattened book in the hero (cover and description fetch included),\
@@ -59143,7 +65285,7 @@ return setmetatable(map, { orbitui_embedded = embedded, orbitui_bookshelf_locale
 msgid \"\"\
 msgstr \"\"\
 \"Report-Msgid-Bugs-To: \\n\"\
-\"POT-Creation-Date: 2026-12-11 20:05+0000\\n\"\
+\"POT-Creation-Date: 2026-12-26 11:36+0000\\n\"\
 \"Language: tr\\n\"\
 \"MIME-Version: 1.0\\n\"\
 \"Content-Type: text/plain; charset=UTF-8\\n\"\
@@ -59646,6 +65788,18 @@ msgstr \"Tema: %1\"\
 msgid \"Theme\"\
 msgstr \"Tema\"\
 \
+msgid \"Choose tile image\"\
+msgstr \"Kutucuk görselini seç\"\
+\
+msgid \"Tile image: %1\"\
+msgstr \"Kutucuk görseli: %1\"\
+\
+msgid \"Tile image\"\
+msgstr \"Kutucuk görseli\"\
+\
+msgid \"Choose image…\"\
+msgstr \"Görsel seç…\"\
+\
 msgid \"Off in Settings\"\
 msgstr \"Ayarlarda kapalı\"\
 \
@@ -59772,9 +65926,6 @@ msgstr \"Sabitlenenler\"\
 msgid \"Rarely\"\
 msgstr \"Nadiren\"\
 \
-msgid \"Face out\"\
-msgstr \"Kapağı önde\"\
-\
 msgid \"Thickness\"\
 msgstr \"Kalınlık\"\
 \
@@ -59802,17 +65953,77 @@ msgstr \"İkisi de\"\
 msgid \"Book binding\"\
 msgstr \"Kitap cildi\"\
 \
+msgid \"Spine colors\"\
+msgstr \"Sırt renkleri\"\
+\
 msgid \"Cover\"\
 msgstr \"Kapak\"\
+\
+msgid \"Rainbow\"\
+msgstr \"Gökkuşağı\"\
+\
+msgid \"Ombre\"\
+msgstr \"Degrade\"\
+\
+msgid \"Random\"\
+msgstr \"Rastgele\"\
+\
+msgid \"One color\"\
+msgstr \"Tek renk\"\
+\
+msgid \"Color\"\
+msgstr \"Renk\"\
+\
+msgid \"Spine color\"\
+msgstr \"Sırt rengi\"\
+\
+msgid \"Author on spine\"\
+msgstr \"Sırtta yazar\"\
+\
+msgid \"ombre spines\"\
+msgstr \"degrade sırtlar\"\
+\
+msgid \"rainbow spines\"\
+msgstr \"gökkuşağı sırtlar\"\
+\
+msgid \"one spine color\"\
+msgstr \"tek sırt rengi\"\
+\
+msgid \"random spine colors\"\
+msgstr \"rastgele sırt renkleri\"\
+\
+msgid \"%1% thick\"\
+msgstr \"kalınlık %1%\"\
+\
+msgid \"equal height books\"\
+msgstr \"eşit yükseklikte kitaplar\"\
+\
+msgid \"same size books\"\
+msgstr \"aynı boyutta kitaplar\"\
+\
+msgid \"varied sizes\"\
+msgstr \"değişken boyutlar\"\
+\
+msgid \"untidy shelf\"\
+msgstr \"dağınık raf\"\
+\
+msgid \"paperbacks\"\
+msgstr \"karton kapaklar\"\
+\
+msgid \"no author on spines\"\
+msgstr \"sırtlarda yazar yok\"\
+\
+msgid \"Face out\"\
+msgstr \"Kapağı önde\"\
+\
+msgid \"Book looks\"\
+msgstr \"Kitap görünümü\"\
 \
 msgid \"Plain\"\
 msgstr \"Sade\"\
 \
 msgid \"Lay flat\"\
 msgstr \"Yatık\"\
-\
-msgid \"Author on spine\"\
-msgstr \"Sırtta yazar\"\
 \
 msgid \"Ornaments\"\
 msgstr \"Süsler\"\
@@ -59826,32 +66037,14 @@ msgstr \"kapağı önde: %1\"\
 msgid \"rows: %1\"\
 msgstr \"satır: %1\"\
 \
-msgid \"%1% thick\"\
-msgstr \"kalınlık %1%\"\
-\
-msgid \"equal height books\"\
-msgstr \"eşit yükseklikte kitaplar\"\
-\
-msgid \"same size books\"\
-msgstr \"aynı boyutta kitaplar\"\
-\
-msgid \"untidy shelf\"\
-msgstr \"dağınık raf\"\
-\
-msgid \"paperbacks\"\
-msgstr \"karton kapaklar\"\
-\
 msgid \"plain series boxes\"\
 msgstr \"sade dizi kutuları\"\
 \
 msgid \"series boxes of spines\"\
 msgstr \"sırtlardan dizi kutuları\"\
 \
-msgid \"series boxes laid flat\"\
-msgstr \"yatık dizi kutuları\"\
-\
-msgid \"no author on spines\"\
-msgstr \"sırtlarda yazar yok\"\
+msgid \"series laid flat\"\
+msgstr \"yatık diziler\"\
 \
 msgid \"ornaments: %1\"\
 msgstr \"süsler: %1\"\
@@ -59903,9 +66096,6 @@ msgstr \"Okunmamış tekil kitaplar\"\
 \
 msgid \"Recently added\"\
 msgstr \"Son eklenenler\"\
-\
-msgid \"Random\"\
-msgstr \"Rastgele\"\
 \
 msgid \"All books\"\
 msgstr \"Tüm kitaplar\"\
@@ -60531,8 +66721,8 @@ msgstr \"Rafı düzenlemek için geçerli rafın düğmesine dokunun\"\
 msgid \"Swipe the shelf buttons to see more of them\"\
 msgstr \"Daha fazlasını görmek için raf düğmelerini kaydırın\"\
 \
-msgid \"Long-press a book for its details\"\
-msgstr \"Ayrıntıları için bir kitaba uzun basın\"\
+msgid \"Long-press a book to arrange it or see its details\"\
+msgstr \"Bir kitabı düzenlemek ya da ayrıntılarını görmek için uzun basın\"\
 \
 msgid \"Long-press a series, author or folder for its menu\"\
 msgstr \"Menüsü için bir diziye, yazara ya da klasöre uzun basın\"\
@@ -60566,6 +66756,157 @@ msgstr \"Eylemini çalıştırmak için bir süse dokunun\"\
 \
 msgid \"All gestures\"\
 msgstr \"Tüm hareketler\"\
+\
+msgid \"Apr\"\
+msgstr \"Nis\"\
+\
+msgid \"Feb\"\
+msgstr \"Şub\"\
+\
+msgid \"Jan\"\
+msgstr \"Oca\"\
+\
+msgid \"Jun\"\
+msgstr \"Haz\"\
+\
+msgid \"Mar\"\
+msgstr \"Mar\"\
+\
+msgid \"May\"\
+msgstr \"May\"\
+\
+msgid \"Aug\"\
+msgstr \"Ağu\"\
+\
+msgid \"Dec\"\
+msgstr \"Ara\"\
+\
+msgid \"Jul\"\
+msgstr \"Tem\"\
+\
+msgid \"Nov\"\
+msgstr \"Kas\"\
+\
+msgid \"Oct\"\
+msgstr \"Eki\"\
+\
+msgid \"Sep\"\
+msgstr \"Eyl\"\
+\
+msgid \"The guide is in English.\"\
+msgstr \"Kılavuz İngilizcedir.\"\
+\
+msgid \"the connection timed out\"\
+msgstr \"bağlantı zaman aşımına uğradı\"\
+\
+msgid \"the download was incomplete\"\
+msgstr \"indirme tamamlanmadı\"\
+\
+msgid \"this version of Bookshelf can't read it; update Bookshelf first\"\
+msgstr \"Bookshelf'in bu sürümü onu okuyamıyor; önce Bookshelf'i güncelleyin\"\
+\
+msgid \"the guide's website couldn't be reached\"\
+msgstr \"kılavuzun web sitesine ulaşılamadı\"\
+\
+msgid \"it couldn't be saved on this device\"\
+msgstr \"bu aygıta kaydedilemedi\"\
+\
+msgid \"Downloading the guide (%1)…\"\
+msgstr \"Kılavuz indiriliyor (%1)…\"\
+\
+msgid \"Couldn't download the guide: %1.\"\
+msgstr \"Kılavuz indirilemedi: %1.\"\
+\
+msgid \"Checking for the guide…\"\
+msgstr \"Kılavuz denetleniyor…\"\
+\
+msgid \"Couldn't check for the guide: %1.\"\
+msgstr \"Kılavuz denetlenemedi: %1.\"\
+\
+msgid \"The guide on this device is the latest (%1).\"\
+msgstr \"Bu aygıttaki kılavuz güncel (%1).\"\
+\
+msgid \"A newer guide is available (%1, %2). Download it?\"\
+msgstr \"Daha yeni bir kılavuz var (%1, %2). İndirilsin mi?\"\
+\
+msgid \"Download the Bookshelf guide to read it on this device without a connection? It is %1.\"\
+msgstr \"Bookshelf kılavuzu, bağlantı olmadan okumak için bu aygıta indirilsin mi? Boyutu %1.\"\
+\
+msgid \"Download\"\
+msgstr \"İndir\"\
+\
+msgid \"The guide is on this device now. Read it?\"\
+msgstr \"Kılavuz artık bu aygıtta. Okunsun mu?\"\
+\
+msgid \"Read\"\
+msgstr \"Okundu\"\
+\
+msgid \"Read the guide\"\
+msgstr \"Kılavuzu oku\"\
+\
+msgid \"Read the guide (%1)\"\
+msgstr \"Kılavuzu oku (%1)\"\
+\
+msgid \"The Bookshelf guide, from its website, on this device: no connection needed once it is downloaded.\"\
+msgstr \"Bookshelf kılavuzu, web sitesinden bu aygıta: indirildikten sonra bağlantı gerekmez.\"\
+\
+msgid \"Check for a newer guide\"\
+msgstr \"Daha yeni kılavuzu denetle\"\
+\
+msgid \"Download the guide\"\
+msgstr \"Kılavuzu indir\"\
+\
+msgid \"Asks the guide's website which version it has, and downloads it when it is newer than the one here. Videos are left out; their steps are written out instead.\"\
+msgstr \"Kılavuzun web sitesine hangi sürüme sahip olduğunu sorar ve buradakinden yeniyse indirir. Videolar dahil edilmez; adımları yazıyla verilir.\"\
+\
+msgid \"Delete the guide\"\
+msgstr \"Kılavuzu sil\"\
+\
+msgid \"Delete the guide from this device? You can download it again later.\"\
+msgstr \"Kılavuz bu aygıttan silinsin mi? Daha sonra yeniden indirebilirsiniz.\"\
+\
+msgid \"Bookshelf guide\"\
+msgstr \"Bookshelf kılavuzu\"\
+\
+msgid \"Bookshelf %1 guide\"\
+msgstr \"Bookshelf %1 kılavuzu\"\
+\
+msgid \"That page isn't in the guide on this device. Check for a newer guide.\"\
+msgstr \"Bu sayfa, bu aygıttaki kılavuzda yok. Daha yeni bir kılavuz olup olmadığını denetleyin.\"\
+\
+msgid \"\"\
+\"This link opens on the web:\\n\"\
+\"%1\"\
+msgstr \"\"\
+\"Bu bağlantı web'de açılır:\\n\"\
+\"%1\"\
+\
+msgid \"Show QR code\"\
+msgstr \"QR kodunu göster\"\
+\
+msgid \"Contents\"\
+msgstr \"İçindekiler\"\
+\
+msgid \"Search the guide\"\
+msgstr \"Kılavuzda ara\"\
+\
+msgid \"Search\"\
+msgstr \"Ara\"\
+\
+msgid \"Nothing in the guide matches \\\"%1\\\".\"\
+msgstr \"Kılavuzda \\\"%1\\\" ile eşleşen bir şey yok.\"\
+\
+msgid \"Search: %1\"\
+msgstr \"Arama: %1\"\
+\
+msgid \"On this page\"\
+msgstr \"Bu sayfada\"\
+\
+msgid \"Smaller text\"\
+msgstr \"Daha küçük metin\"\
+\
+msgid \"Larger text\"\
+msgstr \"Daha büyük metin\"\
 \
 msgid \"Linking book %1 of %2\"\
 msgstr \"Kitap bağlanıyor: %1 / %2\"\
@@ -61076,9 +67417,6 @@ msgstr \"%1 simgeyi ada göre ara…\"\
 msgid \"Drop .svg or .png files in koreader/icons/\"\
 msgstr \".svg veya .png dosyalarını koreader/icons/ klasörüne bırakın\"\
 \
-msgid \"Search\"\
-msgstr \"Ara\"\
-\
 msgid \"More…\"\
 msgstr \"Daha fazla…\"\
 \
@@ -61166,8 +67504,8 @@ msgstr \"%bar{rel}[if:page_count]%spacer[if:book_pct]%book_pct / [/if]%page_coun
 msgid \"MangaDex is off\"\
 msgstr \"MangaDex kapalı\"\
 \
-msgid \"Turn it on under Bookshelf > Settings > MangaDex.\"\
-msgstr \"Bookshelf > Ayarlar > MangaDex altından açın.\"\
+msgid \"Turn it on under Bookshelf > Online tools > MangaDex.\"\
+msgstr \"Bookshelf > Çevrimiçi araçlar > MangaDex altından açın.\"\
 \
 msgid \"just now\"\
 msgstr \"az önce\"\
@@ -61196,8 +67534,8 @@ msgstr \"MangaDex'e ulaşılamadı. Wi-Fi bağlantısını denetleyin.\"\
 msgid \"MangaDex asked us to slow down. Try again in a minute.\"\
 msgstr \"MangaDex yavaşlamamızı istedi. Bir dakika sonra yeniden deneyin.\"\
 \
-msgid \"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Settings > MangaDex.\"\
-msgstr \"MangaDex oturum açmayı kabul etmedi. Bookshelf > Ayarlar > MangaDex altından yeniden oturum açın.\"\
+msgid \"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Online tools > MangaDex.\"\
+msgstr \"MangaDex oturum açmayı kabul etmedi. Bookshelf > Çevrimiçi araçlar > MangaDex altından yeniden oturum açın.\"\
 \
 msgid \"MangaDex refused the request. Try again later.\"\
 msgstr \"MangaDex isteği reddetti. Daha sonra yeniden deneyin.\"\
@@ -61250,8 +67588,8 @@ msgstr \"Başka bir MangaDex rafında bir başlık açın ve indirmek için bir 
 msgid \"Not signed in to MangaDex\"\
 msgstr \"MangaDex'te oturum açılmadı\"\
 \
-msgid \"Sign in under Bookshelf > Settings > MangaDex to see this list.\"\
-msgstr \"Bu listeyi görmek için Bookshelf > Ayarlar > MangaDex altından oturum açın.\"\
+msgid \"Sign in under Bookshelf > Online tools > MangaDex to see this list.\"\
+msgstr \"Bu listeyi görmek için Bookshelf > Çevrimiçi araçlar > MangaDex altından oturum açın.\"\
 \
 msgid \"MangaDex needs Wi-Fi\"\
 msgstr \"MangaDex için Wi-Fi gerekir\"\
@@ -61268,8 +67606,8 @@ msgstr \"Yeniden denemek için aşağı kaydırın.\"\
 msgid \"Nothing to read here\"\
 msgstr \"Burada okunacak bir şey yok\"\
 \
-msgid \"These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Settings > MangaDex.\"\
-msgstr \"Bu başlıkların dilinizde okunacak bölümü yok ya da ortadan başlıyorlar. Gizlemeyi Bookshelf > Ayarlar > MangaDex altından kapatabilirsiniz.\"\
+msgid \"These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Online tools > MangaDex.\"\
+msgstr \"Bu başlıkların dilinizde okunacak bölümü yok ya da ortadan başlıyorlar. Gizlemeyi Bookshelf > Çevrimiçi araçlar > MangaDex altından kapatabilirsiniz.\"\
 \
 msgid \"Nothing here yet\"\
 msgstr \"Burada henüz bir şey yok\"\
@@ -61384,9 +67722,6 @@ msgstr \"İndirilenler\"\
 \
 msgid \"Followed\"\
 msgstr \"Takip edilenler\"\
-\
-msgid \"Search: %1\"\
-msgstr \"Arama: %1\"\
 \
 msgid \"MangaDex list\"\
 msgstr \"MangaDex listesi\"\
@@ -61626,9 +67961,6 @@ msgstr \"%1 için kalan tek kitap indirilsin mi?\"\
 msgid \"Download %1 books of %2?\"\
 msgstr \"%2 için %1 kitap indirilsin mi?\"\
 \
-msgid \"Download\"\
-msgstr \"İndir\"\
-\
 msgid \"Download next 5\"\
 msgstr \"Sonraki 5'i indir\"\
 \
@@ -61709,9 +68041,6 @@ msgstr \"Bu aygıta indirildi.\"\
 \
 msgid \"From MangaDex (mangadex.org).\"\
 msgstr \"MangaDex'ten (mangadex.org).\"\
-\
-msgid \"Read\"\
-msgstr \"Okundu\"\
 \
 msgid \"Delete %1 from the device?\"\
 msgstr \"%1 aygıttan silinsin mi?\"\
@@ -62191,6 +68520,33 @@ msgstr \"\"\
 msgid \"Deleted %1.\"\
 msgstr \"%1 silindi.\"\
 \
+msgid \"Download the user guide from its website and read it on this device, with no connection needed.\"\
+msgstr \"Kullanıcı kılavuzunu web sitesinden indirin ve bu aygıtta, bağlantı gerekmeden okuyun.\"\
+\
+msgid \"Browse and install theme packs…\"\
+msgstr \"Tema paketlerine göz at ve kur…\"\
+\
+msgid \"Shows an address and a QR code. Open it on a phone or computer on the same Wi-Fi to see the theme packs in the shop and send a pack you have downloaded to this device.\"\
+msgstr \"Bir adres ve bir QR kodu gösterir. Mağazadaki tema paketlerini görmek ve indirdiğiniz bir paketi bu aygıta göndermek için aynı Wi-Fi'deki bir telefonda ya da bilgisayarda açın.\"\
+\
+msgid \"Find author images online…\"\
+msgstr \"Yazar görsellerini çevrimiçi bul…\"\
+\
+msgid \"Looks up a photo of every author on your shelves that has no image yet, from Open Library, or Wikipedia when it has none, and saves it in the image library's authors folder. Images you already have are kept. To replace one author's image, long-press the author and choose Find author image online.\"\
+msgstr \"Raflarınızdaki henüz görseli olmayan her yazarın fotoğrafını Open Library'den, orada yoksa Wikipedia'dan arar ve görsel kitaplığının authors klasörüne kaydeder. Zaten var olan görseller korunur. Bir yazarın görselini değiştirmek için yazara uzun basıp Yazar görselini çevrimiçi bul'u seçin.\"\
+\
+msgid \"Cover search sources\"\
+msgstr \"Kapak arama kaynakları\"\
+\
+msgid \"Where a book's Search online looks for covers. With every source off, Search online is greyed out.\"\
+msgstr \"Bir kitabın Çevrimiçi ara özelliğinin kapakları nerede arayacağı. Tüm kaynaklar kapalıyken Çevrimiçi ara soluk görünür.\"\
+\
+msgid \"Description search sources\"\
+msgstr \"Açıklama arama kaynakları\"\
+\
+msgid \"Where a book's Search online looks for a description. With every source off, Search online is greyed out.\"\
+msgstr \"Bir kitabın Çevrimiçi ara özelliğinin açıklamayı nerede arayacağı. Tüm kaynaklar kapalıyken Çevrimiçi ara soluk görünür.\"\
+\
 msgid \"Catalog name is required.\"\
 msgstr \"Katalog adı gerekli.\"\
 \
@@ -62407,6 +68763,260 @@ msgstr \"Düzenlenecek süs paketi yok.\"\
 msgid \"Pack editor\"\
 msgstr \"Paket düzenleyici\"\
 \
+msgid \"Receiving %1 MB of %2 MB\"\
+msgstr \"%1 MB / %2 MB alınıyor\"\
+\
+msgid \"Checking packs %1 of %2\"\
+msgstr \"Paketler denetleniyor: %1 / %2\"\
+\
+msgid \"Unpacking %1 of %2 files\"\
+msgstr \"Dosyalar açılıyor: %1 / %2\"\
+\
+msgid \"Unpacking…\"\
+msgstr \"Açılıyor…\"\
+\
+msgid \"Nothing in that zip could be installed.\"\
+msgstr \"O zip içindeki hiçbir şey kurulamadı.\"\
+\
+msgid \"Installed %1 pack\"\
+msgid_plural \"Installed %1 packs\"\
+msgstr[0] \"%1 paket kuruldu\"\
+msgstr[1] \"%1 paket kuruldu\"\
+\
+msgid \"Installed %1 sleep screen\"\
+msgid_plural \"Installed %1 sleep screens\"\
+msgstr[0] \"%1 uyku ekranı kuruldu\"\
+msgstr[1] \"%1 uyku ekranı kuruldu\"\
+\
+msgid \"Installed %1 and %2\"\
+msgstr \"%1 ve %2 kuruldu\"\
+\
+msgid \"%1 sleep screen\"\
+msgid_plural \"%1 sleep screens\"\
+msgstr[0] \"%1 uyku ekranı\"\
+msgstr[1] \"%1 uyku ekranı\"\
+\
+msgid \"%1 theme pack\"\
+msgid_plural \"%1 theme packs\"\
+msgstr[0] \"%1 tema paketi\"\
+msgstr[1] \"%1 tema paketi\"\
+\
+msgid \"Couldn't install that zip.\"\
+msgstr \"O zip kurulamadı.\"\
+\
+msgid \"Waiting for a zip…\"\
+msgstr \"Bir zip bekleniyor…\"\
+\
+msgid \"Unpacking failed.\"\
+msgstr \"Açma başarısız oldu.\"\
+\
+msgid \"This zip can't be installed:\"\
+msgstr \"Bu zip kurulamaz:\"\
+\
+msgid \"Still unpacking the last zip. Try again in a moment.\"\
+msgstr \"Son zip hâlâ açılıyor. Biraz sonra yeniden deneyin.\"\
+\
+msgid \"Not enough free space on the device. This zip needs about %1 MB free.\"\
+msgstr \"Aygıtta yeterli boş alan yok. Bu zip için yaklaşık %1 MB boş alan gerekir.\"\
+\
+msgid \"Couldn't save the upload.\"\
+msgstr \"Yükleme kaydedilemedi.\"\
+\
+msgid \"The install session has ended.\"\
+msgstr \"Kurulum oturumu sona erdi.\"\
+\
+msgid \"Nothing to apply.\"\
+msgstr \"Uygulanacak bir şey yok.\"\
+\
+msgid \"Unknown choice.\"\
+msgstr \"Bilinmeyen seçim.\"\
+\
+msgid \"That theme pack wasn't installed in this session.\"\
+msgstr \"O tema paketi bu oturumda kurulmadı.\"\
+\
+msgid \"Choose a theme pack first.\"\
+msgstr \"Önce bir tema paketi seçin.\"\
+\
+msgid \"Choose at least one shelf.\"\
+msgstr \"En az bir raf seçin.\"\
+\
+msgid \"One of those shelves no longer exists.\"\
+msgstr \"O raflardan biri artık yok.\"\
+\
+msgid \"That sleep screen wasn't installed in this session.\"\
+msgstr \"O uyku ekranı bu oturumda kurulmadı.\"\
+\
+msgid \"%1 is now the default theme.\"\
+msgstr \"%1 artık varsayılan tema.\"\
+\
+msgid \"%1 is now the theme of the chosen shelves.\"\
+msgstr \"%1 artık seçilen rafların teması.\"\
+\
+msgid \"Nothing was changed.\"\
+msgstr \"Hiçbir şey değişmedi.\"\
+\
+msgid \"Wait until the upload has finished, then apply.\"\
+msgstr \"Yükleme bitene kadar bekleyin, sonra uygulayın.\"\
+\
+msgid \"That request couldn't be read.\"\
+msgstr \"Bu istek okunamadı.\"\
+\
+msgid \"Install from phone or computer\"\
+msgstr \"Telefondan ya da bilgisayardan kur\"\
+\
+msgid \"On a phone or computer on the same Wi-Fi, open:\"\
+msgstr \"Aynı Wi-Fi'deki bir telefonda ya da bilgisayarda şunu açın:\"\
+\
+msgid \"Code: %1\"\
+msgstr \"Kod: %1\"\
+\
+msgid \"Stopped after 10 minutes without use.\"\
+msgstr \"10 dakika kullanılmadığı için durduruldu.\"\
+\
+msgid \"Couldn't find this device's network address.\"\
+msgstr \"Bu aygıtın ağ adresi bulunamadı.\"\
+\
+msgid \"Couldn't make a pairing code on this device.\"\
+msgstr \"Bu aygıtta eşleştirme kodu oluşturulamadı.\"\
+\
+msgid \"Couldn't make a folder for the upload.\"\
+msgstr \"Yükleme için klasör oluşturulamadı.\"\
+\
+msgid \"Stopped after 5 wrong codes.\"\
+msgstr \"5 yanlış koddan sonra durduruldu.\"\
+\
+msgid \"Stopped: the web server failed.\"\
+msgstr \"Durduruldu: web sunucusu çöktü.\"\
+\
+msgid \"Couldn't start: ports %1 to %2 are all in use.\"\
+msgstr \"Başlatılamadı: %1 ile %2 arasındaki bağlantı noktalarının hepsi kullanımda.\"\
+\
+msgid \"Couldn't start the install screen.\"\
+msgstr \"Kurulum ekranı başlatılamadı.\"\
+\
+msgid \"Add theme packs\"\
+msgstr \"Tema paketi ekle\"\
+\
+msgid \"Send theme packs to your e-reader over this Wi-Fi.\"\
+msgstr \"Tema paketlerini bu Wi-Fi üzerinden e-okuyucunuza gönderin.\"\
+\
+msgid \"Installed 1 pack\"\
+msgstr \"1 paket kuruldu\"\
+\
+msgid \"Packs installed: %1\"\
+msgstr \"Kurulan paketler: %1\"\
+\
+msgid \"Code shown on the device\"\
+msgstr \"Aygıtta gösterilen kod\"\
+\
+msgid \"That code is wrong. Check the code on the device and type it again.\"\
+msgstr \"Kod yanlış. Aygıttaki kodu denetleyip yeniden yazın.\"\
+\
+msgid \"Choose a zip\"\
+msgstr \"Bir zip seç\"\
+\
+msgid \"Choose a pack or bundle\"\
+msgstr \"Bir paket ya da set seç\"\
+\
+msgid \"The zip you downloaded from the shop\"\
+msgstr \"Mağazadan indirdiğiniz zip\"\
+\
+msgid \"Install\"\
+msgstr \"Kur\"\
+\
+msgid \"Installing a pack you already have resets it to the original.\"\
+msgstr \"Zaten sahip olduğunuz bir paketi kurmak onu özgün haline sıfırlar.\"\
+\
+msgid \"Choose a zip file first.\"\
+msgstr \"Önce bir zip dosyası seçin.\"\
+\
+msgid \"Uploading %1 MB of %2 MB\"\
+msgstr \"%1 MB / %2 MB yükleniyor\"\
+\
+msgid \"The device is still unpacking the last zip. Try again in a moment.\"\
+msgstr \"Aygıt son zip'i hâlâ açıyor. Biraz sonra yeniden deneyin.\"\
+\
+msgid \"The device is busy with another upload. Try again in a moment.\"\
+msgstr \"Aygıt başka bir yüklemeyle meşgul. Biraz sonra yeniden deneyin.\"\
+\
+msgid \"That file is too big. The most the device takes is 300 MB.\"\
+msgstr \"Dosya çok büyük. Aygıtın kabul ettiği en büyük boyut 300 MB.\"\
+\
+msgid \"Not enough free space on the device.\"\
+msgstr \"Aygıtta yeterli boş alan yok.\"\
+\
+msgid \"The upload failed. Check the device is still on the same network, then try again.\"\
+msgstr \"Yükleme başarısız oldu. Aygıtın hâlâ aynı ağda olduğunu denetleyin, sonra yeniden deneyin.\"\
+\
+msgid \"Lost contact with the device. Is the install screen still open?\"\
+msgstr \"Aygıtla bağlantı koptu. Kurulum ekranı hâlâ açık mı?\"\
+\
+msgid \"Installed\"\
+msgstr \"Kuruldu\"\
+\
+msgid \"new\"\
+msgstr \"yeni\"\
+\
+msgid \"updated\"\
+msgstr \"güncellendi\"\
+\
+msgid \"Sleep screens\"\
+msgstr \"Uyku ekranları\"\
+\
+msgid \"Skipped\"\
+msgstr \"Atlananlar\"\
+\
+msgid \"Files inside packs skipped (not images or JSON): %1\"\
+msgstr \"Paketlerin içinde atlanan dosyalar (görsel ya da JSON değil): %1\"\
+\
+msgid \"Not installed\"\
+msgstr \"Kurulmayanlar\"\
+\
+msgid \"Sleep screens not installed\"\
+msgstr \"Kurulmayan uyku ekranları\"\
+\
+msgid \"Nothing was installed from that zip.\"\
+msgstr \"O zip'ten hiçbir şey kurulmadı.\"\
+\
+msgid \"Use one now\"\
+msgstr \"Şimdi birini kullan\"\
+\
+msgid \"Theme pack\"\
+msgstr \"Tema paketi\"\
+\
+msgid \"Just install\"\
+msgstr \"Yalnızca kur\"\
+\
+msgid \"Set as default\"\
+msgstr \"Varsayılan yap\"\
+\
+msgid \"Default for selected shelves\"\
+msgstr \"Seçili raflar için varsayılan\"\
+\
+msgid \"Set as default and clear shelf overrides\"\
+msgstr \"Varsayılan yap ve raf geçersiz kılmalarını temizle\"\
+\
+msgid \"Use as sleep screen\"\
+msgstr \"Uyku ekranı olarak kullan\"\
+\
+msgid \"Sleep screen set. To change it: Settings > Screen > Sleep screen.\"\
+msgstr \"Uyku ekranı ayarlandı. Değiştirmek için: Ayarlar > Ekran > Ekranı uyut.\"\
+\
+msgid \"More from the shop\"\
+msgstr \"Mağazadan daha fazlası\"\
+\
+msgid \"Packs for color and black and white screens.\"\
+msgstr \"Renkli ve siyah beyaz ekranlar için paketler.\"\
+\
+msgid \"Visit the Ko-fi shop\"\
+msgstr \"Ko-fi mağazasını ziyaret et\"\
+\
+msgid \"How theme packs work\"\
+msgstr \"Tema paketleri nasıl çalışır\"\
+\
+msgid \"Bookshelf user guide\"\
+msgstr \"Bookshelf kullanıcı kılavuzu\"\
+\
 msgid \"There are no scanned page counts to delete.\"\
 msgstr \"Silinecek taranmış sayfa sayısı yok.\"\
 \
@@ -62452,6 +69062,9 @@ msgstr \"Bağlı her kitabın eşleştiği baskının sayfa sayısı.\"\
 msgid \"No books are linked to Hardcover.\"\
 msgstr \"Hardcover'a bağlı kitap yok.\"\
 \
+msgid \"Your reading settings (slow)\"\
+msgstr \"Okuma ayarlarınız (yavaş)\"\
+\
 msgid \"The #%1 column in your Calibre metadata, as the Count Pages plugin fills in. Often an estimate.\"\
 msgstr \"Calibre üst verilerindeki #%1 sütunu; Count Pages eklentisinin doldurduğu gibi. Çoğu zaman tahminidir.\"\
 \
@@ -62469,9 +69082,6 @@ msgstr \"Dosya adlarındaki sayfa sayıları (en hızlı)\"\
 \
 msgid \"A count in the file name, like p(320), as some Calibre setups add. Often an estimate.\"\
 msgstr \"Dosya adındaki bir sayı, örneğin p(320); bazı Calibre kurulumları ekler. Çoğu zaman tahminidir.\"\
-\
-msgid \"Your reading settings (slow)\"\
-msgstr \"Okuma ayarlarınız (yavaş)\"\
 \
 msgid \"Only books without a page count\"\
 msgstr \"Yalnızca sayfa sayısı olmayan kitaplar\"\
@@ -62772,6 +69382,12 @@ msgstr \"Asla\"\
 msgid \"Show series #\"\
 msgstr \"Dizi numarasını göster\"\
 \
+msgid \"Show on books facing out\"\
+msgstr \"Kapağı önde duran kitaplarda göster\"\
+\
+msgid \"On spine shelves, books facing out show their series number in the corner, as covers do. The spines keep theirs at the foot.\"\
+msgstr \"Sırt raflarında, kapağı önde duran kitaplar dizi numaralarını kapaklardaki gibi köşede gösterir. Sırtlar numarayı alt kısımda tutar.\"\
+\
 msgid \"Heart (favorite)\"\
 msgstr \"Kalp (sık kullanılan)\"\
 \
@@ -62804,6 +69420,12 @@ msgstr \"Tamamlanan / Toplam\"\
 \
 msgid \"Stack count format\"\
 msgstr \"Yığın sayısı biçimi\"\
+\
+msgid \"Show count on series boxes\"\
+msgstr \"Dizi kutularında sayıyı göster\"\
+\
+msgid \"How many of its books you have finished, like 2/8, on each series box on a spines shelf. A series laid flat shows how many books it holds after its name.\"\
+msgstr \"Sırt rafındaki her dizi kutusunda, kitaplarından kaçını bitirdiğiniz, örneğin 2/8. Yatık bir dizi, adından sonra kaç kitap içerdiğini gösterir.\"\
 \
 msgid \"Cover opening effect\"\
 msgstr \"Kapak açılma efekti\"\
@@ -63530,17 +70152,29 @@ msgstr \"Tek kitaplık dizi ve türleri gizle\"\
 msgid \"When a series or genre contains only one book, hide it from the Series and Genres tabs. Useful when a book carries a one-off series name, or its own title as the series. Off by default.\"\
 msgstr \"Bir dizi ya da tür yalnızca bir kitap içeriyorsa onu Diziler ve Türler sekmelerinde gizler. Bir kitap tek seferlik bir dizi adı ya da dizi olarak kendi başlığını taşıyorsa işe yarar. Varsayılan olarak kapalı.\"\
 \
+msgid \"Nested series\"\
+msgstr \"İç içe diziler\"\
+\
+msgid \"Gathers series that share the first part of their name, when two or more do, such as \\\"Series.Sub series 1\\\" and \\\"Series.Sub series 2\\\". The Series tab shows them as one, and opening it shows a box for each series inside it. A dot is how Calibre nests series. A colon works for names like \\\"Series: Sub series 1\\\". Off by default.\"\
+msgstr \"Adının ilk bölümü aynı olan dizileri, iki ya da daha fazlaysa bir araya toplar; örneğin \\\"Dizi.Alt dizi 1\\\" ve \\\"Dizi.Alt dizi 2\\\". Diziler sekmesi bunları tek dizi olarak gösterir, açınca da içindeki her dizi için bir kutu görünür. Calibre dizileri noktayla iç içe yerleştirir. İki nokta, \\\"Dizi: Alt dizi 1\\\" gibi adlarda işe yarar. Varsayılan olarak kapalı.\"\
+\
+msgid \"Split at a dot\"\
+msgstr \"Noktadan ayır\"\
+\
+msgid \"Series.Sub series\"\
+msgstr \"Dizi.Alt dizi\"\
+\
+msgid \"Split at a dot or colon\"\
+msgstr \"Noktadan veya iki noktadan ayır\"\
+\
+msgid \"Series: Sub series\"\
+msgstr \"Dizi: Alt dizi\"\
+\
 msgid \"Image library\"\
 msgstr \"Görsel kitaplığı\"\
 \
 msgid \"Where Bookshelf looks for custom cover images. For stacks, place files like authors/author-name.jpg into the matching subfolder (authors, series, genres, collections). For folders, drop a cover.jpg into the folder itself. See the README for more matching options.\"\
 msgstr \"Bookshelf'in özel kapak görsellerini nerede aradığı. Yığınlar için authors/author-name.jpg gibi dosyaları eşleşen alt klasöre (authors, series, genres, collections) koyun. Klasörler için klasörün içine bir cover.jpg bırakın. Diğer eşleştirme seçenekleri için README'ye bakın.\"\
-\
-msgid \"Find author images online…\"\
-msgstr \"Yazar görsellerini çevrimiçi bul…\"\
-\
-msgid \"Looks up a photo of every author on your shelves that has no image yet, from Open Library, or Wikipedia when it has none, and saves it in the image library's authors folder. Images you already have are kept. To replace one author's image, long-press the author and choose Find author image online.\"\
-msgstr \"Raflarınızdaki henüz görseli olmayan her yazarın fotoğrafını Open Library'den, orada yoksa Wikipedia'dan arar ve görsel kitaplığının authors klasörüne kaydeder. Zaten var olan görseller korunur. Bir yazarın görselini değiştirmek için yazara uzun basıp Yazar görselini çevrimiçi bul'u seçin.\"\
 \
 msgid \"Include folder names in search results\"\
 msgstr \"Arama sonuçlarına klasör adlarını dahil et\"\
@@ -64254,6 +70888,9 @@ msgstr \"Bu kitabın son açıldığı tarih\"\
 msgid \"How many books in your whole library are marked Finished\"\
 msgstr \"Tüm kitaplığınızda Tamamlandı olarak işaretli kitap sayısı\"\
 \
+msgid \"How many books in your whole library are unread\"\
+msgstr \"Tüm kitaplığınızda kaç kitabın okunmadığı\"\
+\
 msgid \"How many books have any reading time recorded (statistics)\"\
 msgstr \"Okuma süresi kaydedilmiş kitap sayısı (istatistikler)\"\
 \
@@ -64460,9 +71097,6 @@ msgstr \"Güncelleme indiriliyor...\"\
 \
 msgid \"the connection failed\"\
 msgstr \"bağlantı başarısız oldu\"\
-\
-msgid \"the connection timed out\"\
-msgstr \"bağlantı zaman aşımına uğradı\"\
 \
 msgid \"the secure connection failed\"\
 msgstr \"güvenli bağlantı başarısız oldu\"\
@@ -65035,6 +71669,42 @@ msgstr \"İncelemem\"\
 msgid \"(from Hardcover)\"\
 msgstr \"(Hardcover'dan)\"\
 \
+msgid \"%1: %2, %3\"\
+msgstr \"%1: %2, %3\"\
+\
+msgid \"This book has no description. Search online to find one.\"\
+msgstr \"Bu kitabın açıklaması yok. Bulmak için Çevrimiçi ara'yı kullanın.\"\
+\
+msgid \"This book has no description.\"\
+msgstr \"Bu kitabın açıklaması yok.\"\
+\
+msgid \"Online\"\
+msgstr \"Çevrimiçi\"\
+\
+msgid \"Online %1/%2\"\
+msgstr \"Çevrimiçi %1/%2\"\
+\
+msgid \"No descriptions found\"\
+msgstr \"Açıklama bulunamadı\"\
+\
+msgid \"Description search failed\"\
+msgstr \"Açıklama araması başarısız oldu\"\
+\
+msgid \"Description saved\"\
+msgstr \"Açıklama kaydedildi\"\
+\
+msgid \"Replace the description set for this book in Book information?\"\
+msgstr \"Kitap bilgileri'nde bu kitap için ayarlanan açıklama değiştirilsin mi?\"\
+\
+msgid \"Replace\"\
+msgstr \"Değiştir\"\
+\
+msgid \"Search online…\"\
+msgstr \"Çevrimiçi ara…\"\
+\
+msgid \"Use this\"\
+msgstr \"Bunu kullan\"\
+\
 msgid \"Show info\"\
 msgstr \"Bilgileri göster\"\
 \
@@ -65143,11 +71813,11 @@ msgstr \"Henüz inceleme yok.\"\
 msgid \"Choose from device\"\
 msgstr \"Aygıttan seç\"\
 \
-msgid \"Search online…\"\
-msgstr \"Çevrimiçi ara…\"\
-\
 msgid \"No covers stored yet. Use Search online or Choose from device.\"\
 msgstr \"Henüz kayıtlı kapak yok. Çevrimiçi ara ya da Aygıttan seç'i kullanın.\"\
+\
+msgid \"No covers stored yet. Use Choose from device.\"\
+msgstr \"Henüz kayıtlı kapak yok. Aygıttan seç'i kullanın.\"\
 \
 msgid \"That cover is unavailable\"\
 msgstr \"O kapak kullanılamıyor\"\
@@ -65194,8 +71864,8 @@ msgstr \"Etiketi düzenle: \"\
 msgid \"Not in any collection.\"\
 msgstr \"Hiçbir dermede değil.\"\
 \
-msgid \"Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Hardcover enrichment > Hardcover API key. You stay signed in.\"\
-msgstr \"Hardcover, bu tür oturum açmada diğer okurların incelemelerini göstermiyor. Görmek için bir Hardcover API anahtarı ekleyin: Hardcover zenginleştirmesi > Hardcover API anahtarı. Oturumunuz açık kalır.\"\
+msgid \"Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Online tools > Hardcover > Hardcover API key. You stay signed in.\"\
+msgstr \"Hardcover, bu tür oturum açmada diğer okurların incelemelerini göstermiyor. Görmek için bir Hardcover API anahtarı ekleyin: Çevrimiçi araçlar > Hardcover > Hardcover API anahtarı. Oturumunuz açık kalır.\"\
 \
 msgid \"Reviews couldn't be fetched.\"\
 msgstr \"İncelemeler alınamadı.\"\
@@ -65209,8 +71879,17 @@ msgstr \"İncelemeler\"\
 msgid \"Highlights\"\
 msgstr \"Vurgular\"\
 \
+msgid \"Spine\"\
+msgstr \"Sırt\"\
+\
 msgid \"Removed from the %1 collection\"\
 msgstr \"%1 dermesinden çıkarıldı\"\
+\
+msgid \"Edit %1 shelf\"\
+msgstr \"%1 rafını düzenle\"\
+\
+msgid \"Book details\"\
+msgstr \"Kitap ayrıntıları\"\
 \
 msgid \"Long-press another book or ornament to swap their places.\"\
 msgstr \"Yerlerini değiştirmek için başka bir kitaba veya süse uzun basın.\"\
@@ -65421,8 +72100,8 @@ msgstr \"Raftaki kitapların sütun ve satır sayısını ayarlamanızı sağlay
 msgid \"Edit shelf menu…\"\
 msgstr \"Raf menüsünü düzenle…\"\
 \
-msgid \"Hardcover enrichment\"\
-msgstr \"Hardcover zenginleştirmesi\"\
+msgid \"Online tools\"\
+msgstr \"Çevrimiçi araçlar\"\
 \
 msgid \"Updates\"\
 msgstr \"Güncellemeler\"\
@@ -65986,6 +72665,12 @@ msgstr \"Vurgu renkleri\"\
 msgid \"Only ticked colors are used.\"\
 msgstr \"Yalnızca işaretli renkler kullanılır.\"\
 \
+msgid \"Highlight styles\"\
+msgstr \"Vurgu biçimleri\"\
+\
+msgid \"Only ticked styles are used.\"\
+msgstr \"Yalnızca işaretli biçimler kullanılır.\"\
+\
 msgid \"Looking for highlights: book %1 of %2\"\
 msgstr \"Vurgular aranıyor: kitap %1 / %2\"\
 \
@@ -66030,6 +72715,9 @@ msgstr \"tümü\"\
 \
 msgid \"Highlight colors: %1\"\
 msgstr \"Vurgu renkleri: %1\"\
+\
+msgid \"Highlight styles: %1\"\
+msgstr \"Vurgu biçimleri: %1\"\
 \
 msgid \"Quote of the day\"\
 msgstr \"Günün alıntısı\"\
@@ -66081,42 +72769,6 @@ msgstr \"Yeni bir şey deneyin:\"\
 \
 msgid \"Why not this one:\"\
 msgstr \"Neden bu olmasın:\"\
-\
-msgid \"Apr\"\
-msgstr \"Nis\"\
-\
-msgid \"Feb\"\
-msgstr \"Şub\"\
-\
-msgid \"Jan\"\
-msgstr \"Oca\"\
-\
-msgid \"Jun\"\
-msgstr \"Haz\"\
-\
-msgid \"Mar\"\
-msgstr \"Mar\"\
-\
-msgid \"May\"\
-msgstr \"May\"\
-\
-msgid \"Aug\"\
-msgstr \"Ağu\"\
-\
-msgid \"Dec\"\
-msgstr \"Ara\"\
-\
-msgid \"Jul\"\
-msgstr \"Tem\"\
-\
-msgid \"Nov\"\
-msgstr \"Kas\"\
-\
-msgid \"Oct\"\
-msgstr \"Eki\"\
-\
-msgid \"Sep\"\
-msgstr \"Eyl\"\
 \
 msgid \"Custom...\"\
 msgstr \"Özel...\"\
@@ -66555,6 +73207,33 @@ msgstr \"%1 dk önce güncellendi\"\
 \
 msgid \"Updated %1h ago\"\
 msgstr \"%1 sa önce güncellendi\"\
+\
+#~ msgid \"Series named the way Calibre names a series inside a series, such as \\\"Realm of the Elderlings.Farseer\\\", are gathered under the series before the dot when two or more share it. The Series tab shows that series, and opening it shows a box for each series inside it. Off by default.\"\
+#~ msgstr \"Calibre'nin bir dizinin içindeki diziyi adlandırdığı biçimde adlandırılmış diziler, örneğin \\\"Realm of the Elderlings.Farseer\\\", ikisi ya da daha fazlası noktadan önceki adı paylaşıyorsa o adın altında toplanır. Diziler sekmesi o diziyi gösterir, açınca da içindeki her dizi için bir kutu görünür. Varsayılan olarak kapalı.\"\
+\
+#~ msgid \"series boxes laid flat\"\
+#~ msgstr \"yatık dizi kutuları\"\
+\
+#~ msgid \"Long-press a book for its details\"\
+#~ msgstr \"Ayrıntıları için bir kitaba uzun basın\"\
+\
+#~ msgid \"Turn it on under Bookshelf > Settings > MangaDex.\"\
+#~ msgstr \"Bookshelf > Ayarlar > MangaDex altından açın.\"\
+\
+#~ msgid \"MangaDex did not accept the sign-in. Sign in again under Bookshelf > Settings > MangaDex.\"\
+#~ msgstr \"MangaDex oturum açmayı kabul etmedi. Bookshelf > Ayarlar > MangaDex altından yeniden oturum açın.\"\
+\
+#~ msgid \"Sign in under Bookshelf > Settings > MangaDex to see this list.\"\
+#~ msgstr \"Bu listeyi görmek için Bookshelf > Ayarlar > MangaDex altından oturum açın.\"\
+\
+#~ msgid \"These titles have no chapters to read in your language, or start part-way. Hiding them can be turned off under Bookshelf > Settings > MangaDex.\"\
+#~ msgstr \"Bu başlıkların dilinizde okunacak bölümü yok ya da ortadan başlıyorlar. Gizlemeyi Bookshelf > Ayarlar > MangaDex altından kapatabilirsiniz.\"\
+\
+#~ msgid \"Hardcover does not show other readers' reviews to this kind of sign-in. Add a Hardcover API key to see them: Hardcover enrichment > Hardcover API key. You stay signed in.\"\
+#~ msgstr \"Hardcover, bu tür oturum açmada diğer okurların incelemelerini göstermiyor. Görmek için bir Hardcover API anahtarı ekleyin: Hardcover zenginleştirmesi > Hardcover API anahtarı. Oturumunuz açık kalır.\"\
+\
+#~ msgid \"Hardcover enrichment\"\
+#~ msgstr \"Hardcover zenginleştirmesi\"\
 \
 #~ msgid \"Slow\"\
 #~ msgstr \"Yavaş\"\

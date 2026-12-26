@@ -123,7 +123,7 @@ H.test("the new deck relocation keeps the old main-file key when hosted", functi
     local auxiliary={saveDeferred=function(_, v) copied=v end,
         flush=function() flushed=true end, path=function() return "aux" end}
     local relocate=run(body .. "\nreturn _relocateAux", {
-        RELOCATED_FLAG="v3", LEFT_BEHIND={}, Paths={preserveLegacyOrnamentDecks=true},
+        RELOCATED_FLAG="v4", preserve_books=true, kv=function() return { KEYS={} } end, LEFT_BEHIND={}, Paths={preserveLegacyOrnamentDecks=true},
         subStoreFor=function(k) if k=="ornament_decks" then return auxiliary end end,
         logger={dbg=noop},
     })
@@ -132,7 +132,7 @@ H.test("the new deck relocation keeps the old main-file key when hosted", functi
         saveSetting=function(_, k, v) data[k]=v end, flush=noop}
     relocate(store)
     H.eq(copied, deck); H.eq(flushed, true); H.eq(data.ornament_decks, deck)
-    H.eq(data.v3, true)
+    H.eq(data.aux_data_relocated_v3, true); H.eq(data.v4, nil)
 end)
 
 H.test("hosted grid migration keeps legacy module sizes/pages without disabling the new grid", function()

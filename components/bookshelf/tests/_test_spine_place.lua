@@ -30,7 +30,7 @@ local function method(name)
 end
 local W = {}
 for _i, n in ipairs({ "_spineStep", "_setSpineCursor", "_spineSkip", "_spineListKey", "_spineHist",
-                      "_goToItem", "_spinePlace", "_drillInto", "_drillBackTo", "_selectChip",
+                      "_goToItem", "_profileSettingKey", "_spinePlace", "_drillInto", "_drillBackTo", "_selectChip",
                       "_openShelf", "_pageBackPossible" }) do
     W[n] = method(n)
 end

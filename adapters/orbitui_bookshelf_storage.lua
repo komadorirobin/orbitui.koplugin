@@ -50,7 +50,7 @@ local function ensureParent(path)
 end
 
 M.paths = { preserveReaderSettings = true, preserveLegacyOrnamentDecks = true,
-    preserveLegacyPosition = true, deferBytecodeCache = true }
+    preserveLegacyPosition = true, preserveBookSettings = true, deferBytecodeCache = true }
 function M.paths.settingsDir() return ds():getSettingsDir() .. "/bookshelf" end
 function M.paths.cacheDir() return ds():getDataDir() .. "/cache/bookshelf" end
 -- Older installations keep their image caches outside the Bookshelf directories.

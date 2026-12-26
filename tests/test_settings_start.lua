@@ -4,6 +4,7 @@ package.preload["lib/bookshelf_anti_ghost"] = function() return dofile("componen
 local root = os.getenv("ORBITUI_TEST_ROOT") or "."
 package.path = root .. "/?.lua;./?.lua;" .. package.path
 local H = require("tests/helpers")
+package.loaded["ui/bidi"] = { mirroredUILayout = function() return false end }
 unpack = unpack or table.unpack -- KOReader's LuaJIT global under desktop Lua
 local locale, writes, eager, warnings = "en", 0, 0, {}
 G_reader_settings = { readSetting = function(_, key) if key == "language" then return locale end end,

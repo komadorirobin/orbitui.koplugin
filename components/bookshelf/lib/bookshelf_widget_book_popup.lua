@@ -4802,7 +4802,7 @@ function BookshelfWidget:_showBookDetail(book, opts)
     -- Hardcover tab -- making it obvious both are descriptions and keeping the
     -- tab strip short. The chosen source persists on close (on_source_close).
     local desc_args = remote and { html_body = self._sourceDetailHtml(remote) }
-        or self:_descriptionArgs(book) or {}
+        or (not book.filepath and self:_descriptionArgs(book)) or {}
     local desc_empty = false
     if not remote and book.filepath then
         -- A local book's tab is always there, with Search online (issue 623):

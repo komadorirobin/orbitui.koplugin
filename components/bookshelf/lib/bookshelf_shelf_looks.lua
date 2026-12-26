@@ -36,6 +36,8 @@ local function Facts() return require("lib/bookshelf_book_facts_db") end
 local function TabModel() return require("lib/bookshelf_tab_model") end
 
 local function db()
+    local store = package.loaded["lib/bookshelf_settings_store"]
+    if store and store.preserveBookSettings and store.preserveBookSettings() then return nil end
     local ok, d = pcall(function() return Facts().open() end)
     return ok and d or nil
 end

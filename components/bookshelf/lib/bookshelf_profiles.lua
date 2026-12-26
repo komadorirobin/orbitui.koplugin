@@ -25,6 +25,7 @@ local SHELF_FIELDS = {
     "spine_cover_size_pct",
     "spine_same_size",
     "spine_untidy",
+    "spine_colors", "spine_color_hex",
     "spine_face_out",
     "series_boxes",
     "spine_show_author",

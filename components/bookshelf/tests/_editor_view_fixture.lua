@@ -10,7 +10,7 @@ return function(owner, draft)
         _faceOutText = function() return "None" end,
         _capFirst = function(s) return s end,
     }
-    local env = setmetatable({Editor=Editor, _=function(s) return s end,
+    local env = setmetatable({Editor=Editor, _=function(s) return s end, T=function(s) return s end,
         _highAnchor=function() end,
         TabModel={isShelves=function() return false end},
         ViewMode=require("lib/bookshelf_view_mode"),
@@ -26,7 +26,16 @@ return function(owner, draft)
     fn(owner or {}, draft, function() applied=applied+1 end)
     return {
         control=function(label)
-            for _,b in ipairs(spec.page().blocks) do if b.label==label then return b end end
+            local parent = spec
+            for _,b in ipairs(parent.page().blocks) do
+                if b.label==label then return b end
+                if b.label=="Book looks" then
+                    b.callback()
+                    local nested = spec.page().blocks
+                    spec = parent
+                    for _, child in ipairs(nested) do if child.label==label then return child end end
+                end
+            end
         end,
         applied=function() return applied end,
         refreshes=function() return refreshes end,
