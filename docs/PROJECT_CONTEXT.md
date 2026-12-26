@@ -4,6 +4,16 @@ This is the durable orientation map for continuing OrbitUI work after the
 original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
+## OrbitUI 1.6.0-beta.13
+
+This preview includes the December 18, 21 and 26 integrations below.
+Home gains recent folders, library statistics and independent book
+previews. D-pad navigation covers Home, the dock and dashboard actions.
+Bookshelf 7.0.2 adds optional nested series and per-shelf appearance
+settings. The stable channel remains on 1.5.0. See the [release record](OTA.md)
+for upgrade checks and the [device checklist](TESTING.md#december-26--bookshelf-702-and-simpleui)
+for remaining physical reader tests.
+
 ## December 26 development
 
 The [December 26 merge](MERGE_LOG.md#2026-12-26--bookshelf-702-and-simpleui-reader-menus)
