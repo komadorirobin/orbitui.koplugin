@@ -80,8 +80,12 @@ local function _moveIn(db)
     local st = db:prepare("SELECT COUNT(*) FROM decks")
     st:reset()
     local row = st:step()
-    if not row or not tonumber(row[1]) then error("ornament deck count unavailable") end
-    if tonumber(row[1]) > 0 then return true end
+    local n = row and tonumber(row[1])
+    -- Let go of the row: a statement left on one holds the read transaction
+    -- and no checkpoint can finish while it lives.
+    st:reset()
+    if not n then error("ornament deck count unavailable") end
+    if n > 0 then return true end
     local ok_s, Store = pcall(require, "lib/bookshelf_settings_store")
     if not (ok_s and Store) then return end
     local ok_r, old = pcall(Store.read, M.OLD_KEY)
