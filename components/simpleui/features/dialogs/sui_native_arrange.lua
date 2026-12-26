@@ -13,7 +13,7 @@
 local UIManager    = require("ui/uimanager")
 local logger       = require("logger")
 local SortWidget   = require("ui/widget/sortwidget")
-local _            = require("gettext")
+local _            = require("infra/sui_i18n").translate
 
 local ActionSheet = require("engines/sui_action_sheet")
 local SUIWindow   = require("engines/sui_window")
