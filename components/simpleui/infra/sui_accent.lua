@@ -17,7 +17,6 @@
 --   Accent.normalizeHex(text)   -> "#RRGGBB" | nil  typed text: optional "#", 3 or 6 hex digits
 --   Accent.setHex(hex | nil)    stores the colour; nil clears it
 --   Accent.toColor(hex)         -> Blitbuffer colour showing `hex` (night-aware) | nil
---   Accent.toHex(color)         -> "#RRGGBB" that toColor shows as `color` (night-aware)
 --   Accent.color()              -> Blitbuffer colour | nil    (nil: not enabled)
 --   Accent.foreground([strength]) -> Blitbuffer colour | nil  black/white text on color() painted at
 --                               `strength` (0..100, default 100) over white paper

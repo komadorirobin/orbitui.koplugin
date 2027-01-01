@@ -154,6 +154,8 @@
 -- when `close_parent` is set, and then runs the callback.
 --
 -- ActionSheet.list(items) builds a `rows` section with one item per row.
+-- ActionSheet.segmentRows(items) splits the items of a set of choices into the
+-- rows of its `segments` sections.
 --
 -- Items follow the button format of ButtonDialog, so button generators can be
 -- passed through unchanged.
@@ -185,7 +187,6 @@
 
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Font            = require("ui/font")
-local FrameContainer  = require("ui/widget/container/framecontainer")
 local RoundedFrame    = require("infra/sui_backdrop").RoundedFrame
 local Geom            = require("ui/geometry")
 local InputContainer  = require("ui/widget/container/inputcontainer")
@@ -194,7 +195,7 @@ local HorizontalSpan  = require("ui/widget/horizontalspan")
 local InputText       = require("ui/widget/inputtext")
 local LeftContainer   = require("ui/widget/container/leftcontainer")
 local LineWidget      = require("ui/widget/linewidget")
-local OverlapGroup    = require("ui/widget/overlapgroup")
+local OverlapGroup    = require("infra/sui_overlap_group")
 local RightContainer  = require("ui/widget/container/rightcontainer")
 local Size            = require("ui/size")
 local TextBoxWidget   = require("ui/widget/textboxwidget")
@@ -1372,6 +1373,22 @@ function ActionSheet.list(items)
     local rows = {}
     for _i, item in ipairs(items) do rows[#rows + 1] = { item } end
     return { type = "rows", rows = rows }
+end
+
+-- Most segments in one row of a set of choices.
+local SEGMENTS_PER_ROW = 3
+
+--- Splits `items` into the fewest rows of at most SEGMENTS_PER_ROW, as even as
+--- possible.
+function ActionSheet.segmentRows(items)
+    local rows, first = {}, 1
+    for left = math.ceil(#items / SEGMENTS_PER_ROW), 1, -1 do
+        local row = {}
+        for i = first, first + math.ceil((#items - first + 1) / left) - 1 do row[#row + 1] = items[i] end
+        rows[#rows + 1] = row
+        first = first + #row
+    end
+    return rows
 end
 
 function ActionSheet.show(opts)

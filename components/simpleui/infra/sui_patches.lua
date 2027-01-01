@@ -350,6 +350,13 @@ end
 
 M.materializeLazyListing = _materializeLazyListing
 
+function M.relistWhenExposed()
+    local fm = liveFM()
+    if not (fm and fm.file_chooser) then return end
+    fm.file_chooser._sui_lazy_listing = true
+    if not _fileManagerCovered(fm) then _materializeLazyListing() end
+end
+
 -- Lists the folders behind the folder covers of the live file manager's page.
 local function _warmFolderCovers(valid)
     local fm = liveFM()

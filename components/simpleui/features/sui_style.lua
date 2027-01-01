@@ -32,14 +32,14 @@
 --
 --   SUIStyle.SLOTS                        — ordered list of slot descriptors
 --   SUIStyle.getIcon(id) / .setIcon(id, path) — read/write one override
---   SUIStyle.resetAll() / .performResetAllSystemIcons(plugin) — clear overrides
+--   SUIStyle.resetAll()                    — clear overrides
+--   SUIStyle.reapplyIcons(plugin)          — redraw everything that shows an icon
 --   SUIStyle.applyTabIcons(fm_or_ui_or_table)  — push overrides into a live
 --                                                 FM/Reader tab_item_table
 --   SUIStyle.installTabIconPatch()         — persistent FM/Reader menu step
 --   SUIStyle.refreshLiveTabBars()          — reapply + repaint any open
 --                                             FM/Reader tab bar right now
---   SUIStyle.makeMenuItems(plugin)         — sub_item_table for the settings menu
---   SUIStyle.sui_build_system_icons(...)   — native RowPage renderer for the same menu
+--   SUIStyle.sui_build_system_icons(...)   — settings page of the system icons
 --   SUIStyle.applyIconToBtn(id, btn)       — overwrite a live button's icon
 --   SUIStyle.restoreDefaultIcon(btn, ...)  — revert a live button to its default
 --   SUIStyle.applyPaginationIcons(widget)  — apply pg_icons overrides to a
@@ -397,10 +397,6 @@ function M.getFolderStackStyle()
     return M.FOLDER_STACK_DEFAULT
 end
 
-function M.setFolderStackStyle(style)
-    SUISettings:saveSetting(_FOLDER_STACK_STYLE_KEY, style)
-end
-
 -- ---------------------------------------------------------------------------
 -- Icon path guard
 -- ---------------------------------------------------------------------------
@@ -490,39 +486,42 @@ function M.resetAll()
     end
 end
 
---- Clears every system icon override and triggers all runtime updates.
+--- Redraws everything on screen that shows an icon the user can change: title
+--- bars, pagination, library, menu tabs, navigation bars and the live screens.
 function M.performResetAllSystemIcons(plugin)
     M.resetAll()
+    M.reapplyIcons(plugin)
+end
 
-    local fm = package.loaded["apps/filemanager/filemanager"] and package.loaded["apps/filemanager/filemanager"].instance
-    local ok_tb, TB = pcall(require, "screens/sui_titlebar")
-    if ok_tb and TB then
-        local UIManager = require("ui/uimanager")
-        pcall(TB.reapplyAll, fm, UIManager._window_stack)
-        if TB.refreshBrowseIcons and fm then TB.refreshBrowseIcons(fm) end
-    end
-
+function M.reapplyIcons(plugin)
     local UIManager = require("ui/uimanager")
-    if fm and fm.file_chooser then pcall(M.applyPaginationIcons, fm.file_chooser) end
-    if UIManager then
-        for _, entry in ipairs(UIManager._window_stack or {}) do
-            local w = entry.widget
-            if w and w.page_info_left_chev then pcall(M.applyPaginationIcons, w) end
-            if w and (w.name == "collections" or w.name == "coll_list") then pcall(M.applyCollBackIcon, w) end
-        end
+    local FM        = package.loaded["apps/filemanager/filemanager"]
+    local fm        = FM and FM.instance
+    local chooser   = fm and fm.file_chooser
+
+    local Titlebar = require("screens/sui_titlebar")
+    pcall(Titlebar.reapplyAll, fm, UIManager._window_stack)
+    if fm and Titlebar.refreshBrowseIcons then Titlebar.refreshBrowseIcons(fm) end
+
+    if chooser then pcall(M.applyPaginationIcons, chooser) end
+    for _i, entry in ipairs(UIManager._window_stack or {}) do
+        local w = entry.widget
+        if w and w.page_info_left_chev then pcall(M.applyPaginationIcons, w) end
+        if w and (w.name == "collections" or w.name == "coll_list") then pcall(M.applyCollBackIcon, w) end
     end
     local ok_qa, QA2 = pcall(require, "features/sui_quickactions")
     if ok_qa and QA2 and QA2.invalidateCustomQACache then QA2.invalidateCustomQACache() end
     local ok_fc, FC = pcall(require, "features/library/sui_foldercovers")
-    if ok_fc and FC and FC.invalidateCache then FC.invalidateCache() end
+    if ok_fc and FC then FC.invalidateCache() end
     pcall(M.refreshLiveTabBars)
 
-    if fm and fm.file_chooser then
+    if chooser then
         fm._navbar_suppress_path_change = true
-        fm.file_chooser:refreshPath()
+        chooser:refreshPath()
         fm._navbar_suppress_path_change = nil
+        UIManager:setDirty(fm, "ui")
     end
-    if plugin then plugin:_rebuildAllNavbars() end
+    plugin:_rebuildAllNavbars()
     local ScreenEngine = package.loaded["engines/sui_screen_engine"]
     if ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
 end
@@ -972,186 +971,6 @@ end
 -- Menu builder
 -- ---------------------------------------------------------------------------
 
---- Returns the sub_item_table for Style ▸ Icons ▸ System Icons.
-function M.makeMenuItems(plugin)
-    local QA = require("features/sui_quickactions")
-
-    -- Helper: get the current FM instance (may be nil).
-    local function _fm()
-        local FM = package.loaded["apps/filemanager/filemanager"]
-        return FM and FM.instance
-    end
-
-    -- Helper: reapply titlebar icons to the live FM and all injected widgets.
-    local function _reapplyTitlebar()
-        local ok_tb, TB = pcall(require, "screens/sui_titlebar")
-        if not ok_tb or not TB then return end
-        local fm = _fm()
-        local ok_ui, UIManager = pcall(require, "ui/uimanager")
-        pcall(TB.reapplyAll, fm, ok_ui and UIManager._window_stack or nil)
-    end
-
-    -- Helper: reapply pagination icons on all live fullscreen menus and FM.
-    local function _reapplyPaginationIcons()
-        local ok_ui, UIManager = pcall(require, "ui/uimanager")
-        if not ok_ui then return end
-
-        -- Collect every widget that has pagination buttons and apply icons now.
-        -- We must apply before nextTick so the widgets hold the new icon data
-        -- when the deferred setDirty fires.
-        local dirty_widgets = {}
-
-        local fm = _fm()
-        if fm and fm.file_chooser then
-            if M.applyPaginationIcons(fm.file_chooser) then
-                dirty_widgets[#dirty_widgets + 1] = fm.file_chooser
-            end
-        end
-
-        -- Apply to any fullscreen menu currently on the stack (History, etc.).
-        for _, entry in ipairs(UIManager._window_stack or {}) do
-            local w = entry.widget
-            if w and w.page_info_left_chev then
-                if M.applyPaginationIcons(w) then
-                    dirty_widgets[#dirty_widgets + 1] = w
-                end
-            end
-        end
-
-        if #dirty_widgets == 0 then return end
-
-        -- Defer setDirty to the next tick so it runs *after* UIManager:close()
-        -- has already finished its own _refresh() for the icon-picker dialog.
-        -- Without this, the picker's close-repaint races with ours and the
-        -- pagination bar may not reflect the new icon on screen.
-        -- This is the same pattern used by sui_titlebar for deferred repaints.
-        UIManager:nextTick(function()
-            for _, w in ipairs(dirty_widgets) do
-                UIManager:setDirty(w, "ui")
-            end
-        end)
-    end
-
-    -- Helper: reapply collections back icon on live collections widgets.
-    local function _reapplyCollBackIcon()
-        local ok_ui, UIManager = pcall(require, "ui/uimanager")
-        if not ok_ui then return end
-        for _, entry in ipairs(UIManager._window_stack or {}) do
-            local w = entry.widget
-            if w and (w.name == "collections" or w.name == "coll_list") then
-                M.applyCollBackIcon(w)
-            end
-        end
-    end
-
-    -- Helper: after a change, reapply everything that is affected.
-    local function _refresh(group)
-        if group == "sui_titlebar" then
-            _reapplyTitlebar()
-        elseif group == "pg_icons" or group == "sui_pager_icons" then
-            _reapplyPaginationIcons()
-        elseif group == "coll_icons" then
-            _reapplyCollBackIcon()
-        elseif group == "sui_navpager_icons" then
-            if plugin then plugin:_rebuildAllNavbars() end
-        elseif group == "sui_qa_defaults" then
-            local ok_qa, QA = pcall(require, "features/sui_quickactions")
-            if ok_qa and QA.invalidateCustomQACache then QA.invalidateCustomQACache() end
-            if plugin then plugin:_rebuildAllNavbars() end
-            local ok_se, ScreenEngine = pcall(require, "engines/sui_screen_engine")
-            if ok_se and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
-        elseif group == "sui_tabbar_icons" then
-            M.refreshLiveTabBars()
-        end
-    end
-
-    -- ── One row per slot ─────────────────────────────────────────────────
-    local function _makeRow(slot)
-        return {
-            text_func = function()
-                local path = M.getIcon(slot.id)
-                local label = type(slot.label) == "function" and slot.label() or slot.label
-                if path then
-                    return label .. "  \u{270E}"
-                end
-                return label
-            end,
-            keep_menu_open = true,
-            callback = function()
-                QA.showIconPicker{
-                    icon          = M.getIcon(slot.id),
-                    default_label = type(slot.label) == "function" and slot.label() or slot.label,
-                    allow_nerd    = true,
-                    on_select     = function(new_path)
-                        -- Guard: validate format/existence before persisting.
-                        -- nil = "reset to default", always valid.
-                        if new_path == nil then
-                            M.setIcon(slot.id, nil)
-                            _refresh(slot.group)
-                            return
-                        end
-                        local safe = M.safeIconPath(new_path, nil)
-                        if safe then
-                            M.setIcon(slot.id, safe)
-                            _refresh(slot.group)
-                        else
-                            require("infra/sui_core").Notify.toast(_("Unsupported icon format.\nPlease use a PNG or SVG file."))
-                        end
-                    end,
-                }
-            end,
-        }
-    end
-
-    -- ── Group the slots ───────────────────────────────────────────────────
-    local items = {}
-
-    -- Reset all item at the top.
-    items[#items + 1] = {
-        text           = _("Reset All System Icons"),
-        keep_menu_open = true,
-        callback       = function()
-            M.performResetAllSystemIcons(plugin)
-        end,
-        separator      = true,
-    }
-
-    -- Appends one row per slot in `group_id`, in M.SLOTS order.
-    local function _addGroupRows(group_id)
-        for _, slot in ipairs(M.SLOTS) do
-            if slot.group == group_id then
-                items[#items + 1] = _makeRow(slot)
-            end
-        end
-    end
-
-    _addGroupRows("sui_titlebar")
-
-    -- Browse icons additionally need the live browse button refreshed after
-    -- a change, so wrap the row's callback instead of using _addGroupRows.
-    for _, slot in ipairs(M.SLOTS) do
-        if slot.group == "sui_browse_icons" then
-            local row = _makeRow(slot)
-            local orig_cb = row.callback
-            row.callback = function()
-                orig_cb()
-                local ok_tb, TB = pcall(require, "screens/sui_titlebar")
-                if ok_tb and TB and TB.refreshBrowseIcons then
-                    TB.refreshBrowseIcons(_fm())
-                end
-            end
-            items[#items + 1] = row
-        end
-    end
-
-    _addGroupRows("sui_pager_icons")
-    _addGroupRows("sui_navpager_icons")
-    _addGroupRows("sui_qs_icons")
-    _addGroupRows("sui_tabbar_icons")
-
-    return items
-end
-
 function M.sui_build_system_icons(plugin, ctx_menu, ctx)
     local preview_size = Screen:scaleBySize(36)
 
@@ -1176,7 +995,7 @@ function M.sui_build_system_icons(plugin, ctx_menu, ctx)
 
                     local path = M.getIcon(slot.id)
                     local label = type(slot.label) == "function" and slot.label() or slot.label
-                    
+
                     local effective_path = path or _defaultIcon(slot)
                     local ko_native = nil
                     if not effective_path then
@@ -1224,28 +1043,7 @@ function M.sui_build_system_icons(plugin, ctx_menu, ctx)
                                 end
                                 _guardedSetIcon(new_path, function(safe_path)
                                     M.setIcon(slot.id, safe_path)
-                                    QA.invalidateCustomQACache()
-                                    plugin:_rebuildAllNavbars()
-                                    if slot.group == "sui_tabbar_icons" then
-                                        pcall(M.refreshLiveTabBars)
-                                    end
-                                    local ScreenEngine = package.loaded["engines/sui_screen_engine"]
-                                    if ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
-                                    -- Reapply titlebar icons and dirty the root widget so the
-                                    -- titlebar repaints in the same paint cycle as the bottombar.
-                                    -- Using setDirty on plugin.ui (the FM root) mirrors what
-                                    -- _rebuildAllNavbars does — no tick scheduling needed because
-                                    -- the SUIWindow is a child of this widget and is composited
-                                    -- together with it by the UIManager.
-                                    local ok_tb, TB = pcall(require, "screens/sui_titlebar")
-                                    if ok_tb and TB then
-                                        local ok_ui, UIManager = pcall(require, "ui/uimanager")
-                                        pcall(TB.reapplyAll, plugin.ui,
-                                              ok_ui and UIManager._window_stack or nil)
-                                        if ok_ui and UIManager and plugin.ui then
-                                            UIManager:setDirty(plugin.ui, "ui")
-                                        end
-                                    end
+                                    M.reapplyIcons(plugin)
                                     ctx.repaint()
                                 end)
                             end }
@@ -1276,7 +1074,8 @@ function M.sui_build_system_icons(plugin, ctx_menu, ctx)
                 ok_text = _("Reset"),
                 cancel_text = _("Cancel"),
                 ok_callback = function()
-                    M.performResetAllSystemIcons(plugin)
+                    M.resetAll()
+                    M.reapplyIcons(plugin)
                     ctx2.repaint()
                 end,
             }
@@ -1658,7 +1457,7 @@ end
 function M.buildColorChip(w, h, color, selected, label)
     local Backdrop        = require("infra/sui_backdrop")
     local CenterContainer = require("ui/widget/container/centercontainer")
-    local OverlapGroup    = require("ui/widget/overlapgroup")
+    local OverlapGroup    = require("infra/sui_overlap_group")
     local Geom            = require("ui/geometry")
 
     local border = selected and M.BORDER_SZ * 3 or M.BORDER_SZ
@@ -1804,6 +1603,8 @@ M.ICON = {
     chevron  = "\u{F105}",   -- nf-fa-angle_right
     chevron_left = "\u{F104}", -- nf-fa-angle_left
     chevron_down = "\u{F107}", -- nf-fa-angle_down
+    previous = "\u{E840}",   -- chevron-left (period selectors)
+    next     = "\u{E841}",   -- chevron-right (period selectors)
     back     = "\u{E5C4}",   -- arrow_back
     more     = "\u{E8D7}",   -- more_horiz / three dots (the card's "…" button)
 
@@ -1841,6 +1642,7 @@ M.ICON = {
     highlights = "\u{EE6B}",
     notes    = "\u{EAEC}",
     arrow_right = "\u{F178}",
+    arrow_left  = "\u{F177}",
 
     -- Book actions
     book_open   = "\u{E28B}",  -- open book (outline)
@@ -1851,6 +1653,7 @@ M.ICON = {
     cover       = "\u{F03E}",  -- framed picture
     description = "\u{F40E}",  -- text document
     bookmark    = "\u{F097}",  -- bookmark (outline)
+    on_hold     = "\u{EAE3}",  -- pause bars
     chart       = "\u{E829}",  -- chart-line
     settings    = "\u{F462}",  -- settings
     author      = "\u{E712}",  -- person (outline)
@@ -1931,12 +1734,23 @@ local BATTERY_ICONS = {
 }
 local BATTERY_CHARGING_ICON = "\u{E783}"
 
---- Returns the icon glyph named `name`, or "" if it doesn't exist.
+-- Icons that point along the reading direction, with their counterpart in a
+-- mirrored (RTL) layout.
+local MIRRORED_ICONS = {
+    chevron    = "chevron_left", chevron_left = "chevron",
+    previous   = "next",         next         = "previous",
+    arrow_left = "arrow_right",  arrow_right  = "arrow_left",
+}
+
+--- Returns the icon glyph named `name`, or "" if it doesn't exist. Icons that
+--- point sideways follow the layout direction; M.ICON[name] is the glyph as
+--- named, for rows that are not mirrored.
 --- Usage: TextWidget:new{ text = SUIStyle.icon("chevron"), face = ... }
 ---
 --- @param name string  key into M.ICON
 --- @return string
 function M.icon(name)
+    if BD.mirroredUILayout() then name = MIRRORED_ICONS[name] or name end
     return M.ICON[name] or ""
 end
 
@@ -1987,12 +1801,14 @@ local _FONT_KEY_NAME    = SUIFonts.KEY_NAME
 local _FONT_KEY_ENABLED = SUIFonts.KEY_ENABLED
 local _FONT_DEFAULT     = "Noto Sans"
 
--- Module-level lazy caches — populated once by _initFonts().
+-- Module-level lazy caches: _replaced and the variant index are filled by
+-- _ensureIndex(), the family list by _ensureFonts().
 local _font_list     = nil   -- ordered list of font family names (strings)
 local _fonts         = nil   -- map: family name → { regular=path }
 local _replaced      = nil   -- map: Font.fontmap slot → "regular"|"bold"
 local _saved_fontmap = nil   -- map: Font.fontmap slot → file it held before _applyFont()
 local _linked_bold   = {}    -- map: regular file → bold file linked in Font's variant tables
+local _font_files    = nil   -- set: paths of the installed font files
 local _by_stem       = {}    -- lowercase file stem → font file path
 local _by_family     = {}    -- family name .. "\0" .. variant → font file path
 local _variant_cache = {}    -- file .. "\0" .. variant → variant file, or false
@@ -2095,33 +1911,17 @@ local function _scanFontFiles(FontList, lfs)
     return path_set
 end
 
--- Builds _font_list, _fonts, _replaced and the variant index.
-local function _initFonts()
-    SUIFonts.register()
+-- Builds _font_files, _replaced and the variant index.
+local function _initIndex()
+    SUIFonts.registerFiles()
     local Font     = _reqFont()
     local FontList = _reqFontList()
-    local cre      = _reqCRE()
-    local lfs      = _reqLFS()
-    if not (Font and FontList and cre) then
-        _font_list = {}; _fonts = {}; _replaced = {}
-        logger.warn("simpleui/style: font modules unavailable, font picker disabled")
+    if not (Font and FontList) then
+        logger.warn("simpleui/style: font modules unavailable")
         return
     end
 
-    _font_list = {}
-    _fonts     = {}
-    _replaced  = {}
-
-    local path_set = _scanFontFiles(FontList, lfs)
-
-    -- Walk CRE's font face list and keep only those whose file is in path_set.
-    for _, name in ipairs(cre.getFontFaces()) do
-        local path_regular = cre.getFontFaceFilenameAndFaceIndex(name)
-        if path_regular and path_set[path_regular] then
-            table.insert(_font_list, name)
-            _fonts[name] = { regular = path_regular }
-        end
-    end
+    _font_files = _scanFontFiles(FontList, _reqLFS())
 
     -- Record which Font.fontmap slots map to the two built-in Noto variants
     -- so we know exactly which entries to overwrite on apply.
@@ -2133,11 +1933,43 @@ local function _initFonts()
         local typ = type_font[font_file]
         if typ then _replaced[slot] = typ end
     end
+    SUIFonts.scheduleEngineWarm()
+end
+
+-- Indexes the installed font files, once. Leaves crengine to start later, while
+-- idle.
+local function _ensureIndex()
+    if _font_files ~= nil then return end
+    _font_files, _replaced = {}, {}
+    local ok, err = pcall(_initIndex)
+    if not ok then logger.warn("simpleui/style: _initIndex error:", err) end
+end
+
+-- Builds _font_list and _fonts from the families crengine lists.
+local function _initFonts()
+    _ensureIndex()
+    SUIFonts.register()
+    _font_list = {}
+    _fonts     = {}
+    local cre  = _reqCRE()
+    if not cre then
+        logger.warn("simpleui/style: font modules unavailable, font picker disabled")
+        return
+    end
+
+    -- Keep only the families whose file is installed.
+    for _, name in ipairs(cre.getFontFaces()) do
+        local path_regular = cre.getFontFaceFilenameAndFaceIndex(name)
+        if path_regular and _font_files[path_regular] then
+            table.insert(_font_list, name)
+            _fonts[name] = { regular = path_regular }
+        end
+    end
 
     logger.dbg("simpleui/style: font list built,", #_font_list, "faces")
 end
 
--- Ensures the cache is valid for the current setting value.
+-- Ensures the family list is built. Starts crengine.
 -- Wrapped in pcall internally so any unexpected error leaves the caches in a
 -- safe (empty) state instead of propagating to the caller.
 local function _ensureFonts()
@@ -2147,8 +1979,17 @@ local function _ensureFonts()
         logger.warn("simpleui/style: _initFonts error:", err)
         _font_list    = _font_list    or {}
         _fonts        = _fonts        or {}
-        _replaced     = _replaced     or {}
     end
+end
+
+-- Regular file of the installed family `name`, or nil. Only families that are
+-- not bundled with the plugin need crengine to be found.
+local function _regularFile(name)
+    _ensureIndex()
+    local bundled = SUIFonts.bundledFile(name)
+    if bundled and _font_files[bundled] then return bundled end
+    _ensureFonts()
+    return _fonts[name] and _fonts[name].regular
 end
 
 -- Face of the font file `file` at `size`, or nil when it cannot be loaded.
@@ -2168,7 +2009,7 @@ end
 
 -- Font file of the bold/italic variant of `file`, or nil when its family does
 -- not ship one. Matches by file-name convention first, then by the family
--- name and style flags in the font metadata. Requires _ensureFonts().
+-- name and style flags in the font metadata. Requires _ensureIndex().
 local function variantFile(file, bold, italic)
     local variant = _variantName(bold, italic)
     local key     = file .. "\0" .. variant
@@ -2239,10 +2080,9 @@ end
 local function _applyFont(name)
     local Font = _reqFont()
     if not Font then return end
-    _ensureFonts()
     if not SUISettings:isTrue(_FONT_KEY_ENABLED) then return end
-    if not (_fonts and _fonts[name]) then return end
-    local regular = _fonts[name].regular
+    local regular = _regularFile(name)
+    if not regular then return end
     local bold    = variantFile(regular, true, false) or regular
     _saved_fontmap = _saved_fontmap or {}
     for slot, typ in pairs(_replaced) do
@@ -2258,9 +2098,8 @@ end
 --- Restore the saved font preference.  Called from main.lua at plugin init.
 function M.applyUIFont()
     if not SUISettings:isTrue(_FONT_KEY_ENABLED) then return end
-    _ensureFonts()
     local name = SUISettings:get(_FONT_KEY_NAME) or _FONT_DEFAULT
-    if _fonts and _fonts[name] then
+    if _regularFile(name) then
         _applyFont(name)
     elseif name == SUIFonts.FAMILY then
         -- The bundled family ships with the plugin: keep the setting so the
@@ -2317,7 +2156,6 @@ function M.makeFontMenuItems()
         logger.warn("simpleui/style: makeFontMenuItems – _ensureFonts error:", err_ef)
         _font_list = _font_list or {}
         _fonts     = _fonts     or {}
-        _replaced  = _replaced  or {}
     end
     local UIManager = _reqUIManager()
 
@@ -2404,7 +2242,11 @@ function M.getStyledFace(family, size, variant)
     local Font = _reqFont()
     local flags = _VARIANT_FLAGS[variant] or _VARIANT_FLAGS.regular
     local has_family = family and family ~= ""
-    if has_family or flags.bold or flags.italic then _ensureFonts() end
+    if has_family then
+        _ensureFonts()
+    elseif flags.bold or flags.italic then
+        _ensureIndex()
+    end
 
     local base = has_family and _fonts[family] and _fonts[family].regular or nil
     local from = base or Font.fontmap[M.FACE_REGULAR]

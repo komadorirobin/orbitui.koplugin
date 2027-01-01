@@ -47,8 +47,6 @@ local function makeInstance(inst_id)
         SUISettings:saveSetting(pfx .. COLL_KEY, name)
     end
 
-    local SORT_STATE_KEY = inst_id .. "_sort_state"
-
     -- Section label: the chosen collection (flagged when it no longer exists)
     -- or a configuration hint when none has been chosen yet.
     local function displayName(pfx)
@@ -70,11 +68,9 @@ local function makeInstance(inst_id)
         local pfx          = ctx_menu.pfx
         local items = {}
 
-        -- Choosing the target collection (single-select, radio). Implemented as
-        -- a submenu (not item_picker) because it works identically in
-        -- KOReader's native menu and in SUIWindow, without depending on a
-        -- nested navigation context (push/pop). The collection list is read
-        -- only when the submenu opens; the row value is the stored name.
+        -- Choosing the target collection (single-select, radio). The collection
+        -- list is read only when the submenu opens; the row value is the stored
+        -- name.
         items[#items + 1] = Config.makeRadioSubmenuItem{
             text          = _lc("Collection"),
             separator     = true,
@@ -92,11 +88,9 @@ local function makeInstance(inst_id)
             refresh       = refresh,
         }
 
-        -- Sort (rewrites the persisted order; manual Arrange remains
-        -- available on top of the result) and Arrange.
+        -- Sort (kept in force until the books are arranged by hand) and Arrange.
         for _i, item in ipairs(SourceMenu.collectionItems(ctx_menu, "collection",
-            function() return { coll = getCollName(pfx) } end,
-            { sort = SourceMenu.keyedState(pfx .. SORT_STATE_KEY) })) do
+            function() return { coll = getCollName(pfx) } end)) do
             items[#items + 1] = item
         end
 

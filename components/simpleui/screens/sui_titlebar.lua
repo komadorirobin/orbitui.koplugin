@@ -227,6 +227,40 @@ local function _isGoUpItem(item)
     return item.is_go_up or (item.text and item.text:find("\u{2B06}"))
 end
 
+-- Removes the go-up row from `items` in place; true when there was one.
+local function _stripGoUpRow(items)
+    local found = false
+    for i = #items, 1, -1 do
+        if _isGoUpItem(items[i]) then
+            table.remove(items, i)
+            found = true
+        end
+    end
+    return found
+end
+
+-- True when the title bar of the file manager shows a back button, which
+-- takes the place of the go-up row.
+local function _hasBackButton()
+    return M.isTabsStyle() or (M.isEnabled() and M.isItemVisible("fm_back"))
+end
+
+-- Runs `init(fc)`, which builds the file manager's chooser before its title
+-- bar is customised, so that the list it draws has no go-up row where the back
+-- button takes its place.
+function M.initFileChooser(fc, init)
+    if not _hasBackButton() then return init(fc) end
+    local genItemTable = fc.genItemTable
+    fc.genItemTable = function(...)
+        local items = genItemTable(...)
+        if items then _stripGoUpRow(items) end
+        return items
+    end
+    local ok, err = pcall(init, fc)
+    fc.genItemTable = nil
+    if not ok then error(err, 0) end
+end
+
 -- ---------------------------------------------------------------------------
 -- Path-based navigation helpers
 -- ---------------------------------------------------------------------------
@@ -399,11 +433,12 @@ end
 
 -- Bar surface (tone, opacity and frame) painted behind a title bar across
 -- the full page width, and the title bar content drawn in the surface's text
--- colour. Both are read at paint time so changes need no re-hook. The
+-- colour. Both are read at paint time so changes need no re-hook. The buttons
+-- keep their left-to-right offsets in a mirrored layout. The
 -- instance-level paintTo is dropped again to return to the class method.
 local function _installBarScrim(tb)
     if rawget(tb, "paintTo") then return end
-    local orig = tb.paintTo
+    local orig = require("infra/sui_overlap_group").keepOffsets(tb.paintTo)
     function tb:paintTo(bb, x, y)
         local surface = SUIWallpaper.resolveBar("titlebar")
         if surface.strength > 0 or surface.border_sz > 0 then
@@ -694,9 +729,15 @@ local function _titleStops(tb)
 end
 
 -- Removes the title bar rows set earlier from the host's layout and returns
--- how many there were, keeping the selection on the same list item.
+-- how many there were, keeping the selection on the same list item. A title
+-- control that was focused gives up its ring.
 local function _dropTitleRows(host)
     local state, layout = host._sui_tb_focus, host.layout
+    for row in pairs(state.rows) do
+        for _i, widget in ipairs(row) do
+            if widget._sui_focused then widget:onUnfocus() end
+        end
+    end
     local dropped = 0
     while layout[1] and state.rows[layout[1]] do
         table.remove(layout, 1)
@@ -1011,27 +1052,12 @@ local function _installBackController(fm_self, shown_x, on_state)
         return filtered
     end
 
-    -- The first FM open called genItemTable before the patch was installed:
-    -- strip the go-up entry retroactively so the initial render matches.
-    local it = fc.item_table
-    if it then
-        local cleaned, found_go_up = {}, false
-        for _, item in ipairs(it) do
-            if _isGoUpItem(item) then
-                found_go_up = true
-            else
-                cleaned[#cleaned + 1] = item
-            end
-        end
-        if found_go_up then
-            for i = #it, 1, -1 do it[i] = nil end
-            for i, v in ipairs(cleaned) do it[i] = v end
-            UIManager:nextTick(function()
-                if fc and fc.updateItems then
-                    pcall(fc.updateItems, fc, 1, true)
-                end
-            end)
-        end
+    -- A list on display from before the back button was shown still has its
+    -- go-up row: remove it and draw the list again.
+    if fc.item_table and _stripGoUpRow(fc.item_table) then
+        UIManager:nextTick(function()
+            if fc.updateItems then pcall(fc.updateItems, fc, 1, true) end
+        end)
     end
 
     -- onFolderUp re-evaluates the state after navigation. The class method is
@@ -2325,7 +2351,7 @@ function M.refreshBrowseIcons(fm)
     if BM and fm.file_chooser then
         mode = BM.getCurrentMode(fm.file_chooser) or "normal"
     end
-    
+
     _applyBrowseIcon(browse_btn, mode)
     local ok_ui, UIManager = pcall(require, "ui/uimanager")
     if ok_ui and fm.title_bar then

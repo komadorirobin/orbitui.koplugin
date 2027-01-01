@@ -34,11 +34,14 @@
 
 local M = {}
 
+local buried = setmetatable({}, { __mode = "k" })
+
 -- Registers `owner` as a user of the hooks stored on `target` under
 -- `state_key`. Returns a new state ({ users, hooks }) when the caller must
 -- install the hooks, nil when they are already installed. Users are weak
 -- keys, so a dropped instance does not keep its UI alive.
 function M.acquire(target, state_key, owner)
+    owner = owner or target
     local state = rawget(target, state_key)
     if state then
         state.users[owner] = true
@@ -68,6 +71,23 @@ function M.track(state, entries)
     end
 end
 
+-- Installs the functions of `methods` (name -> function, the same ones on
+-- every install) on `target`, and sets native[name] to the function each one
+-- replaces. A method still called by an outer wrapper since an earlier
+-- release is not installed over it: it would become its own native.
+function M.addMethods(state, target, methods, native)
+    for key, method in pairs(methods) do
+        local hook = buried[method]
+        if hook and rawget(target, key) ~= hook.orig then
+            state.hooks[#state.hooks + 1] = hook
+        else
+            native[key] = target[key]
+            M.add(state, target, key, method)
+        end
+        buried[method] = nil
+    end
+end
+
 -- The function a hook of the state replaced at target[key], or nil when the
 -- state is not installed or holds no such hook.
 function M.original(target, state_key, key)
@@ -82,13 +102,18 @@ end
 -- Unregisters `owner` and removes the hooks once no user is left, or at once
 -- when `force` is set. Returns true when they were removed.
 function M.release(target, state_key, owner, force)
+    owner = owner or target
     local state = rawget(target, state_key)
     if not state then return false end
     state.users[owner] = nil
     if not force and next(state.users) then return false end
     for i = #state.hooks, 1, -1 do
         local h = state.hooks[i]
-        if rawget(h.target, h.key) == h.wrapped then h.target[h.key] = h.orig end
+        if rawget(h.target, h.key) == h.wrapped then
+            h.target[h.key] = h.orig
+        elseif h.wrapped then
+            buried[h.wrapped] = h
+        end
     end
     target[state_key] = nil
     return true

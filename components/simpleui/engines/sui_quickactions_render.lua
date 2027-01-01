@@ -39,7 +39,7 @@ local function TextWidget()      _TextWidget      = _TextWidget      or require(
 local function ImageWidget()     _ImageWidget     = _ImageWidget     or require("ui/widget/imagewidget");               return _ImageWidget     end
 local function VerticalGroup()   _VerticalGroup   = _VerticalGroup   or require("ui/widget/verticalgroup");             return _VerticalGroup   end
 local function VerticalSpan()    _VerticalSpan    = _VerticalSpan    or require("ui/widget/verticalspan");              return _VerticalSpan    end
-local function OverlapGroup()    _OverlapGroup    = _OverlapGroup    or require("ui/widget/overlapgroup");              return _OverlapGroup    end
+local function OverlapGroup()    _OverlapGroup    = _OverlapGroup    or require("infra/sui_overlap_group");              return _OverlapGroup    end
 local function LineWidget()      _LineWidget      = _LineWidget      or require("ui/widget/linewidget");                return _LineWidget      end
 local function Geom()            _Geom            = _Geom            or require("ui/geometry");                         return _Geom            end
 local function Font()            _Font            = _Font            or require("ui/font");                             return _Font            end
@@ -490,6 +490,8 @@ end
 -- instead of using a per-cell gesture range).
 --
 -- spec fields:
+--   entry                    — optional { icon, label, dim } drawn instead of
+--     QA.getEntry(action_id).
 --   icon_sz, frame_sz        — required. frame_sz is the full button size.
 --   fixed_size, corner_r, frame_pad, shape, surface  — forwarded to
 --     buildFrame (see its doc comment).
@@ -509,7 +511,7 @@ end
 function QARenderer.buildCell(action_id, spec)
     spec = spec or {}
     local style = SUIStyle()
-    local entry = QA().getEntry(action_id)
+    local entry = spec.entry or QA().getEntry(action_id)
 
     local frame_sz = spec.frame_sz or spec.icon_sz
     local fgcolor  = spec.label_fgcolor or spec.fgcolor or style.COLOR.text_primary

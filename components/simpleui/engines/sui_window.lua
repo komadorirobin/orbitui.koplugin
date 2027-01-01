@@ -4,7 +4,7 @@
 -- Organised in four logical layers:
 --
 --   SUIWindow        — public API: new, show, close
---   SUIWindow (priv) — internal engine: navigation, repaint, pagination, dot bar
+--   SUIWindow (priv) — internal engine: navigation, repaint, pagination, page bar
 --   SUIWindow.Input  — input helpers: tapable, iconButton
 --   SUIWindow.*      — UI components (flat namespace, no C. sub-table):
 --                        TitleRow, ListRow, Button, Section, MenuTable, ActionMenu
@@ -24,7 +24,7 @@
 -- Build context (ctx):
 --   ctx.inner_w          — available content width
 --   ctx.page_h           — tallest content one page can hold when the screen
---                          paginates (title bar and dot bar already deducted)
+--                          paginates (title bar and page bar already deducted)
 --   ctx.pad              — modal padding
 --   ctx.current()        — current navigation stack frame { id, params }
 --   ctx.push(id, params) — navigate to a screen registered in opts.screens
@@ -56,42 +56,13 @@
 --   ArrangeCard / ArrangeList — reorder-only mode, move up/down arrows
 --   BentoMap  — rows of a bento page as blocks proportional to the module widths
 --
--- ── Reproducing a KOReader menu inside a SUIWindow ───────────────────────────
+-- ── Settings rows ─────────────────────────────────────────────────────────────
 --
--- The canonical way to surface any existing KOReader menu section inside a
--- SUIWindow is via SUI.MenuTable.  The pattern has two parts:
---
--- 1. The module that OWNS the menu exports a function that returns a plain table
---    of KOReader menu items (text/text_func, callback, sub_item_table_func, …).
---    Callbacks that need to refresh UI accept an opts table with hooks:
---
---      function MyModule.makeMenuItems(opts)
---          opts = opts or {}
---          local on_change = opts.on_change or function() end
---          local items = {}
---          items[#items+1] = {
---              text     = _("Do something"),
---              callback = function() doSomething(); on_change() end,
---          }
---          return items
---      end
---
--- 2. The SUIWindow screen builder calls that function and wraps the result
---    with SUI.MenuTable, passing push_stack and on_close for sub-menu navigation:
+-- A settings menu is a function that takes the menu context and returns a list
+-- of rows (fields: see SUIWindow.MenuTable). A screen builder shows it with:
 --
 --      local function buildMyScreen(ctx)
---          local items = MyModule.makeMenuItems{
---              on_change = function() ctx.repaint() end,
---          }
---          return SUI.MenuTable{
---              inner_w    = ctx.inner_w,
---              items      = items,
---              repaint    = function() ctx.repaint() end,
---              push_stack = function(_, params)
---                  ctx.push("nested_menu", params)
---              end,
---              on_close   = function() end,
---          }
+--          return SUI.makeMenuScreen(ctx, MyModule.makeMenuItems(SUI.makeCtxMenu(ctx)))
 --      end
 --
 -- Icon reference: SUIStyle.icon("name") — never raw codepoints.
@@ -101,8 +72,6 @@
 -- take the accent too, and a glyph inside one is drawn in it as well. Use UI.makeAccentText for text and
 -- glyphs, and _clrFrame / _clrSeparator for frames and rules.
 
-local Blitbuffer      = require("ffi/blitbuffer")
-local BottomContainer = require("ui/widget/container/bottomcontainer")
 local ButtonDialog    = require("ui/widget/buttondialog")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Device          = require("device")
@@ -117,7 +86,7 @@ local HorizontalSpan  = require("ui/widget/horizontalspan")
 local InputContainer  = require("ui/widget/container/inputcontainer")
 local LeftContainer   = require("ui/widget/container/leftcontainer")
 local LineWidget      = require("ui/widget/linewidget")
-local OverlapGroup    = require("ui/widget/overlapgroup")
+local OverlapGroup    = require("infra/sui_overlap_group")
 local RightContainer  = require("ui/widget/container/rightcontainer")
 local Size            = require("ui/size")
 local T               = require("ffi/util").template
@@ -132,6 +101,7 @@ local VerticalSpan    = require("ui/widget/verticalspan")
 local Screen          = Device.screen
 local logger          = require("logger")
 
+local AAPaint   = require("infra/sui_aa_paint")
 local SUIStyle  = require("features/sui_style")
 local UI        = require("infra/sui_core")
 local DateNames = require("infra/sui_datenames")
@@ -255,6 +225,8 @@ end
 ---   icon           string | nil  — SUIStyle icon key drawn before the title on
 ---                                  every screen; defaults to the settings icon
 ---                                  for windows with `has_settings_btn`
+---   keeps_screen   bool | nil — the screen beneath stays alive when a full
+---                  screen opens over this window; for windows showing menus
 ---   on_close       function() | nil — whenever the window closes
 ---   on_dismiss     function() | nil — only when the user dismisses it (tap
 ---                                  outside, Back key, close button), before it
@@ -294,7 +266,7 @@ end
 ---                                  comment above o._auto_height below).
 ---   auto_height_per_page
 ---                  bool | nil    — when true, extends auto_height so EVERY
----                                  dot-bar page within the same screen gets
+---                                  paginated page within the same screen gets
 ---                                  its own fit height, live, as the user
 ---                                  swipes/taps between them (e.g. a page
 ---                                  with a tall calendar can be taller than a
@@ -412,11 +384,11 @@ function SUIWindow:new(opts)
     -- force_new_page (see _buildPages) to force page 1 to hold only part of
     -- the content — the window still shrinks to page 1's own content height
     -- (clamped to the max height), and later pages paginate within that
-    -- same fixed height via the normal swipe/dot navigation.
+    -- same fixed height via the normal swipe/page-bar navigation.
     o._auto_height   = opts.auto_height == true
     -- Extends auto_height so re-fit isn't a one-shot, first-paint-only thing:
     -- with this on, every repaint that stays within the SAME screen (i.e. a
-    -- dot-bar page swipe/tap, not a _navPush/_navPop to a different screen)
+    -- paginated page swipe/tap, not a _navPush/_navPop to a different screen)
     -- re-measures and re-fits the modal to whatever the now-current page
     -- actually needs — see _last_fit_screen_id / same_screen_as_last_fit in
     -- _rebuildFrame. Screen changes are deliberately excluded from this and
@@ -438,6 +410,7 @@ function SUIWindow:new(opts)
     o._left_aux_btn  = opts.left_aux_btn
     o._corner_btn_rects = nil
     o._name          = opts.name or "sui_win_unnamed"
+    o._keeps_screen  = opts.keeps_screen == true
     -- When true, _buildTitleBar/_rebuildFrame skip the TitleBar entirely (no
     -- title text, no bottom line, no close-X) and the modal's full height is
     -- given to content. Closing still works via tap-outside (onTapOutside,
@@ -526,9 +499,12 @@ function SUIWindow:show()
         dimen = Geom:new{ x = 0, y = 0, w = self._screen_w, h = self._screen_h },
         OverlapGroup:new{
             dimen = Geom:new{ x = 0, y = 0, w = self._screen_w, h = self._screen_h },
+            allow_mirroring = false,
             mf,
         },
     }
+
+    self._wrapper._sui_keeps_screen = self._keeps_screen
 
     if Device:isTouchDevice() then
         self._wrapper.ges_events = {
@@ -574,12 +550,9 @@ function SUIWindow:show()
     do
         local win = self
         -- Mirrors the title bar's left-chevron/close-X split (see
-        -- _buildTitleBar's left_cb): the physical Back key used to always
-        -- fully close the window, even mid-navigation, which meant keyboard
-        -- users had no way to step back one level the way the chevron lets
-        -- touch users do — Back either goes to the previous dot-bar page,
-        -- or pops one nav level, and only fully closes at the root, same
-        -- priority order as the chevron.
+        -- _buildTitleBar's left_cb): the physical Back key goes to the
+        -- previous paginated page, or pops one nav level, and only fully
+        -- closes at the root, same priority order as the chevron.
         function self._wrapper:onClose()
             if win._current_page > 1 then
                 win._current_page = win._current_page - 1
@@ -1027,8 +1000,8 @@ end
 -- SUIWindow — Repaint engine
 -- ===========================================================================
 
--- Height reserved at the bottom of a paginated screen for the dot bar.
-local function _dotBarH()
+-- Height reserved at the bottom of a paginated screen for the page bar.
+local function _pageBarH()
     return SZ(Screen:scaleBySize(28)) + SZ(Screen:scaleBySize(18))
 end
 
@@ -1142,7 +1115,7 @@ function SUIWindow:_buildTitleBar(ctx)
 end
 
 --- Tallest content one page of a paginated screen can hold: the modal's
---- maximum inner height minus the title bar and the dot bar. The title bar
+--- maximum inner height minus the title bar and the page bar. The title bar
 --- height does not depend on the screen, so it is measured once per window.
 --- Headers and footers a screen declares come off this value on top.
 --- @return number
@@ -1153,12 +1126,12 @@ function SUIWindow:_maxPageHeight(ctx)
         if title_bar then title_bar:free() end
     end
     return self._modal_max_h - 2 * Size.border.window - self._pad_v
-        - self._title_h - _dotBarH()
+        - self._title_h - _pageBarH()
 end
 
 function SUIWindow:_rebuildFrame(ctx, items)
     local border  = Size.border.window
-    local dot_h   = _dotBarH()
+    local bar_h   = _pageBarH()
     local inner_h = self._modal_h - 2 * border - self._pad_v
 
     local tb, title_h = self:_buildTitleBar(ctx)
@@ -1166,7 +1139,7 @@ function SUIWindow:_rebuildFrame(ctx, items)
 
     local frame_id = self:_navCurrent().id
 
-    -- same_screen_as_last_fit: true when this repaint is a dot-bar page
+    -- same_screen_as_last_fit: true when this repaint is a paginated page
     -- swipe/tap — or just a content change, e.g. switching the Streak
     -- calendar to a taller month — within the SAME screen we last fit (not
     -- a fresh screen via _navPush/_navPop). This is the condition
@@ -1243,7 +1216,7 @@ function SUIWindow:_rebuildFrame(ctx, items)
     -- already be smaller than the max from a PREVIOUS fit (e.g. last
     -- month's shorter 5-row calendar), and measuring new, taller content
     -- against that stale, too-small ceiling makes it false-overflow into an
-    -- extra dot-bar page instead of the window growing to fit it. On the
+    -- extra paginated page instead of the window growing to fit it. On the
     -- very first fit ever, self._modal_h already equals self._modal_max_h
     -- (set together in :show()), so this changes nothing there.
     local avail_h
@@ -1253,7 +1226,7 @@ function SUIWindow:_rebuildFrame(ctx, items)
     else
         avail_h = inner_h - title_h - header_h - footer_h
     end
-    local req_dot_space = false
+    local req_bar_space = false
     -- fit_page_idx: which page (by index within THIS screen's pagination)
     -- gets sized to its natural content height instead of the full avail_h.
     -- Plain auto_height always means page 1 (self._current_page is 1 right
@@ -1264,9 +1237,9 @@ function SUIWindow:_rebuildFrame(ctx, items)
     local pages = self:_buildPages(items, avail_h, shrink_to_fit, fit_page_idx)
     local np    = #pages
     if np > 1 or self:_hasCornerBtn() then
-        pages = self:_buildPages(items, avail_h - dot_h, shrink_to_fit, fit_page_idx)
+        pages = self:_buildPages(items, avail_h - bar_h, shrink_to_fit, fit_page_idx)
         np    = #pages
-        req_dot_space = true
+        req_bar_space = true
     end
 
     self._total_pages  = np
@@ -1284,12 +1257,12 @@ function SUIWindow:_rebuildFrame(ctx, items)
     content_block[#content_block + 1] = page_widget
 
     local final_widget
-    if req_dot_space then
-        local dot_bar = self:_buildDotBar(np)
+    if req_bar_space then
+        local page_bar = self:_buildPageBar(np)
         if footer_widget then
-            final_widget = VerticalGroup:new{ align = "left", content_block, footer_widget, dot_bar }
+            final_widget = VerticalGroup:new{ align = "left", content_block, footer_widget, page_bar }
         else
-            final_widget = VerticalGroup:new{ align = "left", content_block, dot_bar }
+            final_widget = VerticalGroup:new{ align = "left", content_block, page_bar }
         end
     else
         if footer_widget then
@@ -1340,15 +1313,15 @@ function SUIWindow:_rebuildFrame(ctx, items)
         -- Left first, so the focus ring follows the visual order.
         local left_x = 0
         if left_btn then
-            local btn = self:_buildCornerButton(left_btn, inner_h, dot_h, "left")
+            local btn = self:_buildCornerButton(left_btn, inner_h, bar_h, "left")
             final_widget[#final_widget + 1] = btn
             left_x = btn.dimen.w + SZ(Screen:scaleBySize(8))
         end
         if aux_btn then
-            final_widget[#final_widget + 1] = self:_buildCornerButton(aux_btn, inner_h, dot_h, "left", left_x)
+            final_widget[#final_widget + 1] = self:_buildCornerButton(aux_btn, inner_h, bar_h, "left", left_x)
         end
         if corner_btn then
-            final_widget[#final_widget + 1] = self:_buildCornerButton(corner_btn, inner_h, dot_h, "right")
+            final_widget[#final_widget + 1] = self:_buildCornerButton(corner_btn, inner_h, bar_h, "right")
         end
     end
 
@@ -1363,7 +1336,7 @@ function SUIWindow:_rebuildFrame(ctx, items)
         -- can be deliberately smaller than the rest, e.g. the Streak
         -- window's calendar-only first page), or — with auto_height_per_page
         -- — whichever page the user has since swiped/tapped to.
-        local extra = req_dot_space and dot_h or 0
+        local extra = req_bar_space and bar_h or 0
         local content_h = page_widget:getSize().h
         local wanted_h = 2 * border + self._pad_v + title_h + header_h + footer_h + content_h + extra
         local min_h = title_h + SZ(Screen:scaleBySize(96))
@@ -1393,6 +1366,17 @@ end
 --- Rebuilds the current screen from the state its builder reads.
 function SUIWindow:repaint()
     self:_repaint()
+end
+
+--- Turns one page for the horizontal swipe `ges`. Returns true when the page
+--- changed.
+function SUIWindow:_swipePage(ges)
+    local delta = require("engines/sui_page_nav").swipeDelta(ges)
+    local page  = delta and self._current_page + delta
+    if not page or page < 1 or page > self._total_pages then return false end
+    self._current_page = page
+    self:_repaint()
+    return true
 end
 
 function SUIWindow:_repaint()
@@ -1460,19 +1444,7 @@ function SUIWindow:_repaint()
                     range = function() return ic.dimen end,
                 }
             }
-            function ic:onSwipeFooter(_, ges)
-                local dir = ges.direction
-                if dir == "west" and win._current_page < win._total_pages then
-                    win._current_page = win._current_page + 1
-                    win:_repaint()
-                    return true
-                elseif dir == "east" and win._current_page > 1 then
-                    win._current_page = win._current_page - 1
-                    win:_repaint()
-                    return true
-                end
-                return false
-            end
+            function ic:onSwipeFooter(_, ges) return win:_swipePage(ges) end
         end,
     }
 
@@ -1593,7 +1565,7 @@ end
 function SUIWindow:_buildPages(widgets, avail_h, shrink_to_fit, fit_page_idx)
     fit_page_idx = fit_page_idx or 1
     -- Restores the separators in case the function is called more than once
-    -- (e.g. recalculating pagination to accommodate the dots).
+    -- (e.g. recalculating pagination to accommodate the page bar).
     for _, w in ipairs(widgets) do
         if w.is_list_row_with_sep and w._orig_sep then
             w[2] = w._orig_sep
@@ -1713,19 +1685,7 @@ function SUIWindow:_buildPages(widgets, avail_h, shrink_to_fit, fit_page_idx)
                 }
             }
             local win = self
-            function area:onSwipePage(_, ges)
-                local dir = ges.direction
-                if dir == "west" and win._current_page < win._total_pages then
-                    win._current_page = win._current_page + 1
-                    win:_repaint()
-                    return true
-                elseif dir == "east" and win._current_page > 1 then
-                    win._current_page = win._current_page - 1
-                    win:_repaint()
-                    return true
-                end
-                return false
-            end
+            function area:onSwipePage(_, ges) return win:_swipePage(ges) end
         end
         pages[i] = area
     end
@@ -1734,35 +1694,62 @@ function SUIWindow:_buildPages(widgets, avail_h, shrink_to_fit, fit_page_idx)
 end
 
 -- ===========================================================================
--- SUIWindow — Dot bar
+-- SUIWindow — Page bar
 -- ===========================================================================
 
-local _PageDotClass
+-- Share of the inner width the page track takes when no corner button limits it.
+local PAGE_TRACK_RATIO = 0.6
 
-local function _getPageDotClass()
-    if _PageDotClass then return _PageDotClass end
+local _PageTrackClass
+
+function SUIWindow._pageTrackClass()
+    if _PageTrackClass then return _PageTrackClass end
     local BaseWidget = require("ui/widget/widget")
-    _PageDotClass = BaseWidget:extend{
+    -- Horizontal track with a thumb on the current page. `corner_rects` holds
+    -- the horizontal spans of the corner buttons sharing the row.
+    _PageTrackClass = BaseWidget:extend{
         current_page = 1,
         total_pages  = 1,
-        dot_size     = SZ(Screen:scaleBySize(7)),
-        dot_bar_h    = SZ(Screen:scaleBySize(28)),
-        dot_touch_w  = SZ(Screen:scaleBySize(32)),
+        width        = 0,
+        height       = 0,
+        corner_rects = nil,
     }
-    function _PageDotClass:getSize()
-        return Geom:new{ w = self.total_pages * self.dot_touch_w, h = self.dot_bar_h }
+    function _PageTrackClass:getSize()
+        return Geom:new{ w = self.width, h = self.height }
     end
-    function _PageDotClass:paintTo(bb, x, y)
-        local r       = math.floor(self.dot_size / 2)
-        local cy      = y + math.floor(self.dot_bar_h / 2)
-        local clr_on  = SUIStyle.COLOR.text_primary
-        local clr_off = SUIStyle.COLOR.text_dim
-        for i = 1, self.total_pages do
-            local cx = x + (i - 1) * self.dot_touch_w + math.floor(self.dot_touch_w / 2)
-            bb:paintCircle(cx, cy, r, i == self.current_page and clr_on or clr_off)
+    -- Offset and width of the track: centred, clear of the corner buttons.
+    function _PageTrackClass:span()
+        local center = self.width / 2
+        local half   = center * PAGE_TRACK_RATIO
+        local gap    = SZ(Screen:scaleBySize(20))
+        for _i, rect in ipairs(self.corner_rects() or {}) do
+            local clear = rect.x < center and center - (rect.x + rect.w) or rect.x - center
+            half = math.min(half, clear - gap)
         end
+        half = math.max(0, math.floor(half))
+        return math.floor(center) - half, half * 2
     end
-    return _PageDotClass
+    -- Page at offset `x` from the left edge of the widget.
+    function _PageTrackClass:pageAt(x)
+        local left, w = self:span()
+        if w == 0 then return self.current_page end
+        local page = math.floor((x - left) * self.total_pages / w) + 1
+        page = math.max(1, math.min(page, self.total_pages))
+        return BD.mirroredUILayout() and self.total_pages - page + 1 or page
+    end
+    function _PageTrackClass:paintTo(bb, x, y)
+        local left, w = self:span()
+        if w == 0 then return end
+        local h       = SZ(Screen:scaleBySize(4))
+        local thumb_w = math.min(w, math.max(math.floor(w / self.total_pages), h * 3))
+        local pos     = (self.current_page - 1) / math.max(1, self.total_pages - 1)
+        if BD.mirroredUILayout() then pos = 1 - pos end
+        local ty = y + math.floor((self.height - h) / 2)
+        AAPaint.fillPill(bb, x + left, ty, w, h, SUIStyle.COLOR.track, 255)
+        AAPaint.fillPill(bb, x + left + math.floor((w - thumb_w) * pos + 0.5), ty,
+            thumb_w, h, SUIStyle.COLOR.text_primary, 255)
+    end
+    return _PageTrackClass
 end
 
 -- True when the current screen shows the action button (root screen only).
@@ -1780,7 +1767,7 @@ function SUIWindow:_hasLeftAuxBtn()
     return self._left_aux_btn ~= nil and #self._nav_stack == 1
 end
 
--- True when a corner button occupies the page-dot row on the current screen.
+-- True when a corner button occupies the page-bar row on the current screen.
 function SUIWindow:_hasCornerBtn()
     return self._has_settings_btn or self:_hasActionBtn() or self:_hasLeftBtn() or self:_hasLeftAuxBtn()
 end
@@ -1860,25 +1847,25 @@ function SUIWindow.SquareButton(opts)
 end
 
 -- Anchors a square button to the bottom-right ("right") or bottom-left
--- ("left") corner of the inner area, vertically centred in the page-dot row.
+-- ("left") corner of the inner area, vertically centred in the page-bar row.
 -- `spec` is a SquareButton spec; `left_x` shifts a left button right of the
--- corner. The button's horizontal span is recorded so the dot bar lets taps on
+-- corner. The button's horizontal span is recorded so the page bar lets taps on
 -- it through.
-function SUIWindow:_buildCornerButton(spec, inner_h, dot_h, side, left_x)
+function SUIWindow:_buildCornerButton(spec, inner_h, bar_h, side, left_x)
     local btn      = SUIWindow.SquareButton(spec)
     local btn_w    = btn.dimen.w
     local offset_x = (side == "left") and (left_x or 0) or (self._inner_w - btn_w)
-    local offset_y = inner_h - dot_h + math.floor((dot_h - btn.dimen.h) / 2)
+    local offset_y = inner_h - bar_h + math.floor((bar_h - btn.dimen.h) / 2)
     btn.overlap_offset = { offset_x, offset_y }
     local rects = self._corner_btn_rects
-    rects[#rects + 1] = { x = offset_x, w = btn_w }
+    rects[#rects + 1] = { x = BD.mirroredUILayout() and self._inner_w - btn_w - offset_x or offset_x, w = btn_w }
     return btn
 end
 
-function SUIWindow:_buildDotBar(total_pages)
-    local DOT_H   = SZ(Screen:scaleBySize(28))
+function SUIWindow:_buildPageBar(total_pages)
+    local TRACK_H = SZ(Screen:scaleBySize(28))
     local LABEL_H = SZ(Screen:scaleBySize(18))
-    local total_h = LABEL_H + DOT_H
+    local total_h = LABEL_H + TRACK_H
 
     if total_pages <= 1 then
         if self:_hasCornerBtn() then
@@ -1886,8 +1873,6 @@ function SUIWindow:_buildDotBar(total_pages)
         end
         return VerticalSpan:new{ width = 0 }
     end
-
-    local TOUCH_W = SZ(Screen:scaleBySize(32))
 
     local label_face = Font:getFace(SUIStyle.FACE_REGULAR, SZ(SUIStyle.FS_CAPTION))
     local label_text = TextWidget:new{
@@ -1900,29 +1885,19 @@ function SUIWindow:_buildDotBar(total_pages)
         [1]   = label_text,
     }
 
-    local dot = _getPageDotClass():new{
+    local win   = self
+    local track = SUIWindow._pageTrackClass():new{
         current_page = self._current_page,
         total_pages  = total_pages,
-        dot_size     = SZ(Screen:scaleBySize(7)),
-        dot_bar_h    = DOT_H,
-        dot_touch_w  = TOUCH_W,
-    }
-    local dot_sz  = dot:getSize()
-    dot.dimen     = Geom:new{ w = dot_sz.w, h = dot_sz.h }
-
-    local dot_centered = CenterContainer:new{
-        dimen = Geom:new{ w = self._inner_w, h = DOT_H },
-        [1]   = FrameContainer:new{
-            bordersize = 0, padding = 0,
-            dimen      = Geom:new{ w = dot_sz.w, h = dot_sz.h },
-            [1]        = dot,
-        },
+        width        = self._inner_w,
+        height       = TRACK_H,
+        -- The corner buttons are built after this bar.
+        corner_rects = function() return win._corner_btn_rects end,
     }
 
-    local total_h = LABEL_H + DOT_H
     local stacked = VerticalGroup:new{
         align = "center",
-        dot_centered,
+        track,
         label_centered,
     }
     stacked.dimen = Geom:new{ w = self._inner_w, h = total_h }
@@ -1932,23 +1907,17 @@ function SUIWindow:_buildDotBar(total_pages)
     end
 
     local bar = InputContainer:new{
-        dimen         = Geom:new{ w = self._inner_w, h = total_h },
-        _dot          = dot,
-        _dot_sz       = dot_sz,
-        _inner_w      = self._inner_w,
-        _dot_touch_w  = TOUCH_W,
-        _total_pages  = total_pages,
-        [1]           = stacked,
+        dimen = Geom:new{ w = self._inner_w, h = total_h },
+        [1]   = stacked,
     }
     bar.ges_events = {
-        TapDot   = { GestureRange:new{ ges = "tap",   range = function() return bar.dimen end } },
-        SwipeDot = { GestureRange:new{ ges = "swipe", range = function() return bar.dimen end } },
+        TapTrack   = { GestureRange:new{ ges = "tap",   range = function() return bar.dimen end } },
+        SwipeTrack = { GestureRange:new{ ges = "swipe", range = function() return bar.dimen end } },
     }
-    local win = self
-    function bar:onTapDot(_, ges)
+    function bar:onTapTrack(_, ges)
         if not self.dimen then return false end
-        if ges.pos.y >= self.dimen.y + DOT_H then return false end
-        -- Taps on a corner button belong to the button, not to the dots.
+        if ges.pos.y >= self.dimen.y + TRACK_H then return false end
+        -- Taps on a corner button belong to the button, not to the track.
         local pad = SZ(Screen:scaleBySize(20))
         for _i, rect in ipairs(win._corner_btn_rects or {}) do
             local abs_x = self.dimen.x + rect.x
@@ -1956,36 +1925,14 @@ function SUIWindow:_buildDotBar(total_pages)
                 return false
             end
         end
-        local bar_x = self.dimen.x + math.floor((self._inner_w - self._dot_sz.w) / 2)
-        local idx   = math.floor((ges.pos.x - bar_x) / self._dot_touch_w) + 1
-        idx = math.max(1, math.min(idx, self._total_pages))
-        -- In RTL the dots are rendered right-to-left, so mirror the index.
-        if BD.mirroredUILayout() then
-            idx = self._total_pages - idx + 1
-        end
+        local idx = track:pageAt(ges.pos.x - self.dimen.x)
         if idx ~= win._current_page then
             win._current_page = idx
             win:_repaint()
         end
         return true
     end
-    function bar:onSwipeDot(_, ges)
-        local dir = ges.direction
-        -- Mirror swipe direction for RTL layouts.
-        if BD.mirroredUILayout() then
-            if dir == "west" then dir = "east" elseif dir == "east" then dir = "west" end
-        end
-        if dir == "west" and win._current_page < win._total_pages then
-            win._current_page = win._current_page + 1
-            win:_repaint()
-            return true
-        elseif dir == "east" and win._current_page > 1 then
-            win._current_page = win._current_page - 1
-            win:_repaint()
-            return true
-        end
-        return false
-    end
+    function bar:onSwipeTrack(_, ges) return win:_swipePage(ges) end
 
     return bar
 end
@@ -2556,6 +2503,34 @@ function SUIWindow.ListRow(opts)
 end
 
 -- ===========================================================================
+-- SUIWindow.NoteRow
+-- ===========================================================================
+
+--- Text to read among the rows of a list, such as where to put files: wrapped
+--- over as many lines as it needs, not tappable.
+---
+--- @param opts table
+---   inner_w    number      — required
+---   text       string
+---
+--- @return FrameContainer
+function SUIWindow.NoteRow(opts)
+    assert(opts.inner_w, "SUIWindow.NoteRow: inner_w is required")
+    return FrameContainer:new{
+        bordersize     = 0,
+        padding        = 0,
+        padding_top    = _ITEM_VPAD(),
+        padding_bottom = _ITEM_VPAD(),
+        UI.makeAlphaTextBox{
+            text    = opts.text,
+            face    = _faceSecondary(),
+            fgcolor = _clrPrimary(),
+            width   = opts.inner_w,
+        },
+    }
+end
+
+-- ===========================================================================
 -- SUIWindow.Button
 -- ===========================================================================
 
@@ -2749,11 +2724,11 @@ function SUIWindow.PeriodHeader(opts)
     return CenterContainer:new{
         dimen = Geom:new{ w = opts.inner_w, h = row_h },
         HorizontalGroup:new{ align = "center",
-            navBtn("\u{E840}", opts.prev_enabled, opts.on_prev, RightContainer),
+            navBtn(SUIStyle.icon("previous"), opts.prev_enabled, opts.on_prev, RightContainer),
             HorizontalSpan:new{ width = gap },
             label,
             HorizontalSpan:new{ width = gap },
-            navBtn("\u{E841}", opts.next_enabled, opts.on_next, LeftContainer),
+            navBtn(SUIStyle.icon("next"), opts.next_enabled, opts.on_next, LeftContainer),
         },
     }
 end
@@ -3154,198 +3129,39 @@ end
 -- SUIWindow.MenuTable
 -- ===========================================================================
 
---- Converts KOReader-style menu items into SUIWindow ListRow widgets.
+--- Builds the widgets of a settings menu, one ListRow per item.
 ---
---- ── Standard KOReader item fields consumed ──────────────────────────────────
----   text / text_func        string | () → string   — row label
----   enabled / enabled_func  bool   | () → bool     — false = hide row completely in SUIWindow
----   sui_hidden              bool   | () → bool     — dynamic hide (re-evaluated on each build)
----   font_func               (size) → Face | nil    — custom font face for the title (e.g. font-picker rows)
+--- ── Item fields ─────────────────────────────────────────────────────────────
+---   text / text_func        string | () → string   — row label; no label, no row
+---   enabled / enabled_func  bool   | () → bool     — false = no row
+---   sui_hidden              bool   | () → bool     — true = no row
+---   dim                     bool                   — grayed out, not tappable
+---   font_func               (size) → Face | nil    — font of the label
 ---   checked_func            () → bool              — checkbox state
----   dim                     bool                   — true = show row but grayed out (inactive)
----   value_func              () → string            — right-side value label
----   sub_item_table          table[]                — static sub-menu
----   sub_item_table_func     () → table[]           — dynamic sub-menu
----   callback                function               — tap action
----   keep_menu_open          bool                   — don't close after callback
----   separator               bool                   — visual separator hint
----                                                    (ignored here, KOReader only)
+---   radio                   bool                   — draws the checkbox as a radio
+---   value_func              () → string            — value on the right side
+---   sub_item_table          table[]                — rows of a submenu
+---   sub_item_table_func     () → table[]           — the same, built when opened
+---   callback                () → ()                — tap action, then a repaint
+---   is_title / is_divider   bool                   — section header
+---   is_note                 bool                   — wrapped text, not tappable
+---   sui_build               (ctx, item) → widget | widget[]
+---                           draws the row instead of the default ListRow; ctx
+---                           has inner_w, SZ, push(id, params) and repaint()
+--- Other fields are ignored, so the items of a KOReader menu can be shown too.
 ---
---- ── Row title vs. right-side value ───────────────────────────────────────────
---- A row's text/text_func is its LABEL and must stay static (e.g. "Sort",
---- "Grid size", "Long Press") — it must never be built by concatenating the
---- current choice into it (e.g. "Sort: Title (A–Z)", "Grid: 4 × 1"). A
---- dynamic choice belongs only on the right side of the row, via:
----
----   1. value_func        () → string   — SUIWindow's right-side value.
----                                        ALWAYS wins when present, no
----                                        matter what the row's
----                                        sub_item_table(_func) looks like
----                                        (plain radios, plain callbacks, or
----                                        none at all). Prior to a fix, this
----                                        was silently ignored whenever the
----                                        row had a sub-menu that wasn't
----                                        made of direct `radio = true`
----                                        children (e.g.
----                                        Config.makeCoverHoldModeItem's
----                                        "Long Press" row, whose two-option
----                                        sub-menu uses plain checked_func
----                                        without radio=true) — always set
----                                        value_func explicitly rather than
----                                        relying on inference (2) whenever
----                                        the sub-menu isn't literally a flat
----                                        radio list.
----
----   2. Automatic inference (SUIWindow only, no code needed) — if a row has
----                                        no value_func and its
----                                        sub_item_table(_func) is made of
----                                        plain `radio = true` children with
----                                        `checked_func`, SUIWindow reads the
----                                        checked child's label and shows it
----                                        on the right automatically.
----
----   3. mandatory_func    () → string   — the native (non-SUIWindow)
----                                        KOReader Menu's right-side value.
----                                        SUIWindow does not read this field
----                                        at all — set it alongside
----                                        value_func (same computation) on
----                                        any row that must also look right
----                                        outside a SUIWindow context.
----
---- This applies everywhere a settings row shows a persisted/selected value
---- — sort modes, styles, sizes, etc. — in every place items built this way
---- are rendered: the native KOReader settings menu (screens/sui_menu.lua),
---- the SUI Settings Window screens (screens/sui_settings_window.lua), and a
---- module's long-press settings (ScreenWidget:_openModuleSettingsFor, which
---- builds from the exact same mod.getMenuItems() and renders through this
---- same SUIWindow.MenuTable) — since all three share one item table, fixing
---- a row here fixes it in all three places at once.
----
---- ── SUIWindow extension fields ───────────────────────────────────────────────
---- These two fields are only meaningful when the item is being rendered inside
---- a SUIWindow.  They are invisible to the native KOReader menu system, which
---- simply ignores unknown keys.
----
----   sui_hidden   bool | () → bool
----       When true (or when the function returns true) the item is completely
----       omitted from the SUIWindow list.  It still appears in the native menu.
----       Use this to hide items that are redundant, not yet adapted, or that
----       only make sense in the full KOReader menu context.
----
----       Example — hide a "Restart KOReader" shortcut that is redundant inside
----       the settings window:
----
----           {
----               text     = _("Restart"),
----               callback = function() UIManager:restartKOReader() end,
----               sui_hidden = true,   -- shown in native menu, hidden in SUIWindow
----           }
----
----       Example — hide conditionally:
----
----           {
----               text       = _("Advanced option"),
----               callback   = function() ... end,
----               sui_hidden = function() return not developer_mode end,
----           }
----
----   sui_build   (ctx, item) → widget | widget[]
----       Custom renderer for this item inside a SUIWindow.  Receives the
----       SUIWindow build context (ctx.inner_w, ctx.push, ctx.repaint, …) and
----       the raw item table, and must return either a single widget or an array
----       of widgets.  When present, the default ListRow rendering is completely
----       bypassed.  The native KOReader menu is unaffected.
----
----       The ctx argument is the MenuTable build context table, which contains:
----           ctx.inner_w        number   — available width in px
----           ctx.push(id,params)         — navigate to a named screen
----           ctx.repaint()               — redraw the window
----
----       Example — replace a boring sub-menu of radio items with an inline
----       toggle row, without touching the native menu:
----
----           {
----               text           = _("Font weight"),
----               sub_item_table = { ... radio items ... },   -- native menu
----               sui_build = function(ctx, item)
----                   return SUIWindow.ListRow{
----                       inner_w     = ctx.inner_w,
----                       title       = _("Font weight"),
----                       right_value = Config.getFontWeight(),
----                       on_tap      = function()
----                           Config.cycleFontWeight()
----                           ctx.repaint()
----                       end,
----                   }
----               end,
----           }
----
----       Example — replace a sub-menu with an inline arrange list:
----
----           {
----               text                = _("Tab order"),
----               sub_item_table_func = function() return buildTabItems() end,
----               sui_build = function(ctx, item)
----                   local items = buildTabItems()
----                   return SUIWindow.ArrangeList{
----                       inner_w   = ctx.inner_w,
----                       items     = items,
----                       on_change = function() saveTabOrder(items) ctx.repaint() end,
----                   }
----               end,
----           }
----
----       Example — flatten a sub-menu directly into the parent list (no push):
----
----           {
----               text           = _("Quick toggles"),   -- native: opens sub-menu
----               sub_item_table = { toggle_a, toggle_b, toggle_c },
----               sui_build = function(ctx, item)
----                   -- render the children inline, no navigation needed
----                   return SUIWindow.MenuTable{
----                       inner_w    = ctx.inner_w,
----                       items      = item.sub_item_table,
----                       push_stack = ctx.push_stack,
----                       repaint    = ctx.repaint,
----                   }
----               end,
----           }
----
---- ── How to use the extension fields in practice ───────────────────────────
---- Menu-builder functions (makeNavbarMenu, makeTopbarMenu, …) already receive
---- a ctx_menu table.  When called from a SUIWindow, ctx_menu.is_sui == true.
---- Branch on that flag to attach sui_build / sui_hidden only when needed:
----
----   local function makeNavbarMenu(ctx_menu)
----       return {
----           {
----               text     = _("Size"),
----               value_func = function() return Config.getBarSizePct().."%"  end,
----               callback = function() showSpinDialog() end,
----               -- in SUIWindow, show an inline slider row instead:
----               sui_build = ctx_menu.is_sui and function(ctx, item)
----                   return SUIWindow.ListRow{
----                       inner_w     = ctx.inner_w,
----                       title       = _("Size"),
----                       right_value = Config.getBarSizePct().."%",
----                       on_tap      = function() showSpinDialog(); ctx.repaint() end,
----                   }
----               end or nil,
----           },
----           {
----               text       = _("Advanced"),
----               sub_item_table = { ... },
----               -- too complex for SUIWindow, hide it there:
----               sui_hidden = ctx_menu.is_sui or nil,
----           },
----       }
----   end
+--- ── Label and value ─────────────────────────────────────────────────────────
+--- text/text_func is the row's LABEL and stays static ("Sort", "Grid size").
+--- The current choice is never part of it ("Sort: Title"): it goes on the
+--- right side, through value_func. Without value_func, a row whose submenu
+--- holds plain `radio = true` children with checked_func shows the label of
+--- the checked one. Set value_func whenever the submenu is anything else.
 ---
 --- @param opts table
 ---   inner_w        number
 ---   items          table[]
----   on_close       function|nil
----   push_stack     function|nil   — (_, {title, items, items_func}) for sub-menu nav
+---   push_stack     function|nil   — (id|nil, params): opens a named screen, or
+---                                   the submenu {title, items, items_func}
 ---   repaint        function|nil
 ---
 --- @return widget[]
@@ -3355,7 +3171,6 @@ function SUIWindow.MenuTable(opts)
     local inner_w  = opts.inner_w
     local push     = opts.push_stack
     local repaint  = opts.repaint  or function() end
-    local on_close = opts.on_close or function() end
     local result   = {}
 
     -- Build context passed to sui_build callbacks so they have everything
@@ -3370,7 +3185,7 @@ function SUIWindow.MenuTable(opts)
 
     for _, item in ipairs(opts.items or {}) do
 
-        -- ── sui_hidden: skip this item entirely in SUIWindow ──────────────
+        -- ── sui_hidden ────────────────────────────────────────────────────
         local hidden = item.sui_hidden
         if type(hidden) == "function" then
             local ok, v = pcall(hidden)
@@ -3414,8 +3229,11 @@ function SUIWindow.MenuTable(opts)
             goto continue
         end
 
-        -- In SUIWindow, items that are explicitly disabled (`enabled = false`)
-        -- are hidden completely. To show an inactive/grayed-out item, use `dim = true`.
+        if item.is_note then
+            table.insert(result, SUIWindow.NoteRow{ text = title, inner_w = inner_w })
+            goto continue
+        end
+
         if item.enabled == false then
             goto continue
         end
@@ -3499,9 +3317,6 @@ function SUIWindow.MenuTable(opts)
                     end
                 elseif _item.callback then
                     pcall(_item.callback)
-                    if not _item.keep_menu_open then
-                        on_close()
-                    end
                     repaint()
                 end
             end
@@ -3540,6 +3355,20 @@ function SUIWindow.MenuTable(opts)
     end
 
     return result
+end
+
+--- Shows settings rows in a window made with SUIWindow.makeSettingsScreens:
+--- submenus open as nested menus and named screens by their id.
+--- @param ctx   table    — SUIWindow screen context
+--- @param items table[]  — see SUIWindow.MenuTable
+--- @return widget[]
+function SUIWindow.makeMenuScreen(ctx, items)
+    return SUIWindow.MenuTable{
+        items      = items,
+        inner_w    = ctx.inner_w,
+        repaint    = function() ctx.repaint() end,
+        push_stack = function(id, params) ctx.push(id or "nested_menu", params) end,
+    }
 end
 
 -- ===========================================================================
@@ -4566,18 +4395,6 @@ end
 --- @param buildRoot function(ctx)→widget  — the entry screen builder
 --- @return table           — screens map ready for SUIWindow:new
 function SUIWindow.makeSettingsScreens(buildRoot)
-    local function makeMenuTable(ctx, items)
-        return SUIWindow.MenuTable{
-            items          = items,
-            inner_w        = ctx.inner_w,
-            repaint        = function() ctx.repaint() end,
-            push_stack = function(id, params)
-                if type(id) == "string" then ctx.push(id, params) else ctx.push("nested_menu", params) end
-            end,
-            on_close = function() end,
-        }
-    end
-
     local function buildNestedMenu(ctx)
         local cur    = ctx.current()
         local params = cur and cur.params or {}
@@ -4585,7 +4402,7 @@ function SUIWindow.makeSettingsScreens(buildRoot)
         if type(params.items_func) == "function" then
             items = params.items_func()
         end
-        return makeMenuTable(ctx, items)
+        return SUIWindow.makeMenuScreen(ctx, items)
     end
 
     local function buildArrange(ctx)
@@ -4683,24 +4500,17 @@ function SUIWindow.withRepaint(ctx, fn)
     end
 end
 
---- Builds the standard ctx_menu table passed to plugin menu-builder functions.
---- Centralises the repeated construction of UIManager, i18n, and overlay refs.
----
---- Callers inside SUIWindow always receive is_sui = true so that menu-builder
---- functions can branch on it to return SUIWindow-optimised items (sui_build,
---- sui_hidden) without affecting the native KOReader menu.
----
---- This is the single shape every SUIWindow hands to a plugin/module's menu
---- builder — windows should extend or override individual fields (pfx,
---- refresh, ...) rather than constructing their own ctx_menu table from
---- scratch, so a menu builder sees the same fields regardless of which
---- window opened it.
+--- Builds the menu context every settings menu receives, whichever window opens
+--- it. A window overrides single fields (pfx, refresh, ...) instead of building
+--- its own table. The fields are part of the module contract (see
+--- M.getMenuItems in modules/sui_moduleregistry.lua): modules outside the plugin
+--- read them, so none is dropped even when nothing here uses it.
 ---
 --- @param ctx table   — SUIWindow screen context
 --- @return table
 function SUIWindow.makeCtxMenu(ctx)
     return {
-        is_sui           = true,          -- signals that we are inside a SUIWindow
+        is_sui           = true,
         pfx              = "simpleui_hs_",
         pfx_qa           = "simpleui_hs_qa_",
         refresh          = SUIWindow.withRepaint(ctx),
@@ -4764,15 +4574,7 @@ function SUIWindow.buildModuleSettingsScreen(ctx, mod, opts)
         items = contextual
     end
 
-    return SUIWindow.MenuTable{
-        items          = items,
-        inner_w        = ctx.inner_w,
-        repaint        = function() ctx.repaint() end,
-        push_stack     = function(id, params)
-            if type(id) == "string" then ctx.push(id, params) else ctx.push("nested_menu", params) end
-        end,
-        on_close       = function() end,
-    }
+    return SUIWindow.makeMenuScreen(ctx, items)
 end
 
 -- ===========================================================================

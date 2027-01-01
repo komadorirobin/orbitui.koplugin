@@ -35,7 +35,9 @@
 --   badge_new_mode — see _migrateProgressStyle/getBadgeNewMode).
 
 local Memory          = require("infra/sui_memory")
-local T               = require("ffi/util").template
+local ffiUtil         = require("ffi/util")
+local T               = ffiUtil.template
+local util            = require("util")
 local FrameContainer  = require("ui/widget/container/framecontainer")
 local Geom            = require("ui/geometry")
 local GestureRange    = require("ui/gesturerange")
@@ -43,13 +45,14 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan  = require("ui/widget/horizontalspan")
 local InputContainer  = require("ui/widget/container/inputcontainer")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local OverlapGroup    = require("ui/widget/overlapgroup")
+local OverlapGroup    = require("infra/sui_overlap_group")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local VerticalGroup   = require("ui/widget/verticalgroup")
 local VerticalSpan    = require("ui/widget/verticalspan")
 local _ = require("infra/sui_i18n").translate
 
 local Config      = require("infra/sui_config")
+local BookStatus  = require("infra/sui_book_status")
 local Focus       = require("engines/sui_focus")
 local PageNav     = require("engines/sui_page_nav")
 local SectionLabel = require("engines/sui_section_label")
@@ -70,6 +73,11 @@ local GridRenderer = {}
 -- build() below), registered by makeModule() as each module is defined.
 -- Backs GridRenderer.clearRowCaches(ctx).
 GridRenderer._known_row_cache_keys = {}
+
+-- Declares ctx[cache_key] as a cached file list for clearRowCaches to drop.
+function GridRenderer.registerRowCache(cache_key)
+    GridRenderer._known_row_cache_keys[cache_key] = true
+end
 
 -- One-shot: legacy item_label_scale → text-style scale for element "label".
 local function _migrateLabelTextScale(id, pfx)
@@ -479,8 +487,10 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
     if not cfg then return cover_widget end
     local CW = cfg.CW
     local badge_scale, corner_badge_scale = cfg.badge_scale, cfg.corner_badge_scale
-    local overlap = OverlapGroup:new{ dimen = Geom:new{ w = cw, h = ch }, cover_widget }
+    local slot = Geom:new{ w = cw, h = ch }
     cw, ch = cw - cfg.inset, ch - cfg.inset
+    -- Badges are placed on the card, and mirrored within it.
+    local badges = OverlapGroup:new{ dimen = Geom:new{ w = cw, h = ch } }
     local cell_min     = math.min(cw, ch)
     local margin       = math.max(1, math.floor(cell_min * 0.04))
     -- Lateral (left/right) inset — wider than the vertical `margin` so
@@ -488,15 +498,13 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
     -- still governs the top/bottom axis for every badge (Pages' bottom,
     -- Series/New's top) except Progress, which goes flush (0) at the top.
     local edge_margin  = math.max(1, math.floor(cell_min * 0.08))
-    local badges_added = false
 
     -- Pages badge (bottom-left) — hidden for finished books, same rule as
     -- the Library grid (a finished book doesn't need its page count).
     if cfg.show_pages and bd.status ~= "complete" and bd.pages then
         local wg = CW.buildRectBadgeWidget(bd.pages .. _(" p."), false, cell_min, cfg.badge_color.pages, false, corner_badge_scale)
         if wg then
-            overlap[#overlap + 1] = CW.placeBadge(wg, edge_margin, ch - wg.dimen.h - margin)
-            badges_added = true
+            badges[#badges + 1] = CW.placeBadge(wg, edge_margin, ch - wg.dimen.h - margin)
         end
     end
 
@@ -509,8 +517,7 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
         if sd then
             local wg = CW.buildRectBadgeWidget("#" .. sd.series_index, false, cell_min, cfg.badge_color.series, false, corner_badge_scale)
             if wg then
-                overlap[#overlap + 1] = CW.placeBadge(wg, edge_margin, margin)
-                badges_added = true
+                badges[#badges + 1] = CW.placeBadge(wg, edge_margin, margin)
             end
         end
     end
@@ -519,7 +526,7 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
     -- Progress uses the shared builder so the bookmark matches single-cover
     -- modules (Currently Reading, Coverdeck) exactly.
     local has_progress = cfg.show_progress
-        and ((bd.percent or 0) > 0 or bd.status == "complete" or bd.status == "abandoned")
+        and ((bd.percent or 0) > 0 or BookStatus.isMarked(bd.status))
     if has_progress then
         local color = cfg.progress_color
         local eff_size = math.max(8, math.floor(cell_min * 0.14 * corner_badge_scale))
@@ -530,8 +537,7 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
             -- Flush with the top edge (0, not margin); wider inset from
             -- the right edge.
             wg.overlap_offset = { cw - sz.w - math.max(1, math.floor(cell_min * CW.PROGRESS_INSET)), 0 }
-            overlap[#overlap + 1] = wg
-            badges_added = true
+            badges[#badges + 1] = wg
         end
     elseif cfg.new_mode ~= "none" and (bd.percent or 0) == 0 and bd.status == nil then
         -- "Unread" here means "0% and no status" — SH.getBookData() always
@@ -543,20 +549,18 @@ function GridRenderer.applyBadges(cover_widget, bd, fp, cw, ch, cfg, pfx, id, sh
             local wg = CW.buildCornerRibbonWidget(cw, ch, new_color, badge_scale)
             if wg then
                 -- Full-size layer, no overlap_offset needed.
-                overlap[#overlap + 1] = wg
-                badges_added = true
+                badges[#badges + 1] = wg
             end
         else -- "badge"
             local wg = CW.buildRectBadgeWidget(_("New"), true, cell_min, new_color, true, corner_badge_scale)
             if wg then
-                overlap[#overlap + 1] = CW.placeBadge(wg, cw - wg.dimen.w - edge_margin, margin)
-                badges_added = true
+                badges[#badges + 1] = CW.placeBadge(wg, cw - wg.dimen.w - edge_margin, margin)
             end
         end
     end
 
-    if not badges_added then return cover_widget end
-    return overlap
+    if #badges == 0 then return cover_widget end
+    return OverlapGroup:new{ dimen = slot, allow_mirroring = false, cover_widget, badges }
 end
 
 -- ---------------------------------------------------------------------------
@@ -918,6 +922,7 @@ function GridRenderer.build(w, ctx, opts)
             }
             cover_widget = OverlapGroup:new{
                 dimen = Geom:new{ w = cw, h = ch + badge_r },
+                allow_mirroring = false,
                 cover,
                 badge,
             }
@@ -974,6 +979,7 @@ function GridRenderer.build(w, ctx, opts)
             local _init_bar = UI.progressBar(card_w, bd.percent, _bar_h, ink.bar_fg, ink.bar_bg)
             local bar_container = OverlapGroup:new{
                 dimen = Geom:new{ w = cw, h = _init_bar:getSize().h },
+                allow_mirroring = false,
                 _init_bar,
             }
             cell[#cell+1] = bar_container
@@ -996,6 +1002,7 @@ function GridRenderer.build(w, ctx, opts)
             }
             cell[#cell+1] = OverlapGroup:new{
                 dimen = Geom:new{ w = cw, h = label_h },
+                allow_mirroring = false,
                 CenterContainer:new{ dimen = Geom:new{ w = card_w, h = label_h }, pct_w },
             }
             _update_text = function(nd)
@@ -1054,14 +1061,16 @@ function GridRenderer.build(w, ctx, opts)
                     range = function() return tappable.dimen end,
                 },
             }
-            function tappable:onHoldBook()
+            function tappable:onHoldBook(_, ges)
                 -- Swallow the initial "hold" gesture so an ancestor's Hold
                 -- handler doesn't also see it; the action fires on
                 -- hold_release, mirroring ScreenWidget:_makeModWrapper's
                 -- HoldMod/HoldModRelease pair.
+                UI.startHold(self, ges)
                 return true
             end
             function tappable:onHoldBookRelease()
+                if not UI.takeHold(self) then return false end
                 if self._hold_fn then self._hold_fn(self._fp, self._mod_id) end
                 return true
             end
@@ -1447,34 +1456,90 @@ function GridRenderer.listAllCollectionNames(exclude_names)
     return all
 end
 
--- Entries of a ReadCollection in their persisted order (empty when the
--- collection does not exist). Not calling rc:_read() — see note in
--- listAllCollectionNames() above.
-local function orderedCollectionItems(coll_name)
-    if not coll_name then return {} end
+-- Key of the sort chosen for a collection, in its ReadCollection settings.
+local SORT_KEY = "simpleui_sort"
+
+local function collectionAndSettings(coll_name)
+    if not coll_name then return nil end
     local ok_rc, rc = pcall(require, "readcollection")
-    if not (ok_rc and rc) then return {} end
-    local coll = rc.coll and rc.coll[coll_name]
-    if not coll then return {} end
-    local items = {}
-    for _, item in pairs(coll) do items[#items + 1] = item end
+    local coll = ok_rc and rc and rc.coll and rc.coll[coll_name]
+    if not coll then return nil end
+    return coll, rc.coll_settings and rc.coll_settings[coll_name] or {}, rc
+end
+
+-- The values the sorts compare.
+local function bookPercent(fp)
+    local data = getSH().sidecarData(fp, true)
+    return data and data.percent or 0
+end
+local function bookTitle(fp) return util.stringLower(getSH().getBookData(fp).title or "") end
+local function bookAuthor(fp) return util.stringLower(getSH().getBookData(fp).authors or "") end
+
+local SORTS = {
+    title_asc    = { value = bookTitle,   ascending = true },
+    title_desc   = { value = bookTitle,   ascending = false },
+    author_asc   = { value = bookAuthor,  ascending = true },
+    percent_asc  = { value = bookPercent, ascending = true },
+    percent_desc = { value = bookPercent, ascending = false },
+}
+
+-- Sorts collection entries in place; equal ones keep their relative order.
+-- Returns whether any entry moved.
+local function sortItems(items, sort)
+    local values, places = {}, {}
+    for i, item in ipairs(items) do
+        values[item], places[item] = sort.value(item.file), i
+    end
     table.sort(items, function(a, b)
-        if a.order ~= b.order then return (a.order or 0) < (b.order or 0) end
+        local va, vb = values[a], values[b]
+        if va == vb then return places[a] < places[b] end
+        if sort.ascending then return va < vb end
+        return va > vb
+    end)
+    for i, item in ipairs(items) do
+        if places[item] ~= i then return true end
+    end
+    return false
+end
+
+-- ---------------------------------------------------------------------------
+-- orderedCollectionItems(coll_name) → { entry, ... }
+--
+-- Entries of a ReadCollection in their order, those without one last (empty
+-- when the collection does not exist). A collection with a sort in force is
+-- brought up to date first, and saved when that moves a book. Not calling
+-- rc:_read() — see note in listAllCollectionNames() above.
+-- ---------------------------------------------------------------------------
+function GridRenderer.orderedCollectionItems(coll_name)
+    local coll, settings, rc = collectionAndSettings(coll_name)
+    if not coll then return {} end
+    local items, complete = {}, true
+    for _, item in pairs(coll) do
+        items[#items + 1] = item
+        complete = complete and item.order
+    end
+    table.sort(items, function(a, b)
+        if a.order ~= b.order then return (a.order or math.huge) < (b.order or math.huge) end
         return a.file < b.file
     end)
+    local sort = SORTS[settings[SORT_KEY]]
+    if sort and (sortItems(items, sort) or not complete) then
+        for i, item in ipairs(items) do item.order = i end
+        -- KOReader stores no order for a collection it sorts itself.
+        if not settings.collate then rc:write({ [coll_name] = true }) end
+    end
     return items
 end
 
 -- ---------------------------------------------------------------------------
 -- getCollectionFileList(coll_name) → { fp, ... } sorted by RC "order"
 --
--- Same read logic as module_tbr.getTBRList(), but for any
--- collection. Filters out entries whose file no longer exists on disk.
+-- Filters out entries whose file no longer exists on disk.
 -- ---------------------------------------------------------------------------
 function GridRenderer.getCollectionFileList(coll_name)
     local lfs = require("libs/libkoreader-lfs")
     local fps = {}
-    for _, item in ipairs(orderedCollectionItems(coll_name)) do
+    for _, item in ipairs(GridRenderer.orderedCollectionItems(coll_name)) do
         if lfs.attributes(item.file, "mode") == "file" then
             fps[#fps + 1] = item.file
         end
@@ -1486,13 +1551,14 @@ end
 -- setCollectionOrder(coll_name, fps) → bool (success)
 --
 -- Persists `fps` (file paths, complete list) as the order of a
--- ReadCollection. Paths that are not members of the collection are ignored.
+-- ReadCollection, in place of the sort in force. Paths that are not members of
+-- the collection are ignored.
 -- Not calling rc:_read() — see note in listAllCollectionNames() above.
 -- ---------------------------------------------------------------------------
 function GridRenderer.setCollectionOrder(coll_name, fps)
-    local ok_rc, rc = pcall(require, "readcollection")
-    local coll = ok_rc and rc and rc.coll and coll_name and rc.coll[coll_name]
+    local coll, settings, rc = collectionAndSettings(coll_name)
     if not coll then return false end
+    settings[SORT_KEY] = nil
     local ordered = {}
     for _, fp in ipairs(fps) do
         local entry = coll[fp]
@@ -1506,95 +1572,73 @@ end
 -- ---------------------------------------------------------------------------
 -- sortCollection(coll_name, mode) → bool (success)
 --
--- Recomputes and persists a collection's order via RC:updateCollectionOrder,
--- exactly like manual "Arrange" — i.e. this is a one-shot
--- action: after sorting, the user can still reorder by hand
--- on top of the result.
+-- Sorts a collection and keeps it sorted: orderedCollectionItems() applies the
+-- mode again on every read, until another one is chosen or an order is set by
+-- hand ("Arrange", here or in KOReader). "shuffle" is applied once.
 --
 -- mode:
---   "title_asc" | "title_desc"     — by title (GridRenderer.getBookTitle)
---   "author_asc"                   — by author (SH.getBookData(fp).authors)
+--   "title_asc" | "title_desc"     — by title
+--   "author_asc"                   — by author
 --   "percent_asc" | "percent_desc" — by reading progress
 --   "shuffle"                      — random order
 -- ---------------------------------------------------------------------------
 function GridRenderer.sortCollection(coll_name, mode)
-    if not coll_name then return false end
-    local ok_rc, rc = pcall(require, "readcollection")
-    if not (ok_rc and rc) then return false end
-    -- Not calling rc:_read() — see note in listAllCollectionNames() above.
-    local coll = rc.coll and rc.coll[coll_name]
+    if not (SORTS[mode] or mode == "shuffle") then return false end
+    local coll, settings, rc = collectionAndSettings(coll_name)
     if not coll then return false end
+    local items = GridRenderer.orderedCollectionItems(coll_name)
+    if #items < 2 then return false end
 
-    local fps = GridRenderer.getCollectionFileList(coll_name)
-    if #fps < 2 then return false end
-
-    local SH = getSH()
-    if mode == "title_asc" or mode == "title_desc" then
-        local titles = {}
-        for _, fp in ipairs(fps) do titles[fp] = Text.lower(GridRenderer.getBookTitle(fp)) end
-        table.sort(fps, function(a, b)
-            if mode == "title_asc" then return titles[a] < titles[b] else return titles[a] > titles[b] end
-        end)
-    elseif mode == "author_asc" then
-        local authors = {}
-        for _, fp in ipairs(fps) do
-            local bd = SH.getBookData(fp)
-            authors[fp] = Text.lower(bd.authors or "")
-        end
-        table.sort(fps, function(a, b) return authors[a] < authors[b] end)
-    elseif mode == "percent_asc" or mode == "percent_desc" then
-        local pct = {}
-        for _, fp in ipairs(fps) do
-            local bd = SH.getBookData(fp)
-            pct[fp] = bd.percent or 0
-        end
-        table.sort(fps, function(a, b)
-            if mode == "percent_asc" then return pct[a] < pct[b] else return pct[a] > pct[b] end
-        end)
-    elseif mode == "shuffle" then
-        for i = #fps, 2, -1 do
+    if mode == "shuffle" then
+        for i = #items, 2, -1 do
             local j = math.random(i)
-            fps[i], fps[j] = fps[j], fps[i]
+            items[i], items[j] = items[j], items[i]
         end
     else
-        return false
+        sortItems(items, SORTS[mode])
     end
-
-    return GridRenderer.setCollectionOrder(coll_name, fps)
+    for i, item in ipairs(items) do item.order = i end
+    settings[SORT_KEY] = mode
+    rc:write({ [coll_name] = true })
+    return true
 end
 
--- ---------------------------------------------------------------------------
--- collectionOrderSignature(coll_name) → string | nil
---
--- Identifies a collection's current order: entry count plus a 32-bit hash of
--- the file paths in order. nil when the collection does not exist.
--- ---------------------------------------------------------------------------
-local function collectionOrderSignature(coll_name)
-    local items = orderedCollectionItems(coll_name)
-    if #items == 0 then return nil end
-    local h = 5381
-    for _i, item in ipairs(items) do
-        local fp = item.file
-        for i = 1, #fp do h = (h * 33 + fp:byte(i)) % 4294967296 end
-        h = (h * 33 + 10) % 4294967296
+-- The sort in force in a collection ("shuffle" while the order drawn stands),
+-- or nil when its order was set by hand.
+function GridRenderer.getCollectionSort(coll_name)
+    local _coll, settings = collectionAndSettings(coll_name)
+    return settings and settings[SORT_KEY]
+end
+
+-- Ends the sort of a collection whose order was just set by hand, without
+-- saving the collection.
+function GridRenderer.clearCollectionSort(coll_name)
+    local _coll, settings = collectionAndSettings(coll_name)
+    if settings then settings[SORT_KEY] = nil end
+end
+
+-- Whether the book at fp belongs to a collection sorted by reading progress.
+function GridRenderer.inProgressSort(fp)
+    if not fp then return false end
+    local ok_rc, rc = pcall(require, "readcollection")
+    if not (ok_rc and rc and rc.coll) then return false end
+    fp = ffiUtil.realpath(fp) or fp
+    for name, coll in pairs(rc.coll) do
+        local sort = coll[fp] and SORTS[GridRenderer.getCollectionSort(name)]
+        if sort and sort.value == bookPercent then return true end
     end
-    return #items .. ":" .. h
+    return false
 end
 
 -- ---------------------------------------------------------------------------
 -- makeSortMenuItem(opts) → menu item
 --
--- "Sort" row for modules backed by a ReadCollection. Each sub-item applies
--- GridRenderer.sortCollection once. The applied mode is stored together with
--- the order signature it produced and is shown (right-side value and checked
--- radio) only while the collection still has that order, so a manual
--- rearrangement, an added or removed book, or a restored setting never shows
--- a mode that no longer describes the list. The row title stays static.
+-- "Sort" row for modules backed by a ReadCollection. Each sub-item sorts the
+-- collection and keeps it sorted that way (see sortCollection). The sort in
+-- force is the right-side value and the checked radio; the title stays static.
 --
 -- opts:
 --   _lc          function   translate function (ctx_menu._)
---   getState     function   () → the stored { mode, sig } | nil
---   setState     function   (state) persists { mode, sig }
 --   getCollName  function   () → collection name | nil
 --   getCount     function   () → number of books; the row is enabled above 1
 --   refresh      function   () repaints the module
@@ -1615,15 +1659,12 @@ function GridRenderer.makeSortMenuItem(opts)
     for _i, entry in ipairs(modes) do labels[entry[1]] = entry[2] end
 
     local function appliedMode()
-        local state = opts.getState()
-        if type(state) ~= "table" then return nil end
-        local sig = collectionOrderSignature(opts.getCollName())
-        return sig and state.sig == sig and state.mode or nil
+        return GridRenderer.getCollectionSort(opts.getCollName())
     end
 
     return {
         text_func           = function() return _lc("Sort") end,
-        mandatory_func      = function() return labels[appliedMode()] or "" end,
+        value_func          = function() return labels[appliedMode()] or "" end,
         enabled_func        = function() return opts.getCount() > 1 end,
         separator           = opts.separator,
         sub_item_table_func = function()
@@ -1639,7 +1680,6 @@ function GridRenderer.makeSortMenuItem(opts)
                     callback       = function()
                         local name = opts.getCollName()
                         if name and GridRenderer.sortCollection(name, mode) then
-                            opts.setState({ mode = mode, sig = collectionOrderSignature(name) })
                             if opts.onSorted then opts.onSorted() end
                             opts.refresh()
                         end
@@ -1819,7 +1859,7 @@ function GridRenderer.makeModule(spec)
         -- above; see GridRenderer.getProgressStyle's doc comment.)
         badges        = spec.badges,
     }
-    GridRenderer._known_row_cache_keys[spec.cache_key or ("_row_fps_" .. id)] = true
+    GridRenderer.registerRowCache(spec.cache_key or ("_row_fps_" .. id))
 
     -- Read from settings on every call (not once in makeModule), since the
     -- user can change them at runtime via the "Rows"/"Columns" menu below.
@@ -1977,11 +2017,6 @@ function GridRenderer.makeModule(spec)
             size_group[#size_group + 1] = Config.makeDoubleStepperItem{
                 text_func = function() return _lc("Grid size") end,
                 value_func = function()
-                    return T(_lc("%1 × %2"),
-                              GridRenderer.getGridCols(pfx, id, spec.default_cols or spec.max_items),
-                              GridRenderer.getGridRows(pfx, id, spec.default_rows))
-                end,
-                mandatory_func = function()
                     return T(_lc("%1 × %2"),
                               GridRenderer.getGridCols(pfx, id, spec.default_cols or spec.max_items),
                               GridRenderer.getGridRows(pfx, id, spec.default_rows))

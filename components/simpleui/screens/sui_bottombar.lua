@@ -7,7 +7,7 @@
 -- Each accessor caches its result in a module-local upvalue; subsequent calls
 -- are a single nil-check + table field read, with zero I/O.
 local _FrameContainer, _CenterContainer, _HorizontalGroup, _VerticalGroup
-local _VerticalSpan, _LineWidget, _OverlapGroup, _ImageWidget, _HorizontalSpan
+local _VerticalSpan, _LineWidget, _OverlapGroup, _HorizontalSpan
 local _Geom
 local function FrameContainer()  _FrameContainer  = _FrameContainer  or require("ui/widget/container/framecontainer");  return _FrameContainer  end
 local function CenterContainer() _CenterContainer = _CenterContainer or require("ui/widget/container/centercontainer"); return _CenterContainer end
@@ -15,11 +15,9 @@ local function HorizontalGroup() _HorizontalGroup = _HorizontalGroup or require(
 local function VerticalGroup()   _VerticalGroup   = _VerticalGroup   or require("ui/widget/verticalgroup");             return _VerticalGroup   end
 local function VerticalSpan()    _VerticalSpan    = _VerticalSpan    or require("ui/widget/verticalspan");              return _VerticalSpan    end
 local function LineWidget()      _LineWidget      = _LineWidget      or require("ui/widget/linewidget");                return _LineWidget      end
-local function OverlapGroup()    _OverlapGroup    = _OverlapGroup    or require("ui/widget/overlapgroup");              return _OverlapGroup    end
-local function ImageWidget()     _ImageWidget     = _ImageWidget     or require("ui/widget/imagewidget");               return _ImageWidget     end
+local function OverlapGroup()    _OverlapGroup    = _OverlapGroup    or require("infra/sui_overlap_group");              return _OverlapGroup    end
 local function HorizontalSpan() _HorizontalSpan  = _HorizontalSpan  or require("ui/widget/horizontalspan");            return _HorizontalSpan  end
 local function Geom()            _Geom            = _Geom            or require("ui/geometry");                         return _Geom            end
-local Blitbuffer      = require("ffi/blitbuffer")
 local UIManager       = require("ui/uimanager")
 local Device          = require("device")
 local Screen          = Device.screen
@@ -31,31 +29,9 @@ local Config = require("infra/sui_config")
 local SUISettings = require("infra/sui_store")
 local Backdrop = require("infra/sui_backdrop")
 
--- Lazy reference to sui_style — used by _safeIconFile() to validate icon paths
--- before passing them to ImageWidget. Loaded on first use to avoid a circular
--- require at startup (sui_style requires sui_store, not sui_bottombar).
+-- Lazy reference to sui_style, loaded on first use.
 local function _SUIStyle()
     return package.loaded["features/sui_style"] or require("features/sui_style")
-end
-
--- Guard helper: validates an icon file path before it reaches ImageWidget.
--- Returns `path` when valid, `fallback` otherwise (nil = no icon rendered).
--- When `fallback` is nil and the path is bad, the caller must handle the nil
--- return (e.g. skip ImageWidget construction entirely).
-local function _safeIconFile(path, fallback)
-    local ok, style = pcall(_SUIStyle)
-    if ok and style and style.safeIconPath then
-        return style.safeIconPath(path, fallback)
-    end
-    -- sui_style unavailable: minimal inline check (extension only, no lfs).
-    if type(path) ~= "string" or path == "" then return fallback end
-    local ext = path:match("%.([^.]+)$")
-    local supported = { png = true, svg = true, jpg = true, jpeg = true }
-    if not ext or not supported[ext:lower()] then
-        logger.warn("simpleui/bottombar: unsupported icon format in: " .. path)
-        return fallback
-    end
-    return path
 end
 
 -- Lazy reference to sui_quickactions — single source of truth for QA resolution
@@ -461,13 +437,14 @@ local function _markTab(cell, action_id)
     return require("engines/sui_focus").stop(cell, {
         id        = require("screens/sui_navbar_focus").tabId(action_id),
         on_select = function() return M.activateTab(action_id) end,
-        ring      = { color = _getBarFg() },
+        -- Drawn inside the cell: the next tab is painted over what sticks out.
+        ring      = { color = _getBarFg(), outset = false },
     })
 end
 
 -- Builds a navpager arrow cell (Prev or Next).
 -- `enabled`  — false → dimmed (no prev/next page exists).
--- `is_prev`  — true → left arrow, false → right arrow.
+-- `is_prev`  — true → Prev, false → Next; the icon follows the layout direction.
 -- Active navpager arrow color: uses the standard bar foreground color.
 local function _navpagerColorActive()
     return _getBarFg()
@@ -479,15 +456,9 @@ local function _navpagerColor()
 end
 
 function M.buildNavpagerArrowCell(is_prev, enabled, tab_w, mode)
-    local icon_file = is_prev and Config.ICON.nav_prev or Config.ICON.nav_next
+    local icon_file = _SUIStyle().resolveIcon(is_prev and "sui_navpager_prev" or "sui_navpager_next")
     local label     = is_prev and _("Prev") or _("Next")
     local color     = enabled and _navpagerColorActive() or _navpagerColor()
-    local SUIStyle  = _SUIStyle()
-
-    if SUIStyle then
-        local override = SUIStyle.getIcon(is_prev and "sui_navpager_prev" or "sui_navpager_next")
-        if override then icon_file = override end
-    end
 
     local vg = VerticalGroup():new{ align = "center" }
 
@@ -776,17 +747,8 @@ local function _showNavbarSettingsWindow(plugin)
     local SUIWindow = require("engines/sui_window")
 
     local function buildRoot(ctx)
-        plugin:_ensureMenus()
         local ctx_menu = SUIWindow.makeCtxMenu(ctx)
-        return SUIWindow.MenuTable{
-            items          = plugin._makeNavbarMenu(ctx_menu),
-            inner_w        = ctx.inner_w,
-            repaint        = function() ctx.repaint() end,
-            push_stack     = function(id, params)
-                if type(id) == "string" then ctx.push(id, params) else ctx.push("nested_menu", params) end
-            end,
-            on_close       = function() end,
-        }
+        return SUIWindow.makeMenuScreen(ctx, require("screens/settings/sui_navbar_menu").items(plugin, ctx_menu))
     end
 
     local win = SUIWindow:new{
@@ -1044,18 +1006,30 @@ function M.registerTouchZones(plugin, fm_self, local_target)
         end
     end
 
+    -- Turns one page from the left or right arrow slot. In RTL the
+    -- HorizontalGroup draws Next on the left and Prev on the right.
+    local function _tapArrow(on_left)
+        local has_prev, has_next = pageState()
+        if on_left ~= BD.mirroredUILayout() then
+            if has_prev then _callPageFn("onPrevPage") end
+        elseif has_next then
+            _callPageFn("onNextPage")
+        end
+        return true
+    end
+
     -- Arrow boundary x-coordinates in screen pixels — used both by the tap
     -- zones and by the hold_release handler to determine which area was held.
     -- Defined here (in scope for the whole function) so the hold_settings
     -- handler can read them without capturing a stale local from a nested block.
-    local prev_end_x = arrows_active and (side_m + widths[1])                      or 0
-    local next_x     = arrows_active and (side_m + usable_w - widths[total_slots]) or screen_w
+    local left_end_x = arrows_active and (side_m + widths[1])                      or 0
+    local right_x     = arrows_active and (side_m + usable_w - widths[total_slots]) or screen_w
     local function _actionAtX(x)
         if type(x) ~= "number" or x < side_m or x >= side_m + usable_w then
             return nil
         end
         if arrows_active then
-            if x < prev_end_x or x >= next_x then return nil end
+            if x < left_end_x or x >= right_x then return nil end
             local cursor_x = side_m + widths[1]
             for i = 1, center_n do
                 local w = widths[i + 1]
@@ -1078,7 +1052,7 @@ function M.registerTouchZones(plugin, fm_self, local_target)
     end
 
     if arrows_active then
-        -- ── Prev arrow (slot 1) ──────────────────────────────────────────────
+        -- ── Left arrow (slot 1) ──────────────────────────────────────────────
         zones[#zones + 1] = {
             id          = "navbar_pos_prev",
             ges         = "tap",
@@ -1089,12 +1063,7 @@ function M.registerTouchZones(plugin, fm_self, local_target)
                 ratio_w = widths[1] / screen_w,
                 ratio_h = nav_h     / screen_h,
             },
-            handler = function(_ges)
-                local has_prev, _ = pageState()
-                logger.dbg("simpleui tz: navbar_pos_prev fired has_prev=", tostring(has_prev))
-                if has_prev then _callPageFn("onPrevPage") end
-                return true
-            end,
+            handler = function(_ges) return _tapArrow(true) end,
         }
 
         -- ── Centre tab slots (slots 2 … center_n+1) ─────────────────────────
@@ -1138,22 +1107,18 @@ function M.registerTouchZones(plugin, fm_self, local_target)
             }
         end
 
-        -- ── Next arrow (last slot) ───────────────────────────────────────────
+        -- ── Right arrow (last slot) ──────────────────────────────────────────
         zones[#zones + 1] = {
             id          = "navbar_pos_next",
             ges         = "tap",
             overrides   = tab_overrides,
             screen_zone = {
-                ratio_x = next_x              / screen_w,
+                ratio_x = right_x             / screen_w,
                 ratio_y = bar_y               / screen_h,
                 ratio_w = widths[total_slots] / screen_w,
                 ratio_h = nav_h               / screen_h,
             },
-            handler = function(_ges)
-                local _, has_next = pageState()
-                if has_next then _callPageFn("onNextPage") end
-                return true
-            end,
+            handler = function(_ges) return _tapArrow(false) end,
         }
 
     else
@@ -1214,20 +1179,13 @@ function M.registerTouchZones(plugin, fm_self, local_target)
         ratio_w = 1,
         ratio_h = nav_h / screen_h,
     }
-    local navbar_hold_action_id = nil
+    -- No overrides: the hold corner gestures run before this zone.
     zones[#zones + 1] = {
         id          = "navbar_hold_start",
         ges         = "hold",
-        overrides   = { "tap_left_bottom_corner", "tap_right_bottom_corner",
-                        "TapBook", "TapColl", "TapQA", "TapGoal", "TapSelect" },
         screen_zone = bar_screen_zone,
         handler     = function(ges)
-            -- Remember the held tab, but wait until hold_release to execute.
-            -- Opening an overlay on hold lets the release land on the freshly
-            -- opened overlay and immediately dismiss it, which looks like a no-op
-            -- when long-pressing the already-active Bookshelf tab.
-            local x = ges and ges.pos and ges.pos.x or -1
-            navbar_hold_action_id = _actionAtX(x)
+            UI_mod.startHold("bottombar", ges)
             return true
         end,
     }
@@ -1235,37 +1193,24 @@ function M.registerTouchZones(plugin, fm_self, local_target)
         id          = "navbar_hold_settings",
         ges         = "hold_release",
         screen_zone = bar_screen_zone,
-        handler = function(ges)
-            local held_action_id = navbar_hold_action_id
-            navbar_hold_action_id = nil
-            if held_action_id and M.orbitui_hold_shortcut and M.orbitui_hold_shortcut(held_action_id) then
-                return true
-            end
-            if held_action_id and _QA().holdExecute(held_action_id, {
-                    plugin = plugin,
-                    fm = fm_self,
-                    show_unavailable = showUnavailable,
-                }) then
-                return true
-            end
-            local x = ges and ges.pos and ges.pos.x or -1
+        handler = function(_ges)
+            local pos = UI_mod.takeHold("bottombar")
+            if not pos then return false end
             -- When navpager is active, a hold on the Prev or Next arrow jumps
             -- to the first or last page instead of opening the settings menu.
             if arrows_active then
-                if x >= 0 and x < prev_end_x then
-                    -- Held on Prev arrow → jump to first page.
-                    local has_prev, _ = pageState()
-                    if has_prev then _callGotoPage(1) end
-                    return true
-                end
-                if x >= next_x then
-                    -- Held on Next arrow → jump to last page.
-                    local _, has_next = pageState()
-                    if has_next then _callGotoPage(nil) end
+                local on_left = pos.x < left_end_x
+                if on_left or pos.x >= right_x then
+                    local has_prev, has_next = pageState()
+                    if on_left ~= BD.mirroredUILayout() then
+                        if has_prev then _callGotoPage(1) end
+                    elseif has_next then
+                        _callGotoPage(nil)
+                    end
                     return true
                 end
             end
-            local action_id = _actionAtX(x)
+            local action_id = _actionAtX(pos.x)
             if action_id and M.orbitui_hold_shortcut and M.orbitui_hold_shortcut(action_id) then return true end
             if action_id and _QA().holdExecute(action_id, {
                     plugin = plugin,

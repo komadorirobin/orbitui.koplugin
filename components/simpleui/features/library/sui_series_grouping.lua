@@ -34,7 +34,6 @@
 --   SeriesGrouping.install()
 --   SeriesGrouping.uninstall()
 --   SeriesGrouping.isInSeriesView(fc)
---   SeriesGrouping.exitSeriesView(fc)
 --   SeriesGrouping.openCoverPicker(vpath, fc, BookInfoManager)
 --   SeriesGrouping.createCollection(vpath, series_name)
 --   SeriesGrouping.hasGroup(vpath)  -- true if vpath is a known series-group path
@@ -43,8 +42,10 @@
 local _             = require("infra/sui_i18n").translate
 local FileChooser    = require("ui/widget/filechooser")
 local CoverOverrides = require("features/library/sui_cover_overrides")
+local HookState      = require("infra/sui_hook_state")
 local GroupActions   = require("features/library/sui_group_actions")
 local FolderCovers   = require("features/library/sui_foldercovers")
+local CoverFinder    = require("features/library/sui_cover_finder")
 local FilterState    = require("features/library/sui_filter_state")
 local VirtualPath    = require("features/library/sui_virtual_path")
 local MetadataSource = require("features/library/sui_metadata_source")
@@ -486,11 +487,11 @@ function SeriesGrouping.install()
 
         FolderCovers.invalidateItemTableCache()
 
-        -- Flush disk-level cover caches only when the library was actually
-        -- visited (files may have been added/removed).
-        local HS = package.loaded["screens/sui_homescreen"]
-        if HS and HS.libraryVisited() then
-            FolderCovers.clearCoverFinderCache()
+        -- Cached folder listings are checked only when the library was
+        -- actually visited.
+        local SE = package.loaded["engines/sui_screen_engine"]
+        if SE and SE.libraryVisited() then
+            CoverFinder.relisted(fc)
         end
 
         _sg_orig_refreshPath(fc)
@@ -537,18 +538,9 @@ function SeriesGrouping.uninstall()
     _sg_last_evicted_path = nil
 end
 
--- Public API for other modules that need to query or exit the series view.
+-- Whether the file chooser shows a series group.
 function SeriesGrouping.isInSeriesView(fc)
     return fc and fc.item_table and fc.item_table._sg_is_series_view == true
-end
-
--- Exits the series view and navigates to the real parent folder.
-function SeriesGrouping.exitSeriesView(fc)
-    if not SeriesGrouping.isInSeriesView(fc) then return end
-    local parent = fc.item_table._sg_parent_path
-    _sg_current = nil
-    fc.item_table._sg_is_series_view = false
-    if parent then fc:changeToPath(parent) end
 end
 
 return SeriesGrouping

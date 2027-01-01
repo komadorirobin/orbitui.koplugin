@@ -41,7 +41,6 @@ local lfs             = require("libs/libkoreader-lfs")
 local _ = require("infra/sui_i18n").translate
 
 local logger    = require("logger")
-local UIManager = require("ui/uimanager")
 local UI = require("infra/sui_core")
 local BookList  = require("ui/widget/booklist")
 
@@ -51,9 +50,8 @@ local Sources = require("engines/sui_book_sources")
 local SourceMenu = require("features/sui_source_menu")
 
 local TBR_MAX       = 5
-local TBR_SETTING   = "simpleui_tbr_list" -- G_reader_settings key (kept in sync)
-local TBR_COLL_NAME = "To Be Read"        -- KOReader collection name for the TBR list
-local TBR_SORT_STATE  = "simpleui_tbr_sort_state"  -- last applied Sort mode (see GridRenderer.makeSortMenuItem)
+local TBR_SETTING   = "simpleui_tbr_list"    -- G_reader_settings key (kept in sync)
+local TBR_COLL_NAME = "To Be Read"      -- KOReader collection name for the TBR list
 
 -- Setting key for the "auto-remove on finish" toggle (see extraMenuItemsAfter
 -- below and infra/sui_patches.lua's _onStatusChanged). Defaults to on via
@@ -146,26 +144,7 @@ end
 -- without applying the "finished book" cleanup.
 local function _readTBRListRaw()
     local RC = getRC()
-    if RC then
-        -- Not calling RC:_read() -- it destructively reloads rc.coll from
-        -- disk and can wipe an in-memory-only collection (e.g. one just
-        -- created via the native Collections UI but not yet saved). This
-        -- function runs on nearly every repaint, so a single stray write to
-        -- collection.lua elsewhere (e.g. a TBR sync) was enough to trigger
-        -- the wipe on the very next call.
-        local coll = RC.coll and RC.coll[TBR_COLL_NAME]
-        if not coll then return {} end
-        local items = {}
-        for _, item in pairs(coll) do
-            if lfs.attributes(item.file, "mode") == "file" then
-                items[#items + 1] = item
-            end
-        end
-        table.sort(items, function(a, b) return (a.order or 0) < (b.order or 0) end)
-        local fps = {}
-        for _, item in ipairs(items) do fps[#fps + 1] = item.file end
-        return fps
-    end
+    if RC then return GridRenderer.getCollectionFileList(TBR_COLL_NAME) end
     -- Fallback
     local raw = SUISettings:readSetting(TBR_SETTING)
     if type(raw) ~= "table" then return {} end
@@ -288,7 +267,7 @@ end
 local function isTBR(filepath)
     local RC = getRC()
     if RC then
-        -- Not calling RC:_read() -- see note in getTBRList() above.
+        -- Not calling RC:_read() — see note in GridRenderer.listAllCollectionNames().
         local coll = RC.coll and RC.coll[TBR_COLL_NAME]
         if not coll then return false end
         local real = _realpath(filepath)
@@ -322,7 +301,7 @@ local function addTBR(filepath)
 
     local RC = getRC()
     if RC then
-        -- Not calling RC:_read() -- see note in getTBRList() above.
+        -- Not calling RC:_read() — see note in GridRenderer.listAllCollectionNames().
         if not (RC.coll and RC.coll[TBR_COLL_NAME]) then
             RC:addCollection(TBR_COLL_NAME)
         end
@@ -358,7 +337,7 @@ end
 local function removeTBR(filepath)
     local RC = getRC()
     if RC then
-        -- Not calling RC:_read() -- see note in getTBRList() above.
+        -- Not calling RC:_read() — see note in GridRenderer.listAllCollectionNames().
         local coll = RC.coll and RC.coll[TBR_COLL_NAME]
         if coll then
             local real = _realpath(filepath)
@@ -381,14 +360,11 @@ end
 
 -- ── Sort and Arrange ────────────────────────────────────────────────
 local function arrangeMenuItems(ctx_menu)
-    return SourceMenu.collectionItems(ctx_menu, "tbr", nil, {
-        sort      = SourceMenu.keyedState(TBR_SORT_STATE),
-        separator = true,
-    })
+    return SourceMenu.collectionItems(ctx_menu, "tbr", nil, { separator = true })
 end
 
--- ── extra_menu_items_after — auto-remove-on-finish toggle ──────────────────
-local function extraMenuItemsAfter(ctx_menu)
+-- ── Auto-remove-on-finish toggle ───────────────────────────────────────────
+local function autoRemoveMenuItems(ctx_menu)
     local _lc     = ctx_menu._
     local refresh = ctx_menu.refresh
 
@@ -447,7 +423,7 @@ M.isAutoRemoveFinishedEnabled = isAutoRemoveFinishedEnabled
 M.syncSettings = _syncSettings
 
 -- "Remove from list when finished" row, shared with the book source.
-M.autoRemoveMenuItems = extraMenuItemsAfter
+M.autoRemoveMenuItems = autoRemoveMenuItems
 
 -- ---------------------------------------------------------------------------
 -- genTBRButton -- button for the single-book hold dialog.
@@ -481,9 +457,27 @@ function M.genTBRButton(file, close_cb)
     }
 end
 
+-- Values of the source options for the row, stored per screen.
+local function optionValues(pfx)
+    local prefix = (pfx or "") .. "tbr_"
+    return {
+        get = function(key) return SUISettings:readSetting(prefix .. key) end,
+        set = function(key, value) SUISettings:saveSetting(prefix .. key, value) end,
+    }
+end
+
 -- Book list of the row: the "tbr" source (engines/sui_book_sources.lua),
 -- which reads getTBRList above.
-local source = Sources.bind("tbr")
+local source = Sources.bind("tbr", function(ctx)
+    return Sources.withOptions("tbr", nil, optionValues(ctx.pfx).get)
+end)
+
+-- ── extra_menu_items_after — source options and auto-remove toggle ─────────
+local function extraMenuItemsAfter(ctx_menu)
+    local items = SourceMenu.optionItems(ctx_menu, "tbr", optionValues(ctx_menu.pfx))
+    for _i, item in ipairs(autoRemoveMenuItems(ctx_menu)) do items[#items + 1] = item end
+    return items
+end
 
 -- ---------------------------------------------------------------------------
 -- "cover row" module registration (id/build/getHeight/getMenuItems/
@@ -502,8 +496,8 @@ local tbr_module = GridRenderer.makeModule{
     is_book_mod = true,   -- needed for the surgical repaint of the swipe
     max_items   = 5,
     paged       = true,
-    cache_key   = "_tbr_fps",   -- shared with module_coverdeck.lua
     getFileList = source.getFileList,
+    filterItem  = source.filterItem,
     extra_menu_items_before = arrangeMenuItems,
     extra_menu_items_after  = extraMenuItemsAfter,
 

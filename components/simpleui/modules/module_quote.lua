@@ -14,7 +14,6 @@
 
 
 
-local Blitbuffer     = require("ffi/blitbuffer")
 
 local Device         = require("device")
 
@@ -51,37 +50,18 @@ local SUIStyle     = require("features/sui_style")
 local Text         = require("infra/sui_text")
 
 local PAD          = UI.PAD
-
 local PAD2         = UI.PAD2
-
 local CLR_TEXT_SUB = UI.CLR_TEXT_SUB
 local Chrome       = require("features/sui_module_chrome")
 
-
-
-
-
-
 local _BASE_QUOTE_FS      = SUIStyle.FS_BODY    -- 18: quote body text
-
 local _BASE_QUOTE_ATTR_FS = SUIStyle.FS_DETAIL  -- 15: attribution / author text
-
 local _BASE_QUOTE_GAP    = Screen:scaleBySize(4)
-
 local _BASE_QUOTE_ATTR_H = Screen:scaleBySize(20)
 
--- Base height: PAD + approx 4 lines of text + gap + attribution + PAD2
-
-local _BASE_QUOTE_H = PAD + _BASE_QUOTE_FS * 4 + _BASE_QUOTE_GAP + _BASE_QUOTE_ATTR_H + PAD2
-
-
-
 -- Maximum character length for a highlight to be included in the pool.
-
 -- Highlights longer than this are skipped — they would overflow more than
-
 -- ~3 lines at typical screen widths and font sizes.
-
 local MAX_HL_CHARS = 250
 
 -- Sampling limits for _buildPool.
@@ -506,7 +486,9 @@ end
 -- One pool is kept per set of skipped styles, so screens sharing a filter
 -- share a pool. Pools are rebuilt once per session (on invalidateCache from onResume).
 
--- Within a session, pickHighlight() is O(1) with no I/O.
+-- Once the pool is built, pickHighlight() is O(1) with no I/O. Title and
+
+-- authors are not pooled: they are read when a highlight is drawn.
 
 -- ---------------------------------------------------------------------------
 
@@ -539,30 +521,6 @@ local function _collectFromSidecar(fp, DocSettings, pool, remaining, skip)
     if not (ok_ds and ds) then return false, 0 end
 
     if remaining <= 0 then return true, 0 end
-
-
-
-    local title, authors
-
-    local ok_p, props = pcall(ds.readSetting, ds, "doc_props")
-
-    if ok_p and type(props) == "table" then
-
-        if type(props.title) == "string" and props.title ~= "" then
-
-            title = props.title
-
-        end
-
-        if type(props.authors) == "string" and props.authors ~= "" then
-
-            authors = Text.firstLine(props.authors)
-
-        end
-
-    end
-
-    title = title or fp:match("([^/]+)%.[^%.]+$") or "?"
 
 
 
@@ -667,9 +625,7 @@ local function _collectFromSidecar(fp, DocSettings, pool, remaining, skip)
 
         local a = annots[i]
 
-        pool[#pool + 1] = { text = a.text, pos0 = a.pos0, page = a.page,
-
-                             title = title, authors = authors, filepath = fp }
+        pool[#pool + 1] = { text = a.text, pos0 = a.pos0, page = a.page, filepath = fp }
 
     end
 
@@ -680,10 +636,6 @@ end
 
 
 local function _buildPool(skip)
-
-    local ok_lfs, lfs = pcall(require, "libs/libkoreader-lfs")
-
-    if not ok_lfs then return {} end
 
     local ok_DS, DocSettings = pcall(require, "docsettings")
 
@@ -705,7 +657,7 @@ local function _buildPool(skip)
     local candidates = {}
     for i = 1, n_hist do
         local fp = hist[i].file
-        if fp and not SH.isHiddenEntry(hist[i]) and lfs.attributes(fp, "mode") == "file" then
+        if fp and not SH.isHiddenEntry(hist[i]) and SH.historyPath(hist[i]) then
             local sidecar = DocSettings:findSidecarFile(fp)
             if sidecar then
                 candidates[#candidates + 1] = { fp = fp }
@@ -1053,11 +1005,19 @@ local function buildFromHighlight(inner_w, fonts, vspan_gap, pfx, text_alpha, cl
 
     end
 
-    logger.dbg("simpleui: quote: showing highlight from", h.title)
+    -- Read when drawn, so metadata corrected in "Book information" shows.
+    local book = require("modules/module_books_shared").sidecarData(h.filepath) or {}
+    local title = book.title
+    if not title or title == "" then
+        title = h.filepath:match("([^/]+)%.[^%.]+$") or "?"
+    end
 
-    local attr = "— " .. h.title
+    logger.dbg("simpleui: quote: showing highlight from", title)
 
-    if h.authors and h.authors ~= "" then attr = attr .. ",  " .. h.authors end
+    local attr = "— " .. title
+
+    local authors = book.authors and Text.firstLine(book.authors)
+    if authors then attr = attr .. ",  " .. authors end
 
     -- Strip leading/trailing quote marks before wrapping to avoid double quotes.
     -- The class covers: ASCII " and ', curly double (U+201C/201D), curly single /
@@ -1175,10 +1135,6 @@ M.text_elems  = { "quote", "author" }
 -- The attribution is bold until the user picks another variant.
 Config.declareTextVariants(M.id, { author = "bold" })
 Config.declareTextColors(M.id, { "author" }, { author = "accent" })
-
-M.getCountLabel = nil
-
-
 
 -- Every quote of the files in sui_quotes/, as { q, a?, b? } entries.
 function M.customQuotes()
@@ -1462,7 +1418,7 @@ function M.getMenuItems(ctx_menu)
         })
         items[#items + 1] = {
             text    = _lc("Place .lua files in koreader/settings/simpleui/sui_quotes"),
-            enabled = false,
+            is_note = true,
         }
         return items
     end

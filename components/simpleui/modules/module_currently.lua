@@ -6,20 +6,18 @@
 local Device  = require("device")
 local Screen  = Device.screen
 local _ = require("infra/sui_i18n").translate
+local BD      = require("ui/bidi")
 local logger  = require("logger")
 
-local Blitbuffer      = require("ffi/blitbuffer")
 local Font            = require("ui/font")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer  = require("ui/widget/container/framecontainer")
 local Geom            = require("ui/geometry")
 local GestureRange    = require("ui/gesturerange")
-local UIManager       = require("ui/uimanager")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan  = require("ui/widget/horizontalspan")
 local InputContainer  = require("ui/widget/container/inputcontainer")
-local OverlapGroup    = require("ui/widget/overlapgroup")
-local TextWidget      = require("ui/widget/textwidget")
+local OverlapGroup    = require("infra/sui_overlap_group")
 local VerticalGroup   = require("ui/widget/verticalgroup")
 local VerticalSpan    = require("ui/widget/verticalspan")
 local Size            = require("ui/size")
@@ -73,7 +71,6 @@ local _BASE_PCT_GAP    = Screen:scaleBySize(3)   -- before percent / stats rows
 -- Progress bar dimensions
 local _BASE_BAR_H       = SUIStyle.PROGRESS_BAR_H
 local _BASE_BAR_PCT_GAP = Screen:scaleBySize(6)   -- horizontal gap between bar and inline pct label
-local _BASE_STATS_SEP_W = Screen:scaleBySize(8)   -- horizontal gap between inline stats items
 local _BASE_PCT_W       = Screen:scaleBySize(32)  -- width reserved for inline pct label (e.g. "100%")
 
 -- Font sizes — derived from the central SUIStyle typographic scale.
@@ -1106,6 +1103,8 @@ function M.build(w, ctx)
     -- always falls through to the module wrapper's HoldMod/HoldModRelease
     -- (settings screen), same as holding a side cover in coverdeck.
     -- Registered any time book_dialog mode is on for this module.
+    -- A D-pad hold on the card acts on its cover.
+    local on_hold
     if Config.getCoverHoldMode("currently", ctx.pfx) == "book_dialog" then
         tappable.ges_events.HoldBook = {
             GestureRange:new{ ges = "hold", range = function() return tappable.dimen end },
@@ -1113,24 +1112,32 @@ function M.build(w, ctx)
         tappable.ges_events.HoldBookRelease = {
             GestureRange:new{ ges = "hold_release", range = function() return tappable.dimen end },
         }
+        -- True when `ges` is over the cover, drawn on the right in RTL.
+        local function onCover(ges)
+            local x = ges.pos.x - tappable.dimen.x
+            if BD.mirroredUILayout() then x = tappable.dimen.w - 1 - x end
+            return x >= 0 and x < cover_w
+        end
+        on_hold = function()
+            if tappable._fp and ctx.hold_fn then ctx.hold_fn(tappable._fp, "currently") end
+        end
         function tappable:onHoldBook(_, ges)
-            local x = ges.pos.x - self.dimen.x
-            self._hold_on_cover = (x >= 0 and x < cover_w)
             -- Only swallow the gesture (and thus block the settings-menu
             -- fallback) when it actually lands on the cover.
-            return self._hold_on_cover or nil
+            if not onCover(ges) then return false end
+            UI.startHold(self, ges)
+            return true
         end
-        function tappable:onHoldBookRelease()
-            if self._hold_on_cover and self._fp and ctx.hold_fn then
-                ctx.hold_fn(self._fp, "currently")
-            end
-            return self._hold_on_cover or nil
+        function tappable:onHoldBookRelease(_, ges)
+            if not UI.takeHold(self) then return false end
+            if onCover(ges) then on_hold() end
+            return true
         end
     end
 
     tappable._cr_update_funcs = _cr_update_funcs
 
-    Focus.stop(tappable, { id = M.id, on_select = tappable.onTapBook })
+    Focus.stop(tappable, { id = M.id, on_select = tappable.onTapBook, on_hold = on_hold })
 
     return tappable
 end
@@ -1375,7 +1382,6 @@ local function _makeLayoutItem(ctx_menu)
             {
                 value     = "dynamic",
                 label     = _lc("Dynamic"),
-                help_text = _lc("Grows or shrinks the cover so its height always matches the text column, keeping the cover's proportions.\nThe spacing between cover and text stays as set above.\nThe Cover size setting still applies on top of this, and the cover never shrinks below its 100% size."),
             },
         },
         get       = function() return getLayout(pfx) end,
@@ -1410,7 +1416,6 @@ function M.getMenuItems(ctx_menu)
         label        = BookStats.statLabel,
         is_available = function(id) return _statAvailable(id, getBarStyle(pfx)) end,
         title        = _lc("Statistics"),
-        text         = _lc("Arrange Statistics"),
         empty_text   = _lc("No statistics selected."),
     }
     local main_list = itemList{
@@ -1418,19 +1423,8 @@ function M.getMenuItems(ctx_menu)
         order_key = pfx .. MAIN_ORDER_KEY,
         label     = itemLabel,
         title     = _lc("Items"),
-        text      = _lc("Arrange Items"),
         nested    = { stats = stats_list },
     }
-
-    -- The SUI menu reaches the statistics from the Items screen; the classic
-    -- menu lists them in a submenu of their own.
-    local rows = main_list.rows()
-    local items_entry = rows[1]
-    if not ctx_menu.is_sui then
-        rows[1].separator = true
-        rows[#rows + 1] = { text = _lc("Statistics"), sub_item_table = stats_list.rows() }
-        items_entry = { text = _lc("Items"), sub_item_table = rows }
-    end
 
     local size_items = {
         _makeScaleItem(ctx_menu),
@@ -1577,7 +1571,7 @@ function M.getMenuItems(ctx_menu)
     }
 
     return Config.buildModuleMenu({
-        items   = { items_entry },
+        items   = { main_list.row },
         content = { _makeLayoutItem(ctx_menu) },
         appearance = {
             size  = size_items,
@@ -1627,7 +1621,6 @@ function M.updateStats(widget, ctx)
             local ok_ds, ds = pcall(DS.open, DS, fp)
             if ok_ds and ds then
                 md5 = ds:readSetting("partial_md5_checksum")
-                pcall(function() ds:close() end)
             end
         end
         if md5 then

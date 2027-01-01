@@ -2,8 +2,6 @@
 -- The book the Critter module talks about: the one read last, when it is
 -- started and not finished.
 
-local lfs = require("libs/libkoreader-lfs")
-
 local Book = {}
 
 local DAY_SECS = 24 * 3600
@@ -22,7 +20,8 @@ function Book.facts(title, fraction, last_read, now)
     }
 end
 
---- Facts (see Book.facts) of the book read last, nil when there is none.
+--- Facts (see Book.facts) of the book read last, nil when there is none or it
+--- was finished or abandoned.
 function Book.current(now)
     local ReadHistory = package.loaded["readhistory"] or require("readhistory")
     local hist = ReadHistory and ReadHistory.hist
@@ -31,9 +30,10 @@ function Book.current(now)
     local hidden = require("features/library/sui_recent_hidden").snapshot()
     for i = 1, math.min(30, #hist) do
         local entry = hist[i]
-        if entry.file and not hidden[entry.file] and not SH.isHiddenEntry(entry) and lfs.attributes(entry.file, "mode") == "file" then
-            local book = SH.getBookData(entry.file)
-            if book.status == "complete" then return nil end
+        local fp = not SH.isHiddenEntry(entry) and SH.historyPath(entry)
+        if fp and not hidden[fp] then
+            local book = SH.getBookData(fp)
+            if book.status == "complete" or book.status == "dnf" then return nil end
             return Book.facts(book.title, book.percent, entry.time, now)
         end
     end

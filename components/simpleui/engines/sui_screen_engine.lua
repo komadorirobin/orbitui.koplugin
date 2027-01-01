@@ -29,7 +29,7 @@ local Blitbuffer       = require("ffi/blitbuffer")
 local BottomContainer  = require("ui/widget/container/bottomcontainer")
 local Button           = require("ui/widget/button")
 local CenterContainer  = require("ui/widget/container/centercontainer")
-local OverlapGroup     = require("ui/widget/overlapgroup")
+local OverlapGroup     = require("infra/sui_overlap_group")
 local Device           = require("device")
 local Font             = require("ui/font")
 local FrameContainer   = require("ui/widget/container/framecontainer")
@@ -2108,6 +2108,7 @@ function ScreenWidget:_showBookHoldDialog(fp, mod_id, context_item)
             -- new percent/summary for Cover Deck + book-grid badges/bars.
             self_ref._cached_books_state = nil
             self_ref._ctx_cache          = nil
+            require("infra/sui_patches").relistWhenExposed()
             self_ref:_refreshImmediate(true)
         end,
         -- Rows that navigate inside the file browser (e.g. "More by <Author>")
@@ -2447,13 +2448,17 @@ function ScreenWidget:_makeModWrapper(mod, widget, inner_w)
                 },
             },
         }
-        function w:onHoldMod()
+        function w:onHoldMod(_, ges)
+            UI.startHold(self, ges)
             if not SUISettings:nilOrTrue(self._sui_screen._pfx .. "settings_on_hold") then
                 return
             end
             return true
         end
-        function w:onHoldModRelease() return self._sui_screen:_onHoldModRelease(self) end
+        function w:onHoldModRelease()
+            if not UI.takeHold(self) then return false end
+            return self._sui_screen:_onHoldModRelease(self)
+        end
         pool[mod.id] = w
     end
     return w
@@ -3068,8 +3073,7 @@ function ScreenWidget:_buildPage(keep_cache, books_only, stats_only)
                     end
                 end
 
-                -- Offsets are mirrored here rather than by the group, which
-                -- rewrites them on every paint.
+                -- Offsets are mirrored here rather than by the group.
                 local row_group = OverlapGroup:new{
                     dimen           = Geom:new{ w = container_w, h = max_h },
                     allow_mirroring = false,
@@ -3887,8 +3891,8 @@ function ScreenWidget:_refreshBookModSlot(mod_id)
     return true
 end
 
--- Immediate full rebuild — bypasses debounce. Used by showSettingsMenu's
--- onCloseWidget to guarantee the HS reflects changes before the next paint.
+-- Immediate full rebuild, bypassing the debounce: the screen reflects the
+-- change before the next paint.
 function ScreenWidget:_refreshImmediate(keep_cache)
     self._pending_refresh_token = {}
     self._refresh_scheduled     = false
@@ -5062,7 +5066,7 @@ ScreenEngine.invalidateLabelCache = invalidateLabelCache
 ScreenEngine.PAGE_BREAK_ID = PAGE_BREAK_ID
 
 -- ---------------------------------------------------------------------------
--- Look & Feel public API (consumed by sui_menu.lua)
+-- Look & Feel public API (consumed by the settings menus)
 -- ---------------------------------------------------------------------------
 
 -- Rebuild whichever screen `id` currently has an open instance, from scratch
@@ -5123,10 +5127,10 @@ end
 --- then rebuilds each live screen in turn. `opts.keep_wallpaper` skips the
 --- free for changes that leave the wallpaper image untouched.
 ---
---- Called by screens/sui_homescreen.lua's ScreenEngine.rebuildLayout(), so
---- every existing caller (sui_wallpaper, sui_style, sui_onboarding,
---- sui_menu, sui_settings_window) reaches every live screen without
---- needing to know about screen ids.
+--- Its callers (sui_wallpaper, sui_style, sui_onboarding,
+--- screens/settings/sui_settings_refresh) apply something visually global to the app, such as
+--- the wallpaper, bar transparency or style, so they reach every live screen
+--- without needing to know about screen ids.
 function ScreenEngine.rebuildAllLayouts(opts)
     -- A parked screen keeps its old layout: close it so it is rebuilt on return.
     ScreenEngine.configChanged(nil)

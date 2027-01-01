@@ -6,14 +6,13 @@
 local Device          = require("device")
 local FrameContainer  = require("ui/widget/container/framecontainer")
 local Geom            = require("ui/geometry")
-local LineWidget      = require("ui/widget/linewidget")
-local OverlapGroup    = require("ui/widget/overlapgroup")
-local TextWidget      = require("ui/widget/textwidget")
+local OverlapGroup    = require("infra/sui_overlap_group")
 local VerticalSpan    = require("ui/widget/verticalspan")
 local Screen          = Device.screen
 local lfs             = require("libs/libkoreader-lfs")
 local util            = require("util")
 local Config          = require("infra/sui_config")
+local BookStatus      = require("infra/sui_book_status")
 local SUIStyle        = require("features/sui_style")
 local CoverPlaceholder = require("engines/sui_cover_placeholder")
 local VirtualPaths     = require("infra/sui_virtual_paths")
@@ -143,20 +142,6 @@ function SH.vspan(px, pool)
     return VerticalSpan:new{ width = px }
 end
 
--- ---------------------------------------------------------------------------
--- pctStr — canonical percentage formatter for book-progress values.
---
--- Uses string.format("%.0f", …) which delegates rounding to the C runtime
--- (round-half-away-from-zero on all platforms KOReader targets).  This is
--- correct for progress values such as 0.995 → "100%", 0.994 → "99%".
---
--- Always use this instead of math.floor(pct * 100) to avoid truncation bugs
--- (e.g. 0.569 stored as 0.5689999… truncates to 56 instead of rounding to 57).
--- ---------------------------------------------------------------------------
-function SH.pctStr(pct)
-    return string.format("%.0f%%", (pct or 0) * 100)
-end
-
 local _CoverWidgets = nil
 local function getCoverWidgets()
     if not _CoverWidgets then
@@ -201,7 +186,8 @@ local function withShadow(w, h, layered, build, ...)
     if inset == 0 then return build(w, h, ...) end
     local card = build(w - inset, h - inset, ...)
     if not card then return nil end
-    local slot = OverlapGroup:new{ dimen = Geom:new{ w = w, h = h } }
+    -- The shadow falls to the right in every layout.
+    local slot = OverlapGroup:new{ dimen = Geom:new{ w = w, h = h }, allow_mirroring = false }
     if not layered then slot[#slot + 1] = buildShadow(w, h) end
     slot[#slot + 1] = card
     return slot
@@ -355,7 +341,7 @@ local function _resolveProgressBadgeColor(color)
 end
 
 function SH.progressBadgeDesc(bd, eff_size, color)
-    local has_progress = (bd.percent or 0) > 0 or bd.status == "complete" or bd.status == "abandoned"
+    local has_progress = (bd.percent or 0) > 0 or BookStatus.isMarked(bd.status)
     if not has_progress then return nil end
     local CW = getCoverWidgets()
     if not CW then return nil end
@@ -397,15 +383,19 @@ function SH.applyProgressBadge(cover_widget, bd, cw, ch, opts, ref_w, ref_h, sca
 
     local sz = wg:getSize()
     -- The badge sits on the card, not on the room its shadow takes.
-    wg.overlap_offset = { cw - SUIStyle.coverShadowOffset(SUIStyle.SHADOW_MODULES) - sz.w - edge_margin, 0 }
+    local inset = SUIStyle.coverShadowOffset(SUIStyle.SHADOW_MODULES)
+    wg.overlap_offset = { cw - inset - sz.w - edge_margin, 0 }
 
-    local overlap = OverlapGroup:new{
+    return OverlapGroup:new{
         dimen           = Geom:new{ w = cw, h = ch },
-        allow_mirroring = opts and opts.allow_mirroring,
+        allow_mirroring = false,
         cover_widget,
+        OverlapGroup:new{
+            dimen           = Geom:new{ w = cw - inset, h = ch - inset },
+            allow_mirroring = opts and opts.allow_mirroring,
+            wg,
+        },
     }
-    overlap[#overlap + 1] = wg
-    return overlap
 end
 
 -- ---------------------------------------------------------------------------
@@ -673,26 +663,14 @@ function SH.pageCountFromFilename(filepath)
     return n and tonumber(n) or nil
 end
 
--- Live percent/summary for a filepath. Prefers BookList's in-memory
--- DocSettings (the object genStatusButtonsRow mutates on the hold dialog)
--- so a keep_cache homescreen rebuild sees the new status without waiting
--- for a disk re-open. Falls back to DocSettings.open on the sidecar file.
+-- Percent and summary of a filepath, read from its sidecar. BookList is not
+-- used: its getDocSettings marks a book without a sidecar as opened.
 local function _readLiveProgress(filepath)
-    local ok_bl, BookList = pcall(require, "ui/widget/booklist")
-    if ok_bl and BookList and BookList.getDocSettings then
-        local ok_ds, ds = pcall(BookList.getDocSettings, filepath)
-        if ok_ds and ds and ds.readSetting then
-            return ds:readSetting("percent_finished") or 0, ds:readSetting("summary")
-        end
-    end
     local DS = getDocSettings()
-    if DS and lfs.attributes(filepath, "mode") == "file" then
-        local ok2, ds = pcall(DS.open, DS, filepath)
-        if ok2 and ds then
-            return ds:readSetting("percent_finished") or 0, ds:readSetting("summary")
-        end
-    end
-    return nil, nil
+    if not DS then return nil, nil end
+    local ok, ds = pcall(DS.open, DS, filepath)
+    if not (ok and ds) then return nil, nil end
+    return ds:readSetting("percent_finished") or 0, ds:readSetting("summary")
 end
 
 -- Fills the percent and summary that were cleared from prefetched `data`
@@ -815,7 +793,7 @@ function SH.getBookData(filepath, prefetched, opts)
         ignore_meta = ignore_meta or false,
         pages       = pages,
         avg_time    = _avgPageTime(filepath, data),
-        status      = type(summary) == "table" and summary.status or nil, -- "complete" | "abandoned" | nil
+        status      = type(summary) == "table" and summary.status or nil, -- see infra/sui_book_status
     }
 end
 
@@ -1110,6 +1088,16 @@ function SH.hiddenEntries()
     return entries
 end
 
+-- The path a ReadHistory entry is read and opened through, or nil when its book
+-- is gone. A book known to a virtual library is keyed by its virtual path, so
+-- cover extraction, sidecar lookups and opening all go through the library's
+-- own handling; its real file may be missing, as the library recreates it.
+function SH.historyPath(entry)
+    local fp = entry and entry.file and VirtualPaths.toVirtual(entry.file)
+    if fp and (VirtualPaths.isVirtual(fp) or lfs.attributes(fp, "mode") == "file") then return fp end
+    return nil
+end
+
 -- opts.exclude_current (default true): when Currently and Recent are both
 -- active, keep the currently-reading book out of recent_fps. Callers that
 -- pass false allow the same book in both modules.
@@ -1148,12 +1136,8 @@ function SH.prefetchBooks(show_currently, show_recent, max_recent, opts)
     local claimed_current = false
     for i = 1, #(ReadHistory.hist or {}) do
         local entry = ReadHistory.hist[i]
-        local fp = entry and entry.file
-        if fp and not SH.isHiddenEntry(entry) and _fileExistsCheck(fp) then
-            -- A book known to a virtual library is keyed by its virtual path, so
-            -- cover extraction, sidecar lookups and opening all go through the
-            -- library's own handling.
-            fp = VirtualPaths.toVirtual(fp)
+        local fp = not SH.isHiddenEntry(entry) and SH.historyPath(entry)
+        if fp then
             local is_current = show_currently and not claimed_current
             if is_current then
                 claimed_current = true

@@ -15,7 +15,7 @@ local FrameContainer   = require("ui/widget/container/framecontainer")
 local Geom             = require("ui/geometry")
 local GestureRange     = require("ui/gesturerange")
 local InputContainer   = require("ui/widget/container/inputcontainer")
-local OverlapGroup     = require("ui/widget/overlapgroup")
+local OverlapGroup     = require("infra/sui_overlap_group")
 local UIManager        = require("ui/uimanager")
 local VerticalGroup    = require("ui/widget/verticalgroup")
 local CoverPlaceholder = require("engines/sui_cover_placeholder")
@@ -383,7 +383,8 @@ end
 local fetchBookStats = BookStats.fetch
 
 -- Resolves a book's partial_md5_checksum: prefers the prefetched entry,
--- falling back to opening its docsettings sidecar.
+-- falling back to opening its docsettings sidecar. The handle is never closed:
+-- close() writes the sidecar, creating one for an unopened book.
 local function _resolveMd5(fp, prefetched_entry)
     local md5 = prefetched_entry and prefetched_entry.partial_md5_checksum
     if md5 then return md5 end
@@ -391,7 +392,6 @@ local function _resolveMd5(fp, prefetched_entry)
     local ok_ds, ds = pcall(DS.open, DS, fp)
     if ok_ds and ds then
         md5 = ds:readSetting("partial_md5_checksum")
-        pcall(function() ds:close() end)
     end
     return md5
 end
@@ -839,12 +839,14 @@ local function buildRecentFps(ctx, show_fin)
     return fps
 end
 
+-- The whole list, cached apart from the one of the To Be Read row, which may
+-- leave the current book out.
 local function buildTBRFps(ctx)
-    if not ctx._tbr_fps then
-        local tbr = require("modules/module_tbr")
-        ctx._tbr_fps = tbr.getTBRList()
+    if not ctx._coverdeck_tbr_fps then
+        require("engines/sui_book_grid").registerRowCache("_coverdeck_tbr_fps")
+        ctx._coverdeck_tbr_fps = require("modules/module_tbr").getTBRList()
     end
-    return _prioritizeCurrent(ctx._tbr_fps, ctx.current_fp)
+    return _prioritizeCurrent(ctx._coverdeck_tbr_fps, ctx.current_fp)
 end
 
 local function buildBookOrbitWantFps(ctx)
@@ -860,31 +862,9 @@ local function buildBookOrbitWantFps(ctx)
 end
 
 local function buildCollectionFps(coll_name, ctx, show_fin)
-    local ok_rc, rc = pcall(require, "readcollection")
-    if not (ok_rc and rc) then return {} end
-    -- Read the in-process singleton directly, without rc:_read(): that call
-    -- reloads collections from disk and can wipe in-memory-only changes the
-    -- native Collections UI hasn't flushed yet.
-    local coll = rc.coll and rc.coll[coll_name]
-    if not coll then return {} end
-
-    local list = {}
-    local lfs = require("libs/libkoreader-lfs")
-    for fp, info in pairs(coll) do
-        local ok_attr, attr = pcall(lfs.attributes, fp, "mode")
-        local exists = ok_attr and attr == "file"
-        if exists and (show_fin or not _isBookDone(ctx, fp)) then
-            list[#list + 1] = {
-                filepath = fp,
-                order = (type(info) == "table" and info.order) or 9999
-            }
-        end
-    end
-    table.sort(list, function(a, b) return (a.order or 9999) < (b.order or 9999) end)
-
     local raw_fps = {}
-    for i = 1, #list do
-        raw_fps[i] = list[i].filepath
+    for _i, fp in ipairs(require("engines/sui_book_grid").getCollectionFileList(coll_name)) do
+        if show_fin or not _isBookDone(ctx, fp) then raw_fps[#raw_fps + 1] = fp end
     end
     return _prioritizeCurrent(raw_fps, ctx.current_fp)
 end
@@ -1045,8 +1025,9 @@ local getHeight
 local FOCUS_IDS = { [-1] = "left", [0] = "book", [1] = "right" }
 
 -- Marks the deck's D-pad stops: a side cover next to the centre moves the
--- deck as a tap on it does, the centre cover opens its book. Called again
--- when covers are patched in, under the same ids.
+-- deck as a tap on it does, the centre cover opens its book, or the book's
+-- dialog on a hold when the deck has one (nav._hold_fn). Called again when
+-- covers are patched in, under the same ids.
 local function markFocusStops(id, slots, nav)
     for _i, slot in ipairs(slots) do
         local rel = slot.rel
@@ -1055,6 +1036,7 @@ local function markFocusStops(id, slots, nav)
                 id        = id .. ":" .. FOCUS_IDS[rel],
                 on_select = rel == 0 and function() nav:_openCurrent() end
                     or function() nav:_navigateSide(rel) end,
+                on_hold   = rel == 0 and nav._hold_fn or nil,
             })
         end
     end
@@ -1252,7 +1234,6 @@ local function build(id, w, ctx)
         end
         return true
     end
-    markFocusStops(id, slots, tappable)
 
     function tappable:onSwipe(_, ges)
         local dir = ges.direction
@@ -1285,20 +1266,27 @@ local function build(id, w, ctx)
         tappable.ges_events.HoldDeckRelease = {
             GestureRange:new{ ges = "hold_release", range = function() return tappable.dimen end },
         }
+        local function onCentre(ges)
+            local x = ges.pos.x - tappable.dimen.x
+            return x >= tappable._mid - half_cw and x <= tappable._mid + half_cw
+        end
+        function tappable._hold_fn()
+            if ctx.hold_fn then ctx.hold_fn(tappable._fps[tappable._cur], ctx.orbitui_module_id or id) end
+        end
         function tappable:onHoldDeck(_, ges)
-            local x = ges.pos.x - self.dimen.x
-            self._hold_on_center = (x >= self._mid - self._half_cw and x <= self._mid + self._half_cw)
             -- Only swallow the gesture (and thus block the settings-menu
             -- fallback) when it actually lands on the centre cover.
-            return self._hold_on_center or nil
+            if not onCentre(ges) then return false end
+            UI.startHold(self, ges)
+            return true
         end
-        function tappable:onHoldDeckRelease()
-            if self._hold_on_center and ctx.hold_fn then
-                ctx.hold_fn(self._fps[self._cur], ctx.orbitui_module_id or id)
-            end
-            return self._hold_on_center or nil
+        function tappable:onHoldDeckRelease(_, ges)
+            if not UI.takeHold(self) then return false end
+            if onCentre(ges) then self._hold_fn() end
+            return true
         end
     end
+    markFocusStops(id, slots, tappable)
 
     -- Book data for centre cover
     local bd        = bookData(fps[curIdx])
@@ -1484,8 +1472,7 @@ local function updateCovers(id, widget, ctx)
                 local bd = SH.getBookData(slot.fp, ctx and ctx.prefetched and ctx.prefetched[slot.fp])
                 new_cover = applyProgressBadge(new_cover, bd, slot, id, pfx)
             end
-            -- Fresh offset from the slot's base coordinates so a previous
-            -- OverlapGroup paint cannot leave a mirrored value behind.
+            -- Placed at the slot's base coordinates.
             new_cover.overlap_offset = { slot.base_x, slot.base_y }
             slot.container[slot.idx] = new_cover
             slot.done, changed = true, true
@@ -1741,7 +1728,6 @@ local function getMenuItems(id, ctx_menu)
         order_key  = key(id, pfx, STATS_ORDER_KEY),
         label      = BookStats.statLabel,
         title      = _lc("Statistics"),
-        text       = _lc("Arrange Statistics"),
         empty_text = _lc("No statistics selected."),
     }
     local main_list = itemList{
@@ -1750,19 +1736,8 @@ local function getMenuItems(id, ctx_menu)
         order_key = key(id, pfx, MAIN_ORDER_KEY),
         label     = mainLabel,
         title     = _lc("Items"),
-        text      = _lc("Arrange Items"),
         nested    = { stats = stats_list },
     }
-
-    -- The SUI menu reaches the statistics from the Items screen; the classic
-    -- menu lists them in a submenu of their own.
-    local rows = main_list.rows()
-    local items_item = rows[1]
-    if not ctx_menu.is_sui then
-        rows[1].separator = true
-        rows[#rows + 1] = { text = _lc("Statistics"), sub_item_table = stats_list.rows() }
-        items_item = { text = _lc("Items"), sub_item_table = rows }
-    end
 
     local text_opts = {
         mod_id  = id,
@@ -1813,7 +1788,7 @@ local function getMenuItems(id, ctx_menu)
         },
     }
     return Config.buildModuleMenu({
-        items   = { items_item },
+        items   = { main_list.row },
         content = {
             source_item,
             {

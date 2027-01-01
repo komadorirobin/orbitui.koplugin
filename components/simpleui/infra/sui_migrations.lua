@@ -9,6 +9,30 @@ local SUISettings = require("infra/sui_store")
 
 local M = {}
 
+-- Deletes plugin files an update left behind: it unzips over the old install.
+-- `groups` lists { folder, { names without ".lua" } }. Acts only inside a
+-- resolved plugin folder that holds `marker`, one of the files replacing them.
+local function removePluginFiles(marker, groups)
+    pcall(function()
+        local lfs  = require("libs/libkoreader-lfs")
+        local root = require("infra/sui_paths").getPluginDir()
+        if not root:match("%.koplugin/$") or lfs.attributes(root .. marker, "mode") ~= "file" then
+            return
+        end
+        for _i, group in ipairs(groups) do
+            for _j, name in ipairs(group[2]) do
+                local path = root .. group[1] .. "/" .. name .. ".lua"
+                if lfs.attributes(path, "mode") == "file" then
+                    local ok, err = os.remove(path)
+                    if not ok then
+                        logger.warn("simpleui: could not remove old plugin file", path, err)
+                    end
+                end
+            end
+        end
+    end)
+end
+
 function M.run()
     -- -------------------------------------------------------------------
     -- User-data migration (runs once per install / once after upgrade).
@@ -784,17 +808,6 @@ function M.run()
     if not SUISettings:isTrue("simpleui_settings_migrated_v16") then
         SUISettings:delNoFlush("simpleui_stale_books_v1")
         SUISettings:set("simpleui_settings_migrated_v16", true)
-    end
-    -- -------------------------------------------------------------------
-
-    -- Settings migration v17:
-    -- The collection mark starts hidden: KOReader's "Show collection mark",
-    -- which the Collection badge toggles, is turned off unless already set.
-    if not SUISettings:isTrue("simpleui_settings_migrated_v17") then
-        if G_reader_settings:readSetting("collection_show_mark") == nil then
-            G_reader_settings:saveSetting("collection_show_mark", false)
-        end
-        SUISettings:set("simpleui_settings_migrated_v17", true)
     end
     -- -------------------------------------------------------------------
 end

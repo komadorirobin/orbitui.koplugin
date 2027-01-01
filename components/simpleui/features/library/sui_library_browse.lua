@@ -37,7 +37,6 @@
 --   M.MODES / M.getModeLabel(mode)           — ordered mode ids and their display labels
 --   M.SERIES_GROUPING_MODES                  — modes whose lists can be grouped by series
 --   M.getPathLabel(path)                     — display name of the innermost virtual level
---   M.isAtVirtualRoot(fc, mode)
 --   M.getSavedMode() / M.setSavedMode(mode)
 --   M.openVirtualCoverPicker(vpath, fc)
 --   M.getAuthorBookCount(fc, author)    — count books by author in current base_dir (cached)
@@ -62,7 +61,6 @@ local SUISettings = require("infra/sui_store")
 local FilterState     = require("features/library/sui_filter_state")
 local VirtualPath      = require("features/library/sui_virtual_path")
 local MetadataSource   = require("features/library/sui_metadata_source")
-local CoverOverrides   = require("features/library/sui_cover_overrides")
 local GroupActions     = require("features/library/sui_group_actions")
 local RuleCollections  = require("features/library/sui_rule_collections")
 local CoverFinder      = require("features/library/sui_cover_finder")
@@ -390,17 +388,6 @@ function M.activateMode(fm, mode, already_active)
     else
         M.navigateTo(fm, mode)
     end
-end
-
--- isAtVirtualRoot(fc, mode)
--- Returns true when the file chooser is currently showing the dim_list root
--- for the given mode. Used by the bottom bar to decide whether a re-tap
--- should go to page 1 in place, or navigate up.
-function M.isAtVirtualRoot(fc, mode)
-    if not fc or not mode then return false end
-    local base   = VirtualPath.getBaseDir(fc.path)
-    local target = VirtualPath.buildDimList(base, nil, mode)
-    return fc.path == target
 end
 
 -- ---------------------------------------------------------------------------
@@ -844,6 +831,32 @@ local function _installPatches()
     -- Resolve once; avoids require("ffi") on every folder navigation.
     _is_windows = (require("ffi").os == "Windows")
 
+    local HookState = require("infra/sui_hook_state")
+    local state = HookState.acquire(FileChooser, "_orbitui_browse_init")
+    if not state then return end
+
+    do
+        local orig = FileChooser.init
+        HookState.add(state, FileChooser, "init", function(fc)
+            -- A rotation rebuilds the file manager's chooser on the path it
+            -- shows. The native init opens the home folder for a path that is
+            -- not on disk, so a virtual view is put back before it is listed.
+            local FM   = _getFileManager()
+            local fm   = fc.name == "filemanager" and FM and FM.instance
+            local old  = fm and fm.file_chooser
+            local path = fc.path
+            if not (old and old.path == path and VirtualPath.isVirtual(path)) then return orig(fc) end
+            local own_refresh = rawget(fc, "refreshPath")
+            fc.refreshPath = function() end
+            local ok, err = pcall(orig, fc)
+            fc.refreshPath = own_refresh
+            if not ok then error(err, 0) end
+            fc.path = path
+            fc._browse_by_meta_entry_path = old._browse_by_meta_entry_path
+            fc._sui_leaf_origin = old._sui_leaf_origin
+            if not fc._sui_lazy_listing then fc:refreshPath() end
+        end)
+    end
     if not _patched_genitp then
         _patched_genitp = true
         _orig_genItemTableFromPath = FileChooser.genItemTableFromPath
@@ -869,7 +882,7 @@ local function _installPatches()
             end
             if not VirtualPath.isVirtual(path) then
                 local t = orig(fc, dirs, fls, path)
-                if t[1] and t[1].path and t[1].path:sub(-3) == "/.." then
+                if t[1] and t[1].path and t[1].path:find("/%.%.$") then
                     t[1].path = path .. "/.."
                 end
                 return t
@@ -1078,6 +1091,7 @@ local function _removePatches()
     local ok_fc, FileChooser = pcall(require, "ui/widget/filechooser")
     if not ok_fc or not FileChooser then return end
 
+    require("infra/sui_hook_state").release(FileChooser, "_orbitui_browse_init")
     if _patched_genitp and _orig_genItemTableFromPath then
         FileChooser.genItemTableFromPath = _orig_genItemTableFromPath
         _orig_genItemTableFromPath = nil ; _patched_genitp = false

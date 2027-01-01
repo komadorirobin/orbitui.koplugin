@@ -1049,6 +1049,12 @@ function SimpleUIPlugin:init()
         title    = _("Simple UI: Recent"),
         general  = true,
     })
+    Dispatcher:registerAction("simpleui_launcher_window", {
+        category = "none",
+        event    = "SimpleUILauncherWindow",
+        title    = _("Simple UI: Launcher"),
+        general  = true,
+    })
     Dispatcher:registerAction("simpleui_navbar_window", {
         category = "none",
         event    = "SimpleUINavbarWindow",
@@ -1519,6 +1525,11 @@ end
 -- warning is shown instead and the window is never opened.
 -- Bottombar.isBarInjectedOnCurrentScreen is the single source of truth for
 -- that check (Bottombar.showFloatingBarWindow repeats it defensively too).
+function SimpleUIPlugin:onSimpleUILauncherWindow()
+    require("screens/sui_launcher_window").show()
+    return true
+end
+
 function SimpleUIPlugin:onSimpleUINavbarWindow()
     if Bottombar.isBarInjectedOnCurrentScreen() then
         UI.Notify.toast(_("The navigation bar is already available on this screen."), 2)
@@ -2367,6 +2378,23 @@ function SimpleUIPlugin:onCloseDocument()
         end
     end
 
+    -- A collection sorted by reading progress may show the closed book in
+    -- another place, in any module that lists its books.
+    local GridRenderer = package.loaded["engines/sui_book_grid"]
+    local progress_sort = GridRenderer and GridRenderer.inProgressSort and GridRenderer.inProgressSort(closed_fp)
+    if progress_sort then
+        for _, id in ipairs(screen_ids) do
+            local inst = ScreenEngine.alive(id)
+            if inst then
+                inst._cached_books_state = nil
+            else
+                ScreenEngine.setCachedBooksState(id, nil)
+            end
+            needs_refresh_for[id] = true
+            any_needs_refresh = true
+        end
+    end
+
     Perf.mark("onCloseDocument invalidation done")
     if not any_needs_refresh then return end
 
@@ -2377,7 +2405,7 @@ function SimpleUIPlugin:onCloseDocument()
     -- Guard: only invalidate surgically when closed_fp is known; a nil fp would
     -- flush the entire cache, discarding valid entries for all other books.
     local any_book_mod_active = any_currently_active or any_coverdeck_active
-        or (tbr_removed and any_tbr_active)
+        or progress_sort or (tbr_removed and any_tbr_active)
     if any_book_mod_active and closed_fp then
         local SH = package.loaded["modules/module_books_shared"]
         if SH and SH.invalidateSidecarCache then
@@ -2390,7 +2418,7 @@ function SimpleUIPlugin:onCloseDocument()
     for _, id in ipairs(screen_ids) do
         if needs_refresh_for[id] then
             local book_mod_active = currently_active_for[id] or coverdeck_active_for[id]
-                or (tbr_removed and tbr_active_for[id])
+                or progress_sort or (tbr_removed and tbr_active_for[id])
             local inst = ScreenEngine.alive(id)
             if inst then
                 if is_reload then
