@@ -79,4 +79,35 @@ H.test("mirrored painting preserves cover offsets across repeated paints", funct
     end
 end)
 
+H.test("single and grouped status buttons refresh before the caller and respect both owners", function()
+    local file = assert(io.open(root .. "/" .. map["infra/sui_patches"]))
+    local source = file:read("*a"); file:close()
+    local function section(a, b)
+        local pos = assert(source:find(a, 1, true))
+        return source:sub(pos, assert(source:find(b, pos, true)) - 1)
+    end
+    local body = section("local function _acquireHooks(", "local function _makeQaTap(")
+        .. section("local STATUS_BUTTONS_STATE =", "-- Reuse _onStatusChanged")
+    local events, util, plugin, reader = {}, {}, {}, {}
+    local function native(_, _, cb) return { callback = cb } end
+    util.genStatusButton = native
+    util.genStatusButtonsRow = function(_, cb) return { { callback = cb }, {} } end
+    util.genMultipleStatusButtonsRow = util.genStatusButtonsRow
+    package.loaded["apps/filemanager/filemanagerutil"] = util
+    local M = {}
+    local env = setmetatable({ M = M, _onStatusChanged = function(fp) table.insert(events, fp) end }, { __index = _G })
+    if setfenv then setfenv(assert(loadstring(body)), env)()
+    else assert(load(body, "status", "t", env))() end
+    M.patchStatusButtons(plugin); M.patchStatusButtons(reader)
+    local button = util.genStatusButton("test.epub", {}, function() table.insert(events, "refresh") end)
+    H.eq(button.sui_row[2].sui_rank, 2); H.eq(button.sui_row[1].sui_group, "status")
+    button.callback(); H.eq(table.concat(events, ","), "test.epub,refresh")
+    M.unpatchStatusButtons(plugin); assert(util.genStatusButton ~= native)
+    M.unpatchStatusButtons(reader); H.eq(util.genStatusButton, native)
+    util.genStatusButton = nil
+    M.patchStatusButtons(plugin)
+    H.eq(util.genStatusButtonsRow("test.epub")[1].sui_rank, 1)
+    M.unpatchStatusButtons(plugin); H.eq(util.genStatusButton, nil)
+end)
+
 H.finish()

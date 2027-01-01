@@ -3626,11 +3626,37 @@ local function _onStatusChanged(file, doc_settings)
     end)
 end
 
+local STATUS_BUTTONS_STATE = "_simpleui_status_buttons"
+
+-- Marks the buttons of a row as one block of segments, which a sheet splits
+-- into even rows (see NativeSheets).
+local function _asGroup(row)
+    for rank, button in ipairs(row) do
+        button.sui_group, button.sui_rank = "status", rank
+    end
+    return row
+end
+
+-- `caller_callback` preceded by the reaction to the new status of the book.
+local function _withReaction(doc_settings_or_file, caller_callback)
+    -- Resolve the filepath once, before the buttons are built.
+    local file
+    if type(doc_settings_or_file) == "table" then
+        file = doc_settings_or_file:readSetting("doc_path")
+    else
+        file = doc_settings_or_file
+    end
+    return function()
+        if file then _onStatusChanged(file) end
+        if caller_callback then caller_callback() end
+    end
+end
+
 function M.patchStatusButtons(plugin)
     local ok_util, fmutil = pcall(require, "apps/filemanager/filemanagerutil")
     if not ok_util or not fmutil then return end
-    if fmutil._simpleui_status_buttons_patched then return end
-    fmutil._simpleui_status_buttons_patched = true
+    local state = _acquireHooks(fmutil, STATUS_BUTTONS_STATE, plugin)
+    if not state then return end
 
     -- ── genStatusButtonsRow ────────────────────────────────────────────────
     -- The single-file variant changes status directly (no ConfirmBox), but
@@ -3644,22 +3670,23 @@ function M.patchStatusButtons(plugin)
     -- once with stale data and only picking up the change on the next
     -- unrelated repaint.
     local orig_gen_row = fmutil.genStatusButtonsRow
-    plugin._orig_fmutil_gen_status_row = orig_gen_row
 
     fmutil.genStatusButtonsRow = function(doc_settings_or_file, caller_callback)
-        -- Resolve the filepath once, before the buttons are built.
-        local file
-        if type(doc_settings_or_file) == "table" then
-            file = doc_settings_or_file:readSetting("doc_path")
-        else
-            file = doc_settings_or_file
-        end
+        return _asGroup(orig_gen_row(doc_settings_or_file,
+            _withReaction(doc_settings_or_file, caller_callback)))
+    end
 
-        local wrapped_callback = function()
-            if file then _onStatusChanged(file) end
-            if caller_callback then caller_callback() end
-        end
-        return orig_gen_row(doc_settings_or_file, wrapped_callback)
+    -- ── genStatusButton ────────────────────────────────────────────────────
+    -- A single button that opens a list of the statuses. It also carries the
+    -- row of status buttons, which a sheet offers instead of the list.
+    local orig_gen_button = fmutil.genStatusButton
+    if orig_gen_button then
+        _addHook(state, fmutil, "genStatusButton", function(doc_settings_or_file, caller, caller_callback)
+            local button = orig_gen_button(doc_settings_or_file, caller,
+                _withReaction(doc_settings_or_file, caller_callback))
+            button.sui_row = fmutil.genStatusButtonsRow(doc_settings_or_file, caller_callback)
+            return button
+        end)
     end
 
     -- ── genMultipleStatusButtonsRow ────────────────────────────────────────
@@ -3669,7 +3696,6 @@ function M.patchStatusButtons(plugin)
     -- after the status has been written to disk (inside ok_callback → caller_callback),
     -- but before caller_callback itself — same ordering reason as above.
     local orig_gen_multi = fmutil.genMultipleStatusButtonsRow
-    plugin._orig_fmutil_gen_status_multi = orig_gen_multi
 
     fmutil.genMultipleStatusButtonsRow = function(files, caller_callback, button_disabled)
         local wrapped_callback = function()
@@ -3680,23 +3706,17 @@ function M.patchStatusButtons(plugin)
             end
             if caller_callback then caller_callback() end
         end
-        return orig_gen_multi(files, wrapped_callback, button_disabled)
+        return _asGroup(orig_gen_multi(files, wrapped_callback, button_disabled))
     end
+    _trackHooks(state, {
+        { fmutil, "genStatusButtonsRow", orig_gen_row },
+        { fmutil, "genMultipleStatusButtonsRow", orig_gen_multi },
+    })
 end
 
 function M.unpatchStatusButtons(plugin)
     local fmutil = package.loaded["apps/filemanager/filemanagerutil"]
-    if not fmutil or not fmutil._simpleui_status_buttons_patched then return end
-
-    if plugin._orig_fmutil_gen_status_row then
-        fmutil.genStatusButtonsRow        = plugin._orig_fmutil_gen_status_row
-        plugin._orig_fmutil_gen_status_row = nil
-    end
-    if plugin._orig_fmutil_gen_status_multi then
-        fmutil.genMultipleStatusButtonsRow        = plugin._orig_fmutil_gen_status_multi
-        plugin._orig_fmutil_gen_status_multi      = nil
-    end
-    fmutil._simpleui_status_buttons_patched = nil
+    if fmutil then _releaseHooks(fmutil, STATUS_BUTTONS_STATE, plugin) end
 end
 
 -- ---------------------------------------------------------------------------
