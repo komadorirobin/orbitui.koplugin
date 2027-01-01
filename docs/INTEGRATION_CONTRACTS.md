@@ -24,6 +24,12 @@ Source: `main.lua`, `core/orbitui_plugin.lua`, `core/orbitui_guard.lua`, `core/o
 
 ## C02: Navigation and close ownership
 
+January 1. When the dock is visible in BookOrbit, size catalog fetches
+and list or grid rows to the same space above the dock. The outer widget
+still owns the full screen for touch input. Keep this adjustment local to
+the catalog instance and preserve smaller native measurements. See
+`tests/test_bookorbit_dock.lua` (#12).
+
 December 21. Home, action sheets and the native menu bridge use SimpleUI
 focus scopes. Keyboard handling must have one owner. Entering the dock
 removes the previous ring and returning restores the menu column. Install

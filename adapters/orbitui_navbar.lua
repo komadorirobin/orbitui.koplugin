@@ -467,12 +467,37 @@ function M.prepareBookOrbitDock(class, attrs, plugin)
         })
     end
 
+    -- BookOrbit can size a server page and its rows from the physical screen
+    -- even though ListView draws inside the menu. Cap only this catalog's
+    -- measurements, preserving smaller native sizes in newer versions.
+    local docked_height
+    local native_list_screen = attrs.listScreen or class.listScreen
+    if type(native_list_screen) == "function" then
+        function attrs:listScreen(...)
+            local w, h = native_list_screen(self, ...)
+            if not docked_height then return w, h end
+            h = math.min(h, docked_height)
+            -- During init the menu may still hold the previous orientation.
+            local inner = self._orbitui_dock_top and self.inner_dimen
+            if inner then
+                w, h = math.min(w, inner.w or w), math.min(h, inner.h or h)
+                -- A fetch can start on a different page with its own footer.
+                local available = self.available_height
+                if available and available > 0 and (not self.listMode or self:listMode()) then
+                    h = math.min(h, available)
+                end
+            end
+            return w, h
+        end
+    end
+
     -- Menu and BookOrbit measure the body, list rows and native footer in init.
     -- Do the same on rotation, when Menu calls init again on the same instance.
     function attrs:init(...)
         local screen_h = require("device").screen:getHeight()
         local dock_h = bar.TOTAL_H()
-        self.height = dock_h > 0 and screen_h - dock_h or native_height
+        docked_height = dock_h > 0 and screen_h - dock_h or nil
+        self.height = docked_height or native_height
         self._orbitui_dock_top, self._orbitui_dock_input, self._navbar_bar = nil, nil, nil
         native_init(self, ...)
         if dock_h <= 0 then return end

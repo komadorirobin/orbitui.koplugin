@@ -39,10 +39,10 @@ function Catalog:init()
 end
 function Catalog:handleEvent() return "native" end
 function Catalog:onCloseAllMenus() self.closed, owner = true, origin end
-local function open()
-    local catalog = {}
-    Navbar.prepareBookOrbitDock(Catalog, catalog, plugin)
-    setmetatable(catalog, { __index = Catalog })
+local function open(class, catalog)
+    class, catalog = class or Catalog, catalog or {}
+    Navbar.prepareBookOrbitDock(class, catalog, plugin)
+    setmetatable(catalog, { __index = class })
     catalog:init()
     owner = catalog
     return catalog
@@ -52,6 +52,7 @@ H.test("BookOrbit shows the dock by default without a catalog shortcut", functio
     setting, height = nil, 70
     local c = open()
     H.eq(c._orbitui_dock_top, 730)
+    H.eq(c.listScreen, nil)
     H.eq(c._sui_keep_homescreen, true)
     H.eq(c._navbar_bar.active, "homescreen")
 end)
@@ -66,6 +67,59 @@ H.test("an explicit opt-out or a globally disabled bar preserves Home and native
     H.eq(c.inner_dimen.h, 800)
     H.eq(c._sui_keep_homescreen, true)
     H.eq(c._navbar_bar, nil)
+end)
+local Lists = setmetatable({}, { __index = Catalog })
+function Lists:listScreen() return 600, Screen:getHeight() end
+function Lists:init()
+    self.fetch_w, self.fetch_h = self:listScreen()
+    Catalog.init(self)
+    self.inner_dimen.w = 600
+    self.available_height = self.inner_dimen.h
+end
+
+H.test("BookOrbit measures list pages above the dock even when the outer widget fills the screen", function()
+    setting, height = true, 70
+    local c = open(Lists)
+    H.eq(c.fetch_h, 730)
+    H.eq(c.dimen.h, 800)
+    H.eq(select(2, c:listScreen()), c.available_height)
+    c.inner_dimen.w, c.available_height = 580, 710
+    local w, h = c:listScreen()
+    H.eq(w, 580)
+    H.eq(h, 710)
+    c.listMode = function() return false end
+    H.eq(select(2, c:listScreen()), 730)
+    c.listMode = nil
+    H.eq(select(2, Lists:listScreen()), 800)
+
+    -- A second init must discard the previous layout, including on rotation.
+    local portrait = Screen.getHeight
+    Screen.getHeight = function() return 960 end
+    height = 60
+    c:init()
+    H.eq(c.fetch_h, 900)
+    H.eq(c.fetch_w, 600)
+    H.eq(select(2, c:listScreen()), 900)
+    Screen.getHeight = portrait
+    height = 0
+    c:init()
+    c.available_height = 700
+    H.eq(select(2, c:listScreen()), 800)
+end)
+H.test("BookOrbit keeps smaller native list sizes and leaves fullscreen catalogs alone", function()
+    setting, height = true, 70
+    local c = open(Lists, { listScreen = function(_, view)
+        return 560, view == "grid" and 690 or 730
+    end })
+    H.eq(select(2, c:listScreen()), 730)
+    local w, h = c:listScreen("grid")
+    H.eq(w, 560)
+    H.eq(h, 690)
+    setting = false
+    H.eq(open(Lists).listScreen, Lists.listScreen)
+    setting, height = true, 0
+    H.eq(open(Lists).listScreen, Lists.listScreen)
+    height = 70
 end)
 H.test("A catalog dock reserves space and sends navigation through the revealed origin", function()
     setting, height = true, 70

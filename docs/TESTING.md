@@ -162,6 +162,21 @@ The version remains 1.6.0-beta.10. This build has no public release.
 Physical Bigme rendering, touch, rotation, sleep/wake, radio state and
 live account data remain unverified. No user library or pet save was used.
 
+## January 1 — BookOrbit lists above the dock (#12)
+
+Used the list controller, page geometry and display metrics from
+[BookOrbit `d4463fbc`](https://github.com/bookorbit/bookorbit/tree/d4463fbcbf0117da7fc669faf0642a3b81da0cde/koreader-plugin/bookorbit.koplugin)
+with stubbed KOReader services. At 600 × 800, UI scale 1 and a 70 px
+dock, 305 books sorted by title previously produced ten rows occupying
+630 px in a 560 px body. The adjusted catalog requests nine books per
+page (34 pages) and the rows use 558 px. Fullscreen keeps ten rows and
+31 pages. Tested list and grid with the dock on and off in five screen
+and scale configurations, including landscape.
+
+On a reader, check the first and last rows, A–Z index, list/grid switch
+and pager in All books. Turn the page, rotate and return to Home through
+the dock. Physical display, touch and live server paging remain untested.
+
 ## Unreleased BookOrbit dock and return navigation
 
 The private runtime ZIP from `edee83866` has SHA-256
