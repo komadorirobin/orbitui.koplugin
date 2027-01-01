@@ -6,7 +6,7 @@ package.loaded["infra/sui_i18n"] = { translate = function(s) return s end }
 for _, name in ipairs({
     "ui/bidi", "ffi/blitbuffer", "ui/widget/container/centercontainer",
     "ui/font", "ui/widget/container/framecontainer", "ui/geometry",
-    "ui/widget/linewidget", "ui/widget/overlapgroup", "ui/size",
+    "ui/widget/linewidget", "infra/sui_overlap_group", "ui/size",
     "ui/widget/textboxwidget", "ui/widget/textwidget", "ui/widget/verticalgroup",
     "ui/widget/verticalspan", "libs/libkoreader-lfs", "util", "infra/sui_config",
     "ui/widget/imagewidget", "ui/rendertext", "ui/uimanager",
@@ -60,7 +60,7 @@ local progress = { percent = 0.52, status = "reading" }
 local result = Shared.applyProgressBadge(cover, progress, 100, 150)
 assert(result[1] == cover and result.dimen.w == 100 and result.dimen.h == 150)
 assert(last_desc.size == 14 and last_desc.color == "dark")
-assert(result[2].overlap_offset[1] == 77 and result[2].overlap_offset[2] == 0)
+assert(result[2][1].overlap_offset[1] == 77 and result[2][1].overlap_offset[2] == 0)
 
 library_color = "light"
 Shared.buildProgressBadgeWidget(progress, 20)
@@ -77,7 +77,7 @@ end
 
 result = Shared.applyProgressBadge(cover, progress, 30, 120, nil, 100, 150)
 assert(last_desc.size == 11, "peek badge uses full cover dimensions, not its narrow crop")
-assert(result[2].overlap_offset[1] == 12 and result[2].overlap_offset[2] == 0)
+assert(result[2][1].overlap_offset[1] == 12 and result[2][1].overlap_offset[2] == 0)
 
 local CW = package.loaded["features/library/sui_cover_widgets"]
 local real_builder = CW.buildProgressBadgeWidget

@@ -119,7 +119,7 @@ function M.showIconPicker(opts, on_select_legacy, default_label, allow_nerd, on_
     local current_icon, on_select, parent = opts.icon, opts.on_select, opts.parent
     local icons   = _loadCustomIconList()
     local is_nerd = Config.isNerdIcon(current_icon)
-    local is_svg  = current_icon and not is_nerd
+    local is_svg  = current_icon and not Config.isFontIcon(current_icon)
     local sheet   -- the window showing the picker
 
     -- Leaves the picker: closes its sheet, or the `levels` pages it takes on
@@ -142,6 +142,16 @@ function M.showIconPicker(opts, on_select_legacy, default_label, allow_nerd, on_
             chevron       = true,
             callback      = function()
                 _showNerdIconPage(sheet, current_icon, function(icon) choose(icon, 2) end)
+            end,
+        }
+    end
+    for _, picker in ipairs(QA.extraIconPickers or {}) do
+        local extra = picker
+        items[#items + 1] = {
+            text = extra.text,
+            callback = function()
+                if parent then parent:closePage() else sheet:close() end
+                extra.show(current_icon, on_select, function() QA.showIconPicker(opts) end, opts.allow_nerd)
             end,
         }
     end

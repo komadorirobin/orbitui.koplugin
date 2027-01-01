@@ -48,6 +48,9 @@ local map = {
     ["features/dialogs/sui_native_inputs"] = "components/simpleui/features/dialogs/sui_native_inputs.lua",
     ["features/dialogs/sui_native_sheets"] = "components/simpleui/features/dialogs/sui_native_sheets.lua",
     ["features/dialogs/sui_native_widgets"] = "components/simpleui/features/dialogs/sui_native_widgets.lua",
+    ["features/launcher/sui_launcher_menu"] = "components/simpleui/features/launcher/sui_launcher_menu.lua",
+    ["features/launcher/sui_launcher_plugins"] = "components/simpleui/features/launcher/sui_launcher_plugins.lua",
+    ["features/launcher/sui_launcher_store"] = "components/simpleui/features/launcher/sui_launcher_store.lua",
     ["features/library/cover_editor/sui_cover_net"] = "components/simpleui/features/library/cover_editor/sui_cover_net.lua",
     ["features/library/cover_editor/sui_cover_search"] = "components/simpleui/features/library/cover_editor/sui_cover_search.lua",
     ["features/library/cover_editor/sui_cover_sources"] = "components/simpleui/features/library/cover_editor/sui_cover_sources.lua",
@@ -56,29 +59,40 @@ local map = {
     ["features/library/sui_bim_stamp"] = "components/simpleui/features/library/sui_bim_stamp.lua",
     ["features/library/sui_book_hold_dialog"] = "components/simpleui/features/library/sui_book_hold_dialog.lua",
     ["features/library/sui_book_rows"] = "components/simpleui/features/library/sui_book_rows.lua",
+    ["features/library/sui_caption_strip_patches"] = "components/simpleui/features/library/sui_caption_strip_patches.lua",
     ["features/library/sui_collection_rows"] = "components/simpleui/features/library/sui_collection_rows.lua",
     ["features/library/sui_collection_views"] = "components/simpleui/features/library/sui_collection_views.lua",
     ["features/library/sui_cover_finder"] = "components/simpleui/features/library/sui_cover_finder.lua",
+    ["features/library/sui_cover_item_classes"] = "components/simpleui/features/library/sui_cover_item_classes.lua",
     ["features/library/sui_cover_overrides"] = "components/simpleui/features/library/sui_cover_overrides.lua",
     ["features/library/sui_cover_widgets"] = "components/simpleui/features/library/sui_cover_widgets.lua",
     ["features/library/sui_facet_groups"] = "components/simpleui/features/library/sui_facet_groups.lua",
     ["features/library/sui_fan_cards"] = "components/simpleui/features/library/sui_fan_cards.lua",
     ["features/library/sui_filter_state"] = "components/simpleui/features/library/sui_filter_state.lua",
     ["features/library/sui_finished_books"] = "components/simpleui/features/library/sui_finished_books.lua",
+    ["features/library/sui_folder_cover_dialog"] = "components/simpleui/features/library/sui_folder_cover_dialog.lua",
     ["features/library/sui_folder_cover_image"] = "components/simpleui/features/library/sui_folder_cover_image.lua",
+    ["features/library/sui_folder_cover_plan"] = "components/simpleui/features/library/sui_folder_cover_plan.lua",
     ["features/library/sui_folder_fan"] = "components/simpleui/features/library/sui_folder_fan.lua",
     ["features/library/sui_folder_hold_dialog"] = "components/simpleui/features/library/sui_folder_hold_dialog.lua",
     ["features/library/sui_foldercovers"] = "components/simpleui/features/library/sui_foldercovers.lua",
+    ["features/library/sui_foldercovers_settings"] = "components/simpleui/features/library/sui_foldercovers_settings.lua",
     ["features/library/sui_group_actions"] = "components/simpleui/features/library/sui_group_actions.lua",
     ["features/library/sui_hide_scripts_patches"] = "components/simpleui/features/library/sui_hide_scripts_patches.lua",
     ["features/library/sui_hold_rows"] = "components/simpleui/features/library/sui_hold_rows.lua",
+    ["features/library/sui_home_folder"] = "components/simpleui/features/library/sui_home_folder.lua",
+    ["features/library/sui_item_cache_patches"] = "components/simpleui/features/library/sui_item_cache_patches.lua",
     ["features/library/sui_label_options"] = "components/simpleui/features/library/sui_label_options.lua",
     ["features/library/sui_library_browse"] = "components/simpleui/features/library/sui_library_browse.lua",
     ["features/library/sui_library_counts"] = "components/simpleui/features/library/sui_library_counts.lua",
     ["features/library/sui_library_search"] = "components/simpleui/features/library/sui_library_search.lua",
+    ["features/library/sui_list_patches"] = "components/simpleui/features/library/sui_list_patches.lua",
     ["features/library/sui_list_rows"] = "components/simpleui/features/library/sui_list_rows.lua",
     ["features/library/sui_metadata_providers"] = "components/simpleui/features/library/sui_metadata_providers.lua",
     ["features/library/sui_metadata_source"] = "components/simpleui/features/library/sui_metadata_source.lua",
+    ["features/library/sui_mosaic_badges"] = "components/simpleui/features/library/sui_mosaic_badges.lua",
+    ["features/library/sui_mosaic_patches"] = "components/simpleui/features/library/sui_mosaic_patches.lua",
+    ["features/library/sui_placeholder_patches"] = "components/simpleui/features/library/sui_placeholder_patches.lua",
     ["features/library/sui_recent_folders"] = "components/simpleui/features/library/sui_recent_folders.lua",
     ["features/library/sui_recent_hidden"] = "components/simpleui/features/library/sui_recent_hidden.lua",
     ["features/library/sui_rule_collections"] = "components/simpleui/features/library/sui_rule_collections.lua",
@@ -87,6 +101,10 @@ local map = {
     ["features/library/sui_sort_sheet"] = "components/simpleui/features/library/sui_sort_sheet.lua",
     ["features/library/sui_tab_views"] = "components/simpleui/features/library/sui_tab_views.lua",
     ["features/library/sui_virtual_path"] = "components/simpleui/features/library/sui_virtual_path.lua",
+    ["features/quickactions/sui_qa_editor"] = "components/simpleui/features/quickactions/sui_qa_editor.lua",
+    ["features/quickactions/sui_qa_icon_picker"] = "components/simpleui/features/quickactions/sui_qa_icon_picker.lua",
+    ["features/quickactions/sui_qa_settings"] = "components/simpleui/features/quickactions/sui_qa_settings.lua",
+    ["features/quickactions/sui_qa_windows"] = "components/simpleui/features/quickactions/sui_qa_windows.lua",
     ["features/sui_accent_picker"] = "components/simpleui/features/sui_accent_picker.lua",
     ["features/sui_arrange"] = "components/simpleui/features/sui_arrange.lua",
     ["features/sui_backup"] = "components/simpleui/features/sui_backup.lua",
@@ -97,6 +115,7 @@ local map = {
     ["features/sui_menu_hide"] = "components/simpleui/features/sui_menu_hide.lua",
     ["features/sui_module_chrome"] = "components/simpleui/features/sui_module_chrome.lua",
     ["features/sui_patch_compat"] = "components/simpleui/features/sui_patch_compat.lua",
+    ["features/sui_preset_menu"] = "components/simpleui/features/sui_preset_menu.lua",
     ["features/sui_presets"] = "components/simpleui/features/sui_presets.lua",
     ["features/sui_quickactions"] = "components/simpleui/features/sui_quickactions.lua",
     ["features/sui_source_menu"] = "components/simpleui/features/sui_source_menu.lua",
@@ -114,6 +133,7 @@ local map = {
     ["infra/sui_backdrop"] = "components/simpleui/infra/sui_backdrop.lua",
     ["infra/sui_bento"] = "components/simpleui/infra/sui_bento.lua",
     ["infra/sui_book_stats"] = "components/simpleui/infra/sui_book_stats.lua",
+    ["infra/sui_book_status"] = "components/simpleui/infra/sui_book_status.lua",
     ["infra/sui_compat_check"] = "components/simpleui/infra/sui_compat_check.lua",
     ["infra/sui_config"] = "components/simpleui/infra/sui_config.lua",
     ["infra/sui_core"] = "components/simpleui/infra/sui_core.lua",
@@ -131,6 +151,7 @@ local map = {
     ["infra/sui_memory"] = "components/simpleui/infra/sui_memory.lua",
     ["infra/sui_menu_hooks"] = "components/simpleui/infra/sui_menu_hooks.lua",
     ["infra/sui_migrations"] = "components/simpleui/infra/sui_migrations.lua",
+    ["infra/sui_overlap_group"] = "components/simpleui/infra/sui_overlap_group.lua",
     ["infra/sui_patches"] = "components/simpleui/infra/sui_patches.lua",
     ["infra/sui_paths"] = "components/simpleui/infra/sui_paths.lua",
     ["infra/sui_perf"] = "components/simpleui/infra/sui_perf.lua",
@@ -530,6 +551,19 @@ local map = {
     ["screens/insights/sui_insights_frames"] = "components/simpleui/screens/insights/sui_insights_frames.lua",
     ["screens/insights/sui_insights_window"] = "components/simpleui/screens/insights/sui_insights_window.lua",
     ["screens/insights/sui_streak_window"] = "components/simpleui/screens/insights/sui_streak_window.lua",
+    ["screens/settings/sui_about_menu"] = "components/simpleui/screens/settings/sui_about_menu.lua",
+    ["screens/settings/sui_bar_surface_menu"] = "components/simpleui/screens/settings/sui_bar_surface_menu.lua",
+    ["screens/settings/sui_bars_menu"] = "components/simpleui/screens/settings/sui_bars_menu.lua",
+    ["screens/settings/sui_behaviour_menu"] = "components/simpleui/screens/settings/sui_behaviour_menu.lua",
+    ["screens/settings/sui_icons_menu"] = "components/simpleui/screens/settings/sui_icons_menu.lua",
+    ["screens/settings/sui_library_menu"] = "components/simpleui/screens/settings/sui_library_menu.lua",
+    ["screens/settings/sui_navbar_menu"] = "components/simpleui/screens/settings/sui_navbar_menu.lua",
+    ["screens/settings/sui_pagination_menu"] = "components/simpleui/screens/settings/sui_pagination_menu.lua",
+    ["screens/settings/sui_settings_refresh"] = "components/simpleui/screens/settings/sui_settings_refresh.lua",
+    ["screens/settings/sui_statusbar_menu"] = "components/simpleui/screens/settings/sui_statusbar_menu.lua",
+    ["screens/settings/sui_style_menu"] = "components/simpleui/screens/settings/sui_style_menu.lua",
+    ["screens/settings/sui_titlebar_menu"] = "components/simpleui/screens/settings/sui_titlebar_menu.lua",
+    ["screens/settings/sui_wallpaper_menu"] = "components/simpleui/screens/settings/sui_wallpaper_menu.lua",
     ["screens/stats/sui_book_stats_window"] = "components/simpleui/screens/stats/sui_book_stats_window.lua",
     ["screens/stats/sui_finished_books_window"] = "components/simpleui/screens/stats/sui_finished_books_window.lua",
     ["screens/stats/sui_stats_common"] = "components/simpleui/screens/stats/sui_stats_common.lua",
@@ -537,6 +571,7 @@ local map = {
     ["screens/sui_bottombar"] = "components/simpleui/screens/sui_bottombar.lua",
     ["screens/sui_heatmap_popup"] = "components/simpleui/screens/sui_heatmap_popup.lua",
     ["screens/sui_homescreen"] = "components/simpleui/screens/sui_homescreen.lua",
+    ["screens/sui_launcher_window"] = "components/simpleui/screens/sui_launcher_window.lua",
     ["screens/sui_menu"] = "components/simpleui/screens/sui_menu.lua",
     ["screens/sui_navbar_focus"] = "components/simpleui/screens/sui_navbar_focus.lua",
     ["screens/sui_onboarding"] = "components/simpleui/screens/sui_onboarding.lua",
@@ -551,6 +586,8434 @@ local map = {
     ["sui_bookshelf_bridge"] = "components/simpleui/sui_bookshelf_bridge.lua",
 }
 local embedded = {
+    ["features/launcher/sui_launcher_menu"] = "-- sui_launcher_menu.lua — Simple UI\
+-- Turns the menu items of a plugin into SUIWindow.MenuTable items that behave\
+-- as in the native menu. The adapted items close or repaint the window\
+-- themselves, through a stand-in for the native menu, one per submenu page.\
+\
+local TouchMenu = require(\"ui/widget/touchmenu\")\
+local UIManager = require(\"ui/uimanager\")\
+local logger    = require(\"logger\")\
+local UI        = require(\"infra/sui_core\")\
+local _         = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+local function noop() end\
+\
+-- Methods of the native menu without a stand-in do nothing; other fields are nil.\
+local host_mt = { __index = function(_self, name)\
+    if type(TouchMenu[name]) == \"function\" then return noop end\
+end }\
+\
+-- `parents` are the hosts of the pages above, outermost first, and `page` is\
+-- the reader of the host's own page.\
+local function newHost(window, parents, page)\
+    local stack = {}\
+    for i, parent in ipairs(parents) do stack[i] = parent.item_table end\
+    local host = setmetatable({\
+        item_table       = {},\
+        item_table_stack = stack,\
+        _window          = window,\
+        _parents         = parents,\
+    }, host_mt)\
+\
+    function host:closeMenu() window.close() end\
+    host.onClose = host.closeMenu\
+\
+    -- Runs on the next tick, as plugins may drop a parent table right after the\
+    -- call. The page is then left for the one the stack stands at, which takes\
+    -- over the rows.\
+    local scheduled = false\
+    function host:updateItems()\
+        if scheduled then return end\
+        scheduled = true\
+        UIManager:nextTick(function()\
+            scheduled = false\
+            local level  = #host.item_table_stack\
+            local target = parents[level + 1]\
+            if target and window.current() == page then\
+                target.item_table = host.item_table\
+                window.pop(#parents - level)\
+            else\
+                window.repaint()\
+            end\
+        end)\
+    end\
+\
+    -- Leaves the window stack as soon as it is shown: plugins may close and show\
+    -- their menu around a dialog, and the host draws nothing and takes no input.\
+    function host:handleEvent(event)\
+        if event.handler == \"onShow\" then UIManager:close(self) end\
+    end\
+\
+    function host:backToUpperMenu(no_close)\
+        if #host.item_table_stack > 0 then\
+            host.item_table = table.remove(host.item_table_stack)\
+            host:updateItems()\
+        elseif not no_close then\
+            host:closeMenu()\
+        end\
+    end\
+    return host\
+end\
+\
+--- Stand-in for the menu object native callbacks receive. `opts.item_table` is\
+--- the table that holds the adapted items. The functions of the window are\
+--- optional: `close`, `repaint`, `pop(levels)` and `current`, which returns the\
+--- `sub_item_table_func` of the page shown.\
+function Menu.host(opts)\
+    local host = newHost({\
+        close   = opts.close or noop,\
+        repaint = opts.repaint or noop,\
+        pop     = opts.pop or noop,\
+        current = opts.current or noop,\
+    }, {})\
+    host.item_table = opts.item_table or host.item_table\
+    return host\
+end\
+\
+--- Runs plugin code. An error is logged and shown; returns whether it ran.\
+function Menu.guard(fn, ...)\
+    local ok, err = pcall(fn, ...)\
+    if not ok then\
+        logger.warn(\"simpleui launcher:\", err)\
+        UI.Notify.toast(string.format(_(\"Plugin error: %s\"), tostring(err)))\
+    end\
+    return ok\
+end\
+\
+-- Calls a field function while drawing: errors are only logged.\
+local function read(fn)\
+    local ok, value = pcall(fn)\
+    if ok then return true, value end\
+    logger.warn(\"simpleui launcher:\", value)\
+    return false\
+end\
+\
+local function itemText(item)\
+    if item.text_func then\
+        local ok, text = read(item.text_func)\
+        if ok and text then return text end\
+    end\
+    return item.text\
+end\
+\
+--- Whether a native item can be tapped; `enabled_func` wins over `enabled`.\
+function Menu.isEnabled(item)\
+    if not item.enabled_func then return item.enabled ~= false end\
+    local ok, enabled = read(item.enabled_func)\
+    return ok and enabled ~= false\
+end\
+\
+--- Opens the native input dialog of an item with tap_input or tap_input_func.\
+function Menu.showInput(item)\
+    local input = item.tap_input or item.tap_input_func()\
+    local InputContainer = require(\"ui/widget/container/inputcontainer\")\
+    InputContainer:new{}:onInput(setmetatable({\
+        callback = function(text) Menu.guard(input.callback, text) end,\
+    }, { __index = input }))\
+end\
+\
+-- Tap on an item without a submenu, by the rules of TouchMenu:onMenuSelect.\
+local function selectItem(item, host)\
+    if not Menu.isEnabled(item) then return end\
+    if item.tap_input or item.tap_input_func then\
+        if not item.keep_menu_open then host:closeMenu() end\
+        Menu.showInput(item)\
+        return\
+    end\
+    local callback = item.callback_func and item.callback_func() or item.callback\
+    if not callback then return end\
+    callback(host)\
+    if item.checked or item.checked_func then\
+        if not (item.check_callback_updates_menu or item.check_callback_closes_menu) then\
+            host:updateItems()\
+        end\
+    elseif not item.keep_menu_open then\
+        host:closeMenu()\
+    end\
+end\
+\
+-- Returns the reader of a submenu, a page with its own host. The native table is\
+-- built on the first call and kept in the host, where plugins may replace it;\
+-- the items are adapted on every call, so their texts are current.\
+local function submenuReader(item, parent)\
+    local host\
+    local function fetch(fn)\
+        Menu.guard(function()\
+            local items = fn()\
+            if type(items) == \"table\" then host.item_table = items end\
+        end)\
+    end\
+    local function reader()\
+        local native = host and host.item_table\
+        if not host then\
+            local parents = { unpack(parent._parents) }\
+            parents[#parents + 1] = parent\
+            host = newHost(parent._window, parents, reader)\
+            fetch(function()\
+                return item.sub_item_table_func and item.sub_item_table_func() or item.sub_item_table\
+            end)\
+        elseif native and native.needs_refresh and native.refresh_func then\
+            fetch(native.refresh_func)\
+        end\
+        return Menu.adapt(host.item_table, host)\
+    end\
+    return reader\
+end\
+\
+local function adaptItem(item, host)\
+    local text = itemText(item)\
+    if not text then return end\
+    local adapted = {\
+        text           = text,\
+        font_func      = item.font_func,\
+        radio          = item.radio,\
+        checked_func   = item.checked_func or (item.checked and function() return true end) or nil,\
+        keep_menu_open = true,\
+    }\
+    if not Menu.isEnabled(item) then\
+        adapted.dim = true\
+    elseif (item.sub_item_table_func or item.sub_item_table)\
+            and not (item.tap_input or item.tap_input_func) then\
+        adapted.sub_item_table_func = submenuReader(item, host)\
+        -- Keeps MenuTable from reading the submenu to show its value.\
+        adapted.value_func = noop\
+    else\
+        adapted.callback = function() Menu.guard(selectItem, item, host) end\
+    end\
+    return adapted\
+end\
+\
+--- Native menu items as SUIWindow.MenuTable items. Items without a text are\
+--- left out. Call it again on each repaint to update texts and states.\
+function Menu.adapt(items, host)\
+    local out = {}\
+    for _i, item in ipairs(items or {}) do\
+        if type(item) == \"table\" then out[#out + 1] = adaptItem(item, host) end\
+    end\
+    return out\
+end\
+\
+return Menu\
+",
+    ["features/launcher/sui_launcher_plugins"] = "-- sui_launcher_plugins.lua — Simple UI\
+-- Finds the live plugins the Launcher can open and reads their main menu\
+-- entries. Plugin code only runs from scan() and resolve(), and from the `run`\
+-- and `items_func` functions that resolve() returns.\
+\
+local Menu         = require(\"features/launcher/sui_launcher_menu\")\
+local PluginLoader = require(\"pluginloader\")\
+local logger       = require(\"logger\")\
+\
+local MENU_ORDERS = {\
+    require(\"ui/elements/filemanager_menu_order\"),\
+    require(\"ui/elements/reader_menu_order\"),\
+}\
+local TOOLS_MENUS = { network = true, more_tools = true, tools = true, search = true, help = true }\
+local SELF_KEY = \"simpleui\"\
+\
+local Plugins = {}\
+\
+-- ---------------------------------------------------------------------------\
+-- Section\
+-- ---------------------------------------------------------------------------\
+\
+local function parentOf(order, id)\
+    for parent, children in pairs(order) do\
+        if parent ~= \"KOMenu:menu_buttons\" then\
+            for _, child in ipairs(children) do\
+                if child == id then return parent end\
+            end\
+        end\
+    end\
+end\
+\
+-- Walks up from `id`, or from its parent unless `include_self`. Returns nil\
+-- when neither menu order knows the id.\
+local function lookupSection(id, include_self)\
+    local found\
+    for _, order in ipairs(MENU_ORDERS) do\
+        local node = parentOf(order, id)\
+        if node or (include_self and order[id]) then\
+            found = \"settings\"\
+            if include_self then node = id end\
+            while node do\
+                if TOOLS_MENUS[node] then return \"tools\" end\
+                node = parentOf(order, node)\
+            end\
+        end\
+    end\
+    return found\
+end\
+\
+--- \"tools\" or \"settings\", from where the menus place `id`, else `hint`.\
+function Plugins.section(id, hint)\
+    return lookupSection(id) or (hint and lookupSection(hint, true)) or \"tools\"\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Titles\
+-- ---------------------------------------------------------------------------\
+\
+local function isPrivateUse(cp)\
+    return (cp >= 0xE000 and cp <= 0xF8FF)\
+        or (cp >= 0xF0000 and cp <= 0xFFFFD)\
+        or (cp >= 0x100000 and cp <= 0x10FFFD)\
+end\
+\
+-- Code point and byte length of a leading 3 or 4 byte UTF-8 character.\
+local function leadingCodepoint(text)\
+    local char = text:match(\"^[\\224-\\244][\\128-\\191]+\")\
+    if not char then return end\
+    local cp = char:byte(1) % (#char == 3 and 16 or 8)\
+    for i = 2, #char do cp = cp * 64 + char:byte(i) % 64 end\
+    return cp, #char\
+end\
+\
+--- Splits the icon-font characters in front of `text`: returns the first one\
+--- as \"nerd:XXXX\" (or nil) and the remaining text.\
+function Plugins.splitGlyph(text)\
+    local icon\
+    while true do\
+        local cp, len = leadingCodepoint(text)\
+        if not cp or not isPrivateUse(cp) then return icon, text end\
+        icon = icon or string.format(\"nerd:%04X\", cp)\
+        text = text:sub(len + 1):gsub(\"^%s+\", \"\")\
+    end\
+end\
+\
+local function capitalise(key)\
+    return (key:gsub(\"^%l\", string.upper))\
+end\
+\
+local function itemText(item)\
+    if item.text_func then\
+        local ok, text = pcall(item.text_func)\
+        if ok and type(text) == \"string\" then return text end\
+        if not ok then logger.warn(\"simpleui launcher: text_func:\", text) end\
+    end\
+    return item.text\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Plugins\
+-- ---------------------------------------------------------------------------\
+\
+--- The live instance of a plugin, or nil. The loader's table is emptied when\
+--- the reader or the file manager closes, so both are also asked.\
+function Plugins.instance(key)\
+    local instance = PluginLoader:getPluginInstance(key)\
+    if instance then return instance end\
+    for _, name in ipairs({ \"apps/reader/readerui\", \"apps/filemanager/filemanager\" }) do\
+        local ui = package.loaded[name]\
+        instance = ui and ui.instance and ui.instance[key]\
+        if type(instance) == \"table\" then return instance end\
+    end\
+end\
+\
+-- The menu items the plugin adds, as { { id, item } } ordered by id.\
+local function menuEntries(key, instance)\
+    local probe = {}\
+    if type(instance.addToMainMenu) ~= \"function\" then return {} end\
+    local ok, err = pcall(instance.addToMainMenu, instance, probe)\
+    if not ok then\
+        logger.warn(\"simpleui launcher:\", key, err)\
+        return {}\
+    end\
+    local entries = {}\
+    for id, item in pairs(probe) do\
+        if type(item) == \"table\" then entries[#entries + 1] = { id = id, item = item } end\
+    end\
+    table.sort(entries, function(a, b) return tostring(a.id) < tostring(b.id) end)\
+    return entries\
+end\
+\
+-- The entry standing for the plugin: the one named after it, or the only one.\
+local function mainEntry(key, entries)\
+    for _, entry in ipairs(entries) do\
+        if entry.id == key then return entry end\
+    end\
+    if #entries == 1 then return entries[1] end\
+end\
+\
+local function titleAndGlyph(key, instance, main)\
+    local text\
+    if main then\
+        text = itemText(main.item)\
+    else\
+        text = instance.fullname\
+    end\
+    local glyph, title = Plugins.splitGlyph(type(text) == \"string\" and text or \"\")\
+    if title == \"\" then title = capitalise(key) end\
+    return title, glyph\
+end\
+\
+--- Lists the plugins with a menu entry, by title.\
+function Plugins.scan()\
+    local out = {}\
+    for _, plugin in ipairs(PluginLoader.enabled_plugins or {}) do\
+        local key = plugin.name\
+        local instance = key ~= SELF_KEY and Plugins.instance(key)\
+        local entries = instance and menuEntries(key, instance)\
+        if entries and #entries > 0 then\
+            local main = mainEntry(key, entries)\
+            local title, glyph = titleAndGlyph(key, instance, main)\
+            local section = \"settings\"\
+            for _, entry in ipairs(main and { main } or entries) do\
+                if Plugins.section(entry.id, entry.item.sorting_hint) == \"tools\" then\
+                    section = \"tools\"\
+                end\
+            end\
+            out[#out + 1] = { key = key, title = title, glyph = glyph, section = section }\
+        end\
+    end\
+    table.sort(out, function(a, b)\
+        local at, bt = a.title:lower(), b.title:lower()\
+        if at ~= bt then return at < bt end\
+        return a.key < b.key\
+    end)\
+    return out\
+end\
+\
+--- What a tap on the plugin does: run it, or show native menu items (not yet\
+--- adapted). Returns nil when there is nothing available. `run` may raise.\
+function Plugins.resolve(key)\
+    local instance = Plugins.instance(key)\
+    if not instance then return end\
+    local entries = menuEntries(key, instance)\
+    if #entries == 0 then return end\
+    local main = mainEntry(key, entries)\
+    local title = titleAndGlyph(key, instance, main)\
+    if not main then\
+        local items = {}\
+        for i, entry in ipairs(entries) do items[i] = entry.item end\
+        return { kind = \"menu\", title = title, items = items }\
+    end\
+\
+    local item = main.item\
+    if not Menu.isEnabled(item) then return end\
+    -- As in the native menu, an input wins over a submenu, and that over a callback.\
+    if item.tap_input or item.tap_input_func then\
+        return { kind = \"run\", title = title, run = function() Menu.showInput(item) end }\
+    end\
+    if item.sub_item_table_func then\
+        local ok, items = pcall(item.sub_item_table_func)\
+        if not ok or type(items) ~= \"table\" then\
+            logger.warn(\"simpleui launcher:\", key, items)\
+            return\
+        end\
+        return { kind = \"menu\", title = title, items = items, items_func = item.sub_item_table_func }\
+    end\
+    if item.sub_item_table then\
+        return { kind = \"menu\", title = title, items = item.sub_item_table }\
+    end\
+    if item.callback_func or item.callback then\
+        return { kind = \"run\", title = title, run = function(host)\
+            local callback = item.callback_func and item.callback_func() or item.callback\
+            if callback then callback(host) end\
+        end }\
+    end\
+end\
+\
+return Plugins\
+",
+    ["features/launcher/sui_launcher_store"] = "-- sui_launcher_store.lua — Simple UI\
+-- The Launcher's saved list, in the person's order. An entry is\
+-- { type = \"plugin\"|\"action\", key, title, glyph?, label?, icon? }:\
+-- title and glyph are captured when added, label and icon are overrides.\
+\
+local SUISettings = require(\"infra/sui_store\")\
+\
+local Store = {}\
+\
+Store.KEY = \"simpleui_launcher_items\"\
+\
+local TYPES = { plugin = true, action = true }\
+\
+local function copy(entry)\
+    local out = {}\
+    for k, v in pairs(entry) do out[k] = v end\
+    return out\
+end\
+\
+local function find(entries, etype, key)\
+    for i, entry in ipairs(entries) do\
+        if entry.type == etype and entry.key == key then return i, entry end\
+    end\
+end\
+\
+--- Returns a fresh copy of the list, without malformed or repeated entries.\
+function Store.list()\
+    local out = {}\
+    local saved = SUISettings:get(Store.KEY)\
+    if type(saved) ~= \"table\" then return out end\
+    for _, entry in ipairs(saved) do\
+        if type(entry) == \"table\" and TYPES[entry.type]\
+                and type(entry.key) == \"string\" and type(entry.title) == \"string\"\
+                and not find(out, entry.type, entry.key) then\
+            out[#out + 1] = copy(entry)\
+        end\
+    end\
+    return out\
+end\
+\
+function Store.has(etype, key)\
+    return find(Store.list(), etype, key) ~= nil\
+end\
+\
+function Store.setOrder(entries)\
+    local out = {}\
+    for i, entry in ipairs(entries) do out[i] = copy(entry) end\
+    SUISettings:set(Store.KEY, out)\
+end\
+\
+--- Appends the entry. Returns false when it is already listed.\
+function Store.add(entry)\
+    local entries = Store.list()\
+    if find(entries, entry.type, entry.key) then return false end\
+    entries[#entries + 1] = entry\
+    Store.setOrder(entries)\
+    return true\
+end\
+\
+function Store.remove(etype, key)\
+    local entries = Store.list()\
+    local i = find(entries, etype, key)\
+    if not i then return end\
+    table.remove(entries, i)\
+    Store.setOrder(entries)\
+end\
+\
+local function setOverride(etype, key, field, value)\
+    local entries = Store.list()\
+    local _, entry = find(entries, etype, key)\
+    if not entry then return end\
+    entry[field] = value ~= \"\" and value or nil\
+    Store.setOrder(entries)\
+end\
+\
+--- nil or \"\" restores the original name.\
+function Store.setLabel(etype, key, label)\
+    setOverride(etype, key, \"label\", label)\
+end\
+\
+--- nil or \"\" restores the original icon.\
+function Store.setIcon(etype, key, icon)\
+    setOverride(etype, key, \"icon\", icon)\
+end\
+\
+return Store\
+",
+    ["features/library/sui_caption_strip_patches"] = "-- sui_caption_strip_patches.lua — Simple UI\
+-- Captions of the library grid: a strip below each cover with the title and\
+-- author of a book, or the name of a folder. The strip is part of the cell:\
+-- the cover is laid out in the height left above it.\
+\
+local BD         = require(\"ui/bidi\")\
+local Blitbuffer = require(\"ffi/blitbuffer\")\
+local Font       = require(\"ui/font\")\
+local Geom       = require(\"ui/geometry\")\
+local Screen     = require(\"device\").screen\
+local TextWidget = require(\"ui/widget/textwidget\")\
+local util       = require(\"util\")\
+\
+local Backdrop     = require(\"infra/sui_backdrop\")\
+local HookState    = require(\"infra/sui_hook_state\")\
+local Text         = require(\"infra/sui_text\")\
+local UI           = require(\"infra/sui_core\")\
+local SUIStyle     = require(\"features/sui_style\")\
+local SUIWallpaper = require(\"features/sui_wallpaper\")\
+local ItemClasses  = require(\"features/library/sui_cover_item_classes\")\
+local Plan         = require(\"features/library/sui_folder_cover_plan\")\
+local Settings     = require(\"features/library/sui_foldercovers_settings\")\
+\
+local STATE = \"_simpleui_fc_strip\"\
+\
+local PAD = Screen:scaleBySize(3)\
+local GAP = Screen:scaleBySize(2)\
+-- Rounded backdrop behind the strip, inset from the cell's sides.\
+local BACKDROP_MARGIN_X = Screen:scaleBySize(2)\
+local BACKDROP_RADIUS   = Screen:scaleBySize(6)\
+\
+local M = {}\
+\
+local BookInfoManager  -- set by install\
+local strip            -- what measure() returned, set by install\
+\
+local function textLine(text, size, bold, max_w)\
+    return TextWidget:new{\
+        text                   = text,\
+        face                   = Font:getFace(SUIStyle.FACE_REGULAR, size),\
+        bold                   = bold,\
+        padding                = 0,\
+        fgcolor                = Blitbuffer.COLOR_BLACK,\
+        max_width              = max_w,\
+        truncate_with_ellipsis = max_w and true or nil,\
+    }\
+end\
+\
+local function lineHeight(size, bold)\
+    local tw = textLine(\"Ag\", size, bold)\
+    local h = tw:getSize().h\
+    tw:free()\
+    return h\
+end\
+\
+-- What the strip shows and its height: { h, title, author, title_h }, `h` 0\
+-- with the captions off; `title_h` is the height of the title line.\
+function M.measure()\
+    local title  = Settings.getCaptionsShow()\
+    local author = title and Settings.getCaptionsContent() == \"title_author\"\
+    local h, title_h = 0, 0\
+    if title then\
+        title_h = lineHeight(SUIStyle.FS_DETAIL, true)\
+        h = PAD + title_h + PAD\
+        if author then h = h + GAP + lineHeight(SUIStyle.FS_CAPTION, false) end\
+    end\
+    return { h = h, title = title, author = author, title_h = title_h }\
+end\
+\
+-- The widget drawn as the cell's cover: the cover frame of a book, the cover\
+-- group (cover plus pile) of a folder with a generated cover, or the whole\
+-- frame of a plain folder tile.\
+local function coverWidget(item)\
+    local root = item[1] and item[1][1]\
+    if not root then return nil end\
+    if item.is_directory and not item._foldercover_processed then return root end\
+    return root[1]\
+end\
+\
+-- Returns the cover's width and the y offset, from the cell top, of the first\
+-- row below the cover and its shadow. The cover is centred vertically in\
+-- `cover_area_h` minus the shadow's room, the part of the cell above the\
+-- strip. Falls back to the whole cell area when the cover widget cannot be\
+-- located.\
+local function coverMetrics(item, cover_area_h)\
+    local cover = coverWidget(item)\
+    if not cover then return item.width, cover_area_h end\
+    local inset  = ItemClasses.shadowInset(item)\
+    local area_h = cover_area_h - inset\
+    local size   = cover:getSize()\
+    local h      = math.min(size.h, area_h)\
+    return math.min(size.w, item.width), math.floor((area_h - h) / 2) + h + inset\
+end\
+\
+local function newStrip(item, bb_type)\
+    local strip_bb = Blitbuffer.new(item.width, strip.h, bb_type)\
+    strip_bb:fill(Blitbuffer.COLOR_WHITE)\
+    return strip_bb\
+end\
+\
+-- Paints `tw` centred in the strip at `y`, then frees it.\
+local function paintCentered(strip_bb, tw, y)\
+    tw:paintTo(strip_bb, math.floor((strip_bb:getWidth() - tw:getSize().w) / 2), y)\
+    tw:free()\
+end\
+\
+-- Strip of a folder: its name, centred. Nil without a name.\
+local function folderStrip(item, bb_type, max_w)\
+    local name = Plan.folderName(item)\
+    if name == \"\" then return nil end\
+    local strip_bb = newStrip(item, bb_type)\
+    local tw = textLine(BD.auto(name), SUIStyle.FS_DETAIL, true, max_w)\
+    paintCentered(strip_bb, tw, math.floor((strip.h - tw:getSize().h) / 2))\
+    return strip_bb\
+end\
+\
+-- Title and authors the user set for the book at `filepath`, nil where unset.\
+local function customCaption(filepath)\
+    local DocSettings = require(\"docsettings\")\
+    local file = DocSettings.findCustomMetadataFile(DocSettings, filepath)\
+    if not (file and require(\"libs/libkoreader-lfs\").attributes(file, \"mode\") == \"file\") then return nil end\
+    local settings = DocSettings.openSettingsFile(file)\
+    local props = settings and settings:readSetting(\"custom_props\")\
+    if props then return props.title, props.authors end\
+end\
+\
+-- Texts of a book's strip as { title, authors }, false when it has none. A\
+-- book without a title takes its file name without the extension, as the\
+-- native grid does. Only the first author is shown.\
+local function bookCaption(item)\
+    if not item.bookinfo_found then return false end\
+    local info = BookInfoManager:getBookInfo(item.filepath, false)\
+    local title, authors\
+    if info and not info.ignore_meta then title, authors = info.title, info.authors end\
+    local ok, custom_title, custom_authors = pcall(customCaption, item.filepath)\
+    if ok then\
+        title, authors = custom_title or title, custom_authors or authors\
+    end\
+    if not title or title == \"\" then\
+        title = item.text and util.splitFileNameSuffix(item.text) or nil\
+        if title == \"\" then title = nil end\
+    end\
+    authors = Text.firstLine(authors)\
+    return (title or authors) and { title = title, authors = authors } or false\
+end\
+\
+-- Strip of a book: its title and, when set, its author. Nil without either.\
+local function bookStrip(item, bb_type, max_w)\
+    if item._simpleui_strip_data == nil then item._simpleui_strip_data = bookCaption(item) end\
+    local caption = item._simpleui_strip_data\
+    if not caption then return nil end\
+    local strip_bb = newStrip(item, bb_type)\
+    local y = PAD\
+    if strip.title and caption.title then\
+        paintCentered(strip_bb, textLine(BD.auto(caption.title), SUIStyle.FS_DETAIL, true, max_w), y)\
+        y = y + strip.title_h + GAP\
+    end\
+    if strip.author and caption.authors then\
+        paintCentered(strip_bb, textLine(BD.auto(caption.authors), SUIStyle.FS_CAPTION, false, max_w), y)\
+    end\
+    return strip_bb\
+end\
+\
+local function blitStrip(item, bb, x, y)\
+    bb:blitFrom(item._simpleui_strip_bb, x, y, 0, 0, item.width, strip.h)\
+end\
+\
+-- Paints the strip of the cell at (x, y) directly below its cover. The strip\
+-- is drawn once and kept on the item until clear().\
+local function paintStrip(item, bb, x, y)\
+    if not item._simpleui_strip_bb then\
+        local max_w\
+        max_w, item._simpleui_strip_top = coverMetrics(item, item.height - strip.h)\
+        local build = item.is_directory and folderStrip or bookStrip\
+        item._simpleui_strip_bb = build(item, bb:getType(), max_w)\
+        if not item._simpleui_strip_bb then return end\
+    end\
+\
+    local strip_y = y + item._simpleui_strip_top\
+    local over_wallpaper = SUIWallpaper.isWallpaperPaintedInFM()\
+    local look = Settings.stripLook(over_wallpaper)\
+    -- Plain white without a frame, over no wallpaper, is the cached bitmap\
+    -- itself.\
+    if over_wallpaper or look.frame or look.tone ~= Backdrop.TONE.WHITE then\
+        Backdrop.paintSurface(bb, x + BACKDROP_MARGIN_X, strip_y,\
+            item.width - 2 * BACKDROP_MARGIN_X, strip.h, look, BACKDROP_RADIUS)\
+        UI.paintWithAlphaMask(item, bb, x, strip_y, item.width, strip.h,\
+            look.foreground or Blitbuffer.COLOR_BLACK, blitStrip)\
+    else\
+        blitStrip(item, bb, x, strip_y)\
+    end\
+    -- Refreshes of this item alone (a cover loaded in the background) must\
+    -- also reach the strip, below self[1].\
+    item.refresh_dimen = (item.refresh_dimen or item[1].dimen):combine(\
+        Geom:new{ x = x, y = strip_y, w = item.width, h = strip.h })\
+end\
+\
+-- Frees the strip of a cell; the next paint draws it again.\
+function M.clear(item)\
+    if item._simpleui_strip_bb then item._simpleui_strip_bb:free() end\
+    item._simpleui_strip_bb   = nil\
+    item._simpleui_strip_data = nil\
+end\
+\
+local METHODS = {}  -- functions of the grid item class, by name\
+local native  = {}  -- the class functions they call\
+\
+function METHODS.paintTo(self, bb, x, y)\
+    x, y = math.floor(x), math.floor(y)\
+    -- The cell's own marks are placed in the part above the strip.\
+    ItemClasses.shrunk(self, 0, strip.h, native.paintTo, bb, x, y)\
+    paintStrip(self, bb, x, y)\
+end\
+\
+-- Draws the strip `measured` (see measure) over the cells. Must come after\
+-- the other paintTo hooks of the class.\
+function M.install(MosaicMenuItem, book_info_manager, measured)\
+    if measured.h == 0 then return end\
+    local state = HookState.acquire(MosaicMenuItem, STATE)\
+    if not state then return end\
+    BookInfoManager, strip = book_info_manager, measured\
+    HookState.addMethods(state, MosaicMenuItem, METHODS, native)\
+end\
+\
+function M.uninstall()\
+    local MosaicMenuItem = ItemClasses.mosaic()\
+    if MosaicMenuItem then HookState.release(MosaicMenuItem, STATE) end\
+end\
+\
+return M\
+",
+    ["features/library/sui_cover_item_classes"] = "-- sui_cover_item_classes.lua — Simple UI\
+-- The item classes of KOReader's grid and list menus, and the part of a grid\
+-- cell its cover may take. Both classes are local to their menu module and are\
+-- read from the upvalues of its item builder.\
+\
+local SUIStyle = require(\"features/sui_style\")\
+\
+local M = {}\
+\
+-- Hook state of the grid item patches, kept on the class.\
+M.MOSAIC_STATE = \"_simpleui_fc_mosaic\"\
+\
+-- The display mode's own item builder, which holds the item class as an\
+-- upvalue. Layout hooks may wrap the public function and keep it here.\
+local function _nativeItemsBuilder(DisplayMode)\
+    return DisplayMode._simpleui_native_build or DisplayMode._updateItemsBuildUI\
+end\
+\
+-- MosaicMenuItem and the userpatch module, nil without the grid menu.\
+function M.mosaic()\
+    local ok_mm, MosaicMenu = pcall(require, \"mosaicmenu\")\
+    if not ok_mm or not MosaicMenu then return nil, nil end\
+    local ok_up, userpatch = pcall(require, \"userpatch\")\
+    if not ok_up or not userpatch then return nil, nil end\
+    return userpatch.getUpValue(_nativeItemsBuilder(MosaicMenu), \"MosaicMenuItem\"), userpatch\
+end\
+\
+-- ListMenuItem, nil without the list menu.\
+function M.list()\
+    local ok_lm, ListMenu = pcall(require, \"listmenu\")\
+    if not ok_lm or not ListMenu then return nil end\
+    local ok_up, userpatch = pcall(require, \"userpatch\")\
+    if not ok_up or not userpatch then return nil end\
+    return userpatch.getUpValue(_nativeItemsBuilder(ListMenu), \"ListMenuItem\")\
+end\
+\
+-- Px the cover of a grid cell gives up on its right and bottom edges for its\
+-- drop shadow. Folder covers reserve theirs in CoverWidgets.computeCellGeometry.\
+function M.shadowInset(item)\
+    local entry = item.entry\
+    if entry and (entry.is_file or entry.file) then\
+        return SUIStyle.coverShadowOffset(SUIStyle.SHADOW_LIBRARY)\
+    end\
+    return 0\
+end\
+\
+-- Calls fn(item, ...) with the item's size reduced by `dw` x `dh` and returns\
+-- its result. The size is put back even when fn raises.\
+function M.shrunk(item, dw, dh, fn, ...)\
+    item.width, item.height = item.width - dw, item.height - dh\
+    local ok, res = pcall(fn, item, ...)\
+    item.width, item.height = item.width + dw, item.height + dh\
+    if not ok then error(res, 0) end\
+    return res\
+end\
+\
+return M\
+",
+    ["features/library/sui_folder_cover_dialog"] = "-- sui_folder_cover_dialog.lua — Simple UI\
+-- Folder buttons of the file dialog: the cover options of a folder, and a\
+-- collection made from it.\
+\
+local UIManager      = require(\"ui/uimanager\")\
+local CoverFinder    = require(\"features/library/sui_cover_finder\")\
+local CoverOverrides = require(\"features/library/sui_cover_overrides\")\
+local GroupActions   = require(\"features/library/sui_group_actions\")\
+local Plan           = require(\"features/library/sui_folder_cover_plan\")\
+local Settings       = require(\"features/library/sui_foldercovers_settings\")\
+local _              = require(\"infra/sui_i18n\").translate\
+\
+local M = {}\
+\
+-- Collect up to _COLLECT_MAX books from dir_path for the cover picker dialog.\
+local _COLLECT_MAX = 50\
+local function _collectBooks(menu, dir_path, depth, max_depth, out)\
+    if #out >= _COLLECT_MAX then return end\
+    local entries = CoverFinder.entriesWithNoFilter(menu, dir_path)\
+    if not entries then return end\
+    for _, entry in ipairs(entries) do\
+        if entry.is_file or entry.file then\
+            out[#out + 1] = entry\
+            if #out >= _COLLECT_MAX then return end\
+        elseif depth < max_depth then\
+            _collectBooks(menu, entry.path, depth + 1, max_depth, out)\
+            if #out >= _COLLECT_MAX then return end\
+        end\
+    end\
+end\
+\
+-- Cover picker for real filesystem folders; a page of `parent` when given.\
+local function _openFolderCoverPicker(dir_path, menu, BookInfoManager, parent)\
+    local books     = {}\
+    _collectBooks(menu, dir_path, 0, Plan.coverDepth(dir_path), books)\
+\
+    local items = {}\
+    for _, entry in ipairs(books) do\
+        local fp    = entry.path\
+        local bi    = BookInfoManager:getBookInfo(fp, false)\
+        local title = (bi and bi.title and bi.title ~= \"\")\
+            and bi.title\
+            or (fp:match(\"([^/]+)%.[^%.]+$\") or fp)\
+        local rel       = fp:sub(#dir_path + 2)\
+        local subfolder = rel:match(\"^(.+)/[^/]+$\")\
+        items[#items + 1] = {\
+            path  = fp,\
+            title = subfolder and (title .. \"  [\" .. subfolder .. \"]\") or title,\
+        }\
+    end\
+\
+    GroupActions.openCoverPicker{\
+        title         = _(\"Folder cover\"),\
+        override_key  = dir_path,\
+        items         = items,\
+        menu          = menu,\
+        empty_message = _(\"No books found in this folder.\"),\
+        parent        = parent,\
+    }\
+end\
+\
+-- What sets a real folder's cover: a book of the folder (not in quad grid\
+-- cells, which show several books), an image file, and whether every\
+-- subfolder level is searched. `show_page(spec)` shows it as a page of the\
+-- open sheet and returns that sheet; without it the options get a sheet of\
+-- their own.\
+local function _showFolderCoverOptions(file, fc, BookInfoManager, on_changed, show_page)\
+    local ActionSheet      = require(\"engines/sui_action_sheet\")\
+    local FolderCoverImage = require(\"features/library/sui_folder_cover_image\")\
+    local sheet\
+\
+    local function changed()\
+        on_changed()\
+        CoverOverrides.invalidateGridItem(fc, file)\
+    end\
+\
+    local function chooseImage()\
+        sheet:close()\
+        local AssetBrowser = require(\"engines/sui_asset_browser\")\
+        UIManager:show(AssetBrowser:new{\
+            path       = file,\
+            extensions = FolderCoverImage.EXTENSIONS,\
+            title      = _(\"Choose cover image\"),\
+            onConfirm  = function(path)\
+                if not FolderCoverImage.set(file, path) then\
+                    require(\"infra/sui_core\").Notify.toast(\
+                        _(\"Could not copy the image to this folder.\"))\
+                    return\
+                end\
+                CoverOverrides.clear(file)\
+                changed()\
+            end,\
+        })\
+    end\
+\
+    local function removeImage()\
+        sheet:close()\
+        require(\"features/dialogs/sui_dialogs\").confirm{\
+            text        = _(\"Remove this folder's cover image?\"),\
+            ok_text     = _(\"Remove\"),\
+            ok_callback = function()\
+                FolderCoverImage.remove(file)\
+                changed()\
+            end,\
+        }\
+    end\
+\
+    local function sections()\
+        local rows = {}\
+        if not (Plan.resolveStyle(fc, file) == \"quad\" and fc.display_mode_type ~= \"list\") then\
+            rows[#rows + 1] = {\
+                text      = _(\"Choose a book\"),\
+                chevron   = true,\
+                keep_open = true,\
+                callback  = function() _openFolderCoverPicker(file, fc, BookInfoManager, sheet) end,\
+            }\
+        end\
+        rows[#rows + 1] = { text = _(\"Choose cover image…\"), callback = chooseImage }\
+        if CoverFinder.findDotCover(file) then\
+            rows[#rows + 1] = { text = _(\"Remove cover image\"), callback = removeImage }\
+        end\
+        local deep = Settings.getDeepSearch(file)\
+        rows[#rows + 1] = {\
+            text      = _(\"Search all subfolders\"),\
+            toggle    = deep,\
+            keep_open = true,\
+            callback  = function()\
+                Settings.setDeepSearch(file, not deep)\
+                changed()\
+                sheet:update{ sections = sections() }\
+            end,\
+        }\
+        return { ActionSheet.list(rows) }\
+    end\
+\
+    local page = { title = _(\"Folder cover\"), icon = \"cover\", sections = sections() }\
+    sheet = show_page and show_page(page)\
+    if not sheet then\
+        if fc.file_dialog then UIManager:close(fc.file_dialog) end\
+        page.name = \"sui_win_folder_cover\"\
+        page.flow = true\
+        sheet = ActionSheet.show(page)\
+    end\
+end\
+\
+-- What a file dialog on the folder `file` acts on: the chooser, the folder's\
+-- entry on its page, and whether it is a series group or a virtual leaf.\
+local function _target(FileManager, file)\
+    local fc = FileManager.instance and FileManager.instance.file_chooser\
+    local entry\
+    for _, it in ipairs(fc and fc.item_table or {}) do\
+        if it.path == file then entry = it; break end\
+    end\
+    local SG = Plan.seriesGrouping()\
+    local is_series = entry and entry.is_series_group or SG and SG.hasGroup(file)\
+    return fc, entry, is_series, entry and entry.is_virtual_meta_leaf\
+end\
+\
+-- Adds the folder cover and \"Create collection\" buttons to the FM file dialog.\
+-- `on_changed()` runs when what sets a cover changes.\
+function M.install(BookInfoManager, on_changed)\
+    local ok_fm, FileManager = pcall(require, \"apps/filemanager/filemanager\")\
+    if not ok_fm or not FileManager then return end\
+\
+    -- Real folders: \"Folder cover\", a page of cover options. Series groups and\
+    -- virtual leaves: \"Set folder cover\", hidden in quad mode (auto-selected).\
+    FileManager:addFileDialogButtons(\"simpleui_fc_cover\",\
+        function(file, is_file, _book_props, _close, show_page)\
+            if is_file then return nil end\
+            if not Settings.isEnabled() then return nil end\
+\
+            local fc, item_entry, is_virtual_series, is_virtual_meta = _target(FileManager, file)\
+\
+            if not (is_virtual_series or is_virtual_meta) then\
+                if not fc then return nil end\
+                return {{\
+                    text      = _(\"Folder cover\"),\
+                    sui_icon  = \"cover\",\
+                    chevron   = true,\
+                    keep_open = true,\
+                    callback  = function()\
+                        _showFolderCoverOptions(file, fc, BookInfoManager, on_changed, show_page)\
+                    end,\
+                }}\
+            end\
+\
+            local effective_style = Plan.resolveStyle(fc, file, item_entry)\
+            local in_list_view    = fc and fc.display_mode_type == \"list\"\
+            if effective_style == \"quad\" and not in_list_view then return nil end\
+\
+            return {{\
+                text = _(\"Set folder cover\"),\
+                callback = function()\
+                    if fc and fc.file_dialog then UIManager:close(fc.file_dialog) end\
+                    if not fc then return end\
+                    if is_virtual_series then\
+                        local SG = Plan.seriesGrouping()\
+                        if SG then SG.openCoverPicker(file, fc, BookInfoManager) end\
+                    elseif is_virtual_meta then\
+                        local ok_lb, LibraryBrowse = pcall(require, \"features/library/sui_library_browse\")\
+                        if ok_lb and LibraryBrowse and LibraryBrowse.openVirtualCoverPicker then\
+                            LibraryBrowse.openVirtualCoverPicker(file, fc)\
+                        end\
+                    end\
+                end,\
+            }}\
+        end\
+    )\
+\
+    -- \"Create collection\" — series groups (snapshot) or real folders (connected).\
+    FileManager:addFileDialogButtons(\"simpleui_fc_create_collection\",\
+        function(file, is_file, _book_props)\
+            if is_file then return nil end\
+            if not Settings.isEnabled() then return nil end\
+\
+            local fc, item_entry, is_virtual_series, is_virtual_meta = _target(FileManager, file)\
+\
+            -- Virtual author/series/tag leaves use the library-browse hold path.\
+            if is_virtual_meta then return nil end\
+\
+            if is_virtual_series then\
+                local SG = Plan.seriesGrouping()\
+                if not (SG and SG.isEnabled()) then return nil end\
+                local series_name = (item_entry and item_entry.text) or \"\"\
+                return {{\
+                    text = _(\"Create collection\"),\
+                    callback = function()\
+                        if fc and fc.file_dialog then UIManager:close(fc.file_dialog) end\
+                        SG.createCollection(file, series_name)\
+                    end,\
+                }}\
+            end\
+\
+            -- Real filesystem folder: create a collection linked to this path so\
+            -- KOReader rescans it (same model as Collections → Connect folders).\
+            local folder_name = (item_entry and item_entry.text)\
+                or file:match(\"([^/]+)/?$\")\
+                or file\
+            return {{\
+                text = _(\"Create collection\"),\
+                callback = function()\
+                    if fc and fc.file_dialog then UIManager:close(fc.file_dialog) end\
+                    GroupActions.createCollection{\
+                        suggested_name         = folder_name,\
+                        connect_folder         = file,\
+                        connect_subfolders     = Settings.getRecursiveCover(),\
+                        connect_scan_on_show   = true,\
+                    }\
+                end,\
+            }}\
+        end\
+    )\
+end\
+\
+function M.uninstall()\
+    local ok_fm, FileManager = pcall(require, \"apps/filemanager/filemanager\")\
+    if not ok_fm or not FileManager then return end\
+    FileManager:removeFileDialogButtons(\"simpleui_fc_cover\")\
+    FileManager:removeFileDialogButtons(\"simpleui_fc_create_collection\")\
+    -- Legacy id from earlier builds.\
+    FileManager:removeFileDialogButtons(\"simpleui_fc_series_collection\")\
+end\
+\
+return M\
+",
+    ["features/library/sui_folder_cover_plan"] = "-- sui_folder_cover_plan.lua — Simple UI\
+-- What the cover of a library folder is made of: its style, how deep its books\
+-- are searched, the books it takes, and the wait for covers still being\
+-- extracted. The books are found by sui_cover_finder.lua.\
+\
+local RenderImage = require(\"ui/renderimage\")\
+local UIManager   = require(\"ui/uimanager\")\
+local GroupCell   = require(\"engines/sui_group_cell\")\
+local CE          = require(\"features/sui_cover_elements\")\
+local lfs         = require(\"libs/libkoreader-lfs\")\
+local CoverFinder = require(\"features/library/sui_cover_finder\")\
+local Settings    = require(\"features/library/sui_foldercovers_settings\")\
+\
+local M = {}\
+\
+-- Books a quad folder cover is made of.\
+M.QUAD_SLOTS = GroupCell.QUAD_SLOTS\
+\
+-- Levels of subfolders a folder cover may be taken from, and the bound for\
+-- folders set to search every level.\
+local _MAX_COVER_DEPTH  = 3\
+local _DEEP_COVER_DEPTH = 10\
+\
+-- Requests are gathered per menu pass and handed to the book info store\
+-- together, so a page of folders starts a single extraction job.\
+local function _queueCoverRequest(menu, BookInfoManager, path)\
+    local batch = menu._fc_cover_batch\
+    if not batch then\
+        batch = {}\
+        menu._fc_cover_batch = batch\
+        UIManager:nextTick(function()\
+            menu._fc_cover_batch = nil\
+            BookInfoManager:extractInBackground(batch)\
+        end)\
+    end\
+    batch[#batch + 1] = { filepath = path, cover_specs = menu.cover_specs }\
+end\
+\
+local function _entryPaths(entries)\
+    local paths = {}\
+    for _, entry in ipairs(entries) do\
+        if entry.path then paths[#paths + 1] = entry.path end\
+    end\
+    return paths\
+end\
+\
+-- Makes a folder cell wait for the covers of `requests` (see CoverFinder.plan):\
+-- the books not requested yet are queued for extraction, and the cell is\
+-- queued for the menu's periodic update pass, which calls its update() again.\
+function M.await(item, BookInfoManager, requests)\
+    local menu = item.menu\
+    if not (menu and menu.items_to_update) or #requests == 0 then return end\
+\
+    local requested = item._fc_requested or {}\
+    item._fc_requested = requested\
+    for _, path in ipairs(requests) do\
+        if not requested[path] then\
+            requested[path] = true\
+            _queueCoverRequest(menu, BookInfoManager, path)\
+        end\
+    end\
+\
+    if not item._fc_queued then\
+        item._fc_queued = true\
+        table.insert(menu.items_to_update, item)\
+    end\
+end\
+\
+-- The series grouping module, which requires the folder covers when it loads\
+-- and is therefore resolved here at call time.\
+function M.seriesGrouping()\
+    local ok, SG = pcall(require, \"features/library/sui_series_grouping\")\
+    if ok then return SG end\
+    return nil\
+end\
+\
+-- Virtual entries (series groups, author/series/tag leaves) carry their own\
+-- list of books; real folders are read from disk.\
+function M.isRealFolder(entry)\
+    return not (entry.is_series_group or entry.is_virtual_meta_leaf)\
+end\
+\
+-- Whether a folder whose cover plan found no book shows the \"Empty folder\"\
+-- placeholder: a real folder, or a virtual one that lists no book (an empty\
+-- collection), while subfolder covers are on.\
+function M.showsEmpty(entry, plan)\
+    return plan.seen == 0 and Settings.getSubfolderCover()\
+        and (M.isRealFolder(entry) or entry.virtual_leaf_count == 0)\
+end\
+\
+-- Ordered book paths a virtual entry takes its cover from, or nil for a real\
+-- folder (`entry` may be nil for a bare path). The list is shared, read-only.\
+local function _virtualCoverPaths(entry, dir_path)\
+    if entry and entry.is_virtual_meta_leaf then return entry.cover_paths or {} end\
+    local SG = M.seriesGrouping()\
+    local is_group = entry and entry.is_series_group\
+        or (not entry and SG and SG.hasGroup(dir_path))\
+    if is_group then\
+        local items = (entry and entry.series_items) or (SG and SG.getGroupItems(dir_path))\
+        return items and _entryPaths(items) or {}\
+    end\
+end\
+\
+-- Subfolder depth the cover of dir_path is searched in.\
+function M.coverDepth(dir_path)\
+    if dir_path and Settings.getDeepSearch(dir_path) then return _DEEP_COVER_DEPTH end\
+    return Settings.getRecursiveCover() and _MAX_COVER_DEPTH or 0\
+end\
+\
+-- Cover plan of a folder cell: the books that make up the cover it shows\
+-- (`slots` of them), starting with `lead` when given. `known` (optional): see\
+-- CoverFinder.plan.\
+function M.forItem(item, BookInfoManager, slots, lead, known)\
+    local entry, menu = item.entry, item.menu\
+    local paths = _virtualCoverPaths(entry, entry.path)\
+    if paths then\
+        return CoverFinder.plan(CoverFinder.listCandidates(paths, lead),\
+            slots, BookInfoManager, menu.cover_specs, known)\
+    end\
+    return CoverFinder.planDir(menu, entry.path, slots, M.coverDepth(entry.path),\
+        BookInfoManager, lead, known)\
+end\
+\
+-- Whether each `.cover.*` file could be decoded: [file] = { stamp, ok }.\
+local _decoded = {}\
+\
+local function decodes(file)\
+    local attr  = lfs.attributes(file)\
+    local stamp = attr and attr.modification .. \"\\0\" .. attr.size\
+    local known = _decoded[file]\
+    if not (known and known.stamp == stamp) then\
+        local ok, bb = pcall(RenderImage.renderImageFile, RenderImage, file, false)\
+        known = { stamp = stamp, ok = ok and bb ~= nil }\
+        if known.ok then bb:free() end\
+        _decoded[file] = known\
+    end\
+    return known.ok\
+end\
+\
+-- The static `.cover.*` image of a real folder as { file, cache }, or nil when\
+-- there is none or it cannot be decoded; `cache` false when the image must\
+-- skip KOReader's image cache.\
+function M.dotCover(dir_path)\
+    local file = CoverFinder.findDotCover(dir_path)\
+    if not (file and decodes(file)) then return nil end\
+    return { file = file, cache = CoverFinder.dotCoverCacheable(dir_path) }\
+end\
+\
+-- True for the entry of a folder row (not a book nor the go-up row).\
+function M.isFolderRow(entry)\
+    return entry and not (entry.is_file or entry.file or entry.is_go_up) or false\
+end\
+\
+-- Name of an item without the trailing slash of a folder.\
+function M.folderName(item)\
+    return ((item.text or \"\"):gsub(\"/$\", \"\"))\
+end\
+\
+-- Resolve the effective folder style for dir_path.\
+-- \"auto\" counts books and returns \"quad\" (>=4) or \"single\" (<4).\
+-- The optional `entry` is used to identify virtual folder types.\
+function M.resolveStyle(menu, dir_path, entry)\
+    local style = CE.getFolderType()\
+    if style ~= \"auto\" then return style end\
+    if not menu or not dir_path then return \"single\" end\
+\
+    local book_count\
+    local paths = entry and _virtualCoverPaths(entry, dir_path)\
+    if entry and entry.is_virtual_meta_leaf then\
+        book_count = entry.virtual_leaf_count or #paths\
+    elseif paths then\
+        book_count = #paths\
+    else\
+        book_count = CoverFinder.countBooks(\
+            menu, dir_path, M.coverDepth(dir_path), M.QUAD_SLOTS)\
+    end\
+    return GroupCell.resolveStyle(style, book_count)\
+end\
+\
+-- Lists the folders behind the folder cells of the chooser's current page, so\
+-- that their covers are later planned from cached listings.\
+function M.warmFolderListings(fc, valid)\
+    local items, perpage = fc.item_table, fc.perpage\
+    if not (Settings.isEnabled() and type(items) == \"table\" and type(perpage) == \"number\" and perpage >= 1) then return end\
+    local first = ((fc.page or 1) - 1) * perpage + 1\
+    local path, page = fc.path, fc.page\
+    local last = math.min(first + perpage - 1, #items, first + 63)\
+    local function step(i)\
+        if i > last or (valid and not valid()) or fc.item_table ~= items\
+                or fc.path ~= path or fc.page ~= page or fc.perpage ~= perpage then return end\
+        local entry = items[i]\
+        if entry.path and M.isRealFolder(entry)\
+                and not (entry.is_file or entry.file or entry.is_go_up) then\
+            M.resolveStyle(fc, entry.path, entry)\
+            CoverFinder.getDirSummary(fc, entry.path)\
+        end\
+        require(\"ui/uimanager\"):nextTick(function() step(i + 1) end)\
+    end\
+    step(first)\
+end\
+\
+return M\
+",
+    ["features/library/sui_foldercovers_settings"] = "-- sui_foldercovers_settings.lua — Simple UI\
+-- Settings of the library covers: folder and book covers, captions, the fade\
+-- of finished books and the details of the list rows.\
+\
+local lfs          = require(\"libs/libkoreader-lfs\")\
+local logger       = require(\"logger\")\
+local util         = require(\"util\")\
+local Backdrop     = require(\"infra/sui_backdrop\")\
+local Config       = require(\"infra/sui_config\")\
+local Paths        = require(\"infra/sui_paths\")\
+local SUISettings  = require(\"infra/sui_store\")\
+local CE           = require(\"features/sui_cover_elements\")\
+local Finished     = require(\"features/library/sui_finished_books\")\
+local SUIStyle     = require(\"features/sui_style\")\
+local SUIWallpaper = require(\"features/sui_wallpaper\")\
+\
+local SK = {\
+    enabled           = \"simpleui_fc_enabled\",\
+    hide_underline    = \"simpleui_fc_hide_underline\",\
+    cover_mode        = \"simpleui_fc_cover_mode\",\
+    series_grouping   = \"simpleui_fc_series_grouping\",\
+    subfolder_cover   = \"simpleui_fc_subfolder_cover\",\
+    recursive_cover   = \"simpleui_fc_recursive_cover\",\
+    deep_folders      = \"simpleui_fc_deep_folders\",\
+    captions_show     = \"simpleui_fc_captions_show\",\
+    captions_content  = \"simpleui_fc_captions_content\",\
+    legacy_title_strip  = \"simpleui_fc_show_title_strip\",\
+    legacy_author_strip = \"simpleui_fc_show_author_strip\",\
+    fade_amount       = \"simpleui_fc_fade_amount\",\
+    hint_opened       = \"simpleui_fc_hint_opened\",\
+    list_progress_bar   = \"simpleui_lib_list_progress_bar\",\
+    list_tags           = \"simpleui_lib_list_tags\",\
+    list_file_size      = \"simpleui_lib_list_file_size\",\
+    list_progress_style = \"simpleui_lib_list_progress_style\",\
+}\
+\
+local M = {}\
+\
+local function _getFlag(key)    return SUISettings:readSetting(key) ~= false end\
+local function _setFlag(key, v) SUISettings:saveSetting(key, v)              end\
+\
+-- Looks of the cover strip surface, with and without a wallpaper behind it.\
+-- Opacity applies over a wallpaper only; tone and frame always apply. Rebuilt\
+-- only when a setting changes, so they are shared and must not be modified.\
+local _stripLookOverWallpaper = SUISettings.memoize(function()\
+    return Backdrop.resolve(SUIWallpaper.COVER_STRIP, Backdrop.readStrength(SUIWallpaper.COVER_STRIP))\
+end)\
+local _stripLookSolid = SUISettings.memoize(function()\
+    return Backdrop.resolve(SUIWallpaper.COVER_STRIP, Backdrop.STRENGTH_MAX)\
+end)\
+\
+-- Look of the cover strip surface, drawn over a wallpaper or not.\
+function M.stripLook(over_wallpaper)\
+    if over_wallpaper then return _stripLookOverWallpaper() end\
+    return _stripLookSolid()\
+end\
+\
+-- Badge settings every book cell reads, read again only after a setting changes.\
+M.badgeSettings = SUISettings.memoize(function()\
+    return {\
+        progress_mode = CE.progressMode(),\
+        show_pages    = CE.isShown(\"pages\"),\
+        show_series   = CE.isShown(\"series\"),\
+        new_mode      = CE.isShown(\"new\") and CE.getVariant(\"new\") or nil,\
+        scale         = CE.getScale(),\
+        color_pages    = CE.getColor(\"pages\"),\
+        color_series   = CE.getColor(\"series\"),\
+        color_progress = CE.getColor(\"progress\"),\
+        color_new      = CE.getColor(\"new\"),\
+    }\
+end)\
+\
+function M.isEnabled()   return SUISettings:isTrue(SK.enabled)  end\
+function M.setEnabled(v) SUISettings:saveSetting(SK.enabled, v) end\
+\
+-- Dogear on the list rows of opened books in the library; off by default.\
+function M.getHintOpened()  return SUISettings:isTrue(SK.hint_opened) end\
+function M.setHintOpened(v) SUISettings:saveSetting(SK.hint_opened, v) end\
+\
+function M.getHideUnderline()  return _getFlag(SK.hide_underline) end\
+function M.setHideUnderline(v) _setFlag(SK.hide_underline, v)     end\
+\
+-- Focus underline of the library items.\
+function M.underlineColor()\
+    return M.getHideUnderline() and SUIStyle.COLOR.surface or SUIStyle.COLOR.text_primary\
+end\
+\
+-- \"default\" = scale-to-fit; \"2_3\" = force 2:3 aspect ratio.\
+function M.getCoverMode()  return SUISettings:readSetting(SK.cover_mode) or \"default\" end\
+function M.setCoverMode(v) SUISettings:saveSetting(SK.cover_mode, v)                  end\
+\
+-- Virtual series folders in the mosaic, enabled per browse mode (see\
+-- sui_library_browse.MODES): \"normal\" is the filesystem view.\
+local function _seriesGroupingKey(mode) return SK.series_grouping .. \"_\" .. mode end\
+function M.getSeriesGrouping(mode)    return SUISettings:isTrue(_seriesGroupingKey(mode)) end\
+function M.setSeriesGrouping(mode, v) _setFlag(_seriesGroupingKey(mode), v)               end\
+\
+-- Placeholder cover for folders with no direct ebooks.\
+function M.getSubfolderCover()  return SUISettings:isTrue(SK.subfolder_cover) end\
+function M.setSubfolderCover(v) _setFlag(SK.subfolder_cover, v)               end\
+\
+-- Scan up to 3 subfolder levels for a cached cover.\
+function M.getRecursiveCover()  return SUISettings:isTrue(SK.recursive_cover) end\
+function M.setRecursiveCover(v) _setFlag(SK.recursive_cover, v)               end\
+\
+-- Folders that search every subfolder level for a cover: { [dir_path] = true },\
+-- loaded lazily, mutated in place, saved on every write.\
+local _deep_folders\
+local function _deepFolders()\
+    if not _deep_folders then\
+        _deep_folders = SUISettings:readSetting(SK.deep_folders) or {}\
+    end\
+    return _deep_folders\
+end\
+function M.getDeepSearch(dir_path) return _deepFolders()[dir_path] == true end\
+function M.setDeepSearch(dir_path, on)\
+    _deepFolders()[dir_path] = on and true or nil\
+    SUISettings:saveSetting(SK.deep_folders, _deep_folders)\
+end\
+\
+-- Moves the deep-search flags of `path` and its subfolders to `new_path`, or\
+-- drops them when `new_path` is nil (folder deleted).\
+function M.moveDeepSearch(path, new_path)\
+    local folders, moved = _deepFolders(), {}\
+    for dir in pairs(folders) do\
+        if Paths.rebase(dir, path, path) then moved[#moved + 1] = dir end\
+    end\
+    if #moved == 0 then return end\
+    for _, dir in ipairs(moved) do folders[dir] = nil end\
+    if new_path then\
+        for _, dir in ipairs(moved) do folders[Paths.rebase(dir, path, new_path)] = true end\
+    end\
+    SUISettings:saveSetting(SK.deep_folders, folders)\
+end\
+\
+-- Library captions: the title (and author) strip below mosaic covers.\
+-- \"title_author\" is the default content. A restart applies a change, since\
+-- the strip patches the mosaic item at install.\
+local CAPTIONS_CONTENT = { \"title\", \"title_author\" }\
+function M.getCaptionsShow()    return SUISettings:isTrue(SK.captions_show) end\
+function M.setCaptionsShow(v)   SUISettings:saveSetting(SK.captions_show, v) end\
+function M.getCaptionsContent()\
+    return Config.readChoice(SK.captions_content, CAPTIONS_CONTENT, \"title_author\")\
+end\
+function M.setCaptionsContent(v) SUISettings:saveSetting(SK.captions_content, v) end\
+\
+-- Moves the two strip flags of earlier versions to the captions keys.\
+function M.migrateLegacyCaptions()\
+    local title, author = SUISettings:get(SK.legacy_title_strip), SUISettings:get(SK.legacy_author_strip)\
+    if title ~= nil or author ~= nil then\
+        local shown = title == true or author == true\
+        if SUISettings:get(SK.captions_show) == nil then SUISettings:setNoFlush(SK.captions_show, shown) end\
+        if shown and SUISettings:get(SK.captions_content) == nil then\
+            SUISettings:setNoFlush(SK.captions_content, author == true and \"title_author\" or \"title\")\
+        end\
+    end\
+    SUISettings:delNoFlush(SK.legacy_title_strip)\
+    SUISettings:delNoFlush(SK.legacy_author_strip)\
+    logger.info(\"simpleui: migration v13 — library captions settings moved to the captions keys\")\
+end\
+\
+-- Fade intensity of finished book covers in mosaic view (the \"fade\" mode of\
+-- sui_finished_books.lua): integer percentage 10–90, default 50.\
+-- Stored and exposed as an integer % so the spin dialog needs no unit conversion.\
+M.FADE_AMOUNT_MIN  = 10\
+M.FADE_AMOUNT_MAX  = 90\
+M.FADE_AMOUNT_DEF  = 50\
+M.FADE_AMOUNT_STEP = 5\
+\
+function M.getFadeAmountPct()\
+    local v = SUISettings:readSetting(SK.fade_amount)\
+    return (v and tonumber(v)) or M.FADE_AMOUNT_DEF\
+end\
+function M.setFadeAmountPct(v)\
+    v = math.max(M.FADE_AMOUNT_MIN, math.min(M.FADE_AMOUNT_MAX, math.floor(tonumber(v) or M.FADE_AMOUNT_DEF)))\
+    SUISettings:saveSetting(SK.fade_amount, v)\
+end\
+-- lightenRect expects a 0.0–1.0 float.\
+function M.getFadeAmount() return M.getFadeAmountPct() / 100 end\
+\
+-- Fade of a book with this status, nil when it is drawn as it is.\
+function M.fadeFor(status)\
+    return status == \"complete\" and Finished.isFaded() and M.getFadeAmount() or nil\
+end\
+\
+-- Progress bar of the list rows: on by default, drawn as the Style menu's\
+-- bar (\"style\") or as dots.\
+M.LIST_PROGRESS_STYLES = { \"style\", \"dots\" }\
+function M.getListProgressBar() return SUISettings:nilOrTrue(SK.list_progress_bar) end\
+function M.setListProgressBar(on) SUISettings:saveSetting(SK.list_progress_bar, on and true or false) end\
+function M.getListTags() return SUISettings:nilOrTrue(SK.list_tags) end\
+function M.setListTags(on) SUISettings:saveSetting(SK.list_tags, on and true or false) end\
+-- File info of the list rows shows the file size whatever the sort order\
+-- (on by default); off, the sort order picks the detail shown.\
+function M.getListFileSize() return SUISettings:nilOrTrue(SK.list_file_size) end\
+function M.setListFileSize(on) SUISettings:saveSetting(SK.list_file_size, on and true or false) end\
+-- File size of a list row, with the file browser's collection mark.\
+function M.listFileSizeText(entry, path)\
+    local attr = entry and entry.attr\
+    local text = util.getFriendlySize((attr and attr.size) or lfs.attributes(path, \"size\") or 0)\
+    if require(\"readcollection\"):isFileInCollections(path) then text = \"\\u{2606} \" .. text end\
+    return text\
+end\
+function M.getListProgressStyle()\
+    return Config.readChoice(SK.list_progress_style, M.LIST_PROGRESS_STYLES, \"style\")\
+end\
+function M.setListProgressStyle(style)\
+    SUISettings:saveSetting(SK.list_progress_style,\
+        Config.resolveChoice(style, M.LIST_PROGRESS_STYLES, \"style\"))\
+end\
+\
+return M\
+",
+    ["features/library/sui_home_folder"] = "-- sui_home_folder.lua — Simple UI\
+-- The library's home folder: its name, its change and its lock. Reads and\
+-- writes KOReader's own settings (home_dir, lock_home_folder), so its menus\
+-- show the same state.\
+--\
+-- Public API\
+--   HomeFolder.get() -> string|nil    path of the home folder, nil when unset\
+--   HomeFolder.label() -> string      its name, or \"Not set\"\
+--   HomeFolder.set(path)              change it and show it in the library\
+--   HomeFolder.isLocked() -> boolean\
+--   HomeFolder.setLocked(on)          no effect without a home folder\
+--   HomeFolder.choose(on_done)        show the folder chooser; on_done()\
+--                                     (optional) runs after a change\
+\
+local _ = require(\"infra/sui_i18n\").translate\
+\
+local M = {}\
+\
+-- Live file manager, or nil inside a book.\
+local function fileManager()\
+    local FM = package.loaded[\"apps/filemanager/filemanager\"]\
+    return FM and FM.instance\
+end\
+\
+function M.get()\
+    local home = G_reader_settings:readSetting(\"home_dir\")\
+    if home and home ~= \"\" then return home end\
+end\
+\
+function M.label()\
+    local home = M.get()\
+    if not home then return _(\"Not set\") end\
+    return home:gsub(\"/+$\", \"\"):match(\"([^/]+)$\") or \"/\"\
+end\
+\
+function M.set(path)\
+    local fm = fileManager()\
+    local RUI = package.loaded[\"apps/reader/readerui\"]\
+    local ui = fm or (RUI and RUI.instance)\
+    -- Reads the previous home folder from the setting, so it runs first.\
+    if ui and ui.folder_shortcuts then ui.folder_shortcuts:updateShortcut(\"home_dir\", path) end\
+    G_reader_settings:saveSetting(\"home_dir\", path)\
+    -- A saved Authors/Series/Tags view belongs to the previous folder.\
+    require(\"features/library/sui_library_browse\").setSavedMode(\"normal\")\
+    if fm and fm.file_chooser then\
+        fm.file_chooser._browse_by_meta_entry_path = nil\
+        -- Going home does not list again the folder already shown, whose\
+        -- parent entry the lock now hides.\
+        if M.isLocked() and fm.file_chooser.path == path then fm.file_chooser:refreshPath() end\
+        require(\"features/sui_quickactions\").goLibraryHome(fm)\
+    end\
+end\
+\
+function M.isLocked()\
+    return G_reader_settings:isTrue(\"lock_home_folder\")\
+end\
+\
+function M.setLocked(on)\
+    if not M.get() then return end\
+    G_reader_settings:saveSetting(\"lock_home_folder\", on and true or false)\
+    local fm = fileManager()\
+    local fc = fm and fm.file_chooser\
+    if not fc then return end\
+    -- Only the listing of a real folder depends on the lock.\
+    local in_series = fc.item_table and fc.item_table._sg_is_series_view\
+    if in_series or require(\"features/library/sui_virtual_path\").isVirtual(fc.path) then return end\
+    fc:refreshPath()\
+    fm:updateTitleBarPath(fc.path)\
+end\
+\
+-- Folder chooser that lists the parent entry in the locked home folder too.\
+local _Chooser\
+local function chooserClass()\
+    if _Chooser then return _Chooser end\
+    local BD          = require(\"ui/bidi\")\
+    local PathChooser = require(\"ui/widget/pathchooser\")\
+    _Chooser = PathChooser:extend{\
+        select_directory = true,\
+        select_file      = false,\
+        show_files       = false,\
+        -- Window hooks: the screen beneath stays open, and closing the chooser\
+        -- opens none.\
+        _sui_keep_homescreen          = true,\
+        _navbar_closing_intentionally = true,\
+    }\
+    function _Chooser:genItemTable(dirs, files, path)\
+        local items = PathChooser.genItemTable(self, dirs, files, path)\
+        if not path or path == \"/\" then return items end\
+        for _i, item in ipairs(items) do\
+            if item.is_go_up then return items end\
+        end\
+        -- Below the entry that chooses the current folder.\
+        table.insert(items, 2, {\
+            text     = BD.mirroredUILayout() and BD.ltr(\"../ \\u{2B06}\") or \"\\u{2B06} ../\",\
+            path     = path .. \"/..\",\
+            is_go_up = true,\
+        })\
+        return items\
+    end\
+    return _Chooser\
+end\
+\
+-- Folder the chooser opens at: the home folder, or the device's own.\
+local function startPath()\
+    local lfs = require(\"libs/libkoreader-lfs\")\
+    local home, default = M.get(), require(\"device\").home_dir\
+    if home and lfs.attributes(home, \"mode\") == \"directory\" then return home end\
+    if default and lfs.attributes(default, \"mode\") == \"directory\" then return default end\
+    return \"/\"\
+end\
+\
+function M.choose(on_done)\
+    require(\"ui/uimanager\"):show(chooserClass():new{\
+        path      = startPath(),\
+        onConfirm = function(path)\
+            M.set(path)\
+            if on_done then on_done() end\
+        end,\
+    })\
+end\
+\
+return M\
+",
+    ["features/library/sui_item_cache_patches"] = "-- sui_item_cache_patches.lua — Simple UI\
+-- Keeps the last folder listing of the file manager, so that showing the same\
+-- folder again reads no file, and leaves the count of folder rows to the cover\
+-- finder.\
+\
+local lfs         = require(\"libs/libkoreader-lfs\")\
+local FileChooser = require(\"ui/widget/filechooser\")\
+local HookState   = require(\"infra/sui_hook_state\")\
+local CoverFinder = require(\"features/library/sui_cover_finder\")\
+\
+local M = {}\
+\
+-- Single-entry item-table cache for FileChooser:genItemTableFromPath.\
+-- Encodes path + mtime + collate settings in the key so stale entries are\
+-- evicted automatically when anything that affects the list changes.\
+-- Disabled for access-time collate (directory mtime never reflects reads).\
+local _itc = nil\
+\
+local STATE = \"_simpleui_fc_item_cache\"\
+\
+-- Drops the cached item table.\
+function M.invalidate() _itc = nil end\
+\
+local function _itc_key(path, fc)\
+    local mtime = lfs.attributes(path, \"modification\") or 0\
+    return path .. \"\\0\" .. mtime .. \"\\0\"\
+        .. CoverFinder.listingSignature(fc) .. \"\\0\"\
+        .. CoverFinder.statusFilterSignature(fc)\
+end\
+\
+function M.install()\
+    local state = HookState.acquire(FileChooser, STATE)\
+    if not state then return end\
+\
+    -- Invalidate when a book's status/props change so sort position stays correct.\
+    local ok_bl, BookList = pcall(require, \"ui/widget/booklist\")\
+    if ok_bl and BookList and BookList.setBookInfoCacheProperty then\
+        local orig_setBookInfoCacheProperty = BookList.setBookInfoCacheProperty\
+        HookState.add(state, BookList, \"setBookInfoCacheProperty\", function(file, prop_name, prop_value)\
+            M.invalidate()\
+            CoverFinder.clearListings()\
+            return orig_setBookInfoCacheProperty(file, prop_name, prop_value)\
+        end)\
+    end\
+\
+    -- Folder rows of the library take their count from the cover finder, once drawn.\
+    local orig_getMenuItemMandatory = FileChooser.getMenuItemMandatory\
+    HookState.add(state, FileChooser, \"getMenuItemMandatory\", function(fc, item, collate)\
+        if collate or fc.name ~= \"filemanager\" then\
+            return orig_getMenuItemMandatory(fc, item, collate)\
+        end\
+        return CoverFinder.deferFolderMandatory(fc, item)\
+    end)\
+\
+    local _orig_genItemTableFromPath = FileChooser.genItemTableFromPath\
+\
+    HookState.add(state, FileChooser, \"genItemTableFromPath\", function(fc, path)\
+        -- Bypass for non-FM instances and for _dummy=true cover-collection calls.\
+        if fc._dummy or fc.name ~= \"filemanager\" then\
+            return _orig_genItemTableFromPath(fc, path)\
+        end\
+        CoverFinder.newListing()\
+        -- access-time collate: mtime never changes on read — disable the cache.\
+        if (G_reader_settings:readSetting(\"collate\") or \"strcoll\") == \"access\" then\
+            _itc = nil\
+            return _orig_genItemTableFromPath(fc, path)\
+        end\
+        local key = _itc_key(path, fc)\
+        if _itc and _itc.key == key then return _itc.t, _itc.readable end\
+        -- Second value is the folder readability flag the caller uses to warn.\
+        local result, readable = _orig_genItemTableFromPath(fc, path)\
+        -- Don't cache virtual series views: their synthetic path has no reliable mtime.\
+        if not (result and result._sg_is_series_view) then\
+            _itc = { key = key, t = result, readable = readable }\
+        else\
+            _itc = nil\
+        end\
+        return result, readable\
+    end)\
+end\
+\
+function M.uninstall()\
+    HookState.release(FileChooser, STATE)\
+    _itc = nil\
+end\
+\
+return M\
+",
+    ["features/library/sui_list_patches"] = "-- sui_list_patches.lua — Simple UI\
+-- Rows of the library's list views: folders with their cover, a fan of covers\
+-- or text only, and books in the same style.\
+\
+local BD              = require(\"ui/bidi\")\
+local CenterContainer = require(\"ui/widget/container/centercontainer\")\
+local FrameContainer  = require(\"ui/widget/container/framecontainer\")\
+local Geom            = require(\"ui/geometry\")\
+local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
+local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
+local ImageWidget     = require(\"ui/widget/imagewidget\")\
+local LeftContainer   = require(\"ui/widget/container/leftcontainer\")\
+local OverlapGroup    = require(\"infra/sui_overlap_group\")\
+local Screen          = require(\"device\").screen\
+local filemanagerutil = require(\"apps/filemanager/filemanagerutil\")\
+local util            = require(\"util\")\
+\
+local HookState      = require(\"infra/sui_hook_state\")\
+local Placeholder    = require(\"engines/sui_cover_placeholder\")\
+local CE             = require(\"features/sui_cover_elements\")\
+local SUIStyle       = require(\"features/sui_style\")\
+local BookRows       = require(\"features/library/sui_book_rows\")\
+local CoverFinder    = require(\"features/library/sui_cover_finder\")\
+local CoverOverrides = require(\"features/library/sui_cover_overrides\")\
+local CoverWidgets   = require(\"features/library/sui_cover_widgets\")\
+local FanCards       = require(\"features/library/sui_fan_cards\")\
+local FolderFan      = require(\"features/library/sui_folder_fan\")\
+local ItemClasses    = require(\"features/library/sui_cover_item_classes\")\
+local ListRows       = require(\"features/library/sui_list_rows\")\
+local Plan           = require(\"features/library/sui_folder_cover_plan\")\
+local Settings       = require(\"features/library/sui_foldercovers_settings\")\
+local TabViews       = require(\"features/library/sui_tab_views\")\
+local _              = require(\"infra/sui_i18n\").translate\
+\
+local STATE = \"_simpleui_fc_list\"\
+local _LATERAL_PAD = Screen:scaleBySize(10)\
+\
+local M = {}\
+\
+local METHODS = {}     -- functions of the list item class, by name\
+local native  = {}     -- the class functions they call\
+local BookInfoManager  -- set by install\
+\
+-- Room for the content of a row, between its separator lines.\
+local function contentDimen(self)\
+    return Geom:new{ w = self.width, h = self.height - 2 * (self.underline_h or 1) }\
+end\
+\
+-- Cards of a folder fan from its cover plan: the cached card of a book the\
+-- plan knew as cached, else its cover to fit and cache under `cardKey(path)`.\
+-- Nil when a known card is no longer cached.\
+local function _fanCards(plan, cardKey)\
+    local cards = {}\
+    for _i, c in ipairs(plan.covers) do\
+        local key = cardKey(c.path)\
+        if c.known then\
+            local image = FanCards.widget(key)\
+            if not image then\
+                for _j, card in ipairs(cards) do\
+                    if card.image then card.image:free() end\
+                end\
+                return nil\
+            end\
+            cards[#cards + 1] = { image = image }\
+        else\
+            cards[#cards + 1] = { bb = c.data, w = c.w, h = c.h, shared = not c.owned, key = key }\
+        end\
+    end\
+    return cards\
+end\
+\
+-- The static `.cover.*` image of a real folder as a cover record\
+-- { cover_bb, cover_w, cover_h, ... } owned by the caller, or nil.\
+local function _dotCoverInfo(dir_path)\
+    local cover = Plan.dotCover(dir_path)\
+    if not cover then return nil end\
+    local ok, img = pcall(function()\
+        local iw = ImageWidget:new{ file = cover.file, scale_factor = 1,\
+            file_do_cache = cover.cache }\
+        iw:_render()\
+        local bb = iw._bb and iw._bb:copy()\
+        local ow = iw:getOriginalWidth()\
+        local oh = iw:getOriginalHeight()\
+        iw:free()\
+        return { cover_bb = bb, cover_w = ow, cover_h = oh,\
+                 has_cover = true, cover_fetched = true }\
+    end)\
+    if ok and img and img.cover_bb then return img end\
+end\
+\
+-- List rows keep their cover in a square slot, centred by default. Anchors the\
+-- cover to the slot's left edge so it starts at the row's left margin; the text\
+-- column keeps its position.\
+local function _leftAlignListCover(item)\
+    if not item.do_cover_image then return end\
+    local group = item._underline_container and item._underline_container[1]\
+    local row   = group and group[2]\
+    local slot  = row and row[1]\
+    if not (slot and slot.dimen and slot[1])\
+            or slot.paintTo ~= CenterContainer.paintTo then\
+        return\
+    end\
+    row[1] = LeftContainer:new{ dimen = slot.dimen, slot[1] }\
+end\
+\
+-- Folder rows show their name without a trailing slash, whether the folder is\
+-- real or virtual.\
+local function _stripListFolderSlash(item)\
+    if Plan.isFolderRow(item.entry) and item.text then\
+        item.text = (item.text:gsub(\"/$\", \"\"))\
+    end\
+end\
+\
+-- Count line of a folder row in the detailed list: \"12 books\", \"3 folders ·\
+-- 12 books\" for a real folder that holds folders, with a star for a folder\
+-- shortcut. Nil when the row has no count to show.\
+local function _folderCountLine(item)\
+    local entry, menu = item.entry, item.menu\
+    if not Plan.isFolderRow(entry) then return nil end\
+    local books, dirs = entry.nb_sub_files, 0\
+    local star = false\
+    if not books then\
+        if not (menu and menu.getList and entry.path and Plan.isRealFolder(entry)) then return nil end\
+        books, dirs = CoverFinder.countEntries(menu, entry.path)\
+        star = menu.ui and menu.ui.folder_shortcuts\
+            and menu.ui.folder_shortcuts:hasFolderShortcut(entry.path, true) or false\
+    end\
+    local text = ListRows.countText(books, dirs)\
+    return star and (\"☆ \" .. text) or text\
+end\
+\
+-- Name, optional author line and count line of a folder row in the detailed\
+-- list.\
+local function _listFolderLines(item, dimen, main_w, author)\
+    return ListRows.lines(BD.directory(item.text), _folderCountLine(item), dimen, main_w,\
+        { author = author, fallback = item.mandatory })\
+end\
+\
+-- Authors of a series folder's first book, on one line, in a tab's cover view;\
+-- nil elsewhere or when unknown.\
+local function seriesAuthor(self)\
+    local path = self.menu.path\
+    if not (TabViews.isCoverRoot(path) and TabViews.rootMode(path) == \"series\") then return nil end\
+    local paths = self.entry.cover_paths\
+    local info  = paths and paths[1] and BookInfoManager:getBookInfo(paths[1], false)\
+    local authors = info and info.authors\
+    if not authors or authors == \"\" then return nil end\
+    return (authors:gsub(\"\\n\", \", \"))\
+end\
+\
+-- The row's trailing chevron, flush with its end and centred vertically.\
+local function _trailingChevron(wchev, dimen)\
+    local size = wchev:getSize()\
+    wchev.overlap_offset = { dimen.w - size.w, math.floor((dimen.h - size.h) / 2) }\
+    return wchev\
+end\
+\
+-- Left slot of a list row: the cover in a book-shaped box, flush with the\
+-- row's left edge, the same width on every row. The cover's bitmap is freed\
+-- with the slot.\
+-- Without a cover the generated one shows `title` and `authors`.\
+-- `on_hold` draws the pause badge in the middle of the cover.\
+-- `stack` draws the folder stack behind the cover; without it the\
+-- cover casts the list view shadow. The cover shrinks to leave room for\
+-- either inside the slot.\
+-- Returns the slot widget (nil without a cover or a title) and its width.\
+local function _listCoverSlot(bookinfo, dimen, title, authors, on_hold, stack)\
+    local border_size = SUIStyle.BADGE_BORDER_SZ\
+    local box_h  = dimen.h - 2 * Screen:scaleBySize(6)\
+    local slot_w = math.floor(box_h / 1.5)\
+    local backing = CoverWidgets.backingInset(SUIStyle.SHADOW_LIBRARY_LIST, not stack)\
+    local max_w = slot_w - backing.left - backing.right - 2 * border_size\
+    local max_h = box_h - backing.bottom - 2 * border_size\
+    local inner, inner_w, inner_h\
+    if bookinfo and bookinfo.cover_bb then\
+        inner = CoverWidgets.fitCover(bookinfo.cover_bb, bookinfo.cover_w,\
+            bookinfo.cover_h, max_w, max_h, Settings.getCoverMode() == \"2_3\", true)\
+        local size = inner:getSize()\
+        inner_w, inner_h = size.w, size.h\
+    elseif title then\
+        inner_w, inner_h = Placeholder.fitSize(max_w, max_h)\
+        inner = Placeholder.build(inner_w, inner_h, title, authors)\
+    else\
+        return nil, slot_w\
+    end\
+    local cover_w, cover_h = inner_w + 2 * border_size, inner_h + 2 * border_size\
+    local cover = FrameContainer:new{\
+        width      = cover_w,\
+        height     = cover_h,\
+        margin     = 0,\
+        padding    = 0,\
+        bordersize = border_size,\
+        inner,\
+    }\
+    if on_hold then\
+        local badge = CoverWidgets.buildPauseBadge(\
+            math.floor(cover_w * 0.4 * CE.getSizePct() / 100), CE.getColor(\"onhold\"))\
+        local bsize = badge:getSize()\
+        badge.overlap_offset = { math.floor((cover_w - bsize.w) / 2), math.floor((cover_h - bsize.h) / 2) }\
+        cover = OverlapGroup:new{\
+            dimen = Geom:new{ w = cover_w, h = cover_h },\
+            allow_mirroring = false,\
+            cover, badge,\
+        }\
+    end\
+    local behind = CoverWidgets.buildBacking(cover_w, cover_h, backing)\
+    if behind then\
+        cover.overlap_offset = { backing.left, 0 }\
+        cover = OverlapGroup:new{\
+            dimen = Geom:new{\
+                w = cover_w + backing.left + backing.right,\
+                h = cover_h + backing.bottom,\
+            },\
+            allow_mirroring = false,\
+            behind, cover,\
+        }\
+    end\
+    return LeftContainer:new{ dimen = Geom:new{ w = slot_w, h = dimen.h }, cover }, slot_w\
+end\
+\
+-- Draws the fan of a folder row: its static image `dot`, then its books, with\
+-- `lead` first.\
+local function drawFan(self, fan, dot, lead)\
+    local slots = dot and FolderFan.MAX - 1 or FolderFan.MAX\
+    local box_w, box_h = FolderFan.coverBox(fan)\
+    FanCards.sync()\
+    local function cardKey(path) return FanCards.key(path, box_w, box_h, fan.uniform) end\
+    local plan = Plan.forItem(self, BookInfoManager, slots, lead,\
+        function(path) return FanCards.has(cardKey(path)) end)\
+    local book_cards = plan.complete and _fanCards(plan, cardKey)\
+    if plan.complete and not book_cards then\
+        CoverFinder.freeCovers(plan)\
+        plan = Plan.forItem(self, BookInfoManager, slots, lead)\
+        book_cards = plan.complete and _fanCards(plan, cardKey)\
+    end\
+    if not plan.complete then\
+        CoverFinder.freeCovers(plan)\
+        if dot then dot.cover_bb:free() end\
+        Plan.await(self, BookInfoManager, plan.requests)\
+        return\
+    end\
+    local cards = {}\
+    if dot then\
+        cards[1] = { bb = dot.cover_bb, w = dot.cover_w, h = dot.cover_h }\
+    end\
+    for _i, card in ipairs(book_cards) do cards[#cards + 1] = card end\
+    if #cards == 0 then\
+        cards[1] = { title = Plan.showsEmpty(self.entry, plan) and _(\"Empty folder\") or Plan.folderName(self) }\
+    end\
+    self:_setListFolderFan(cards, fan)\
+end\
+\
+-- Draws the one cover of a folder row: its static image `dot`, else a book's,\
+-- `lead` first, else the generated one with the folder's name or \"Empty folder\".\
+local function drawSingle(self, dot, lead)\
+    if dot then\
+        self:_setListFolderCover(dot)\
+        return\
+    end\
+    local plan = Plan.forItem(self, BookInfoManager, 1, lead)\
+    local cover = plan.covers[1]\
+    if cover then\
+        self:_setListFolderCover({\
+            cover_bb = cover.data, cover_w = cover.w, cover_h = cover.h,\
+        })\
+    elseif not plan.complete then\
+        Plan.await(self, BookInfoManager, plan.requests)\
+    elseif Plan.isFolderRow(self.entry) then\
+        self:_setListFolderCover(nil,\
+            Plan.showsEmpty(self.entry, plan) and _(\"Empty folder\") or Plan.folderName(self))\
+    end\
+end\
+\
+-- Replaces the native content of a folder row: its covers, or its text when\
+-- the view shows none.\
+local function drawFolderRow(self)\
+    local entry, menu = self.entry, self.menu\
+    if menu and not self.do_cover_image and Plan.isFolderRow(entry) then\
+        self:_setListFolderText()\
+        return\
+    end\
+    if not (self.do_cover_image and Settings.isEnabled()) then return end\
+    if not menu or menu.no_refresh_covers or self._foldercover_processed then return end\
+    if not Plan.isFolderRow(entry) or not entry.path then return end\
+\
+    -- A user-picked book leads and takes precedence over a static image.\
+    local lead = CoverOverrides.get(entry.path, true)\
+    local dot = not lead and Plan.isRealFolder(entry) and _dotCoverInfo(entry.path) or nil\
+    local fan = FolderFan.getMode() == \"fan\" and FolderFan.geometry(\
+        self.width, self.height - 2 * (self.underline_h or 1), {\
+            margin = Screen:scaleBySize(6),\
+            shadow = SUIStyle.coverShadowOffset(SUIStyle.SHADOW_LIBRARY_LIST),\
+            border = SUIStyle.BADGE_BORDER_SZ,\
+            min_h  = Screen:scaleBySize(40),\
+            uniform = Settings.getCoverMode() == \"2_3\",\
+        })\
+    if fan then\
+        drawFan(self, fan, dot, lead)\
+    else\
+        drawSingle(self, dot, lead)\
+    end\
+end\
+\
+local function updateNativeRow(self, ...)\
+    native.update(self, ...)\
+    drawFolderRow(self)\
+end\
+\
+function METHODS.update(self, ...)\
+    _stripListFolderSlash(self)\
+    local record\
+    if Plan.isFolderRow(self.entry) then\
+        ListRows.updateFolderBare(self, native.update, drawFolderRow)\
+    else\
+        record = ListRows.updateBare(self, BookInfoManager, updateNativeRow, ...)\
+    end\
+    self:_setListBookRow(record)\
+    if self.menu and self.menu.name == \"filemanager\" and not Settings.getHintOpened() then\
+        self.do_hint_opened = false\
+    end\
+    _leftAlignListCover(self)\
+end\
+\
+-- Finished books of the \"fade\" mode are lightened over their whole row\
+-- content, below the separator lines.\
+function METHODS.paintTo(self, bb, x, y)\
+    native.paintTo(self, bb, x, y)\
+    if self._fc_fade then\
+        local line_h = self.underline_h or 1\
+        bb:lightenRect(x, y + line_h, self.width, self.height - 2 * line_h, self._fc_fade)\
+    end\
+end\
+\
+-- Focus underline follows the library's \"hide selection underline\" option.\
+function METHODS.onFocus(self)\
+    self._underline_container.color = Settings.underlineColor()\
+    return true\
+end\
+\
+-- Renders a folder as text: name over count line, and a chevron at the end.\
+function METHODS._setListFolderText(self)\
+    local dimen = contentDimen(self)\
+    ListRows.setContent(self, ListRows.trailingRow(dimen, SUIStyle.icon(\"chevron\"), function(main_w)\
+        return _listFolderLines(self, dimen, main_w)\
+    end))\
+end\
+\
+-- Redraws a known book's row in the list style of the folder rows. Rows\
+-- showing the file name and books whose metadata is ignored show the\
+-- file name as the title. The native row stays for books still loading,\
+-- deleted files and unsupported files. `record` is the book's record when\
+-- already read.\
+function METHODS._setListBookRow(self, record)\
+    self._fc_fade = nil\
+    if self.is_directory or self.file_deleted\
+            or not (self.bookinfo_found and self.filepath and self.menu) then\
+        return\
+    end\
+    local bookinfo = record or BookInfoManager:getBookInfo(self.filepath, self.do_cover_image)\
+    if not bookinfo then return end\
+    -- The cover buffer is a fresh copy; the widget that takes it frees it.\
+    if bookinfo.unsupported then\
+        if bookinfo.cover_bb then bookinfo.cover_bb:free() end\
+        return\
+    end\
+    if bookinfo.cover_bb and not (self.do_cover_image and bookinfo.has_cover\
+            and not bookinfo.ignore_cover) then\
+        bookinfo.cover_bb:free()\
+        bookinfo.cover_bb = nil\
+    end\
+    local dimen = contentDimen(self)\
+    local book_info = self.menu.getBookInfo(self.filepath)\
+    self._fc_fade = Settings.fadeFor(book_info.status)\
+    local _dir, filename = util.splitFilePathName(self.filepath)\
+    local _name, filetype = filemanagerutil.splitFileNameType(filename)\
+    -- Virtual folders put a context text in `mandatory`; the file's own\
+    -- text is kept apart.\
+    local file_text = (self.entry and self.entry.file_mandatory) or self.mandatory\
+    if Settings.getListFileSize() then file_text = Settings.listFileSizeText(self.entry, self.filepath) end\
+    local name_title = (self.do_filename_only or bookinfo.ignore_meta) and _name or nil\
+    local show_tags = not name_title and Settings.getListTags()\
+    local row = BookRows.build(self, dimen, {\
+        bookinfo   = bookinfo,\
+        book_info  = book_info,\
+        cover_slot = self.do_cover_image and function(info, d)\
+            return _listCoverSlot(info, d, name_title or info.title or _name,\
+                not name_title and BookRows.authorsLine(info.authors) or nil,\
+                book_info.status == \"abandoned\" and CE.isShown(\"onhold\"))\
+        end or nil,\
+        font_size  = function(nominal, max) return ListRows.fontSize(dimen.h, nominal, max) end,\
+        settings   = {\
+            hide_page_info = BookInfoManager:getSetting(\"hide_page_info\"),\
+            pages_read     = BookInfoManager:getSetting(\"show_pages_read_as_progress\"),\
+            pages_left     = BookInfoManager:getSetting(\"show_pages_left_in_progress\"),\
+            hide_file_info = BookInfoManager:getSetting(\"hide_file_info\"),\
+            series_mode    = BookInfoManager:getSetting(\"series_mode\"),\
+            progress_bar   = Settings.getListProgressBar() and Settings.getListProgressStyle() or nil,\
+            tags           = show_tags,\
+        },\
+        filename   = name_title,\
+        keywords   = show_tags and require(\"features/library/sui_metadata_source\")\
+            .getBookKeywords(self.filepath, bookinfo.keywords) or nil,\
+        fileinfo   = BookRows.fileInfoText(BD.wrap(filetype),\
+            file_text and BD.wrap(file_text), book_info.has_annotations,\
+            bookinfo._no_provider),\
+    })\
+    ListRows.setContent(self, row)\
+end\
+\
+-- Renders a cover thumbnail on the left, folder name + item count on the right.\
+-- Without `bookinfo` the slot shows the generated cover for\
+-- `placeholder_title`. In a tab's cover view a series shows its author.\
+function METHODS._setListFolderCover(self, bookinfo, placeholder_title)\
+    self._foldercover_processed = true\
+    self.bookinfo_found = true -- see CoverWidgets.installWidget\
+\
+    local dimen = contentDimen(self)\
+\
+    local wleft, slot_w = _listCoverSlot(bookinfo, dimen, placeholder_title,\
+        nil, nil, CE.isShown(\"stack\"))\
+\
+    local wchev, chev_w = ListRows.glyphWidget(dimen, SUIStyle.icon(\"chevron\"))\
+    local text_x = slot_w + _LATERAL_PAD\
+    local main_w = dimen.w - text_x - chev_w\
+    local wmain  = _listFolderLines(self, dimen, main_w, seriesAuthor(self))\
+\
+    local row = OverlapGroup:new{ dimen = dimen:copy() }\
+    if wleft then row[#row + 1] = wleft end\
+    row[#row + 1] = LeftContainer:new{\
+        dimen = dimen:copy(),\
+        HorizontalGroup:new{\
+            HorizontalSpan:new{ width = text_x },\
+            wmain,\
+        },\
+    }\
+    row[#row + 1] = _trailingChevron(wchev, dimen)\
+    ListRows.setContent(self, row)\
+end\
+\
+-- Renders a folder as name and count at the left and a fan of its covers\
+-- at the right. The text is as wide on every row, whatever the fan holds.\
+function METHODS._setListFolderFan(self, cards, g)\
+    self._foldercover_processed = true\
+    self.bookinfo_found = true -- see CoverWidgets.installWidget\
+\
+    local dimen = contentDimen(self)\
+    local wchev, chev_w = ListRows.glyphWidget(dimen, SUIStyle.icon(\"chevron\"))\
+    local main_w = dimen.w - chev_w - FolderFan.width(g, FolderFan.MAX)\
+    local wmain  = _listFolderLines(self, dimen, main_w, seriesAuthor(self))\
+\
+    -- Text and fan reach the row's edges, as the other list rows do.\
+    local widget = FolderFan.build(cards, g)\
+    widget.overlap_offset = { dimen.w - chev_w - widget:getSize().w, g.top }\
+    local row = OverlapGroup:new{ dimen = dimen:copy() }\
+    row[1] = LeftContainer:new{ dimen = dimen:copy(), wmain }\
+    row[2] = widget\
+    row[3] = _trailingChevron(wchev, dimen)\
+    ListRows.setContent(self, row)\
+end\
+\
+function M.install(book_info_manager)\
+    local ListMenuItem = ItemClasses.list()\
+    local state = ListMenuItem and HookState.acquire(ListMenuItem, STATE)\
+    if not state then return end\
+    BookInfoManager = book_info_manager\
+    HookState.addMethods(state, ListMenuItem, METHODS, native)\
+end\
+\
+function M.uninstall()\
+    local ListMenuItem = ItemClasses.list()\
+    if ListMenuItem then HookState.release(ListMenuItem, STATE) end\
+end\
+\
+return M\
+",
+    ["features/library/sui_mosaic_badges"] = "-- sui_mosaic_badges.lua — Simple UI\
+-- Badges over the book covers of the library grid: pages, series, reading\
+-- progress and \"New\", and the fade of finished books. prepare() reads what\
+-- they need once per cell update; paint() reads no setting.\
+\
+local BD     = require(\"ui/bidi\")\
+local Screen = require(\"device\").screen\
+local _      = require(\"infra/sui_i18n\").translate\
+\
+local BookStatus   = require(\"infra/sui_book_status\")\
+local CoverWidgets = require(\"features/library/sui_cover_widgets\")\
+local Settings     = require(\"features/library/sui_foldercovers_settings\")\
+\
+-- Badge geometry.\
+local EDGE_INSET = Screen:scaleBySize(8)\
+local BAR_H      = Screen:scaleBySize(8)\
+local BAR_GAP    = Screen:scaleBySize(4)\
+\
+local M = {}\
+\
+-- Drops the badges of a cell. Their widgets are shared (see\
+-- sui_cover_widgets.lua): never freed.\
+function M.clear(item)\
+    item._fc_pages_widget  = nil\
+    item._fc_series_widget = nil\
+    item._fc_progress      = nil\
+    item._fc_new_widget    = nil\
+    item._fc_new_ribbon    = nil\
+end\
+\
+-- Page count of a book the book list knows none for: the \"p(<n>)\" token of\
+-- its file name.\
+local function filenamePages(filepath)\
+    return require(\"modules/module_books_shared\").pageCountFromFilename(filepath)\
+end\
+\
+-- Sets the badges of the book cell `item` from `settings`\
+-- (Settings.badgeSettings) and the series index of its record, if any.\
+function M.prepare(item, settings, series_index, ReadCollection)\
+    -- KOReader's record can lack progress for a book (not scanned yet). The\
+    -- book list cache reads each sidecar once and keeps its progress, status\
+    -- and page count, so it fills the gaps without touching the disk.\
+    local known = item.menu and item.menu.getBookInfo and item.menu.getBookInfo(item.filepath)\
+    if known and known.been_opened and item.percent_finished == nil then\
+        item.been_opened      = true\
+        item.percent_finished = known.percent_finished\
+        item.status           = item.status or known.status\
+    end\
+\
+    item._fc_underline_color = Settings.underlineColor()\
+    item._fc_fade            = Settings.fadeFor(item.status)\
+    local banner = settings.progress_mode == \"banner\"\
+    -- The banner moves the collection mark to the bottom right; it follows\
+    -- KOReader's \"Show collection mark\" like the native one.\
+    item._fc_in_collection = banner and ReadCollection\
+        and ReadCollection:isFileInCollections(item.filepath) or false\
+\
+    M.clear(item)\
+    local scale    = settings.scale\
+    local cell_min = math.min(item.width or 40, item.height or 40)\
+\
+    local pages = settings.show_pages and item.status ~= \"complete\"\
+        and (known and known.pages or filenamePages(item.filepath))\
+    if pages then\
+        item._fc_pages_widget = CoverWidgets.buildRectBadgeWidget(\
+            pages .. _(\" p.\"), false, cell_min, settings.color_pages, false, scale)\
+    end\
+    if settings.show_series and series_index then\
+        item._fc_series_widget = CoverWidgets.buildRectBadgeWidget(\
+            \"#\" .. series_index, false, cell_min, settings.color_series, false, scale)\
+    end\
+\
+    -- A book counts as opened whenever percent_finished is non-nil (even 0%,\
+    -- not yet advanced past page 1) or its status is a marked one.\
+    if item.percent_finished ~= nil or BookStatus.isMarked(item.status) then\
+        if banner then\
+            item._fc_progress = CoverWidgets.buildProgressBadgeDesc(\
+                math.max(8, math.floor(cell_min * 0.14 * scale)),\
+                item.status, item.percent_finished, settings.color_progress)\
+        end\
+    elseif settings.new_mode == \"badge\" then\
+        item._fc_new_widget = CoverWidgets.buildRectBadgeWidget(\
+            _(\"New\"), true, cell_min, settings.color_new, true, scale)\
+    elseif settings.new_mode == \"ribbon\" then\
+        item._fc_new_ribbon = { color = settings.color_new, scale = scale }\
+    end\
+end\
+\
+-- Bottom corner at the start of the line, above the native progress bar.\
+local function paintPages(item, bb, cover, margin, mark_size)\
+    local badge = item._fc_pages_widget\
+    if not badge then return end\
+    local x = BD.mirroredUILayout() and cover.x + cover.w - badge.dimen.w - margin or cover.x + margin\
+    local y\
+    if item.show_progress_bar then\
+        local corner  = mark_size or math.floor(math.min(item.width, item.height) / 8)\
+        local bar_top = cover.y + cover.h - corner + margin\
+        y = bar_top - BAR_GAP - badge.dimen.h\
+    else\
+        y = cover.y + cover.h - badge.dimen.h - margin\
+    end\
+    badge:paintTo(bb, x, y)\
+end\
+\
+-- Top corner at the start of the line; the left one next to the \"New\" ribbon,\
+-- which is always at the right.\
+local function paintSeries(item, bb, cover, margin)\
+    local badge = item._fc_series_widget\
+    if not badge then return end\
+    local x = BD.mirroredUILayout() and not item._fc_new_ribbon and cover.x + cover.w - badge.dimen.w - margin or cover.x + margin\
+    badge:paintTo(bb, x, cover.y + EDGE_INSET)\
+end\
+\
+-- Top corner at the end of the line, flush with the cover's top edge. Drawn\
+-- straight onto bb: pixels outside the bookmark are never written.\
+local function paintProgress(item, bb, cover)\
+    local desc = item._fc_progress\
+    if not desc then return end\
+    local inset = math.floor(math.min(cover.w, cover.h) * CoverWidgets.PROGRESS_INSET)\
+    local x = BD.mirroredUILayout() and cover.x + inset\
+        or cover.x + cover.w - (desc.bw + 2 * desc.border) - inset\
+    CoverWidgets.drawProgressBadge(bb, x, cover.y, desc)\
+end\
+\
+-- Same corner as the progress, for books never opened: a badge, or a ribbon\
+-- across the top right corner.\
+local function paintNew(item, bb, cover)\
+    local badge, ribbon = item._fc_new_widget, item._fc_new_ribbon\
+    if badge then\
+        local x = BD.mirroredUILayout() and cover.x + EDGE_INSET\
+            or cover.x + cover.w - badge.dimen.w - EDGE_INSET\
+        badge:paintTo(bb, x, cover.y + EDGE_INSET)\
+    elseif ribbon then\
+        local size = math.max(8, math.floor(math.min(cover.w, cover.h) * 0.1694 * ribbon.scale))\
+        local span = math.floor(size * 2.5)\
+        CoverWidgets.paintCornerRibbon(bb, cover.x, cover.x + cover.w, cover.y, cover.h,\
+            span, math.floor(span * 0.40), _(\"New\"), math.max(7, math.floor(size * 0.26)), ribbon.color)\
+    end\
+end\
+\
+-- Paints the badges of a book cell over its cover at `cover` ({ x, y, w, h }\
+-- on screen). `mark_size` is the size of KOReader's corner marks, if known.\
+function M.paint(item, bb, cover, mark_size)\
+    -- Left margin of the native progress bar.\
+    local margin = mark_size and math.floor((mark_size - BAR_H) / 2) or EDGE_INSET\
+    paintPages(item, bb, cover, margin, mark_size)\
+    paintSeries(item, bb, cover, margin)\
+    paintProgress(item, bb, cover)\
+    paintNew(item, bb, cover)\
+    -- Last, over the cover and its badges.\
+    if item._fc_fade then bb:lightenRect(cover.x, cover.y, cover.w, cover.h, item._fc_fade) end\
+end\
+\
+return M\
+",
+    ["features/library/sui_mosaic_patches"] = "-- sui_mosaic_patches.lua — Simple UI\
+-- Cells of the library grid: covers of folders, and the size, shadow and\
+-- marks of book covers. The badges are in sui_mosaic_badges.lua and the\
+-- captions in sui_caption_strip_patches.lua.\
+\
+local BD             = require(\"ui/bidi\")\
+local Blitbuffer     = require(\"ffi/blitbuffer\")\
+local FrameContainer = require(\"ui/widget/container/framecontainer\")\
+local Geom           = require(\"ui/geometry\")\
+local ImageWidget    = require(\"ui/widget/imagewidget\")\
+local Screen         = require(\"device\").screen\
+local Size           = require(\"ui/size\")\
+local UIManager      = require(\"ui/uimanager\")\
+\
+local HookState        = require(\"infra/sui_hook_state\")\
+local CoverPlaceholder = require(\"engines/sui_cover_placeholder\")\
+local CoverShadow      = require(\"engines/sui_cover_shadow\")\
+local CE               = require(\"features/sui_cover_elements\")\
+local SUIStyle         = require(\"features/sui_style\")\
+local Badges           = require(\"features/library/sui_mosaic_badges\")\
+local CaptionStrip     = require(\"features/library/sui_caption_strip_patches\")\
+local CoverOverrides   = require(\"features/library/sui_cover_overrides\")\
+local CoverWidgets     = require(\"features/library/sui_cover_widgets\")\
+local ItemClasses      = require(\"features/library/sui_cover_item_classes\")\
+local Plan             = require(\"features/library/sui_folder_cover_plan\")\
+local Settings         = require(\"features/library/sui_foldercovers_settings\")\
+local _                = require(\"infra/sui_i18n\").translate\
+\
+local STATE = ItemClasses.MOSAIC_STATE\
+\
+local M = {}\
+\
+local METHODS = {}     -- functions of the grid item class, by name\
+local native  = {}     -- the class functions they call\
+local BookInfoManager  -- set by install\
+local ReadCollection   -- set by install\
+local strip            -- CaptionStrip.measure() of this session, set by install\
+\
+-- True while the native init runs, which calls update() on a cell already\
+-- reduced by the strip.\
+local in_init = false\
+\
+-- Room for the cover image in the cell being updated.\
+local target_w, target_h\
+\
+-- KOReader's mark of books in a collection: its size and widget, locals of\
+-- the native paintTo. `size_i` and `widget_i` are their upvalue indices.\
+local mark = {}\
+\
+-- Largest 2:3 size within max_w x max_h.\
+local function fit2x3(max_w, max_h)\
+    local ratio = 2 / 3\
+    if max_w / max_h > ratio then return math.floor(max_h * ratio), max_h end\
+    return max_w, math.floor(max_w / ratio)\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- 2:3 book covers\
+-- ---------------------------------------------------------------------------\
+\
+-- The ImageWidget class the native update builds covers with, while replaced:\
+-- { index, class }.\
+local replaced_image\
+\
+-- Makes the native update build its covers in the 2:3 format when that cover\
+-- mode is set.\
+local function replaceImageWidget(userpatch)\
+    local class, index = userpatch.getUpValue(native.update, \"ImageWidget\")\
+    if not class then return end\
+    local StretchedImage = class:extend({})\
+    function StretchedImage:init()\
+        if class.init then class.init(self) end\
+        if Settings.getCoverMode() ~= \"2_3\" or not target_w then return end\
+        self.scale_factor = nil\
+        self.stretch_limit_percentage = 50\
+        self.width, self.height = fit2x3(target_w, target_h)\
+    end\
+    debug.setupvalue(native.update, index, StretchedImage)\
+    replaced_image = { index = index, class = class }\
+end\
+\
+local function restoreImageWidget()\
+    if not replaced_image then return end\
+    debug.setupvalue(native.update, replaced_image.index, replaced_image.class)\
+    replaced_image = nil\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Folder covers\
+-- ---------------------------------------------------------------------------\
+\
+-- Display settings every folder-cover builder consumes, read in one place.\
+local function readDisplay()\
+    local name = CE.getNameOptions()\
+    return {\
+        -- The caption strip already shows the folder's name.\
+        show_name     = strip.h == 0 and CE.isShown(\"name\"),\
+        label_opacity = name.opacity,\
+        label_layout  = name.layout,\
+        label_pos     = name.position,\
+        label_color   = name.color,\
+        label_scale   = name.scale_pct / 100,\
+        badge = {\
+            hidden   = not CE.isShown(\"count\"),\
+            scale    = CE.getScale(),\
+            color    = CE.getColor(\"count\"),\
+            position = CE.getVariant(\"count\"),\
+        },\
+    }\
+end\
+\
+-- True when a visible SimpleUI screen puts the folder covers off: the screen\
+-- paints first, and the grid is updated on the next tick.\
+local function deferToScreen(menu)\
+    local function screenVisible()\
+        local ScreenEngine = package.loaded[\"engines/sui_screen_engine\"]\
+        return ScreenEngine and #ScreenEngine.visibleScreenIds() > 0\
+    end\
+    if menu._fc_hs_deferred or not screenVisible() then return false end\
+    menu._fc_hs_deferred = true\
+    UIManager:nextTick(function()\
+        menu._fc_hs_deferred = false\
+        if screenVisible() then return end\
+        local FileManager = package.loaded[\"apps/filemanager/filemanager\"]\
+        local fm = FileManager and FileManager.instance\
+        if fm and not fm.tearing_down then menu:updateItems() end\
+    end)\
+    return true\
+end\
+\
+-- Gives a folder cell its cover.\
+local function drawFolderCover(self)\
+    local entry, menu = self.entry, self.menu\
+    if self._foldercover_processed or menu.no_refresh_covers then return end\
+    if not (self.do_cover_image and Settings.isEnabled()) then return end\
+    if not Plan.isFolderRow(entry) or not self.mandatory then return end\
+    if deferToScreen(menu) or not entry.path then return end\
+\
+    local display = readDisplay()\
+    local quad = Plan.resolveStyle(menu, entry.path, entry) == \"quad\"\
+    -- A user-picked book leads a single cover and takes precedence over a\
+    -- static image; in quad the static image takes precedence.\
+    local lead = not quad and CoverOverrides.get(entry.path, true) or nil\
+    local image = not lead and Plan.isRealFolder(entry) and Plan.dotCover(entry.path)\
+    if image then\
+        self:_setFolderCover(image, display)\
+        return\
+    end\
+    self:_applyCoverPlan(\
+        Plan.forItem(self, BookInfoManager, quad and Plan.QUAD_SLOTS or 1, lead),\
+        quad, display)\
+end\
+\
+-- Builds and installs a single-image cover widget.\
+-- `img` = { file=path, cache=bool } or { data=blitbuffer, w=n, h=n, owned=bool }\
+-- (owned: freed with the widget)\
+function METHODS._setFolderCover(self, img, display, complete)\
+    display = display or readDisplay()\
+    local border, backing, max_w, max_h = CoverWidgets.computeCellGeometry(self, not CE.isShown(\"stack\"))\
+    local options = { stretch_limit_percentage = 50 }\
+    options.width, options.height = fit2x3(max_w, max_h)\
+    if img.file then\
+        options.file          = img.file\
+        options.file_do_cache = img.cache ~= false\
+    end\
+    if img.data then\
+        options.image            = img.data\
+        options.image_disposable = img.owned == true\
+    end\
+    local image   = ImageWidget:new(options)\
+    local size    = image:getSize()\
+    local content = FrameContainer:new{ padding = 0, bordersize = border, image }\
+    CoverWidgets.installWidget(self,\
+        CoverWidgets.assembleCoverWidget(self, content, size, border, backing, display), complete)\
+end\
+\
+-- Placeholder cover showing `title`, with the same framed layout as books\
+-- without a cover.\
+function METHODS._setPlaceholderCover(self, display, title)\
+    display = display or readDisplay()\
+    self._foldercover_processed = true\
+    local border, backing, max_w, max_h = CoverWidgets.computeCellGeometry(self, not CE.isShown(\"stack\"))\
+    local w, h    = CoverPlaceholder.fitSize(max_w, max_h)\
+    local content = FrameContainer:new{ padding = 0, bordersize = border,\
+        CoverPlaceholder.build(w, h, title, nil) }\
+    CoverWidgets.installWidget(self,\
+        CoverWidgets.assembleCoverWidget(self, content, Geom:new{ w = w, h = h }, border, backing, display))\
+end\
+\
+-- Paints the covers a plan has ready and keeps the cell waiting for the\
+-- rest: an incomplete cover is repainted, and refreshed on screen, as more\
+-- of its books are extracted. A folder whose books have no cover art\
+-- (none, or ignored) gets the placeholder with its name; a bookless folder\
+-- gets the \"Empty folder\" placeholder when that option is on (Plan.showsEmpty).\
+function METHODS._applyCoverPlan(self, plan, quad, display)\
+    local ready = #plan.covers\
+    if ready > 0 then\
+        if quad then\
+            local border, backing, max_w, max_h =\
+                CoverWidgets.computeCellGeometry(self, not CE.isShown(\"stack\"))\
+            local widget = CoverWidgets.buildQuadCover(\
+                self, plan.covers, border, backing, max_w, max_h, display)\
+            if widget then CoverWidgets.installWidget(self, widget, plan.complete) end\
+        else\
+            self:_setFolderCover(plan.covers[1], display, plan.complete)\
+        end\
+        -- Inside a periodic update pass the menu refreshes only completed\
+        -- cells, so a cover that grew while incomplete requests its own.\
+        if self._fc_queued and not plan.complete and ready > (self._fc_painted or 0) then\
+            UIManager:setDirty(self.menu.show_parent, function()\
+                return \"ui\", self.refresh_dimen or self[1].dimen,\
+                    self.menu.show_parent.dithered\
+            end)\
+        end\
+        self._fc_painted = ready\
+    elseif plan.complete and plan.seen > 0 then\
+        self:_setPlaceholderCover(display, Plan.folderName(self))\
+    elseif plan.complete and Plan.showsEmpty(self.entry, plan) then\
+        self:_setPlaceholderCover(display, _(\"Empty folder\"))\
+    end\
+    if not plan.complete then\
+        Plan.await(self, BookInfoManager, plan.requests)\
+    end\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Building a cell\
+-- ---------------------------------------------------------------------------\
+\
+local function nativeInit(self)\
+    in_init = true\
+    local ok, err = pcall(native.init, self)\
+    in_init = false\
+    if not ok then error(err, 0) end\
+end\
+\
+-- The cell is laid out in the height the strip leaves free, then takes its\
+-- full grid slot again.\
+function METHODS.init(self)\
+    ItemClasses.shrunk(self, 0, strip.h, nativeInit)\
+end\
+\
+-- Runs the native update on a cell reduced to its cover's room. Returns the\
+-- series index of the record it read, if any, when `badges` shows it: no\
+-- second query, and never older than that record.\
+local function updateReduced(self, badges, ...)\
+    target_w, target_h = self.width - 2 * Size.border.thin, self.height - 2 * Size.border.thin\
+    local series_index\
+    local getBookInfo = BookInfoManager.getBookInfo\
+    if badges.show_series and self.filepath then\
+        BookInfoManager.getBookInfo = function(bim, filepath, ...)\
+            local info = getBookInfo(bim, filepath, ...)\
+            if filepath == self.filepath and info and info.series then series_index = info.series_index end\
+            return info\
+        end\
+    end\
+    local ok, err = pcall(native.update, self, ...)\
+    BookInfoManager.getBookInfo = getBookInfo\
+    if not ok then error(err, 0) end\
+    return series_index\
+end\
+\
+-- Runs the native update without the cover's shadow's room. Returns what\
+-- updateReduced does.\
+local function nativeUpdate(self, badges, ...)\
+    local inset = ItemClasses.shadowInset(self)\
+    local series_index = ItemClasses.shrunk(self, inset, inset, updateReduced, badges, ...)\
+\
+    -- The native update decides on the progress bar from the reduced height:\
+    -- its own condition is applied again for the full cell.\
+    if not in_init and strip.h > 0 and not self.show_progress_bar and self.percent_finished\
+            and self.status ~= \"complete\" and self.status ~= \"dnf\"\
+            and BookInfoManager:getSetting(\"show_progress_in_mosaic\") then\
+        self.show_progress_bar = true\
+    end\
+    return series_index\
+end\
+\
+-- Reads KOReader's collection mark, which it makes anew when the grid changes.\
+local function readCollectionMark()\
+    if not mark.searched then\
+        mark.searched = true\
+        local i = 1\
+        local name = debug.getupvalue(native.paintTo, i)\
+        while name do\
+            if name == \"corner_mark_size\" then mark.size_i = i end\
+            if name == \"collection_mark\"  then mark.widget_i = i end\
+            i = i + 1\
+            name = debug.getupvalue(native.paintTo, i)\
+        end\
+    end\
+    local _name\
+    if mark.size_i   then _name, mark.size   = debug.getupvalue(native.paintTo, mark.size_i) end\
+    if mark.widget_i then _name, mark.widget = debug.getupvalue(native.paintTo, mark.widget_i) end\
+end\
+\
+local function updateCell(self, ...)\
+    local badges = Settings.badgeSettings()\
+    self._fc_progress_mode = badges.progress_mode\
+    CaptionStrip.clear(self)\
+    local series_index = nativeUpdate(self, badges, ...)\
+    readCollectionMark()\
+    if not self.is_directory and not self.file_deleted and self.filepath then\
+        Badges.prepare(self, badges, series_index, ReadCollection)\
+    end\
+    drawFolderCover(self)\
+end\
+\
+-- The cell is updated in the height above the strip, which init has already\
+-- taken off.\
+function METHODS.update(self, ...)\
+    ItemClasses.shrunk(self, 0, in_init and 0 or strip.h, updateCell, ...)\
+end\
+\
+function METHODS.free(self)\
+    Badges.clear(self)\
+    CaptionStrip.clear(self)\
+    if native.free then native.free(self) end\
+end\
+\
+function METHODS.onFocus(self)\
+    self._underline_container.color = self._fc_underline_color or Settings.underlineColor()\
+    return true\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Painting a cell\
+-- ---------------------------------------------------------------------------\
+\
+-- The cover frame of a book cell.\
+local function coverFrame(item)\
+    return item[1] and item[1][1] and item[1][1][1]\
+end\
+\
+-- Screen area of a book's cover, nil when it has none. The frame knows its\
+-- place once painted, else the cover is centred in the cell at (x, y).\
+local function coverRect(item, x, y)\
+    local frame = coverFrame(item)\
+    local dimen = frame and frame.dimen\
+    if not dimen then return nil end\
+    if dimen.x and dimen.x ~= 0 then return dimen end\
+    return Geom:new{\
+        x = x + math.floor((item.width - dimen.w) / 2 + 0.5),\
+        y = y + math.floor((item.height - dimen.h) / 2 + 0.5),\
+        w = dimen.w, h = dimen.h,\
+    }\
+end\
+\
+-- Paints a book cell without the native marks the plugin's own replace: the\
+-- dog-ear in the \"banner\" and \"none\" progress modes, and in \"banner\" the\
+-- collection mark too. They are hidden through the fields the native paintTo\
+-- reads.\
+local function paintNative(self, bb, x, y)\
+    local mode, menu = self._fc_progress_mode, self.menu\
+    if self.is_directory or not (mode == \"banner\" or mode == \"none\") then\
+        native.paintTo(self, bb, x, y)\
+        return\
+    end\
+    local hint, icon, opened = self.do_hint_opened, self.shortcut_icon, self.been_opened\
+    local menu_name = menu and menu.name\
+    self.do_hint_opened = false\
+    if mode == \"banner\" then\
+        self.shortcut_icon = nil\
+        -- The native grid draws no collection mark in the collections window.\
+        if menu then menu.name = \"collections\" end\
+        -- The progress bar stops short of the collection mark as it does of\
+        -- the dog-ear, which a book not opened has none of.\
+        if self.show_progress_bar and self._fc_in_collection then\
+            self.do_hint_opened = true\
+            self.been_opened    = false\
+        end\
+    end\
+    local ok, err = pcall(native.paintTo, self, bb, x, y)\
+    self.do_hint_opened, self.shortcut_icon, self.been_opened = hint, icon, opened\
+    if menu then menu.name = menu_name end\
+    if not ok then error(err, 0) end\
+end\
+\
+-- Collection mark of the \"banner\" mode, in the cover's bottom corner at the\
+-- end of the line.\
+local function paintCollectionMark(self, bb, x, y)\
+    if self.is_directory or self._fc_progress_mode ~= \"banner\" or not self._fc_in_collection then return end\
+    local menu_name = self.menu and self.menu.name\
+    if not menu_name or menu_name == \"collections\" then return end\
+    local frame = coverFrame(self)\
+    if not (mark.size and mark.widget and frame and frame.dimen) then return end\
+    local w, h = frame.dimen.w, frame.dimen.h\
+    local mx = BD.mirroredUILayout() and math.floor((self.width - w) / 2)\
+        or self.width - math.ceil((self.width - w) / 2) - mark.size\
+    local my = self.height - math.ceil((self.height - h) / 2) - mark.size\
+    local size = mark.size - frame.bordersize\
+    bb:paintRect(x + mx, y + my + frame.bordersize, size, size, SUIStyle.COLOR.gray_soft)\
+    mark.widget:paintTo(bb, x + mx, y + my)\
+end\
+\
+local function paintWithMarks(self, bb, x, y)\
+    x, y = math.floor(x), math.floor(y)\
+    paintNative(self, bb, x, y)\
+    paintCollectionMark(self, bb, x, y)\
+    if self.is_directory or self.file_deleted then return end\
+    local cover = coverRect(self, x, y)\
+    if cover then Badges.paint(self, bb, cover, mark.size) end\
+end\
+\
+-- Repaints the description hint on the cover's right edge over the shadow,\
+-- on a solid background so the shadow does not show through it.\
+local function paintDescriptionHint(item, bb, cover)\
+    if not item.has_description or BookInfoManager:getSetting(\"no_hint_description\") then return end\
+    local w = Screen:scaleBySize(3)\
+    local h = math.ceil(cover.h / 8)\
+    local x = BD.mirroredUILayout() and (cover.x - w + 1) or (cover.x + cover.w - 1)\
+    bb:paintRect(x, cover.y, w, h, Blitbuffer.COLOR_WHITE)\
+    bb:paintBorder(x, cover.y, w, h, 1)\
+end\
+\
+-- Book covers are painted in the cell minus their shadow's room, so the\
+-- cover and its marks centre on the cover; the shadow is then cast beside it.\
+function METHODS.paintTo(self, bb, x, y)\
+    local inset = ItemClasses.shadowInset(self)\
+    if inset == 0 then return paintWithMarks(self, bb, x, y) end\
+    ItemClasses.shrunk(self, inset, inset, paintWithMarks, bb, x, y)\
+    local frame = coverFrame(self)\
+    local cover = frame and frame.dimen\
+    if cover then\
+        CoverShadow.paintRect(bb, cover.x, cover.y, cover.w, cover.h, inset)\
+        paintDescriptionHint(self, bb, cover)\
+    end\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Install\
+-- ---------------------------------------------------------------------------\
+\
+-- Returns the grid item class and the caption strip its cells leave room for\
+-- (see CaptionStrip.measure), nil without the grid or when already installed.\
+function M.install(book_info_manager)\
+    local MosaicMenuItem, userpatch = ItemClasses.mosaic()\
+    local state = MosaicMenuItem and HookState.acquire(MosaicMenuItem, STATE)\
+    if not state then return nil end\
+    BookInfoManager = book_info_manager\
+    local ok_rc, collections = pcall(require, \"readcollection\")\
+    ReadCollection = ok_rc and collections or nil\
+    -- The strip takes its height from every cell, for this session.\
+    strip = CaptionStrip.measure()\
+    MosaicMenuItem._simpleui_strip_h = strip.h\
+    HookState.addMethods(state, MosaicMenuItem, METHODS, native)\
+    mark = {}\
+    replaceImageWidget(userpatch)\
+    return MosaicMenuItem, strip\
+end\
+\
+function M.uninstall()\
+    local MosaicMenuItem = ItemClasses.mosaic()\
+    if not (MosaicMenuItem and HookState.release(MosaicMenuItem, STATE)) then return end\
+    restoreImageWidget()\
+    MosaicMenuItem._simpleui_strip_h = nil\
+end\
+\
+return M\
+",
+    ["features/library/sui_placeholder_patches"] = "-- sui_placeholder_patches.lua — Simple UI\
+-- Grid items build their no-cover widget from a class local to the native\
+-- grid menu. Swapping that upvalue renders the shared generated cover\
+-- (engines/sui_cover_placeholder.lua) instead. Independent of the folder\
+-- cover toggle.\
+\
+local util        = require(\"util\")\
+local HookState   = require(\"infra/sui_hook_state\")\
+local ItemClasses = require(\"features/library/sui_cover_item_classes\")\
+\
+local M = {}\
+\
+local _placeholder_class\
+\
+-- Adapter exposing the constructor contract of the native class.\
+local function _placeholderClass()\
+    if _placeholder_class then return _placeholder_class end\
+    local Placeholder = require(\"engines/sui_cover_placeholder\")\
+    _placeholder_class = {\
+        new = function(_, opts)\
+            local w, h  = Placeholder.fitSize(opts.width, opts.height)\
+            local title = opts.title or (opts.filename and (util.splitFileNameSuffix(opts.filename)))\
+            local cover = Placeholder.build(w, h, title, opts.authors or nil)\
+            cover.dim = opts.file_deleted\
+            return cover\
+        end,\
+    }\
+    return _placeholder_class\
+end\
+\
+-- The unwrapped native update: the upvalue lives on the original function,\
+-- not on the folder-cover wrapper.\
+local function _nativeUpdate(MosaicMenuItem)\
+    return HookState.original(MosaicMenuItem, ItemClasses.MOSAIC_STATE, \"update\") or MosaicMenuItem.update\
+end\
+\
+function M.install()\
+    local MosaicMenuItem, userpatch = ItemClasses.mosaic()\
+    if not MosaicMenuItem or MosaicMenuItem._simpleui_placeholder_n then return end\
+\
+    local update = _nativeUpdate(MosaicMenuItem)\
+    local native, idx = userpatch.getUpValue(update, \"FakeCover\")\
+    if not native then return end\
+\
+    local replacement = _placeholderClass()\
+    debug.setupvalue(update, idx, replacement)\
+    MosaicMenuItem._simpleui_placeholder_update = update\
+    MosaicMenuItem._simpleui_placeholder_class = replacement\
+    MosaicMenuItem._simpleui_placeholder_n    = idx\
+    MosaicMenuItem._simpleui_placeholder_orig = native\
+end\
+\
+function M.uninstall()\
+    local MosaicMenuItem = ItemClasses.mosaic()\
+    if not (MosaicMenuItem and MosaicMenuItem._simpleui_placeholder_n) then return end\
+\
+    -- Restore the exact function we patched, and only while we still own its\
+    -- upvalue. Another plugin may have wrapped update or replaced FakeCover.\
+    local update = MosaicMenuItem._simpleui_placeholder_update\
+    local idx = MosaicMenuItem._simpleui_placeholder_n\
+    if update then\
+        local name, value = debug.getupvalue(update, idx)\
+        if name == \"FakeCover\" and value == MosaicMenuItem._simpleui_placeholder_class then\
+            debug.setupvalue(update, idx, MosaicMenuItem._simpleui_placeholder_orig)\
+        end\
+    end\
+    MosaicMenuItem._simpleui_placeholder_n    = nil\
+    MosaicMenuItem._simpleui_placeholder_orig = nil\
+    MosaicMenuItem._simpleui_placeholder_update = nil\
+    MosaicMenuItem._simpleui_placeholder_class = nil\
+end\
+\
+return M\
+",
+    ["features/quickactions/sui_qa_editor"] = "-- sui_qa_editor.lua — Simple UI\
+-- Editor of a custom quick action: its name, action, icon and group members.\
+\
+local UIManager = require(\"ui/uimanager\")\
+local Config    = require(\"infra/sui_config\")\
+local QA        = require(\"features/sui_quickactions\")\
+local UI        = require(\"infra/sui_core\")\
+local _         = require(\"infra/sui_i18n\").translate\
+local N_        = require(\"infra/sui_i18n\").ngettext\
+\
+local M = {}\
+\
+-- ---------------------------------------------------------------------------\
+-- Plugin scanner\
+-- ---------------------------------------------------------------------------\
+\
+local function _scanFMPlugins()\
+    local fm = package.loaded[\"apps/filemanager/filemanager\"]\
+    fm = fm and fm.instance\
+    if not fm then return {} end\
+    local known = {\
+        { key = \"history\",          method = \"onShowHist\",                      title = _(\"History\")           },\
+        { key = \"bookinfo\",         method = \"onShowBookInfo\",                  title = _(\"Book Info\")         },\
+        { key = \"collections\",      method = \"onShowColl\",                      title = _(\"Favorites\")         },\
+        { key = \"collections\",      method = \"onShowCollList\",                  title = _(\"Collections\")       },\
+        { key = \"filesearcher\",     method = \"onShowFileSearch\",                title = _(\"File Search\")       },\
+        { key = \"folder_shortcuts\", method = \"onShowFolderShortcutsDialog\",     title = _(\"Folder Shortcuts\")  },\
+        { key = \"dictionary\",       method = \"onShowDictionaryLookup\",          title = _(\"Dictionary Lookup\") },\
+        { key = \"wikipedia\",        method = \"onShowWikipediaLookup\",           title = _(\"Wikipedia Lookup\")  },\
+    }\
+    local results = {}\
+    for _, entry in ipairs(known) do\
+        local mod = fm[entry.key]\
+        if mod and type(mod[entry.method]) == \"function\" then\
+            results[#results + 1] = { fm_key = entry.key, fm_method = entry.method, title = entry.title }\
+        end\
+    end\
+    local native_keys = {\
+        screenshot=true, menu=true, history=true, bookinfo=true, collections=true,\
+        filesearcher=true, folder_shortcuts=true, languagesupport=true,\
+        dictionary=true, wikipedia=true, devicestatus=true, devicelistener=true,\
+        networklistener=true,\
+    }\
+    local our_name  = \"simpleui\"\
+    local seen_keys = {}\
+    local fm_val_to_key = {}\
+    for k, v in pairs(fm) do\
+        if type(k) == \"string\" and type(v) == \"table\" then fm_val_to_key[v] = k end\
+    end\
+    for i = 1, #fm do\
+        local val = fm[i]\
+        if type(val) ~= \"table\" or type(val.name) ~= \"string\" then goto cont end\
+        local fm_key = fm_val_to_key[val]\
+        if not fm_key or native_keys[fm_key] or seen_keys[fm_key] or fm_key == our_name then goto cont end\
+        if type(val.addToMainMenu) ~= \"function\" then goto cont end\
+        seen_keys[fm_key] = true\
+        local method = nil\
+        for _, pfx in ipairs({\"onShow\",\"show\",\"open\",\"launch\",\"onOpen\"}) do\
+            if type(val[pfx]) == \"function\" then method = pfx; break end\
+        end\
+        if not method then\
+            local cap = \"on\" .. fm_key:sub(1,1):upper() .. fm_key:sub(2)\
+            if type(val[cap]) == \"function\" then method = cap end\
+        end\
+        if not method then\
+            local probe = {}\
+            local ok = pcall(function() val:addToMainMenu(probe) end)\
+            if ok then\
+                local entry = probe[fm_key] or probe[val.name]\
+                if entry and type(entry.callback) == \"function\" then\
+                    local cb = entry.callback\
+                    val._sui_launch = function(_self) cb() end\
+                    method = \"_sui_launch\"\
+                end\
+            end\
+        end\
+        if method then\
+            local raw     = (val.name or fm_key):gsub(\"^filemanager\", \"\")\
+            local display = raw:sub(1,1):upper() .. raw:sub(2)\
+            local probe2 = {}\
+            local ok2 = pcall(function() val:addToMainMenu(probe2) end)\
+            if ok2 then\
+                local entry2 = probe2[fm_key] or probe2[val.name]\
+                if entry2 and type(entry2.text) == \"string\" and entry2.text ~= \"\" then\
+                    display = entry2.text\
+                end\
+            end\
+            results[#results + 1] = { fm_key = fm_key, fm_method = method, title = display }\
+        end\
+        ::cont::\
+    end\
+    table.sort(results, function(a, b) return a.title < b.title end)\
+    return results\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- Create / Edit dialog\
+-- ---------------------------------------------------------------------------\
+\
+function M.showQuickActionDialog(plugin, qa_id, on_done)\
+    local ActionSheet      = require(\"engines/sui_action_sheet\")\
+    local getNonFavColl    = Config.getNonFavoritesCollections\
+    local collections      = getNonFavColl and getNonFavColl() or {}\
+    table.sort(collections, function(a, b) return a:lower() < b:lower() end)\
+\
+    local cfg         = qa_id and Config.getCustomQAConfig(qa_id) or {}\
+    local start_path  = cfg.path or G_reader_settings:readSetting(\"home_dir\") or \"/\"\
+    local chosen_icon = cfg.icon\
+    local dlg_title   = qa_id and _(\"Edit Quick Action\") or _(\"New Quick Action\")\
+\
+    local current_action_type = nil\
+    local current_action_val1 = nil\
+    local current_action_val2 = nil\
+    local current_action_title = nil\
+    local pending_group_items = qa_id and cfg.qa_folder and QA.getQAFolderItems(qa_id) or {}\
+\
+    if cfg.qa_folder then\
+        current_action_type = \"group\"\
+        current_action_title = _(\"Group\")\
+    elseif cfg.dispatcher_action and cfg.dispatcher_action ~= \"\" then\
+        current_action_type = \"dispatcher\"\
+        current_action_val1 = cfg.dispatcher_action\
+        current_action_title = cfg.dispatcher_action\
+    elseif cfg.plugin_key and cfg.plugin_key ~= \"\" then\
+        current_action_type = \"plugin\"\
+        current_action_val1 = cfg.plugin_key\
+        current_action_val2 = cfg.plugin_method\
+        current_action_title = cfg.plugin_key\
+    elseif cfg.collection and cfg.collection ~= \"\" then\
+        current_action_type = \"collection\"\
+        current_action_val1 = cfg.collection\
+        current_action_title = cfg.collection\
+    elseif cfg.path and cfg.path ~= \"\" then\
+        current_action_type = \"path\"\
+        current_action_val1 = cfg.path\
+        current_action_title = cfg.path:match(\"([^/]+)$\") or cfg.path\
+    end\
+\
+    local function iconButtonLabel(default_lbl)\
+        if not chosen_icon then return default_lbl or _(\"Icon: Default\") end\
+        local nerd_char = Config.nerdIconChar(chosen_icon)\
+        if nerd_char then\
+            local hex = chosen_icon:match(\"nerd:(.+)\")\
+            return _(\"Icon\") .. \": \" .. nerd_char .. \" (\" .. hex .. \")\"\
+        end\
+        local fname = chosen_icon:match(\"([^/]+)$\") or chosen_icon\
+        local stem  = (fname:match(\"^(.+)%.[^%.]+$\") or fname):gsub(\"_\", \" \")\
+        return _(\"Icon\") .. \": \" .. stem\
+    end\
+\
+    local function commitQA(final_label, path, coll, default_icon, fm_key, fm_method, dispatcher_action, is_folder)\
+        local final_id = qa_id or Config.nextCustomQAId()\
+        if not qa_id then\
+            local list = Config.getCustomQAList()\
+            list[#list + 1] = final_id\
+            Config.saveCustomQAList(list)\
+        end\
+        Config.saveCustomQAConfig(final_id, final_label, path, coll,\
+            chosen_icon or default_icon, fm_key, fm_method, dispatcher_action, is_folder)\
+        if is_folder then\
+            QA.saveQAFolderItems(final_id, pending_group_items)\
+        end\
+        QA.invalidateCustomQACache()\
+        plugin:_rebuildAllNavbars()\
+        if on_done then on_done() end\
+    end\
+\
+    -- The editor sheet. Its pickers are pages of it, so it keeps what was\
+    -- typed while they are shown.\
+    local form\
+    local openActionPicker, openIconPicker\
+\
+    -- Label of the action row, label of the entry that picks the default icon\
+    -- and the icon the action type shows by default.\
+    local function describeAction()\
+        local label        = _(\"Action\") .. \": \"\
+        local default_lbl  = _(\"Default\")\
+        local icon_default = Config.CUSTOM_ICON\
+        if current_action_type == \"path\" or current_action_type == \"collection\" then\
+            label       = label .. (current_action_title or \"\")\
+            default_lbl = _(\"Default (Folder)\")\
+        elseif current_action_type == \"plugin\" then\
+            label        = label .. (current_action_title or \"\")\
+            default_lbl  = _(\"Default (Plugin)\")\
+            icon_default = Config.CUSTOM_PLUGIN_ICON\
+        elseif current_action_type == \"dispatcher\" then\
+            label        = label .. (current_action_title or \"\")\
+            default_lbl  = _(\"Default (System)\")\
+            icon_default = Config.CUSTOM_DISPATCHER_ICON\
+        elseif current_action_type == \"group\" then\
+            label        = label .. string.format(N_(\"Group (%d item)\", \"Group (%d items)\", #pending_group_items), #pending_group_items)\
+            icon_default = Config.CUSTOM_GROUP_ICON\
+        else\
+            label = label .. _(\"None\")\
+        end\
+        return label, default_lbl, icon_default\
+    end\
+\
+    local function formActions()\
+        local label, default_lbl, icon_default = describeAction()\
+        return {\
+            { text = label, chevron = true, callback = function() openActionPicker() end },\
+            { text = iconButtonLabel(default_lbl), value_preview = chosen_icon or icon_default,\
+              chevron = true, callback = function() openIconPicker() end },\
+        }\
+    end\
+\
+    -- Redraws the editor after the action or the icon changed; `rename` also\
+    -- names the quick action after the new action.\
+    local function refreshForm(rename)\
+        if rename and current_action_title then form:setFieldText(1, current_action_title) end\
+        form:setActions(formActions())\
+    end\
+\
+    local function setAction(kind, val1, val2, title)\
+        current_action_type  = kind\
+        current_action_val1  = val1\
+        current_action_val2  = val2\
+        current_action_title = title\
+        refreshForm(true)\
+    end\
+\
+    openIconPicker = function()\
+        local _label, default_lbl = describeAction()\
+        QA.showIconPicker{\
+            parent        = form,\
+            icon          = chosen_icon,\
+            default_label = default_lbl,\
+            allow_nerd    = true,\
+            on_select     = function(new_icon)\
+                chosen_icon = new_icon\
+                refreshForm(false)\
+            end,\
+        }\
+    end\
+\
+    -- The pickers below sit on the Action Type page: leaving two pages at\
+    -- once returns to the editor.\
+    local function openFolderPicker()\
+        local ok_pc, PathChooser = pcall(require, \"ui/widget/pathchooser\")\
+        if not ok_pc or not PathChooser then\
+            UI.Notify.toast(_(\"Path chooser not available.\"))\
+            return\
+        end\
+        UIManager:show(PathChooser:new{\
+            select_directory = true,\
+            select_file      = false,\
+            show_files       = false,\
+            path             = start_path,\
+            onConfirm        = function(chosen_path)\
+                chosen_path = chosen_path:gsub(\"/$\", \"\")\
+                form:closePage()\
+                setAction(\"path\", chosen_path, nil, chosen_path:match(\"([^/]+)$\") or chosen_path)\
+            end,\
+        })\
+    end\
+\
+    local function openCollectionPicker()\
+        local items = {}\
+        for _i, coll_name in ipairs(collections) do\
+            local name = coll_name\
+            items[#items + 1] = { text = name, callback = function()\
+                setAction(\"collection\", name, nil, name)\
+            end }\
+        end\
+        ActionSheet.pick{ parent = form, levels = 2, title = _(\"Collection\"), icon = \"collections\", items = items }\
+    end\
+\
+    local function openPluginPicker()\
+        local plugin_actions = _scanFMPlugins()\
+        if #plugin_actions == 0 then\
+            UI.Notify.toast(_(\"No plugins found.\"))\
+            return\
+        end\
+        table.sort(plugin_actions, function(a, b) return a.title:lower() < b.title:lower() end)\
+        local items = {}\
+        for _i, a in ipairs(plugin_actions) do\
+            local _a = a\
+            items[#items + 1] = { text = _a.title, callback = function()\
+                setAction(\"plugin\", _a.fm_key, _a.fm_method, _a.title)\
+            end }\
+        end\
+        ActionSheet.pick{ parent = form, levels = 2, title = _(\"Plugin\"), icon = \"plugin\", items = items }\
+    end\
+\
+    local function openDispatcherPicker()\
+        local actions = QA.scanSystemActions()\
+        if #actions == 0 then\
+            UI.Notify.toast(_(\"No system actions found.\"))\
+            return\
+        end\
+        table.sort(actions, function(a, b) return a.title:lower() < b.title:lower() end)\
+        local items = {}\
+        for _i, a in ipairs(actions) do\
+            local _a = a\
+            items[#items + 1] = { text = _a.title, callback = function()\
+                setAction(\"dispatcher\", _a.id, nil, _a.title)\
+            end }\
+        end\
+        ActionSheet.pick{ parent = form, levels = 2, title = _(\"System Actions\"), icon = \"settings\", items = items }\
+    end\
+\
+    -- Group member picker: a page of checked rows, redrawn in place on every\
+    -- toggle. Tap order sets the group's display order; nesting (a group inside a group) is blocked\
+    -- by excluding other qa_folder entries from the pool.\
+    local function openGroupMemberPicker()\
+        local pool = {}\
+        for _i, a in ipairs(Config.ALL_ACTIONS) do\
+            if QA.isAvailable(a.id) then\
+                pool[#pool + 1] = { id = a.id, label = a.id == \"home\" and Config.homeLabel() or a.label }\
+            end\
+        end\
+        for _i, other_id in ipairs(Config.getCustomQAList()) do\
+            if other_id ~= qa_id then\
+                local other_cfg = Config.getCustomQAConfig(other_id)\
+                if not other_cfg.qa_folder then\
+                    pool[#pool + 1] = { id = other_id, label = other_cfg.label }\
+                end\
+            end\
+        end\
+        table.sort(pool, function(a, b) return a.label:lower() < b.label:lower() end)\
+\
+        local selected = {}\
+        local order = {}\
+        for _i, id in ipairs(pending_group_items) do\
+            selected[id] = true\
+            order[#order + 1] = id\
+        end\
+\
+        local items = {}\
+        for _i, a in ipairs(pool) do\
+            local _id  = a.id\
+            local item = { text = a.label, checked = selected[_id] == true }\
+            item.callback = function()\
+                if selected[_id] then\
+                    selected[_id] = nil\
+                    for j, id in ipairs(order) do\
+                        if id == _id then table.remove(order, j); break end\
+                    end\
+                else\
+                    selected[_id] = true\
+                    order[#order + 1] = _id\
+                end\
+                item.checked = selected[_id] == true\
+                form:repaint()\
+            end\
+            items[#items + 1] = item\
+        end\
+\
+        form:showPage{\
+            title    = _(\"Group: select actions\"),\
+            icon     = \"group\",\
+            sections = { ActionSheet.list(items) },\
+            footer   = {\
+                { text = _(\"Cancel\"), callback = function() form:closePage() end },\
+                { text = _(\"Done\"), primary = true, callback = function()\
+                    form:closePage(2)\
+                    pending_group_items = order\
+                    setAction(\"group\", nil, nil, _(\"Group\"))\
+                end },\
+            },\
+        }\
+    end\
+\
+    openActionPicker = function()\
+        form:showPage{\
+            title    = _(\"Action Type\"),\
+            sections = { ActionSheet.list{\
+                { text = _(\"Folder\"), sui_icon = \"folder\", callback = openFolderPicker },\
+                { text = _(\"Collection\"), sui_icon = \"collections\", enabled = #collections > 0,\
+                  chevron = true, callback = openCollectionPicker },\
+                { text = _(\"Plugin\"), sui_icon = \"plugin\", chevron = true, callback = openPluginPicker },\
+                { text = _(\"System Actions\"), sui_icon = \"settings\", chevron = true,\
+                  callback = openDispatcherPicker },\
+                { text = _(\"Group of Quick Actions\"), sui_icon = \"group\", chevron = true,\
+                  callback = openGroupMemberPicker },\
+            } },\
+        }\
+    end\
+\
+    form = require(\"features/dialogs/sui_dialogs\").form{\
+        flow      = true,\
+        title     = dlg_title,\
+        ok_text   = _(\"Save\"),\
+        fields    = {\
+            { label = _(\"Name\"), value = cfg.label or current_action_title or \"\", hint = _(\"Action name…\") },\
+        },\
+        actions   = formActions(),\
+        validate  = function()\
+            if not current_action_type then return _(\"Please select an action.\") end\
+        end,\
+        on_submit = function(texts)\
+            local _label, _default_lbl, icon_default = describeAction()\
+            local final_label = Config.sanitizeLabel(texts[1]) or current_action_title or _(\"Action\")\
+\
+            local p_path, p_coll, p_pk, p_pm, p_da\
+            if current_action_type == \"path\" then p_path = current_action_val1\
+            elseif current_action_type == \"collection\" then p_coll = current_action_val1\
+            elseif current_action_type == \"plugin\" then p_pk = current_action_val1; p_pm = current_action_val2\
+            elseif current_action_type == \"dispatcher\" then p_da = current_action_val1\
+            end\
+\
+            commitQA(final_label, p_path, p_coll, chosen_icon or icon_default, p_pk, p_pm, p_da,\
+                current_action_type == \"group\" or nil)\
+        end,\
+    }\
+    if not qa_id then openActionPicker() end\
+end\
+\
+return M\
+",
+    ["features/quickactions/sui_qa_icon_picker"] = "-- sui_qa_icon_picker.lua — Simple UI\
+-- Icon picker shared by the quick actions, Style → Icons and the Launcher.\
+\
+local lfs       = require(\"libs/libkoreader-lfs\")\
+local UIManager = require(\"ui/uimanager\")\
+local Config    = require(\"infra/sui_config\")\
+local QA        = require(\"features/sui_quickactions\")\
+local SUIStyle  = require(\"features/sui_style\")\
+local _         = require(\"infra/sui_i18n\").translate\
+\
+local M = {}\
+\
+local function _loadCustomIconList()\
+    local icons = {}\
+    local attr  = lfs.attributes(QA.ICONS_DIR)\
+    if not attr or attr.mode ~= \"directory\" then return icons end\
+    for fname in lfs.dir(QA.ICONS_DIR) do\
+        if fname:match(\"%.[Ss][Vv][Gg]$\") or fname:match(\"%.[Pp][Nn][Gg]$\") then\
+            local path  = QA.ICONS_DIR .. \"/\" .. fname\
+            local label = (fname:match(\"^(.+)%.[^%.]+$\") or fname):gsub(\"_\", \" \")\
+            icons[#icons + 1] = { path = path, label = label }\
+        end\
+    end\
+    table.sort(icons, function(a, b) return a.label:lower() < b.label:lower() end)\
+    return icons\
+end\
+\
+-- Page to type the hex codepoint of a Nerd Font symbol. The first OK previews\
+-- the symbol and the second confirms it; editing the text starts over. An\
+-- empty text picks the default icon.\
+local function _showNerdIconPage(sheet, current_icon, on_pick)\
+    local hex = current_icon and current_icon:match(\"^nerd:([0-9A-Fa-f]+)$\") or \"\"\
+    local note, pending, submit\
+\
+    local function parse(raw)\
+        local code = raw:match(\"^([0-9A-Fa-f]+)$\")\
+        if not (code and #code <= 6) then\
+            return nil, _(\"Invalid input. Please enter 1–6 hexadecimal digits (0–9, A–F).\")\
+        end\
+        local sentinel = \"nerd:\" .. code:upper()\
+        if not Config.nerdIconChar(sentinel) then\
+            return nil, _(\"Codepoint out of valid Unicode range (0–10FFFF).\")\
+        end\
+        return sentinel\
+    end\
+\
+    local function content()\
+        local sections = {\
+            { type = \"field\", id = 1, value = hex:upper(), hint = _(\"hex code, e.g. E001\") },\
+        }\
+        if pending then\
+            sections[#sections + 1] = {\
+                type     = \"preview\",\
+                icon     = pending,\
+                title    = \"U+\" .. pending:match(\"nerd:(.+)\"),\
+                subtitle = _(\"Use this Nerd Font icon?\"),\
+            }\
+        end\
+        sections[#sections + 1] = { type = \"note\", text = note }\
+        return {\
+            sections = sections,\
+            footer = {\
+                { text = _(\"Cancel\"), callback = function() sheet:closePage() end },\
+                { text = pending and _(\"Confirm\") or _(\"OK\"), primary = true, callback = function() submit() end },\
+            },\
+        }\
+    end\
+\
+    local function redraw(new_note, new_pending)\
+        note, pending = new_note, new_pending\
+        sheet:update(content())\
+    end\
+\
+    submit = function()\
+        local raw = require(\"util\").trim(sheet:getFieldText(1))\
+        if raw == \"\" then\
+            on_pick(nil)\
+            return\
+        end\
+        local sentinel, problem = parse(raw)\
+        if not sentinel then\
+            redraw(problem)\
+        elseif sentinel ~= pending then\
+            redraw(nil, sentinel)\
+        else\
+            on_pick(sentinel)\
+        end\
+    end\
+\
+    local page = content()\
+    page.title    = _(\"Nerd Font Icon\")\
+    page.message  = _(\"Enter the Unicode codepoint (hex) of a Nerd Fonts symbol.\\nYou can look up codes with wakamaifondue.com using the file:\\n  /koreader/fonts/nerdfonts/symbols.ttf\\nLeave blank and press OK to remove a Nerd Font icon.\")\
+    page.on_enter = submit\
+    page.on_edit  = function() if note or pending then redraw() end end\
+    sheet:showPage(page)\
+end\
+\
+-- Icon picker. `opts`:\
+--   icon           current icon (path, Nerd sentinel or nil)\
+--   default_label  label of the entry that picks the default icon\
+--   allow_nerd     offer the Nerd Font symbols\
+--   on_select      function(icon|nil) called with the picked icon\
+--   on_cancel      the picker sheet was dismissed\
+--   parent         flow sheet (ActionSheet.show) to show the picker on, as a\
+--                  page, instead of a sheet of its own\
+function M.showIconPicker(opts, on_select_legacy, default_label, allow_nerd, on_cancel, legacy_allow_nerd, legacy_on_cancel)\
+    local handle, key\
+    if type(opts) ~= \"table\" then\
+        if type(allow_nerd) == \"table\" then\
+            handle, key = allow_nerd, on_cancel\
+            allow_nerd, on_cancel = legacy_allow_nerd, legacy_on_cancel\
+        end\
+        opts = { icon = opts, on_select = on_select_legacy,\
+            default_label = default_label, allow_nerd = allow_nerd, on_cancel = on_cancel,\
+            _orbitui_handle = handle, _orbitui_key = key }\
+    end\
+    handle, key = opts._orbitui_handle, opts._orbitui_key\
+    local ActionSheet = require(\"engines/sui_action_sheet\")\
+    local current_icon, on_select, parent = opts.icon, opts.on_select, opts.parent\
+    local icons   = _loadCustomIconList()\
+    local is_nerd = Config.isNerdIcon(current_icon)\
+    local is_svg  = current_icon and not Config.isFontIcon(current_icon)\
+    local sheet   -- the window showing the picker\
+\
+    -- Leaves the picker: closes its sheet, or the `levels` pages it takes on\
+    -- `parent`, and reports the icon.\
+    local function choose(icon, levels)\
+        if parent then parent:closePage(levels) else sheet:close() end\
+        on_select(icon)\
+    end\
+\
+    local items = {{\
+        text     = opts.default_label or _(\"Default\"),\
+        checked  = not current_icon,\
+        callback = function() choose(nil) end,\
+    }}\
+    if opts.allow_nerd then\
+        items[#items + 1] = {\
+            text          = _(\"Nerd Font symbol…\"),\
+            value_preview = is_nerd and current_icon or nil,\
+            checked       = is_nerd,\
+            chevron       = true,\
+            callback      = function()\
+                _showNerdIconPage(sheet, current_icon, function(icon) choose(icon, 2) end)\
+            end,\
+        }\
+    end\
+    for _, picker in ipairs(QA.extraIconPickers or {}) do\
+        local extra = picker\
+        items[#items + 1] = {\
+            text = extra.text,\
+            callback = function()\
+                if parent then parent:closePage() else sheet:close() end\
+                extra.show(current_icon, on_select, function() QA.showIconPicker(opts) end, opts.allow_nerd)\
+            end,\
+        }\
+    end\
+    items[#items + 1] = {\
+        text     = _(\"Browse…\"),\
+        sui_icon = \"folder\",\
+        callback = function()\
+            local AssetBrowser = require(\"engines/sui_asset_browser\")\
+            UIManager:show(AssetBrowser:new{\
+                path       = QA.ICONS_DIR,\
+                -- Matches SUIStyle.safeIconPath exactly (single source of\
+                -- truth) so every format the validator accepts is browsable,\
+                -- and nothing browsable ever gets rejected downstream.\
+                -- Format-specific restrictions narrower than this (e.g. tab\
+                -- bar icons requiring svg/png only) are enforced by each\
+                -- caller's own on_select guard, not by the picker itself.\
+                extensions = SUIStyle.SUPPORTED_ICON_EXTS,\
+                title      = _(\"Choose icon\"),\
+                onConfirm  = function(path) choose(path) end,\
+            })\
+        end,\
+    }\
+    if #icons == 0 then\
+        items[#items + 1] = {\
+            text    = _(\"No icons found in:\") .. \"\\n\" .. QA.ICONS_DIR,\
+            enabled = false,\
+        }\
+    else\
+        for _i, icon in ipairs(icons) do\
+            local p = icon\
+            items[#items + 1] = {\
+                text     = p.label,\
+                preview  = p.path,\
+                checked  = is_svg and current_icon == p.path or false,\
+                callback = function() choose(p.path) end,\
+            }\
+        end\
+    end\
+\
+    local spec = { title = _(\"Choose icon\"), sections = { ActionSheet.list(items) } }\
+    if parent then\
+        sheet = parent\
+        sheet:showPage(spec)\
+    else\
+        spec.name       = \"sui_win_icon_picker\"\
+        spec.flow       = true\
+        spec.on_dismiss = opts.on_cancel\
+        sheet = ActionSheet.show(spec)\
+        if handle and key then handle[key] = sheet end\
+    end\
+end\
+\
+return M\
+",
+    ["features/quickactions/sui_qa_settings"] = "-- sui_qa_settings.lua — Simple UI\
+-- Settings pages of the quick actions: the custom actions and the icons.\
+\
+local Config      = require(\"infra/sui_config\")\
+local QA          = require(\"features/sui_quickactions\")\
+local SUISettings = require(\"infra/sui_store\")\
+local SUIStyle    = require(\"features/sui_style\")\
+local Text        = require(\"infra/sui_text\")\
+local UI          = require(\"infra/sui_core\")\
+local _           = require(\"infra/sui_i18n\").translate\
+local N_          = require(\"infra/sui_i18n\").ngettext\
+\
+local M = {}\
+\
+-- ---------------------------------------------------------------------------\
+-- Icon path guard — picker-time validation\
+-- ---------------------------------------------------------------------------\
+-- Called in every on_select callback that receives a filesystem path.\
+-- nil paths (user chose \"Default\") are always passed through unchanged.\
+-- Invalid paths show a toast and are never saved.\
+\
+local function _guardedSetIcon(path, on_valid)\
+    -- nil = \"reset to default\" — always valid, no file to check.\
+    if path == nil then\
+        on_valid(nil)\
+        return\
+    end\
+    if Config.isNerdIcon(path) then\
+        on_valid(path)\
+        return\
+    end\
+    local ok_ss, SUIStyle = pcall(require, \"features/sui_style\")\
+    local safe = ok_ss and SUIStyle and SUIStyle.safeIconPath(path, nil)\
+    if safe then\
+        on_valid(safe)\
+    else\
+        UI.Notify.toast(_(\"Unsupported icon format.\\nPlease use a PNG or SVG file.\"))\
+    end\
+end\
+\
+-- Puts every quick action icon back to its default: built-in and custom\
+-- actions, Custom Screens and the type defaults.\
+function M.performResetAllQAIcons(plugin)\
+    for _k, slot in ipairs(QA.defaultIconSlots()) do\
+        QA.setDefaultActionIcon(slot.id, nil)\
+    end\
+    for _i, qa_id in ipairs(QA.getCustomQAList()) do\
+        local cfg = SUISettings:get(\"simpleui_qa_\" .. qa_id)\
+        if type(cfg) == \"table\" then\
+            cfg.icon = nil\
+            SUISettings:set(\"simpleui_qa_\" .. qa_id, cfg)\
+        end\
+    end\
+    local ok_cs, CustomScreens = pcall(require, \"infra/sui_custom_screens\")\
+    if ok_cs and CustomScreens then\
+        for _, screen in ipairs(CustomScreens.list()) do\
+            CustomScreens.setIcon(screen.id, nil)\
+        end\
+    end\
+    local ok_ss, SUIStyle = pcall(require, \"features/sui_style\")\
+    if ok_ss and SUIStyle then\
+        for _, s in ipairs(SUIStyle.SLOTS) do\
+            if s.group == \"sui_qa_defaults\" then\
+                SUIStyle.setIcon(s.id, nil)\
+            end\
+        end\
+    end\
+    QA.invalidateCustomQACache()\
+    if plugin then plugin:_rebuildAllNavbars() end\
+    -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+    -- immediate repaint, not just the Homescreen.\
+    local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+    if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+end\
+\
+-- Asks before resetting every icon; `on_done` runs after the reset.\
+local function confirmResetIcons(plugin, on_done)\
+    require(\"features/dialogs/sui_dialogs\").confirm{\
+        text        = _(\"Reset all Quick Actions icons to default?\"),\
+        ok_text     = _(\"Reset\"),\
+        cancel_text = _(\"Cancel\"),\
+        ok_callback = function()\
+            QA.performResetAllQAIcons(plugin)\
+            on_done()\
+        end,\
+    }\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- sui_show_qa_list(plugin, ctx_menu, ctx) — top-level \"Quick Actions\" screen\
+-- ---------------------------------------------------------------------------\
+-- Two entries only, same shape as any other main submenu (Style, Bars, ...):\
+-- no subtitles here, just text (+ the \"✎\" customized-state indicator on\
+-- Quick Action Icons, same convention as Style → Icons) and a chevron.\
+function M.sui_show_qa_list(plugin, ctx_menu, ctx)\
+    local function get_rows()\
+        return {\
+            {\
+                text         = ctx_menu._(\"Quick Actions Icons\") .. (QA.hasCustomIcons() and \"  \\u{270E}\" or \"\"),\
+                show_chevron = true,\
+                on_tap       = function()\
+                    QA.sui_build_qa_icons(plugin, ctx_menu, ctx)\
+                end,\
+            },\
+            {\
+                text         = ctx_menu._(\"Custom Quick Actions\"),\
+                right_value  = string.format(\"%d/%d\", #Config.getCustomQAList(), Config.MAX_CUSTOM_QA),\
+                show_chevron = true,\
+                on_tap       = function()\
+                    QA.sui_show_custom_qa_list(plugin, ctx_menu, ctx)\
+                end,\
+            },\
+        }\
+    end\
+\
+    ctx_menu.show_row_page({\
+        title = ctx_menu._(\"Quick Actions\"),\
+        items_func = get_rows,\
+    })\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- sui_show_custom_qa_list(plugin, ctx_menu, ctx) — \"Custom Quick Actions\"\
+-- sub-screen: the user's custom quick actions plus the \"Create Quick\
+-- Action\" footer.\
+-- ---------------------------------------------------------------------------\
+function M.customQAListParams(plugin, ctx_menu, ctx)\
+    local function get_rows()\
+        local rows = {}\
+\
+        local qa_list = Config.getCustomQAList()\
+        local sorted_qa = {}\
+        for _i, qa_id in ipairs(qa_list) do\
+            local cfg = Config.getCustomQAConfig(qa_id)\
+            sorted_qa[#sorted_qa + 1] = { id = qa_id, label = cfg.label or qa_id }\
+        end\
+        table.sort(sorted_qa, function(a, b) return a.label:lower() < b.label:lower() end)\
+\
+        for _i, entry in ipairs(sorted_qa) do\
+            local _id = entry.id\
+            local c = Config.getCustomQAConfig(_id)\
+            local desc\
+            if c.qa_folder then\
+                local n = #QA.getQAFolderItems(_id)\
+                desc = \"▤ \" .. string.format(ctx_menu.N_(\"%d item\", \"%d items\", n), n)\
+            elseif c.dispatcher_action and c.dispatcher_action ~= \"\" then\
+                desc = \"⊕ \" .. c.dispatcher_action\
+            elseif c.plugin_key and c.plugin_key ~= \"\" then\
+                desc = \"⬡ \" .. c.plugin_key .. \":\" .. (c.plugin_method or \"?\")\
+            elseif c.collection and c.collection ~= \"\" then\
+                desc = \"⊞ \" .. c.collection\
+            else\
+                desc = c.path or ctx_menu._(\"not configured\")\
+                desc = Text.truncateStart(desc, 32)\
+            end\
+\
+            rows[#rows + 1] = {\
+                text = c.label,\
+                subtitle = desc,\
+                on_edit = function()\
+                    QA.showQuickActionDialog(plugin, _id, function()\
+                        -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+                        -- immediate repaint, not just the Homescreen.\
+                        local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                        if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+                        if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end\
+                        ctx.repaint()\
+                    end)\
+                end,\
+                on_delete = function()\
+                    local Dialogs = require(\"features/dialogs/sui_dialogs\")\
+                    Dialogs.confirm{\
+                        text        = string.format(ctx_menu._(\"Delete quick action \\\"%s\\\"?\"), c.label),\
+                        ok_text     = ctx_menu._(\"Delete\"),\
+                        cancel_text = ctx_menu._(\"Cancel\"),\
+                        ok_callback = function()\
+                            Config.deleteCustomQA(_id)\
+                            Config.invalidateTabsCache()\
+                            QA.invalidateCustomQACache()\
+                            plugin:_rebuildAllNavbars()\
+                            -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+                            -- immediate repaint, not just the Homescreen.\
+                            local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                            if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+                            if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end\
+                            ctx.repaint()\
+                        end,\
+                    }\
+                end,\
+                on_tap = function()\
+                    QA.showQuickActionDialog(plugin, _id, function()\
+                        -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+                        -- immediate repaint, not just the Homescreen.\
+                        local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                        if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+                        if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end\
+                        ctx.repaint()\
+                    end)\
+                end,\
+            }\
+        end\
+        return rows\
+    end\
+\
+    local MAX_CUSTOM_QA = Config.MAX_CUSTOM_QA\
+\
+    return {\
+        title = ctx_menu._(\"Custom Quick Actions\"),\
+        items_func = get_rows,\
+        empty_text = ctx_menu._(\"No actions configured\"),\
+        footer_text = ctx_menu._(\"Create Quick Action\"),\
+        footer_enabled = function() return #Config.getCustomQAList() < MAX_CUSTOM_QA end,\
+        footer_action = function(ctx2)\
+            if #Config.getCustomQAList() >= MAX_CUSTOM_QA then\
+                UI.Notify.toast(string.format(N_(\"The maximum of %d quick action has been reached. Delete one first.\",\
+                          \"The maximum of %d quick actions has been reached. Delete one first.\", MAX_CUSTOM_QA), MAX_CUSTOM_QA), 2)\
+                return\
+            end\
+            QA.showQuickActionDialog(plugin, nil, function()\
+                -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+                -- immediate repaint, not just the Homescreen.\
+                local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+                if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end\
+                if ctx2.jump_to_last_page then ctx2.jump_to_last_page() end\
+                ctx2.repaint()\
+            end)\
+        end\
+    }\
+end\
+\
+function M.sui_show_custom_qa_list(plugin, ctx_menu, ctx)\
+    ctx_menu.show_row_page(M.customQAListParams(plugin, ctx_menu, ctx))\
+end\
+\
+function M.sui_build_qa_icons(plugin, ctx_menu, ctx)\
+    local Screen = require(\"device\").screen\
+    local preview_size = ctx.SZ(Screen:scaleBySize(36))\
+\
+    local pool = {}\
+    for _k, slot in ipairs(QA.defaultIconSlots()) do\
+        pool[#pool + 1] = { id = slot.id, is_default = true, title = slot.title, default_icon = slot.icon }\
+    end\
+    for _i, qa_id in ipairs(Config.getCustomQAList()) do\
+        local c = Config.getCustomQAConfig(qa_id)\
+        pool[#pool + 1] = { id = qa_id, is_default = false, title = c.label or qa_id }\
+    end\
+    -- Every Custom Screen (infra/sui_custom_screens.lua) auto-registers its\
+    -- own \"open_custom_screen:<id>\" Quick Action, but that registration\
+    -- lives in the external QA registry, not in Config.ALL_ACTIONS or the\
+    -- custom-QA list above — so it needs its own pool entries here to be\
+    -- reachable from this screen at all.\
+    local ok_cs, CustomScreens = pcall(require, \"infra/sui_custom_screens\")\
+    if ok_cs and CustomScreens then\
+        for _, screen in ipairs(CustomScreens.list()) do\
+            pool[#pool + 1] = {\
+                id               = CustomScreens.qaId(screen.id),\
+                is_default       = false,\
+                is_custom_screen = true,\
+                screen_id        = screen.id,\
+                title            = screen.name,\
+            }\
+        end\
+    end\
+    table.sort(pool, function(a, b) return a.title:lower() < b.title:lower() end)\
+\
+    local function get_rows()\
+        local rows = {}\
+        local defaults = {}\
+        local customs = {}\
+        local screens  = {}\
+        for _, entry in ipairs(pool) do\
+            if entry.is_default then table.insert(defaults, entry)\
+            elseif entry.is_custom_screen then table.insert(screens, entry)\
+            else table.insert(customs, entry) end\
+        end\
+\
+        local function add_entry(entry)\
+            local _id         = entry.id\
+            local _is_default = entry.is_default\
+            local _is_screen  = entry.is_custom_screen\
+            local _screen_id  = entry.screen_id\
+            local _title      = entry.title\
+\
+            local current_icon\
+            if _is_default then\
+                current_icon = QA.getDefaultActionIcon(_id)\
+            elseif _is_screen then\
+                local screen = ok_cs and CustomScreens.get(_screen_id)\
+                current_icon = screen and screen.icon\
+            else\
+                current_icon = Config.getCustomQAConfig(_id).icon\
+            end\
+\
+            local has_custom\
+            if _is_default then\
+                has_custom = QA.getDefaultActionIcon(_id) ~= nil\
+            elseif _is_screen then\
+                has_custom = current_icon ~= nil\
+            else\
+                local c = Config.getCustomQAConfig(_id)\
+                has_custom = c.icon ~= nil\
+                    and c.icon ~= Config.CUSTOM_ICON\
+                    and c.icon ~= Config.CUSTOM_PLUGIN_ICON\
+                    and c.icon ~= Config.CUSTOM_DISPATCHER_ICON\
+                    and c.icon ~= Config.CUSTOM_GROUP_ICON\
+            end\
+\
+            local effective_icon = current_icon\
+            if not effective_icon then\
+                if _is_default then\
+                    effective_icon = entry.default_icon\
+                elseif _is_screen then\
+                    -- Mirrors infra/sui_custom_screens.lua's own\
+                    -- registerQuickAction() fallback (screen.icon or\
+                    -- Config.ICON.custom), so the preview matches what the\
+                    -- Quick Action actually shows today.\
+                    effective_icon = Config.ICON.custom\
+                else\
+                    local c = Config.getCustomQAConfig(_id)\
+                    if c.qa_folder then\
+                        effective_icon = Config.CUSTOM_GROUP_ICON\
+                    elseif c.dispatcher_action and c.dispatcher_action ~= \"\" then\
+                        effective_icon = Config.CUSTOM_DISPATCHER_ICON\
+                    elseif c.plugin_key and c.plugin_key ~= \"\" then\
+                        effective_icon = Config.CUSTOM_PLUGIN_ICON\
+                    else\
+                        effective_icon = Config.CUSTOM_ICON\
+                    end\
+                end\
+            end\
+\
+            rows[#rows + 1] = {\
+                text = _title .. (has_custom and \"  \\u{270E}\" or \"\"),\
+                show_chevron = true,\
+                right_widget = SUIStyle.buildIconPreview(preview_size, { icon = effective_icon, label = _title }),\
+                on_hold = function() end,\
+                on_tap = function()\
+                    local default_label = _title .. \" (\" .. _(\"default\") .. \")\"\
+                    QA.showIconPicker{ icon = current_icon, default_label = default_label, allow_nerd = true,\
+                      on_select = function(new_icon)\
+                        _guardedSetIcon(new_icon, function(safe_icon)\
+                            if _is_default then\
+                                QA.setDefaultActionIcon(_id, safe_icon)\
+                            elseif _is_screen then\
+                                -- A nil icon falls back to Config.ICON.custom in\
+                                -- registerQuickAction().\
+                                if ok_cs then CustomScreens.setIcon(_screen_id, safe_icon) end\
+                            else\
+                                local c = Config.getCustomQAConfig(_id)\
+                                local type_default\
+                                if c.qa_folder then type_default = Config.CUSTOM_GROUP_ICON\
+                                elseif c.dispatcher_action and c.dispatcher_action ~= \"\" then type_default = Config.CUSTOM_DISPATCHER_ICON\
+                                elseif c.plugin_key and c.plugin_key ~= \"\" then type_default = Config.CUSTOM_PLUGIN_ICON\
+                                else type_default = Config.CUSTOM_ICON end\
+                                Config.saveCustomQAConfig(_id, c.label, c.path, c.collection, safe_icon or type_default, c.plugin_key, c.plugin_method, c.dispatcher_action, c.qa_folder)\
+                            end\
+                            QA.invalidateCustomQACache()\
+                            plugin:_rebuildAllNavbars()\
+                            -- Whichever screen is live (Homescreen or Custom Screen) gets the\
+                            -- immediate repaint, not just the Homescreen.\
+                            local ok, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                            if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end\
+                            ctx.repaint()\
+                        end)\
+                    end }\
+                end,\
+            }\
+        end\
+\
+        if #defaults > 0 then\
+            rows[#rows + 1] = {\
+                text = Text.upper(_(\"System Actions\")),\
+                is_divider = true,\
+                sui_build = function(ctx)\
+                    return require(\"engines/sui_window\").SectionLabel{ text = _(\"System Actions\"), inner_w = ctx.inner_w }\
+                end\
+            }\
+            for _, entry in ipairs(defaults) do add_entry(entry) end\
+        end\
+        if #customs > 0 then\
+            rows[#rows + 1] = {\
+                text = Text.upper(_(\"Custom Actions\")),\
+                is_divider = true,\
+                sui_build = function(ctx)\
+                    return require(\"engines/sui_window\").SectionLabel{ text = _(\"Custom Actions\"), inner_w = ctx.inner_w }\
+                end\
+            }\
+            for _, entry in ipairs(customs) do add_entry(entry) end\
+        end\
+        if #screens > 0 then\
+            rows[#rows + 1] = {\
+                text = Text.upper(_(\"Custom Screens\")),\
+                is_divider = true,\
+                sui_build = function(ctx)\
+                    return require(\"engines/sui_window\").SectionLabel{ text = _(\"Custom Screens\"), inner_w = ctx.inner_w }\
+                end\
+            }\
+            for _, entry in ipairs(screens) do add_entry(entry) end\
+        end\
+        return rows\
+    end\
+\
+    ctx_menu.show_row_page({\
+        title = _(\"Quick Actions Icons\"),\
+        items_func = get_rows,\
+        footer_text = _(\"Reset All\"),\
+        footer_icon = \"update\",\
+        footer_action = function(ctx2)\
+            confirmResetIcons(plugin, function() ctx2.repaint() end)\
+        end\
+    })\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- hasCustomIcons() — true when at least one Quick Action icon (built-in\
+-- action default, custom QA, Custom Screen, or a \"sui_qa_defaults\"\
+-- system-icon slot) has been overridden from its default. Single source of\
+-- truth for the \"✎\" indicator shown next to \"Quick Action Icons\" in both\
+-- Style → Icons and the Quick Actions screen.\
+-- ---------------------------------------------------------------------------\
+function M.hasCustomIcons()\
+    for _, slot in ipairs(QA.defaultIconSlots()) do\
+        if QA.getDefaultActionIcon(slot.id) ~= nil then return true end\
+    end\
+    for _, qa_id in ipairs(Config.getCustomQAList()) do\
+        local c = Config.getCustomQAConfig(qa_id)\
+        if c.icon ~= nil\
+            and c.icon ~= Config.CUSTOM_ICON\
+            and c.icon ~= Config.CUSTOM_PLUGIN_ICON\
+            and c.icon ~= Config.CUSTOM_DISPATCHER_ICON\
+            and c.icon ~= Config.CUSTOM_GROUP_ICON\
+        then\
+            return true\
+        end\
+    end\
+    local ok_cs, CustomScreens = pcall(require, \"infra/sui_custom_screens\")\
+    if ok_cs and CustomScreens then\
+        for _, screen in ipairs(CustomScreens.list()) do\
+            if screen.icon ~= nil then return true end\
+        end\
+    end\
+    local ok_ss, SUIStyle = pcall(require, \"features/sui_style\")\
+    if ok_ss and SUIStyle then\
+        for _, s in ipairs(SUIStyle.SLOTS) do\
+            if s.group == \"sui_qa_defaults\" and SUIStyle.getIcon(s.id) ~= nil then\
+                return true\
+            end\
+        end\
+    end\
+    return false\
+end\
+\
+return M\
+",
+    ["features/quickactions/sui_qa_windows"] = "-- sui_qa_windows.lua — Simple UI\
+-- Windows and sheets opened by quick actions: frontlight, bookmark browser\
+-- source, power, the members of a group and the Recent window.\
+\
+local Device        = require(\"device\")\
+local Event         = require(\"ui/event\")\
+local UIManager     = require(\"ui/uimanager\")\
+local VerticalGroup = require(\"ui/widget/verticalgroup\")\
+local VerticalSpan  = require(\"ui/widget/verticalspan\")\
+local Screen        = Device.screen\
+\
+local Backdrop     = require(\"infra/sui_backdrop\")\
+local QA           = require(\"features/sui_quickactions\")\
+local SUIStyle     = require(\"features/sui_style\")\
+local UI           = require(\"infra/sui_core\")\
+local VirtualPaths = require(\"infra/sui_virtual_paths\")\
+local _            = require(\"infra/sui_i18n\").translate\
+\
+local M = {}\
+\
+local function _Bottombar() return require(\"screens/sui_bottombar\") end\
+\
+-- showFrontlightDialog: open the KOReader brightness widget.\
+function M.showFrontlightDialog(plugin)\
+    local ok_f, has_fl = pcall(function() return Device:hasFrontlight() end)\
+    if not ok_f or not has_fl then\
+        UI.Notify.toast(_(\"Frontlight not available on this device.\"), 2)\
+        return\
+    end\
+    local widget = require(\"ui/widget/frontlightwidget\"):new{}\
+    QA.trackIndicatorWhileOpen(plugin, \"frontlight\", widget)\
+    UIManager:show(widget)\
+end\
+\
+-- showBookmarkBrowserSourceDialog: source-picker for the bookmark browser.\
+-- Uses _Bottombar().setTempTabActive to manage the bar indicator.\
+-- On KOReader builds without ui/widget/bookmarkbrowser (pre ~2026.03), fall\
+-- back to the current book's native bookmark list when the reader is open;\
+-- otherwise toast that an update is required.\
+function M.showBookmarkBrowserSourceDialog(bb_ui)\
+    local ok_bb, BookmarkBrowser = pcall(require, \"ui/widget/bookmarkbrowser\")\
+    if not ok_bb or not BookmarkBrowser then\
+        local reader = bb_ui\
+        if not (reader and reader.bookmark and reader.bookmark.onShowBookmark) then\
+            local ok_rui, ReaderUI = pcall(require, \"apps/reader/readerui\")\
+            if ok_rui and ReaderUI and ReaderUI.instance then\
+                reader = ReaderUI.instance\
+            end\
+        end\
+        if reader and reader.bookmark and reader.bookmark.onShowBookmark then\
+            reader.bookmark:onShowBookmark()\
+            return\
+        end\
+        UI.Notify.toast(_(\"Bookmark browser requires a newer KOReader. Please update.\"))\
+        return\
+    end\
+    local FM         = package.loaded[\"apps/filemanager/filemanager\"]\
+    local plugin     = FM and FM.instance and FM.instance._simpleui_plugin\
+    local prev_action = plugin and plugin.active_action\
+    local BB         = _Bottombar()\
+    if plugin then BB.setTempTabActive(plugin, \"bookmark_browser\", true, prev_action) end\
+\
+    -- Whichever screen (built-in Homescreen or a Custom Screen) is open\
+    -- right now, if any, via UI.getOpenScreen() (infra/sui_core.lua, also\
+    -- used by infra/sui_router.lua); a Custom Screen gets the same\
+    -- kept-alive/restored treatment as the Homescreen.\
+    local _open_screen_id, open_screen_inst = UI.getOpenScreen()\
+    local hs_was_open = open_screen_inst ~= nil\
+    local home_dir   = G_reader_settings:readSetting(\"home_dir\")\
+    local function open_with_source(fetch_fn, subfolders)\
+        UI.Notify.sticky(_(\"Fetching bookmarks…\"), { timeout = 0.1, repaint = false })\
+        UIManager:nextTick(function()\
+            local books = {}\
+            if type(fetch_fn) == \"function\" then\
+                fetch_fn(books)\
+            else\
+                local util             = require(\"util\")\
+                local DocumentRegistry = require(\"document/documentregistry\")\
+                util.findFiles(fetch_fn, function(file)\
+                    books[file] = DocumentRegistry:hasProvider(file) or nil\
+                end, subfolders)\
+            end\
+            BookmarkBrowser:show(books, bb_ui)\
+            if hs_was_open then\
+                local UI_mod = require(\"infra/sui_core\")\
+                local stack  = UI_mod.getWindowStack()\
+                for i = #stack, 1, -1 do\
+                    local w = stack[i] and stack[i].widget\
+                    if w and w.covers_fullscreen and w.name ~= \"homescreen\" then\
+                        local orig_cw = w.onCloseWidget\
+                        w.onCloseWidget = function(self_w)\
+                            if open_screen_inst then\
+                                open_screen_inst._navbar_closing_intentionally = true\
+                                UIManager:close(open_screen_inst)\
+                            end\
+                            if plugin then\
+                                BB.setTempTabActive(plugin, \"bookmark_browser\", false, prev_action)\
+                            end\
+                            self_w._navbar_closing_intentionally = true\
+                            self_w.onCloseWidget = orig_cw\
+                            if orig_cw then return orig_cw(self_w) end\
+                        end\
+                        break\
+                    end\
+                end\
+            end\
+        end)\
+    end\
+    require(\"engines/sui_action_sheet\").pick{\
+        name      = \"sui_win_bookmark_source\",\
+        title     = _(\"Bookmark browser\"),\
+        icon      = \"notes\",\
+        -- Cancelled: a picked source keeps the temp tab until the browser closes.\
+        on_cancel = function()\
+            if plugin then BB.setTempTabActive(plugin, \"bookmark_browser\", false, prev_action) end\
+            if hs_was_open and open_screen_inst then\
+                UIManager:setDirty(open_screen_inst, \"full\")\
+            end\
+        end,\
+        items = {\
+            { text = _(\"History\"), sui_icon = \"history\", callback = function()\
+                open_with_source(function(books)\
+                    local SH = require(\"modules/module_books_shared\")\
+                    for _, v in ipairs(require(\"readhistory\").hist) do\
+                        books[v.file] = (v.select_enabled and not SH.isHiddenEntry(v)) or nil\
+                    end\
+                end)\
+            end },\
+            { text = _(\"Collections\"), sui_icon = \"collections\", callback = function()\
+                open_with_source(function(books)\
+                    local rc = require(\"readcollection\")\
+                    if rc.coll then\
+                        for _, coll in pairs(rc.coll) do\
+                            for file in pairs(coll) do books[file] = true end\
+                        end\
+                    end\
+                end)\
+            end },\
+            { text = _(\"Home folder\"), sui_icon = \"home\", enabled = home_dir ~= nil,\
+              callback = function() open_with_source(home_dir, false) end },\
+            { text = _(\"Home folder + subfolders\"), sui_icon = \"folder\", enabled = home_dir ~= nil,\
+              callback = function() open_with_source(home_dir, true) end },\
+        },\
+    }\
+end\
+\
+-- showPowerDialog: power menu (restart / reboot / sleep / quit), an action\
+-- sheet fitted to its rows. Uses _Bottombar().setTempTabActive to update the\
+-- bar indicator while the sheet is open — that is a legitimate navbar\
+-- operation, not action logic.\
+function M.showPowerDialog(plugin)\
+    if plugin._power_dialog then return end\
+    local ActionSheet = require(\"engines/sui_action_sheet\")\
+    local prev_action = plugin.active_action\
+    local BB          = _Bottombar()\
+\
+    BB.setTempTabActive(plugin, \"power\", true, prev_action)\
+\
+    -- When true, the tab is not restored (process is ending via Exit/Restart).\
+    local _leaving = false\
+    -- Runs once, however the sheet closes (tap outside, Back key, an item).\
+    local function _onClose()\
+        if not plugin._power_dialog then return end\
+        plugin._power_dialog = nil\
+        if _leaving then return end\
+        BB.setTempTabActive(plugin, \"power\", false, prev_action)\
+    end\
+\
+    -- Close the sheet. For process-ending actions, set the exit flag first so\
+    -- navigate / _doShowHS cannot reopen the Homescreen before the stack empties.\
+    local function _dismiss(leaving)\
+        _leaving = leaving and true or false\
+        if leaving then\
+            UIManager._simpleui_exiting = true\
+        end\
+        local sheet = plugin._power_dialog\
+        if sheet then sheet:close() end\
+    end\
+\
+    -- Close and fully paint away the sheet first, then show the sticky notice\
+    -- on the next tick so the two never overlap. Exit/Restart run one tick\
+    -- later, after the notice has been painted.\
+    local function _leaveWithNotice(text, event_name)\
+        _dismiss(true)\
+        UIManager:forceRePaint()\
+        UIManager:nextTick(function()\
+            UI.Notify.sticky(text)\
+            UIManager:nextTick(function()\
+                UIManager:broadcastEvent(Event:new(event_name))\
+            end)\
+        end)\
+    end\
+\
+    local items = {}\
+    if Device:canRestart() then\
+        items[#items + 1] = { text = _(\"Restart\"), sui_icon = \"restart\", callback = function()\
+            -- Native path: DeviceListener:onRestart → exitOrRestart → restartKOReader.\
+            _leaveWithNotice(_(\"Restarting…\"), \"Restart\")\
+        end }\
+    end\
+    if Device:canReboot() then\
+        items[#items + 1] = { text = _(\"Reboot\"), sui_icon = \"power\", callback = function()\
+            -- Confirm dialog may cancel; restore the tab, then ask.\
+            _dismiss(false)\
+            require(\"features/dialogs/sui_dialogs\").askReboot()\
+        end }\
+    end\
+    if Device:canSuspend() then\
+        items[#items + 1] = { text = _(\"Sleep\"), sui_icon = \"sleep\", callback = function()\
+            -- Session continues after wakeup — restore the tab, then suspend.\
+            _dismiss(false)\
+            UIManager:flushSettings()\
+            UIManager:suspend()\
+        end }\
+    end\
+    items[#items + 1] = { text = _(\"Quit\"), sui_icon = \"logout\", callback = function()\
+        -- \"Quitting\" not \"Shutting down\": KOReader exits to the host OS;\
+        -- device power-off is a separate action when the device supports it.\
+        _leaveWithNotice(_(\"Quitting…\"), \"Exit\")\
+    end }\
+\
+    plugin._power_dialog = ActionSheet.show{\
+        name      = \"sui_win_power\",\
+        fit_width = true,\
+        on_close  = _onClose,\
+        sections  = { ActionSheet.list(items) },\
+    }\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- buildQARowIcon — small icon preview widget for a Quick Action row.\
+-- Mirrors the preview used in Style → Icons → System icons (image / nerd-font\
+-- glyph / fallback initial, framed square) but sized for inline row use.\
+-- ---------------------------------------------------------------------------\
+\
+function M.buildQARowIcon(icon_value, fallback_label, scale_fn)\
+    -- scale_fn is the caller's ctx.SZ; fall back to UI.SZ (identical value\
+    -- during a synchronous SUIWindow build) if ever called without a ctx.\
+    local SZ = scale_fn or UI.SZ\
+    return SUIStyle.buildIconPreview(SZ(Screen:scaleBySize(28)), {\
+        icon  = icon_value,\
+        label = fallback_label,\
+    })\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- showQAFolderDialog — runtime modal listing a group's member Quick Actions.\
+-- Tapping a member closes the modal and executes it via QA.execute, the same\
+-- single authority used everywhere else (dock, quicksettings bar, etc).\
+-- ---------------------------------------------------------------------------\
+\
+function M.showQAFolderDialog(qa_id, title, fm, show_unavailable_fn)\
+    local SUIWindow = require(\"engines/sui_window\")\
+    -- Same plugin-resolution helper runMember() below already relies on —\
+    -- needed here too so the group's own tab can light up while the window\
+    -- is open (see trackIndicatorViaCallback below).\
+    local plugin = QA.resolveSimpleUIPlugin(fm)\
+\
+    -- Shared by both grid tiles and the list fallback: runs a member through\
+    -- plugin:_activateAction(), so the router closes an open Homescreen for\
+    -- navigation and sinks it for in-place actions that need FM events.\
+    local function runMember(_mid, ctx)\
+        ctx.close()\
+        local live_plugin = QA.resolveSimpleUIPlugin(fm)\
+        if live_plugin then\
+            live_plugin:_activateAction(_mid, live_plugin.ui or fm)\
+        else\
+            QA.execute(_mid, { fm = fm, show_unavailable = show_unavailable_fn })\
+        end\
+    end\
+\
+    local function buildRoot(ctx)\
+        local items = QA.getQAFolderItems(qa_id)\
+\
+        if #items == 0 then\
+            return SUIWindow.RowPage{\
+                items      = {},\
+                inner_w    = ctx.inner_w,\
+                empty_text = _(\"This group is empty.\\nAdd actions to it from Settings → Quick Actions.\"),\
+                on_repaint = function() ctx.repaint() end,\
+            }\
+        end\
+\
+        -- Preferred rendering: a grid of icon tiles, visually identical to\
+        -- the Quick Actions Row widget (Style → Icons → System icons uses\
+        -- the same tile look). Falls back to the plain icon+label list if\
+        -- the Quick Actions Row module hasn't been loaded for some reason.\
+        local mqa = package.loaded[\"modules/module_quick_actions\"]\
+        if mqa and mqa.buildQAWidget and mqa.getQADims and mqa.FRAME_SZ then\
+            local valid_items = QA.filterValidIds(items)\
+\
+            if #valid_items > 0 then\
+                local inner_w = ctx.inner_w\
+                local target_frame_sz = ctx.SZ(Screen:scaleBySize(70))\
+                local cols = math.max(3, math.min(6, math.floor(inner_w / (target_frame_sz * 1.18))))\
+                local frame_sz = math.floor((inner_w * 0.86) / cols)\
+                local scale = math.max(0.45, math.min(1.4, frame_sz / mqa.FRAME_SZ))\
+                local d = mqa.getQADims(scale)\
+\
+                -- Horizontal gap between tiles within a row, and vertical gap\
+                -- above every row (including the first, for breathing room\
+                -- under the title bar) plus a trailing one below the last row.\
+                local gap_w = ctx.SZ(Screen:scaleBySize(20))\
+                local gap_h = ctx.SZ(Screen:scaleBySize(20))\
+                -- buildQAWidget always reserves its own PAD*2 horizontal\
+                -- margin inside the width it's given; add it back here so a\
+                -- \"tight\" row_w below actually yields gap_w between tiles.\
+                -- (UI.PAD is a fixed device-pixel constant, not itself\
+                -- landscape-scaled, so it's wrapped in SZ() here to match\
+                -- gap_w/gap_h/target_frame_sz above.)\
+                local ok_core, UI_local = pcall(require, \"infra/sui_core\")\
+                local pad2 = (ok_core and UI_local and UI_local.PAD and ctx.SZ(UI_local.PAD * 2)) or ctx.SZ(Screen:scaleBySize(28))\
+\
+                local function on_tap_fn(_mid) runMember(_mid, ctx) end\
+\
+                local rows = {}\
+                local i = 1\
+                while i <= #valid_items do\
+                    local chunk = {}\
+                    for j = i, math.min(i + cols - 1, #valid_items) do\
+                        chunk[#chunk + 1] = valid_items[j]\
+                    end\
+                    local n = #chunk\
+                    -- Size the row to exactly what this chunk needs (not the\
+                    -- full inner_w) so buildQAWidget's own gap/centering math\
+                    -- packs the tiles from the left instead of justifying\
+                    -- them across the whole row width.\
+                    local row_w = math.min(inner_w,\
+                        n * d.frame_sz + math.max(0, n - 1) * gap_w + pad2)\
+                    local tile_row = mqa.buildQAWidget(\
+                        row_w, chunk, true, on_tap_fn, d, \"rounded_square\",\
+                        Backdrop.resolveDefault(\"button\"), nil)\
+                    rows[#rows + 1] = VerticalGroup:new{ align = \"left\",\
+                        VerticalSpan:new{ width = gap_h },\
+                        tile_row,\
+                    }\
+                    i = i + cols\
+                end\
+                rows[#rows + 1] = VerticalSpan:new{ width = gap_h }\
+                return rows\
+            end\
+        end\
+\
+        -- Fallback: icon + label list (previous behaviour).\
+        local rows = {}\
+        for _i, member_id in ipairs(items) do\
+            local _mid  = member_id\
+            local entry = QA.getEntry(_mid)\
+            rows[#rows + 1] = {\
+                text        = entry.label,\
+                left_widget = QA.buildQARowIcon(entry.icon, entry.label, ctx.SZ),\
+                on_tap      = function() runMember(_mid, ctx) end,\
+            }\
+        end\
+        return SUIWindow.RowPage{\
+            items      = rows,\
+            inner_w    = ctx.inner_w,\
+            empty_text = _(\"This group is empty.\\nAdd actions to it from Settings → Quick Actions.\"),\
+            on_repaint = function() ctx.repaint() end,\
+        }\
+    end\
+\
+    -- QA group ids (custom_qa_N with qa_folder=true) have a non-\"navigate\"\
+    -- kind (see QA.isInPlaceCustomQA), like power/settings/stats: opening\
+    -- the group's window doesn't \"navigate\" anywhere, so the tab should only\
+    -- light up while it's on screen. trackIndicatorViaCallback (the same\
+    -- primitive used for sui_settings/stats_calendar) hands back a `restore`\
+    -- closure that plugs straight into SUIWindow's own on_close hook — no\
+    -- per-window bookkeeping needed here, and it degrades gracefully\
+    -- (window still opens, just untracked) if plugin can't be resolved.\
+    QA.trackIndicatorViaCallback(plugin, qa_id, function(restore)\
+        local win = SUIWindow:new{\
+            name        = \"sui_win_qa_folder\",\
+            icon        = \"quick_actions\",\
+            title       = function() return title or _(\"Quick Actions\") end,\
+            screens     = { __root__ = buildRoot },\
+            position    = \"bottom\",\
+            auto_height = true,\
+            on_close    = restore,\
+        }\
+        win:show()\
+    end)\
+end\
+\
+-- ---------------------------------------------------------------------------\
+-- showRecentWindow — a row with the covers of the most recently read books,\
+-- tap to open, and the most recently opened library folders below it\
+-- (features/library/sui_recent_folders.lua). Book data comes from\
+-- module_books_shared.prefetchBooks(),\
+-- independent of the homescreen ctx, so it works from anywhere the \"recent\"\
+-- quickaction or the \"Simple UI: Recent\" gesture can fire (dock,\
+-- quicksettings bar, FileManager, ReaderUI). Finished books are always\
+-- excluded (no toggle) — mirrors module_recent's own default before its\
+-- \"Show finished books\" setting is turned on. Uses auto_height, same as\
+-- showQAFolderDialog above, so the window shrinks to fit its content\
+-- instead of reserving a fixed screen fraction.\
+-- ---------------------------------------------------------------------------\
+\
+local RECENT_NUM_COLS    = 4\
+local RECENT_MAX_BOOKS   = RECENT_NUM_COLS  -- single row, no wrapping\
+local RECENT_MAX_FOLDERS = 2\
+\
+local function _recentOpenBook(filepath)\
+    local BD = require(\"ui/bidi\")\
+    local doOpen = function()\
+        local ReaderUI = package.loaded[\"apps/reader/readerui\"]\
+            or require(\"apps/reader/readerui\")\
+        ReaderUI:showReader(VirtualPaths.toVirtual(filepath))\
+    end\
+    if G_reader_settings:isTrue(\"file_ask_to_open\") then\
+        local Dialogs = require(\"features/dialogs/sui_dialogs\")\
+        Dialogs.confirm{\
+            text        = _(\"Open this file?\") .. \"\\n\\n\" .. BD.filename(filepath:match(\"([^/]+)$\")),\
+            ok_text     = _(\"Open\"),\
+            cancel_text = _(\"Cancel\"),\
+            ok_callback = doOpen,\
+        }\
+    else\
+        doOpen()\
+    end\
+end\
+\
+local function _recentMakeCoverCell(SH, fp, bd, cw, ch)\
+    local Geom = require(\"ui/geometry\")\
+\
+    local cover = SH.getBookCover(fp, cw, ch)\
+        or SH.coverPlaceholder(bd.title, bd.authors, cw, ch)\
+\
+    return require(\"engines/sui_window\").Input.tapable(cover,\
+        { on_tap = function() _recentOpenBook(fp) end },\
+        Geom:new{ w = cw, h = ch })\
+end\
+\
+-- `top_gap` leaves the gap of the cover grid above the covers, under the\
+-- window title (sections bring their own spacing).\
+local function _recentBookRows(ctx, top_gap)\
+    local SUIWindow       = require(\"engines/sui_window\")\
+    local SH              = require(\"modules/module_books_shared\")\
+    local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
+    local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
+\
+    local inner_w = ctx.inner_w\
+    local state   = SH.prefetchBooks(false, true, RECENT_MAX_BOOKS)\
+    local all_fps = state.recent_fps or {}\
+\
+    if #all_fps == 0 then\
+        return { SUIWindow.ListRow{ inner_w = inner_w, title = _(\"No recent books.\") } }\
+    end\
+\
+    -- Finished books are always excluded — no toggle, matches the default\
+    -- (off) state of module_recent's own \"Show finished books\" setting.\
+    local fps = {}\
+    for _, fp in ipairs(all_fps) do\
+        local pd  = state.prefetched_data[fp]\
+        local pct = pd and pd.percent or 0\
+        local is_done = (pct >= 1.0) or\
+                        (type(pd) == \"table\" and type(pd.summary) == \"table\"\
+                         and pd.summary.status == \"complete\")\
+        if not is_done then\
+            fps[#fps + 1] = fp\
+        end\
+    end\
+\
+    if #fps == 0 then\
+        return { SUIWindow.ListRow{ inner_w = inner_w, title = _(\"All recent books are finished.\") } }\
+    end\
+\
+    local rows = {}\
+    local gap  = ctx.SZ(Screen:scaleBySize(10))\
+    local cw   = math.floor((inner_w - (RECENT_NUM_COLS - 1) * gap) / RECENT_NUM_COLS)\
+    if top_gap then rows[1] = VerticalSpan:new{ width = gap } end\
+    local ch   = math.floor(cw * 3 / 2)\
+\
+    local i = 1\
+    while i <= #fps do\
+        local hg = HorizontalGroup:new{ align = \"top\" }\
+        for c = 1, RECENT_NUM_COLS do\
+            local fp = fps[i]\
+            if fp then\
+                local pd = state.prefetched_data[fp]\
+                local bd = SH.getBookData(fp, pd)\
+                hg[#hg + 1] = _recentMakeCoverCell(SH, fp, bd, cw, ch)\
+                i = i + 1\
+                if c < RECENT_NUM_COLS and fps[i] then\
+                    hg[#hg + 1] = HorizontalSpan:new{ width = gap }\
+                end\
+            end\
+        end\
+        rows[#rows + 1] = hg\
+        if i <= #fps then\
+            rows[#rows + 1] = VerticalSpan:new{ width = gap }\
+        end\
+    end\
+\
+    return rows\
+end\
+\
+-- One row per folder; a tap closes the window and shows the folder.\
+local function _recentFolderRows(ctx, folders)\
+    local SUIWindow       = require(\"engines/sui_window\")\
+    local BD              = require(\"ui/bidi\")\
+    local filemanagerutil = require(\"apps/filemanager/filemanagerutil\")\
+    local RecentFolders   = require(\"features/library/sui_recent_folders\")\
+    local rows = {}\
+    for i, path in ipairs(folders) do\
+        local parent, name = path:match(\"^(.*)/([^/]+)$\")\
+        rows[#rows + 1] = SUIWindow.ListRow{\
+            inner_w   = ctx.inner_w,\
+            left_icon = \"folder\",\
+            title     = BD.directory(name or path),\
+            subtitle  = parent and parent ~= \"\" and BD.dirpath(filemanagerutil.abbreviate(parent)) or nil,\
+            separator = i < #folders,\
+            on_tap    = function()\
+                ctx.close()\
+                RecentFolders.open(path)\
+            end,\
+        }\
+    end\
+    return rows\
+end\
+\
+-- Books only while no folder is recorded; otherwise a section for each.\
+local function _recentBuildRootScreen(ctx)\
+    local folders   = require(\"features/library/sui_recent_folders\").list(RECENT_MAX_FOLDERS)\
+    local book_rows = _recentBookRows(ctx, #folders == 0)\
+    if #folders == 0 then return book_rows end\
+    local SUIWindow = require(\"engines/sui_window\")\
+    local rows = { SUIWindow.Section{ inner_w = ctx.inner_w, title = _(\"Books\") } }\
+    for _, w in ipairs(book_rows) do rows[#rows + 1] = w end\
+    rows[#rows + 1] = SUIWindow.Section{ inner_w = ctx.inner_w, title = _(\"Folders\") }\
+    for _, w in ipairs(_recentFolderRows(ctx, folders)) do rows[#rows + 1] = w end\
+    return rows\
+end\
+\
+-- fm is optional — omitted when called from the \"Simple UI: Recent\" gesture\
+-- (main.lua:onSimpleUIRecentWindow), in which case QA.resolveSimpleUIPlugin\
+-- falls back to the live FM, same degrade-gracefully behaviour as\
+-- showQAFolderDialog above.\
+function M.showRecentWindow(fm)\
+    local SUIWindow = require(\"engines/sui_window\")\
+    local plugin = QA.resolveSimpleUIPlugin(fm)\
+\
+    QA.trackIndicatorViaCallback(plugin, \"recent\", function(restore)\
+        local win = SUIWindow:new{\
+            name        = \"sui_win_recent\",\
+            icon        = \"history\",\
+            title       = _(\"Recent\"),\
+            screens     = { __root__ = _recentBuildRootScreen },\
+            position    = \"bottom\",\
+            auto_height = true,\
+            on_close    = restore,\
+        }\
+        win:show()\
+    end)\
+end\
+\
+return M\
+",
+    ["features/sui_preset_menu"] = "-- sui_preset_menu.lua — Simple UI\
+-- Rows that save, manage, import and export the presets of a store (home\
+-- screen presets, icon presets). A store has: save(name), delete(name),\
+-- rename(old, new), exists(name), listNames(), export(name) and import(path)\
+-- (a path or name, else nil and an error), getImportDir(), listImportFiles().\
+--\
+--   PresetMenu.makeItems{\
+--     store          = store,\
+--     active_key     = \"simpleui_…\",       -- setting with the name of the active preset\
+--     select_item    = row,                -- first row: how a preset is chosen\
+--     save_title     = _(\"Save preset\"),   -- title of the name prompt\
+--     overwrite_text = function(name),     -- question asked before an update\
+--     reserved       = function(name),     -- true for a name that can't be used (optional)\
+--     on_change      = function(),         -- after a save, update, rename, delete or import\
+--   }\
+\
+local UIManager   = require(\"ui/uimanager\")\
+local SUISettings = require(\"infra/sui_store\")\
+local T           = require(\"ffi/util\").template\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local function Dialogs() return require(\"features/dialogs/sui_dialogs\") end\
+local function toast(text, seconds) require(\"infra/sui_core\").Notify.toast(text, seconds) end\
+\
+local PresetMenu = {}\
+\
+-- Asks for the name of a preset of `opts.store`. `on_submit(name)` runs once\
+-- the name is accepted, after the sheet closed; submitting the unchanged\
+-- `value` does nothing.\
+--   store      table     the preset store the name is checked against\
+--   title, hint, value, ok_text   as in Dialogs.prompt\
+--   reserved   function  name -> true when the name may not be used\
+--   overwrite  bool      an existing name is allowed once the user confirms\
+--                        replacing that preset, on a page of the same sheet;\
+--                        otherwise it is refused\
+local function promptName(opts)\
+    local store = opts.store\
+    Dialogs().prompt{\
+        title       = opts.title,\
+        value       = opts.value,\
+        hint        = opts.hint,\
+        ok_text     = opts.ok_text,\
+        empty_error = _(\"Please enter a name for the preset.\"),\
+        validate    = function(name)\
+            if name == opts.value then return nil end\
+            if opts.reserved and opts.reserved(name) then\
+                return _(\"This name is reserved by a built-in preset.\")\
+            end\
+            if not opts.overwrite and store.exists(name) then\
+                return string.format(_(\"A preset named \\\"%s\\\" already exists.\"), name)\
+            end\
+        end,\
+        confirm     = opts.overwrite and function(texts)\
+            local name = texts[1]\
+            if name ~= opts.value and store.exists(name) then\
+                return {\
+                    title   = _(\"Overwrite preset\"),\
+                    text    = string.format(\
+                        _(\"A preset named \\\"%s\\\" already exists.\\nOverwrite it?\"), name),\
+                    ok_text = _(\"Overwrite\"),\
+                }\
+            end\
+        end or nil,\
+        on_submit   = function(name)\
+            if name ~= opts.value then opts.on_submit(name) end\
+        end,\
+    }\
+end\
+\
+-- One row per preset with update, rename and delete. `changed` runs after each.\
+local function manageRows(ctx, opts, changed)\
+    local SUIWindow = require(\"engines/sui_window\")\
+    local store, active_key = opts.store, opts.active_key\
+    local rows = {}\
+\
+    local function finish()\
+        ctx.repaint()\
+        changed()\
+    end\
+    local function updatePreset(name)\
+        Dialogs().confirm{\
+            text        = opts.overwrite_text(name),\
+            ok_text     = _(\"Overwrite\"),\
+            cancel_text = _(\"Cancel\"),\
+            ok_callback = function()\
+                store.save(name)\
+                SUISettings:set(active_key, name)\
+                toast(string.format(_(\"Preset \\\"%s\\\" updated.\"), name), 2)\
+                finish()\
+            end,\
+        }\
+    end\
+    local function renamePreset(name)\
+        promptName{\
+            store     = store,\
+            title     = string.format(_(\"Rename \\\"%s\\\"\"), name),\
+            value     = name,\
+            ok_text   = _(\"Rename\"),\
+            reserved  = opts.reserved,\
+            on_submit = function(new_name)\
+                store.rename(name, new_name)\
+                if SUISettings:get(active_key) == name then SUISettings:set(active_key, new_name) end\
+                finish()\
+            end,\
+        }\
+    end\
+    local function deletePreset(name)\
+        Dialogs().confirm{\
+            text        = string.format(_(\"Delete preset \\\"%s\\\"?\"), name),\
+            ok_text     = _(\"Delete\"),\
+            cancel_text = _(\"Cancel\"),\
+            ok_callback = function()\
+                store.delete(name)\
+                if SUISettings:get(active_key) == name then SUISettings:del(active_key) end\
+                finish()\
+            end,\
+        }\
+    end\
+\
+    for _i, name in ipairs(store.listNames()) do\
+        rows[#rows + 1] = SUIWindow.ListRow{\
+            title     = name,\
+            inner_w   = ctx.inner_w,\
+            on_update = function() updatePreset(name) end,\
+            on_edit   = function() renamePreset(name) end,\
+            on_delete = function() deletePreset(name) end,\
+        }\
+    end\
+    if #rows == 0 then\
+        rows[1] = SUIWindow.ListRow{ title = _(\"No presets found.\"), inner_w = ctx.inner_w }\
+    end\
+    return rows\
+end\
+\
+local function saveItem(opts, changed)\
+    local store = opts.store\
+    return {\
+        text           = _(\"Save as new preset\"),\
+        keep_menu_open = true,\
+        callback       = function()\
+            promptName{\
+                store     = store,\
+                title     = opts.save_title,\
+                hint      = _(\"Preset name\"),\
+                ok_text   = _(\"Save\"),\
+                reserved  = opts.reserved,\
+                overwrite = true,\
+                on_submit = function(name)\
+                    store.save(name)\
+                    SUISettings:set(opts.active_key, name)\
+                    toast(string.format(_(\"Preset \\\"%s\\\" saved.\"), name), 2)\
+                    changed()\
+                end,\
+            }\
+        end,\
+    }\
+end\
+\
+local function manageItem(opts, changed)\
+    local title = _(\"Manage presets\")\
+    return {\
+        text      = title,\
+        sui_build = function(ctx)\
+            return require(\"engines/sui_window\").ListRow{\
+                title        = title,\
+                inner_w      = ctx.inner_w,\
+                show_chevron = true,\
+                on_tap       = function()\
+                    ctx.push(\"nested_menu\", {\
+                        title      = title,\
+                        items_func = function()\
+                            return { {\
+                                text      = title,\
+                                sui_build = function(page_ctx) return manageRows(page_ctx, opts, changed) end,\
+                            } }\
+                        end,\
+                    })\
+                end,\
+            }\
+        end,\
+    }\
+end\
+\
+local function importItem(opts, changed)\
+    local store = opts.store\
+    return {\
+        text                = _(\"Import preset\"),\
+        separator           = true,\
+        sub_item_table_func = function()\
+            local rows = {}\
+            for _i, file in ipairs(store.listImportFiles()) do\
+                rows[#rows + 1] = {\
+                    text           = file.name,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        local name, err = store.import(file.path)\
+                        if not name then\
+                            toast(_(\"Error importing preset: \") .. tostring(err), 4)\
+                            return\
+                        end\
+                        toast(string.format(_(\"Preset \\\"%s\\\" imported.\"), name))\
+                        changed()\
+                    end,\
+                }\
+            end\
+            if #rows == 0 then\
+                rows[1] = {\
+                    text    = T(_(\"No preset files found.\\nPlace .lua files in:\\n%1\"), store.getImportDir() or \"\"),\
+                    is_note = true,\
+                }\
+            end\
+            return rows\
+        end,\
+    }\
+end\
+\
+local function exportItem(opts)\
+    local store = opts.store\
+    return {\
+        text                = _(\"Export preset\"),\
+        sub_item_table_func = function()\
+            local rows = {}\
+            for _i, name in ipairs(store.listNames()) do\
+                rows[#rows + 1] = {\
+                    text     = name,\
+                    callback = function()\
+                        local path, err = store.export(name)\
+                        if path then\
+                            toast(string.format(_(\"Preset exported to:\\n%s\"), path), 4)\
+                        else\
+                            toast(_(\"Error exporting preset: \") .. tostring(err), 4)\
+                        end\
+                    end,\
+                }\
+            end\
+            return rows\
+        end,\
+    }\
+end\
+\
+function PresetMenu.makeItems(opts)\
+    local function changed() UIManager:nextTick(opts.on_change) end\
+    local has_presets = #opts.store.listNames() > 0\
+    local items = { opts.select_item, saveItem(opts, changed) }\
+    if has_presets then items[#items + 1] = manageItem(opts, changed) end\
+    items[#items + 1] = importItem(opts, changed)\
+    if has_presets then items[#items + 1] = exportItem(opts) end\
+    return items\
+end\
+\
+return PresetMenu\
+",
+    ["infra/sui_book_status"] = "-- sui_book_status.lua — Simple UI\
+-- The reading statuses of a book, as KOReader stores them in summary.status:\
+-- \"reading\", \"abandoned\" (shown as On hold), \"complete\" (Finished) and, in the\
+-- KOReader versions that have it, \"dnf\" (Abandoned).\
+--\
+-- Public API\
+--   BookStatus.list() -> { status, ... }      statuses a book can be given in this\
+--                                             KOReader version, in display order\
+--   BookStatus.isSupported(status) -> boolean whether list() has `status`\
+--   BookStatus.isMarked(status) -> boolean    whether the status is shown in place\
+--                                             of the reading progress, even for a\
+--                                             book without any\
+\
+local BookStatus = {}\
+\
+local MARKED = { abandoned = true, complete = true, dnf = true }\
+\
+function BookStatus.list()\
+    local BookList = require(\"ui/widget/booklist\")\
+    if BookList.getBookStatuses then return BookList.getBookStatuses() end\
+    return { \"reading\", \"abandoned\", \"complete\" }\
+end\
+\
+function BookStatus.isSupported(status)\
+    for _i, listed in ipairs(BookStatus.list()) do\
+        if listed == status then return true end\
+    end\
+    return false\
+end\
+\
+function BookStatus.isMarked(status)\
+    return MARKED[status] == true\
+end\
+\
+return BookStatus\
+",
+    ["infra/sui_overlap_group"] = "-- sui_overlap_group.lua — Simple UI\
+-- The OverlapGroup of the plugin; use it instead of KOReader's, which in a\
+-- mirrored (right-to-left) layout writes the mirrored place of each child over\
+-- its overlap_offset at every paint, so that a child changes side each time it\
+-- is drawn. Here `overlap_offset` always holds the left-to-right place.\
+--\
+-- What must not be mirrored, such as covers and the shadow that falls to their\
+-- right, takes `allow_mirroring = false`.\
+--\
+--   OverlapGroup:new{ ... }                as KOReader's\
+--   OverlapGroup.paintedX(group, child)    x where a child with an offset is painted\
+--   OverlapGroup.keepOffsets(paintTo)      -> the same for the paintTo of a\
+--                                          KOReader widget that is an OverlapGroup\
+\
+local BD     = require(\"ui/bidi\")\
+local Native = require(\"ui/widget/overlapgroup\")\
+\
+local OverlapGroup = Native:extend{}\
+\
+local function isMirrored(group)\
+    return group.allow_mirroring and BD.mirroredUILayout()\
+end\
+\
+function OverlapGroup.keepOffsets(paintTo)\
+    return function(self, bb, x, y)\
+        if not isMirrored(self) then return paintTo(self, bb, x, y) end\
+        local places = {}\
+        for _, child in ipairs(self) do\
+            local offset = child.overlap_offset\
+            if offset and not places[offset] then places[offset] = offset[1] end\
+        end\
+        paintTo(self, bb, x, y)\
+        for offset, left in pairs(places) do offset[1] = left end\
+    end\
+end\
+\
+OverlapGroup.paintTo = OverlapGroup.keepOffsets(Native.paintTo)\
+\
+function OverlapGroup.paintedX(group, child)\
+    local x = child.overlap_offset[1]\
+    if isMirrored(group) then return group:getSize().w - child:getSize().w - x end\
+    return x\
+end\
+\
+return OverlapGroup\
+",
+    ["screens/settings/sui_about_menu"] = "-- sui_about_menu.lua — Simple UI\
+-- Settings > About.\
+\
+local UIManager   = require(\"ui/uimanager\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local SUISettings = require(\"infra/sui_store\")\
+local UI          = require(\"infra/sui_core\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+function Menu.items(_plugin, ctx_menu)\
+    local _plugin_dir = require(\"infra/sui_paths\").getPluginDirNoSlash()\
+    local ok, Meta = pcall(dofile, _plugin_dir .. \"/_meta.lua\")\
+    if not ok or type(Meta) ~= \"table\" then Meta = {} end\
+    return {\
+        {\
+            text           = string.format(_(\"Version: %s\"), Meta.version or \"?\"),\
+            keep_menu_open = true,\
+            callback       = function() end,\
+        },\
+        {\
+            text           = string.format(_(\"Author: %s\"), Meta.author or \"?\"),\
+            keep_menu_open = true,\
+            callback       = function() end,\
+        },\
+        {\
+            text           = _(\"Automatic Update Check\"),\
+            checked_func   = function()\
+                return SUISettings:isTrue(\"simpleui_updater_auto_check\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                SUISettings:set(\"simpleui_updater_auto_check\",\
+                    not SUISettings:isTrue(\"simpleui_updater_auto_check\"))\
+            end,\
+        },\
+        {\
+            text      = _(\"Check for Updates\"),\
+            callback  = function()\
+                local ok_upd, Updater = pcall(require, \"infra/sui_updater\")\
+                if not ok_upd then\
+                    UI.Notify.toast(_(\"Updater module not found.\"), 4)\
+                    return\
+                end\
+                Updater.checkForUpdates()\
+            end,\
+        },\
+        {\
+            text                = _(\"Backup & Restore\"),\
+            -- Built lazily so the scope chooser closures are only allocated\
+            -- when the user actually opens this submenu, like every other\
+            -- sub_item_table_func above.\
+            sub_item_table_func = function()\
+                return require(\"features/sui_backup\").makeMenuItems(ctx_menu)\
+            end,\
+        },\
+        {\
+            text      = _(\"Factory Reset\"),\
+            separator = true,\
+            callback  = function()\
+                                    Dialogs.confirm{\
+                    text        = _(\"This will delete all Simple UI settings and restart KOReader.\\nAre you sure?\"),\
+                    ok_text     = _(\"Delete Settings\"),\
+                    cancel_text = _(\"Cancel\"),\
+                    ok_callback = function()\
+                        local keys_to_delete = {}\
+                        for k, _ in SUISettings:iterateKeys() do\
+                            keys_to_delete[#keys_to_delete + 1] = k\
+                        end\
+                        for _, k in ipairs(keys_to_delete) do\
+                            SUISettings:del(k)\
+                        end\
+                        SUISettings:flush()\
+\
+                        Config.setStartWithHomescreen(false)\
+                        UIManager:restartKOReader()\
+                    end,\
+                }\
+            end,\
+        },\
+    }\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_bar_surface_menu"] = "-- sui_bar_surface_menu.lua — Simple UI\
+-- Background rows of the bars: colour, frame and opacity. `kind` is\
+-- \"statusbar\", \"navbar\", \"titlebar\" or \"pagination\".\
+\
+local Backdrop    = require(\"infra/sui_backdrop\")\
+local Config      = require(\"infra/sui_config\")\
+local Refresh     = require(\"screens/settings/sui_settings_refresh\")\
+local SUISettings = require(\"infra/sui_store\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local BarSurface = {}\
+\
+-- Refresh run after a bar surface setting changes: rebuilds the UI once\
+-- and updates the open menu so the new value shows immediately; the\
+-- wallpaper image is untouched.\
+local function barRefresh(plugin, ctx_menu)\
+    return function()\
+        Refresh.layout(plugin, { keep_wallpaper = true })\
+        ctx_menu.refresh()\
+    end\
+end\
+\
+-- Background Opacity entry shared by the Wallpaper settings and each bar's\
+-- own settings. Every caller reads and writes the same stored strength\
+-- through the wallpaper module, so a change in one place shows in the\
+-- others. Available only while a wallpaper is active.\
+function BarSurface.backdropEntry(plugin, ctx_menu, opts)\
+    local SUIWallpaper  = require(\"features/sui_wallpaper\")\
+    local extra_enabled = opts.enabled_func\
+    opts.enabled_func = function()\
+        return SUIWallpaper.isWallpaperActive() and (not extra_enabled or extra_enabled())\
+    end\
+    opts.refresh = barRefresh(plugin, ctx_menu)\
+    return Config.makeBackdropStrengthItem(opts)\
+end\
+\
+-- Bars with a surface: the info text of their opacity dialog and the\
+-- condition that enables their menu entries, when they have either.\
+local BAR_MENU_SPECS = {\
+    statusbar  = {},\
+    navbar     = {},\
+    titlebar   = {\
+        info         = _(\"0% transparent, 100% solid. Applies across the full width of the title bar.\"),\
+        enabled_func = function() return require(\"screens/sui_titlebar\").isEnabled() end,\
+    },\
+    pagination = {\
+        info         = _(\"0% transparent, 100% solid. Applies to the native page bar in Library, History, Collections and similar screens.\"),\
+        enabled_func = function() return SUISettings:nilOrTrue(\"simpleui_bar_pagination_visible\") end,\
+    },\
+}\
+\
+-- Opacity entry for one bar (\"statusbar\", \"navbar\", \"titlebar\" or\
+-- \"pagination\"), titled \"Background Opacity\" unless `title` is given.\
+function BarSurface.opacityItem(plugin, ctx_menu, kind, title)\
+    local WP, spec = require(\"features/sui_wallpaper\"), BAR_MENU_SPECS[kind]\
+    return BarSurface.backdropEntry(plugin, ctx_menu, {\
+        title         = title or _(\"Background Opacity\"),\
+        info          = spec.info,\
+        get           = function() return WP.getBarStrength(kind) end,\
+        set           = function(n) WP.setBarStrength(kind, n) end,\
+        default_value = Backdrop.SURFACE_DEFAULT[kind].strength,\
+        enabled_func  = spec.enabled_func,\
+    })\
+end\
+\
+-- \"Background\" submenu of one bar: Color, Frame and Opacity. Color and\
+-- Frame always apply; opacity only over a wallpaper.\
+function BarSurface.surfaceMenu(plugin, ctx_menu, kind)\
+    local WP, spec = require(\"features/sui_wallpaper\"), BAR_MENU_SPECS[kind]\
+    return Config.makeSurfaceMenu{\
+        surface               = WP.barSurface(kind),\
+        refresh               = barRefresh(plugin, ctx_menu),\
+        enabled_func          = spec.enabled_func,\
+        get_strength          = function() return WP.getBarStrength(kind) end,\
+        set_strength          = function(n) WP.setBarStrength(kind, n) end,\
+    }\
+end\
+\
+return BarSurface\
+",
+    ["screens/settings/sui_bars_menu"] = "-- sui_bars_menu.lua — Simple UI\
+-- Settings > Bars: the list of bars.\
+\
+local _ = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+function Menu.items(plugin, ctx_menu)\
+    -- Rows of one bar, built by its module when the bar is opened.\
+    local function section(module_name)\
+        return function() return require(\"screens/settings/\" .. module_name).items(plugin, ctx_menu) end\
+    end\
+    return {\
+        { text = _(\"Status Bar\"),     sub_item_table_func = section(\"sui_statusbar_menu\") },\
+        { text = _(\"Navigation Bar\"),  sub_item_table_func = section(\"sui_navbar_menu\") },\
+        { text = _(\"Title Bar\"),      sub_item_table_func = section(\"sui_titlebar_menu\") },\
+        { text = _(\"Pagination Bar\"), sub_item_table_func = section(\"sui_pagination_menu\") },\
+        {\
+            text = _(\"Quick Settings Bar\"),\
+            sub_item_table_func = function()\
+                local ok, QSBar = pcall(require, \"screens/sui_quicksettings_bar\")\
+                return ok and QSBar.makeMenuItems(ctx_menu) or {}\
+            end\
+        },\
+    }\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_behaviour_menu"] = "-- sui_behaviour_menu.lua — Simple UI\
+-- Settings > Home Screen > Behaviour.\
+\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local Refresh     = require(\"screens/settings/sui_settings_refresh\")\
+local SUISettings = require(\"infra/sui_store\")\
+local UI          = require(\"infra/sui_core\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- Host \"Start with\" menu, already extended with the Home Screen choice and\
+-- reused as is so the plugin and the host share one menu and one setting.\
+-- The row label is static; the active choice is the row value (see the\
+-- row title/value convention in engines/sui_window.lua).\
+local function startWithItem()\
+    local FileManagerMenu = require(\"apps/filemanager/filemanagermenu\")\
+    local item    = FileManagerMenu:getStartWithMenuTable()\
+    local choices = item.sub_item_table\
+\
+    for _i, choice in ipairs(choices) do\
+        choice.keep_menu_open = true\
+    end\
+\
+    local function activeChoiceLabel()\
+        for _i, choice in ipairs(choices) do\
+            if choice.checked_func and choice.checked_func() then\
+                return choice.text\
+            end\
+        end\
+        return \"\"\
+    end\
+\
+    item.text_func      = nil\
+    item.text           = _(\"Start with\")\
+    item.value_func     = activeChoiceLabel\
+    return item\
+end\
+\
+-- Radio menu for the screen shown after closing a book.\
+local function bookCloseTargetItem()\
+    local TARGET = Config.BOOK_CLOSE_TARGET\
+    return Config.makeRadioSubmenuItem{\
+        text      = _(\"After closing a book\"),\
+        options   = {\
+            { value = TARGET.HOMESCREEN,  label = _(\"Home Screen\")  },\
+            { value = TARGET.LIBRARY,     label = _(\"Library\")      },\
+            { value = TARGET.BOOK_FOLDER, label = _(\"Book Folder\")  },\
+        },\
+        get = Config.getBookCloseTarget,\
+        set = Config.setBookCloseTarget,\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    local start_items = {\
+        startWithItem(),\
+        bookCloseTargetItem(),\
+        {\
+            text           = _(\"Return to Home Screen on Wakeup\"),\
+            checked_func   = function()\
+                return SUISettings:isTrue(\"simpleui_hs_return_on_wakeup\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                local on = SUISettings:isTrue(\"simpleui_hs_return_on_wakeup\")\
+                SUISettings:saveSetting(\"simpleui_hs_return_on_wakeup\", not on)\
+            end,\
+        },\
+    }\
+    local book_items = {\
+        {\
+            text = _(\"Closing Book Notice\"),\
+            sub_item_table = {\
+                {\
+                    text = _(\"Always\"),\
+                    radio = true,\
+                    keep_menu_open = true,\
+                    checked_func = function()\
+                        local mode = SUISettings:readSetting(\"simpleui_hs_closing_notice_mode\")\
+                        if not mode then\
+                            return SUISettings:readSetting(\"simpleui_hs_closing_notice\") ~= false\
+                        end\
+                        return mode == \"always\"\
+                    end,\
+                    callback = function()\
+                        SUISettings:saveSetting(\"simpleui_hs_closing_notice_mode\", \"always\")\
+                    end,\
+                },\
+                {\
+                    text = _(\"Gesture Only\"),\
+                    radio = true,\
+                    keep_menu_open = true,\
+                    checked_func = function()\
+                        return SUISettings:readSetting(\"simpleui_hs_closing_notice_mode\") == \"gesture_only\"\
+                    end,\
+                    callback = function()\
+                        SUISettings:saveSetting(\"simpleui_hs_closing_notice_mode\", \"gesture_only\")\
+                    end,\
+                },\
+                {\
+                    text = _(\"Never\"),\
+                    radio = true,\
+                    keep_menu_open = true,\
+                    checked_func = function()\
+                        local mode = SUISettings:readSetting(\"simpleui_hs_closing_notice_mode\")\
+                        if not mode then\
+                            return SUISettings:readSetting(\"simpleui_hs_closing_notice\") == false\
+                        end\
+                        return mode == \"never\"\
+                    end,\
+                    callback = function()\
+                        SUISettings:saveSetting(\"simpleui_hs_closing_notice_mode\", \"never\")\
+                    end,\
+                },\
+            },\
+        },\
+        {\
+            text = _(\"Book Cover Transition\"),\
+            sub_item_table = {\
+                {\
+                    text           = _(\"Show on Open\"),\
+                    checked_func   = function()\
+                        return SUISettings:isTrue(\"simpleui_reader_cover_open\")\
+                    end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        local on = SUISettings:isTrue(\"simpleui_reader_cover_open\")\
+                        SUISettings:saveSetting(\"simpleui_reader_cover_open\", not on)\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Show on Close\"),\
+                    checked_func   = function()\
+                        return SUISettings:isTrue(\"simpleui_reader_cover_close\")\
+                    end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        local on = SUISettings:isTrue(\"simpleui_reader_cover_close\")\
+                        SUISettings:saveSetting(\"simpleui_reader_cover_close\", not on)\
+                    end,\
+                },\
+                {\
+                    text           = _(\"High-Quality Cover\"),\
+                    checked_func   = function()\
+                        return SUISettings:isTrue(\"simpleui_reader_cover_bestquality\")\
+                    end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        local on = SUISettings:isTrue(\"simpleui_reader_cover_bestquality\")\
+                        SUISettings:saveSetting(\"simpleui_reader_cover_bestquality\", not on)\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Preserve Cover Proportions\"),\
+                    checked_func   = function()\
+                        return SUISettings:isTrue(\"simpleui_reader_cover_fit\")\
+                    end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        local on = SUISettings:isTrue(\"simpleui_reader_cover_fit\")\
+                        SUISettings:saveSetting(\"simpleui_reader_cover_fit\", not on)\
+                    end,\
+                },\
+            },\
+        },\
+    }\
+    table.insert(book_items, 1, {\
+        text           = _(\"Fast Book Closing\"),\
+        checked_func   = function()\
+            return SUISettings:isTrue(\"simpleui_hs_fast_book_close\")\
+        end,\
+        keep_menu_open = true,\
+        callback       = function()\
+            local on = SUISettings:isTrue(\"simpleui_hs_fast_book_close\")\
+            SUISettings:saveSetting(\"simpleui_hs_fast_book_close\", not on)\
+        end,\
+    })\
+    local layout_items = {\
+        {\
+            text_func = function() return _(\"Scale\") end,\
+            separator = true,\
+            sub_item_table = {\
+                {\
+                    text_func    = function() return _(\"Lock Scale\") end,\
+                    checked_func = function() return Config.isScaleLinked() end,\
+                    keep_menu_open = true,\
+                    separator = true,\
+                    callback = function()\
+                        Config.setScaleLinked(not Config.isScaleLinked())\
+                        Refresh.layout(plugin)\
+                    end,\
+                },\
+                Config.makeSpinItem{\
+                    text_func    = function() return _(\"Modules\") end,\
+                    title        = _(\"Module Scale\"),\
+                    info         = function()\
+                        return Config.isScaleLinked()\
+                            and _(\"Scales all modules and labels together.\\n100% is the default size.\")\
+                            or  _(\"Global scale for all modules.\\nIndividual overrides in Module Settings take precedence.\\n100% is the default size.\")\
+                    end,\
+                    get          = Config.getModuleScalePct,\
+                    value_min    = Config.SCALE_MIN,\
+                    value_max    = Config.SCALE_MAX,\
+                    value_step   = Config.SCALE_STEP,\
+                    default_value= Config.SCALE_DEF,\
+                    unit         = \"%\",\
+                    set          = function(value)\
+                        Config.setModuleScale(value)\
+                        Refresh.layout(plugin)\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+                Config.makeSpinItem{\
+                    text_func    = function() return _(\"Labels\") end,\
+                    guard        = function()\
+                        if not Config.isScaleLinked() then return true end\
+                        UI.Notify.toast(_(\"Disable \\\"Lock Scale\\\" first to set a custom label scale.\"))\
+                    end,\
+                    title        = _(\"Label Scale\"),\
+                    info         = _(\"Scales the module label text above each module, on top of the size set in Style > Module Labels.\\n100% is the default size.\"),\
+                    get          = Config.getLabelScalePct,\
+                    value_min    = Config.SCALE_MIN,\
+                    value_max    = Config.SCALE_MAX,\
+                    value_step   = Config.SCALE_STEP,\
+                    default_value= Config.SCALE_DEF,\
+                    unit         = \"%\",\
+                    set          = function(value)\
+                        Config.setLabelScale(value)\
+                        Refresh.layout(plugin)\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+                {\
+                    text      = _(\"Reset to Default Scale\"),\
+                    separator = true,\
+                    callback  = function()\
+                        local Dialogs = require(\"features/dialogs/sui_dialogs\")\
+                        Dialogs.confirm{\
+                            text    = _(\"Reset all scales to default (100%)? This cannot be undone.\"),\
+                            ok_text = _(\"Reset\"),\
+                            ok_callback = function()\
+                                Config.resetAllScales(ctx_menu.pfx, ctx_menu.pfx_qa)\
+                                local FC = package.loaded[\"features/library/sui_foldercovers\"]\
+                                if FC and FC.invalidateCache then FC.invalidateCache() end\
+                                Refresh.layout(plugin)\
+                                ctx_menu.refresh()\
+                            end,\
+                        }\
+                    end,\
+                },\
+            },\
+        },\
+        {\
+            text         = _(\"Stack Modules\"),\
+            checked_func = function() return Config.isBentoStack(ctx_menu.pfx) end,\
+            keep_menu_open = true,\
+            callback     = function()\
+                Config.setBentoStack(not Config.isBentoStack(ctx_menu.pfx), ctx_menu.pfx)\
+                Refresh.homeScreen()\
+                if ctx_menu.refresh then ctx_menu.refresh() end\
+            end,\
+        },\
+        {\
+            text         = _(\"Adjust Row Automatically\"),\
+            checked_func = function() return Config.isBentoAutofit(ctx_menu.pfx) end,\
+            keep_menu_open = true,\
+            separator    = true,\
+            callback     = function()\
+                Config.setBentoAutofit(not Config.isBentoAutofit(ctx_menu.pfx), ctx_menu.pfx)\
+            end,\
+        },\
+        {\
+            text           = _(\"Overflow Warning\"),\
+            checked_func   = function()\
+                return SUISettings:nilOrTrue(\"simpleui_hs_overflow_warn\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_hs_overflow_warn\")\
+                SUISettings:saveSetting(\"simpleui_hs_overflow_warn\", not on)\
+            end,\
+        },\
+    }\
+    local interaction_items = {\
+        {\
+            text           = _(\"Settings on Long Tap\"),\
+            checked_func   = function()\
+                return SUISettings:nilOrTrue(\"simpleui_hs_settings_on_hold\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_hs_settings_on_hold\")\
+                SUISettings:saveSetting(\"simpleui_hs_settings_on_hold\", not on)\
+                Refresh.homeScreen()\
+            end,\
+        },\
+    }\
+\
+    -- Shares CoverBrowser's \"Flash when displaying covers\" setting; shown\
+    -- only when CoverBrowser is available.\
+    local ok_bim, BookInfoManager = pcall(require, \"bookinfomanager\")\
+    if ok_bim then\
+        table.insert(interaction_items, {\
+            text           = _(\"Flash when displaying covers\"),\
+            checked_func   = function()\
+                return BookInfoManager:getSetting(\"flash_ui_cover_images\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                BookInfoManager:toggleSetting(\"flash_ui_cover_images\")\
+            end,\
+        })\
+    end\
+\
+    table.insert(interaction_items, {\
+        text           = _(\"Flash on every page turn\"),\
+        checked_func   = function()\
+            return SUISettings:isTrue(\"simpleui_hs_flash_all_pages\")\
+        end,\
+        keep_menu_open = true,\
+        callback       = function()\
+            SUISettings:saveSetting(\"simpleui_hs_flash_all_pages\",\
+                not SUISettings:isTrue(\"simpleui_hs_flash_all_pages\"))\
+        end,\
+    })\
+\
+    local items = {\
+        { text = _(\"Start & Wake\"), sub_item_table = start_items },\
+        { text = _(\"Books\"),        sub_item_table = book_items },\
+        { text = _(\"Layout\"),       sub_item_table = layout_items },\
+        { text = _(\"Interaction\"),  sub_item_table = interaction_items },\
+    }\
+\
+    -- Shown only when the device maps a key to KOReader's \"Home\" name\
+    -- (PocketBook, reMarkable, Cervantes, Sony, some Kindles, …). Natively\
+    -- the Home key closes the reader into the file manager (or navigates\
+    -- the FM to home_dir). This option redirects the physical Home key to\
+    -- the SimpleUI Home Screen; the file browser title-bar home icon still\
+    -- goes to the home folder.\
+    if Config.deviceHasHomeKey() then\
+        table.insert(start_items, 4, {\
+            text           = _(\"Home key opens Home Screen\"),\
+            checked_func   = function()\
+                return SUISettings:isTrue(\"simpleui_home_key_opens_hs\")\
+            end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                local on = SUISettings:isTrue(\"simpleui_home_key_opens_hs\")\
+                SUISettings:saveSetting(\"simpleui_home_key_opens_hs\", not on)\
+            end,\
+        })\
+    end\
+\
+    return items\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_icons_menu"] = "-- sui_icons_menu.lua — Simple UI\
+-- Settings > Style > Icons.\
+\
+local UIManager   = require(\"ui/uimanager\")\
+local QA          = require(\"features/sui_quickactions\")\
+local Refresh     = require(\"screens/settings/sui_settings_refresh\")\
+local SUISettings = require(\"infra/sui_store\")\
+local UI          = require(\"infra/sui_core\")\
+local T           = require(\"ffi/util\").template\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- Icon Packs: installs a pack from a ZIP file and applies the installed ones.\
+local function makeIconPackItems(plugin)\
+    local IP    = require(\"features/sui_style\")\
+    local items = {}\
+\
+    -- ── Install zip ───────────────────────────────────────\
+    local function _installPackAndNotify(zip_path)\
+        local pack_name, err = IP.installZip(zip_path)\
+        if pack_name then\
+            UI.Notify.toast(string.format(\
+                    _(\"Pack \\\"%s\\\" installed.\\nYou can now apply it from the list.\"),\
+                    pack_name), 4)\
+        else\
+            UI.Notify.toast(_(\"Error installing pack:\") .. \"\\n\" .. tostring(err), 5)\
+        end\
+    end\
+\
+    items[#items + 1] = {\
+        text = _(\"Install pack from ZIP\"),\
+        sub_item_table_func = function()\
+            local sub = {}\
+            local dir = IP.getPacksDir()\
+            if dir then\
+                sub[#sub + 1] = {\
+                    text = _(\"Browse…\"),\
+                    keep_menu_open = true,\
+                    callback = function()\
+                        local AssetBrowser = require(\"engines/sui_asset_browser\")\
+                        UIManager:show(AssetBrowser:new{\
+                            path            = dir,\
+                            -- No image format applies to a .zip archive, so there is\
+                            -- nothing to preview — skip the thumbnail column entirely.\
+                            extensions      = { zip = true },\
+                            show_thumbnails = false,\
+                            title           = _(\"Choose icon pack\"),\
+                            onConfirm       = function(path) _installPackAndNotify(path) end,\
+                        })\
+                    end,\
+                    separator = true,\
+                }\
+            end\
+\
+            local lfs  = require(\"libs/libkoreader-lfs\")\
+            local zips = {}\
+            if dir and lfs.attributes(dir, \"mode\") == \"directory\" then\
+                for fname in lfs.dir(dir) do\
+                    if fname ~= \".\" and fname ~= \"..\" and fname:lower():match(\"%.zip$\") then\
+                        zips[#zips + 1] = { name = fname, path = dir .. \"/\" .. fname }\
+                    end\
+                end\
+                table.sort(zips, function(a, b) return a.name:lower() < b.name:lower() end)\
+            end\
+\
+            if #zips == 0 then\
+                sub[#sub + 1] = {\
+                    text    = T(_(\"No .zip files found.\\nPlace .zip files in:\\n%1\"), dir or \"\"),\
+                    is_note = true,\
+                }\
+            else\
+                for _i, z in ipairs(zips) do\
+                    local _z = z\
+                    sub[#sub + 1] = {\
+                        text     = _z.name,\
+                        callback = function() _installPackAndNotify(_z.path) end,\
+                    }\
+                end\
+            end\
+            return sub\
+        end,\
+        separator = true,\
+    }\
+\
+    -- ── Pack list ─────────────────────────────────────────\
+    local packs = IP.listPacks()\
+    if #packs == 0 then\
+        items[#items + 1] = {\
+            text    = _(\"No packs found.\") .. \"\\n\"\
+                      .. _(\"Place a folder or .zip in:\") .. \"\\n\"\
+                      .. (IP.getPacksDir() or \"\"),\
+            is_note = true,\
+        }\
+    else\
+        for _i, pack in ipairs(packs) do\
+            local _pack = pack\
+            items[#items + 1] = {\
+                text     = _pack.name,\
+                callback = function()\
+                    local result, err = IP.applyPack(_pack.path)\
+                    if result then\
+                        IP.reapplyIcons(plugin)\
+                        UI.Notify.toast(string.format(\
+                                _(\"Pack \\\"%s\\\" applied.\\n%d icons replaced.\"),\
+                                _pack.name, result.applied))\
+                    else\
+                        UI.Notify.toast(_(\"Error applying pack:\") .. \"\\n\" .. tostring(err), 5)\
+                    end\
+                end,\
+            }\
+        end\
+    end\
+\
+    return items\
+end\
+\
+-- Style > Icons > Icon Presets.\
+local function makeIconPresetItems(plugin, ctx_menu)\
+    local ACTIVE_KEY = \"simpleui_icon_active_preset\"\
+    local store      = require(\"features/sui_presets\").icons\
+\
+    -- Applying one redraws every live screen, so it runs under a notice.\
+    local function applyPreset(name)\
+        local ok = UI.applyPresetWithNotice(function()\
+            if not store.apply(name, QA) then return false end\
+            SUISettings:set(ACTIVE_KEY, name)\
+            return true\
+        end, function() require(\"features/sui_style\").reapplyIcons(plugin) end)\
+        if not ok then\
+            UI.Notify.toast(string.format(_(\"Preset \\\"%s\\\" not found.\"), name), 2)\
+        end\
+    end\
+\
+    local presets = {}\
+    for _i, name in ipairs(store.listNames()) do\
+        presets[#presets + 1] = {\
+            text         = name,\
+            radio        = true,\
+            checked_func = function() return SUISettings:get(ACTIVE_KEY) == name end,\
+            callback     = function() applyPreset(name) end,\
+        }\
+    end\
+    return require(\"features/sui_preset_menu\").makeItems{\
+        store          = store,\
+        active_key     = ACTIVE_KEY,\
+        select_item    = {\
+            text           = _(\"Select Preset\"),\
+            enabled        = #presets > 0,\
+            sub_item_table = presets,\
+            separator      = true,\
+        },\
+        save_title     = _(\"Save icon preset\"),\
+        overwrite_text = function(name)\
+            return string.format(_(\"Overwrite preset \\\"%s\\\" with the current icon settings?\"), name)\
+        end,\
+        on_change      = ctx_menu.refresh,\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    return {\
+        -- ── System Icons ──────────────────────────────────────────\
+        {\
+            text_func = function()\
+                local ok_ss, SUIStyle = pcall(require, \"features/sui_style\")\
+                if not ok_ss or not SUIStyle then return _(\"System Icons\") end\
+                local has_custom = false\
+                for _, s in ipairs(SUIStyle.SLOTS) do\
+                    if s.group ~= \"sui_qa_defaults\" and SUIStyle.getIcon(s.id) ~= nil then\
+                        has_custom = true\
+                        break\
+                    end\
+                end\
+                return _(\"System Icons\") .. (has_custom and \"  \\u{270E}\" or \"\")\
+            end,\
+            sui_build = function(ctx, _item)\
+                local SUIWindow = require(\"engines/sui_window\")\
+                return SUIWindow.ListRow{\
+                    title        = type(_item.text_func) == \"function\" and _item.text_func() or _item.text,\
+                    inner_w      = ctx.inner_w,\
+                    show_chevron = true,\
+                    on_tap       = function()\
+                        local SUIStyle = require(\"features/sui_style\")\
+                        if SUIStyle.sui_build_system_icons then SUIStyle.sui_build_system_icons(plugin, ctx_menu, ctx) end\
+                    end\
+                }\
+            end,\
+        },\
+        -- ── Quick Actions Icons ────────────────────────────────────\
+        {\
+            text_func = function()\
+                return _(\"Quick Actions Icons\") .. (QA.hasCustomIcons() and \"  \\u{270E}\" or \"\")\
+            end,\
+            sui_build = function(ctx, _item)\
+                local SUIWindow = require(\"engines/sui_window\")\
+                return SUIWindow.ListRow{\
+                    title        = type(_item.text_func) == \"function\" and _item.text_func() or _item.text,\
+                    inner_w      = ctx.inner_w,\
+                    show_chevron = true,\
+                    on_tap       = function()\
+                        QA.sui_build_qa_icons(plugin, ctx_menu, ctx)\
+                    end\
+                }\
+            end,\
+        },\
+        -- ── Icon Packs ────────────────────────────────────────────\
+        {\
+            text = _(\"Icon Packs\"),\
+            sub_item_table_func = function() return makeIconPackItems(plugin) end,\
+            separator = true,\
+        },\
+        -- ── Icon Presets ──────────────────────────────────────────\
+        {\
+            text = _(\"Icon Presets\"),\
+            sub_item_table_func = function() return makeIconPresetItems(plugin, ctx_menu) end,\
+            separator = true,\
+        },\
+        -- ── Night mode colours ────────────────────────────────────\
+        {\
+            text         = _(\"Don't Invert Colored Icons in Night Mode\"),\
+            checked_func = function() return require(\"features/sui_style\").keepIconColorsInNight() end,\
+            keep_menu_open = true,\
+            callback = function()\
+                local SUIStyle = require(\"features/sui_style\")\
+                SUIStyle.setKeepIconColorsInNight(not SUIStyle.keepIconColorsInNight())\
+                Refresh.layout(plugin)\
+            end,\
+        },\
+    }\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_library_menu"] = "-- sui_library_menu.lua — Simple UI\
+-- Settings > Library.\
+\
+local Config   = require(\"infra/sui_config\")\
+local Dialogs  = require(\"features/dialogs/sui_dialogs\")\
+local Finished = require(\"features/library/sui_finished_books\")\
+local Refresh  = require(\"screens/settings/sui_settings_refresh\")\
+local T        = require(\"ffi/util\").template\
+local _        = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- \"Finished Books\": the display mode shared by every library view, plus\
+-- the fade intensity, which only applies in the fade mode.\
+local function makeFinishedBooksItem(FC)\
+    local function refresh()\
+        Refresh.library()\
+        Refresh.homeScreen()\
+    end\
+    local item = Finished.makeSubmenuItem(refresh)\
+    item.sub_item_table_func = function()\
+        local items = Finished.appendRadioItems({}, refresh)\
+        items[#items].separator = true\
+        items[#items + 1] = Config.makeSpinItem{\
+            text_func    = function() return _(\"Intensity\") end,\
+            enabled_func = function() return Finished.isFaded() end,\
+            title        = _(\"Fade Intensity\"),\
+            info         = _(\"Fades finished books towards white.\\n50% is the default.\"),\
+            get          = FC.getFadeAmountPct,\
+            value_min    = FC.FADE_AMOUNT_MIN,\
+            value_max    = FC.FADE_AMOUNT_MAX,\
+            value_step   = FC.FADE_AMOUNT_STEP,\
+            default_value= FC.FADE_AMOUNT_DEF,\
+            unit         = \"%\",\
+            set          = function(value)\
+                FC.setFadeAmountPct(value)\
+                Refresh.library()\
+            end,\
+        }\
+        return items\
+    end\
+    return item\
+end\
+\
+-- \"Group by Series\": one checkbox per view whose lists can be grouped.\
+local function makeSeriesGroupingItem(FC)\
+    local BM = require(\"features/library/sui_library_browse\")\
+\
+    local function activeViews()\
+        local labels = {}\
+        for _i, mode in ipairs(BM.SERIES_GROUPING_MODES) do\
+            if FC.getSeriesGrouping(mode) then labels[#labels + 1] = BM.getModeLabel(mode) end\
+        end\
+        return #labels > 0 and table.concat(labels, \", \") or _(\"Off\")\
+    end\
+\
+    local function viewItems()\
+        local items = {}\
+        for _i, mode in ipairs(BM.SERIES_GROUPING_MODES) do\
+            items[#items + 1] = {\
+                text           = BM.getModeLabel(mode),\
+                checked_func   = function() return FC.getSeriesGrouping(mode) end,\
+                enabled_func   = function() return mode == \"normal\" or BM.isEnabled() end,\
+                keep_menu_open = true,\
+                callback       = function()\
+                    FC.setSeriesGrouping(mode, not FC.getSeriesGrouping(mode))\
+                    FC.invalidateCache()\
+                    Refresh.library()\
+                end,\
+            }\
+        end\
+        return items\
+    end\
+\
+    return {\
+        text                = _(\"Group by Series\"),\
+        value_func          = activeViews,\
+        enabled_func        = function() return FC.isEnabled() end,\
+        sub_item_table_func = viewItems,\
+    }\
+end\
+\
+-- \"Captions\": title (and author) strip below the library covers.\
+-- A restart applies it, since the strip patches the mosaic item at install.\
+local function makeLibraryCaptionsItem(FC, ctx_menu)\
+    local SUIWallpaper = require(\"features/sui_wallpaper\")\
+\
+    local function confirmRestart()\
+        Dialogs.askRestart{ text = _(\"Library captions changed.\\n\\nRestart now?\") }\
+    end\
+\
+    return {\
+        text         = _(\"Captions\"),\
+        sub_item_table_func = function()\
+            return {\
+                {\
+                    text           = _(\"Show\"),\
+                    checked_func   = FC.getCaptionsShow,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        FC.setCaptionsShow(not FC.getCaptionsShow())\
+                        confirmRestart()\
+                    end,\
+                },\
+                Config.makeRadioSubmenuItem{\
+                    text         = _(\"Content\"),\
+                    enabled_func = FC.getCaptionsShow,\
+                    options      = {\
+                        { value = \"title\",        label = _(\"Title\") },\
+                        { value = \"title_author\", label = _(\"Title and Author\") },\
+                    },\
+                    get          = FC.getCaptionsContent,\
+                    set          = FC.setCaptionsContent,\
+                    refresh      = confirmRestart,\
+                },\
+                Config.makeSurfaceMenu{\
+                    surface       = SUIWallpaper.COVER_STRIP,\
+                    enabled_func  = FC.getCaptionsShow,\
+                    with_strength = SUIWallpaper.styleGetWallpaperShowInFM,\
+                    refresh       = function()\
+                        Refresh.library()\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+            }\
+        end,\
+    }\
+end\
+\
+-- \"Shadow\": one checkbox per surface that draws shadowed covers.\
+local function makeCoverShadowItem(plugin)\
+    return {\
+        text = _(\"Shadow\"),\
+        sub_item_table_func = function()\
+            local SUIStyle = require(\"features/sui_style\")\
+            local function refreshLibrary()\
+                local ok_fc, FC = pcall(require, \"features/library/sui_foldercovers\")\
+                if ok_fc and FC then FC.invalidateCache() end\
+                Refresh.library()\
+            end\
+            -- One checkbox per surface; `refresh` redraws that surface.\
+            local function scopeItem(label, scope, refresh)\
+                return {\
+                    text           = label,\
+                    checked_func   = function() return SUIStyle.coverShadowEnabled(scope) end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        SUIStyle.setCoverShadowEnabled(scope, not SUIStyle.coverShadowEnabled(scope))\
+                        refresh()\
+                    end,\
+                }\
+            end\
+            return {\
+                {\
+                    text = _(\"Library\"),\
+                    sub_item_table = {\
+                        scopeItem(_(\"Mosaic View\"), SUIStyle.SHADOW_LIBRARY, refreshLibrary),\
+                        scopeItem(_(\"List View\"), SUIStyle.SHADOW_LIBRARY_LIST, refreshLibrary),\
+                    },\
+                },\
+                scopeItem(_(\"Modules\"), SUIStyle.SHADOW_MODULES, function() Refresh.layout(plugin) end),\
+            }\
+        end,\
+    }\
+end\
+\
+-- \"Folders\": cover type, book stack, folder name and the folder rows of the\
+-- list view. The stack style also shapes the Collections module, so the\
+-- home screen is redrawn along with the library.\
+local function makeFoldersItem(plugin, FC)\
+    local CE = require(\"features/sui_cover_elements\")\
+\
+    local function refreshFolderCovers()\
+        FC.invalidateCache()\
+        Refresh.library()\
+    end\
+\
+    local function refreshFolderStack()\
+        refreshFolderCovers()\
+        Refresh.layout(plugin)\
+    end\
+\
+    return {\
+        text         = _(\"Folders\"),\
+        enabled_func = function() return FC.isEnabled() end,\
+        sub_item_table_func = function()\
+            -- Cover Type, Book Stack, Folder Name\
+            local rows = CE.makeFolderCoversItems{\
+                refresh_cover   = refreshFolderCovers,\
+                refresh_stack   = refreshFolderStack,\
+                refresh_name    = refreshFolderCovers,\
+                name_value_func = function()\
+                    if FC.getCaptionsShow() then return _(\"Shown in captions\") end\
+                    return CE.isShown(\"name\") and _(\"On\") or _(\"Off\")\
+                end,\
+            }\
+            local folder_name = rows[3]\
+\
+            -- Folder Name stays listed but inactive while captions show the\
+            -- names: the settings window hides rows with enabled_func false.\
+            folder_name.dim = FC.getCaptionsShow() or nil\
+\
+            rows[#rows + 1] = Config.makeRadioSubmenuItem{\
+                text    = _(\"Covers in List View\"),\
+                options = {\
+                    { value = \"fan\",    label = _(\"Several Covers\") },\
+                    { value = \"single\", label = _(\"One Cover\") },\
+                },\
+                get     = function() return require(\"features/library/sui_folder_fan\").getMode() end,\
+                set     = function(v) require(\"features/library/sui_folder_fan\").setMode(v) end,\
+                refresh = Refresh.library,\
+            }\
+            rows[#rows + 1] = {\
+                text           = _(\"Placeholder Cover for Empty Folders\"),\
+                checked_func   = function() return FC.getSubfolderCover() end,\
+                keep_menu_open = true,\
+                callback       = function()\
+                    FC.setSubfolderCover(not FC.getSubfolderCover())\
+                    FC.invalidateCache()\
+                    Refresh.library()\
+                end,\
+            }\
+            rows[#rows + 1] = {\
+                text           = _(\"Scan Subfolders for Covers\"),\
+                checked_func   = function() return FC.getRecursiveCover() end,\
+                keep_menu_open = true,\
+                callback       = function()\
+                    FC.setRecursiveCover(not FC.getRecursiveCover())\
+                    FC.invalidateCache()\
+                    Refresh.library()\
+                end,\
+            }\
+            return rows\
+        end,\
+    }\
+end\
+\
+-- \"View\" row of a library tab (a browse mode or the collections list).\
+local function viewItem(fm, mode)\
+    local SortSheet = require(\"features/library/sui_sort_sheet\")\
+    local function viewOptions()\
+        local options = {}\
+        for _j, option in ipairs(SortSheet.viewOptions(fm, mode)) do\
+            options[#options + 1] = { value = option.id, label = option.text }\
+        end\
+        return options\
+    end\
+    return Config.makeRadioSubmenuItem{\
+        text          = _(\"View\"),\
+        options       = viewOptions,\
+        get           = function() return SortSheet.getView(fm, mode) end,\
+        set           = function(id) SortSheet.setView(fm, mode, id) end,\
+        current_label = function()\
+            local current = SortSheet.getView(fm, mode)\
+            for _j, option in ipairs(viewOptions()) do\
+                if option.value == current then return option.label end\
+            end\
+        end,\
+    }\
+end\
+\
+-- One submenu per library tab with its view and sort. They read and write\
+-- through the same functions as the sheet of a long press on the tab.\
+-- `extras[mode]` lists rows appended to that tab's submenu.\
+local function tabDisplayItems(fm, extras)\
+    local BM        = require(\"features/library/sui_library_browse\")\
+    local SortSheet = require(\"features/library/sui_sort_sheet\")\
+    local items = {}\
+    for _i, mode in ipairs(BM.MODES) do\
+        items[#items + 1] = {\
+            text = BM.getModeLabel(mode),\
+            sub_item_table_func = function()\
+                local fc = fm.file_chooser\
+                local function sortOptions()\
+                    local options = {}\
+                    for _j, group in ipairs(SortSheet.sortGroups(fc, mode)) do\
+                        for _k, c in ipairs(group.collates) do\
+                            options[#options + 1] = { value = c[1], label = c[2] }\
+                        end\
+                        if #options > 0 then options[#options].separator = true end\
+                    end\
+                    if #options > 0 then options[#options].separator = nil end\
+                    return options\
+                end\
+                local sub = {\
+                    viewItem(fm, mode),\
+                    Config.makeRadioSubmenuItem{\
+                        text          = _(\"Sort\"),\
+                        options       = sortOptions,\
+                        get           = function() return SortSheet.getSort(fm, mode) end,\
+                        set           = function(id) SortSheet.setSort(fm, mode, id) end,\
+                        current_label = function()\
+                            local collate = fc.collates[SortSheet.getSort(fm, mode)] or fc.collates.strcoll\
+                            return collate.text\
+                        end,\
+                    },\
+                    {\
+                        text           = _(\"Reverse Sorting\"),\
+                        checked_func   = function() return SortSheet.isReverse(fm, mode) end,\
+                        keep_menu_open = true,\
+                        callback       = function()\
+                            SortSheet.setReverse(fm, mode, not SortSheet.isReverse(fm, mode))\
+                        end,\
+                    },\
+                }\
+                if mode == \"normal\" then\
+                    sub[#sub + 1] = {\
+                        text           = _(\"Folders and Files Mixed\"),\
+                        enabled_func   = function() return fc:getCollate().can_collate_mixed or false end,\
+                        checked_func   = function() return G_reader_settings:isTrue(\"collate_mixed\") end,\
+                        keep_menu_open = true,\
+                        callback       = function()\
+                            fm:onSetMixedSorting(not G_reader_settings:isTrue(\"collate_mixed\"))\
+                        end,\
+                    }\
+                    if BM.isEnabled() then\
+                        sub[#sub + 1] = {\
+                            text           = _(\"Flat View\"),\
+                            checked_func   = BM.isFlatEnabled,\
+                            keep_menu_open = true,\
+                            callback       = function() BM.setFlat(fm, not BM.isFlatEnabled()) end,\
+                        }\
+                    end\
+                end\
+                local more = extras and extras[mode]\
+                if more and #more > 0 then\
+                    sub[#sub].separator = true\
+                    for _j, row in ipairs(more) do sub[#sub + 1] = row end\
+                end\
+                return sub\
+            end,\
+        }\
+    end\
+    items[#items].separator = true\
+    return items\
+end\
+\
+-- The file browser's progress, book details and hints in one submenu: the CoverBrowser\
+-- settings the library views follow, plus the library list dog-ear.\
+local function hintsItem(FC, BIM)\
+    local function check(text, checked, toggle, opts)\
+        local item = {\
+            text           = text,\
+            checked_func   = checked,\
+            keep_menu_open = true,\
+            callback       = function() toggle(); Refresh.library() end,\
+        }\
+        for k, v in pairs(opts or {}) do item[k] = v end\
+        return item\
+    end\
+    -- `inverted`: the setting hides what the item shows.\
+    local function bimCheck(text, key, inverted, opts)\
+        return check(text,\
+            function()\
+                local on = BIM:getSetting(key) and true or false\
+                return on ~= (inverted or false)\
+            end,\
+            function() BIM:toggleSetting(key) end, opts)\
+    end\
+    local function progressShown() return not BIM:getSetting(\"hide_page_info\") end\
+    -- Saves the series mode and updates the copy CoverBrowser keeps for\
+    -- its own Series menu.\
+    local function setSeriesMode(mode)\
+        BIM:saveSetting(\"series_mode\", mode)\
+        local FM = package.loaded[\"apps/filemanager/filemanager\"]\
+        local cb = FM and FM.instance and FM.instance.coverbrowser\
+        local ok, userpatch = pcall(require, \"userpatch\")\
+        if not (cb and type(cb.init) == \"function\" and ok) then return end\
+        local _v, idx = userpatch.getUpValue(cb.init, \"series_mode\")\
+        if debug.getupvalue(cb.init, idx) == \"series_mode\" then\
+            userpatch.replaceUpValue(cb.init, idx, mode)\
+        end\
+    end\
+    return {\
+        text           = _(\"Progress and Details\"),\
+        sub_item_table = {\
+            {\
+                text           = _(\"Progress\"),\
+                sub_item_table = {\
+                    bimCheck(_(\"Progress Bar in Mosaic\"), \"show_progress_in_mosaic\"),\
+                    check(_(\"Progress Bar in List\"), FC.getListProgressBar,\
+                        function() FC.setListProgressBar(not FC.getListProgressBar()) end),\
+                    Config.makeRadioSubmenuItem{\
+                        text         = _(\"List Progress Bar Style\"),\
+                        options      = {\
+                            { value = \"style\", label = _(\"Style\") },\
+                            { value = \"dots\",  label = _(\"Dots\") },\
+                        },\
+                        get          = FC.getListProgressStyle,\
+                        set          = FC.setListProgressStyle,\
+                        refresh      = Refresh.library,\
+                        enabled_func = function() return FC.getListProgressBar() and progressShown() end,\
+                    },\
+                    bimCheck(_(\"Progress in List\"), \"hide_page_info\", true,\
+                        { separator = true }),\
+                    bimCheck(_(\"Pages Read Instead of %\"), \"show_pages_read_as_progress\", false,\
+                        { enabled_func = progressShown }),\
+                    bimCheck(_(\"Pages Left to Read\"), \"show_pages_left_in_progress\", false,\
+                        { enabled_func = progressShown }),\
+                },\
+            },\
+            {\
+                text           = _(\"Book Details\"),\
+                sub_item_table = {\
+                    bimCheck(_(\"File Properties in List\"), \"hide_file_info\", true),\
+                    check(_(\"File Size in List\"), FC.getListFileSize,\
+                        function() FC.setListFileSize(not FC.getListFileSize()) end,\
+                        { enabled_func = function() return not BIM:getSetting(\"hide_file_info\") end }),\
+                    -- Turning it on keeps a series mode already chosen in the file browser.\
+                    check(_(\"Series in List\"),\
+                        function() return BIM:getSetting(\"series_mode\") ~= nil end,\
+                        function()\
+                            setSeriesMode(BIM:getSetting(\"series_mode\") == nil\
+                                and \"series_in_separate_line\" or nil)\
+                        end),\
+                    check(_(\"Tags in List\"), FC.getListTags,\
+                        function() FC.setListTags(not FC.getListTags()) end),\
+                },\
+            },\
+            {\
+                text           = _(\"Hints\"),\
+                sub_item_table = {\
+                    check(_(\"Opened Books in Library\"),\
+                        function() return FC.getHintOpened() end,\
+                        function() FC.setHintOpened(not FC.getHintOpened()) end),\
+                    bimCheck(_(\"Opened Books in History\"), \"history_hint_opened\"),\
+                    bimCheck(_(\"Opened Books in Collections\"), \"collections_hint_opened\",\
+                        false, { separator = true }),\
+                    bimCheck(_(\"Books with Description\"), \"no_hint_description\", true),\
+                },\
+            },\
+        },\
+    }\
+end\
+\
+-- \"Book Covers\": how the covers look and what is drawn over them. The\
+-- badges, shadow and finished-book fade also reach the home screen modules.\
+local function makeBookCoversItem(plugin, FC, ctx_menu)\
+    local CE = require(\"features/sui_cover_elements\")\
+\
+    -- A changed badge default redraws the library and the home screen.\
+    local function refreshBadges()\
+        FC.invalidateCache()\
+        Refresh.library()\
+        Refresh.homeScreen()\
+    end\
+\
+    return {\
+        text = _(\"Book Covers\"),\
+        sub_item_table_func = function()\
+            local captions = makeLibraryCaptionsItem(FC, ctx_menu)\
+            captions.enabled_func = function() return FC.isEnabled() end\
+            local items = {\
+                {\
+                    text           = _(\"Uniform Aspect Ratio (2:3)\"),\
+                    enabled_func   = function() return FC.isEnabled() end,\
+                    checked_func   = function() return FC.getCoverMode() == \"2_3\" end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        FC.setCoverMode(FC.getCoverMode() == \"2_3\" and \"default\" or \"2_3\")\
+                        Refresh.library()\
+                    end,\
+                },\
+                {\
+                    text                = _(\"Badges\"),\
+                    sub_item_table_func = function() return CE.makeBadgesItems{ refresh = refreshBadges } end,\
+                },\
+                captions,\
+                makeCoverShadowItem(plugin),\
+            }\
+            local ok_bim, BIM = pcall(require, \"bookinfomanager\")\
+            if ok_bim and BIM then\
+                items[#items + 1] = hintsItem(FC, BIM)\
+            end\
+            items[#items + 1] = {\
+                text           = _(\"Hide Selection Underline\"),\
+                enabled_func   = function() return FC.isEnabled() end,\
+                checked_func   = function() return FC.getHideUnderline() end,\
+                keep_menu_open = true,\
+                callback       = function() FC.setHideUnderline(not FC.getHideUnderline()); Refresh.library() end,\
+            }\
+            return items\
+        end,\
+    }\
+end\
+\
+-- \"Home Folder\": the chooser and the lock, with the folder's name as value.\
+local function makeHomeFolderItem(ctx_menu)\
+    local HomeFolder = require(\"features/library/sui_home_folder\")\
+\
+    return {\
+        text           = _(\"Home Folder\"),\
+        value_func     = HomeFolder.label,\
+        separator      = true,\
+        sub_item_table_func = function()\
+            local lock = {\
+                text           = _(\"Lock home folder\"),\
+                keep_menu_open = true,\
+                checked_func   = HomeFolder.isLocked,\
+                callback       = function() HomeFolder.setLocked(not HomeFolder.isLocked()) end,\
+                -- The settings window hides rows with enabled_func false.\
+                dim            = HomeFolder.get() == nil or nil,\
+            }\
+            return {\
+                {\
+                    text           = _(\"Choose folder…\"),\
+                    value_func     = HomeFolder.label,\
+                    keep_menu_open = true,\
+                    callback       = function() HomeFolder.choose(ctx_menu.refresh) end,\
+                },\
+                lock,\
+            }\
+        end,\
+    }\
+end\
+\
+-- CoverBrowser of the open library, registered on the file manager as\
+-- fm.coverbrowser, and the file manager; nil without a library or the plugin.\
+local function libraryCoverBrowser()\
+    local FM = package.loaded[\"apps/filemanager/filemanager\"]\
+    local fm = FM and FM.instance\
+    local cb = fm and fm.coverbrowser\
+    if cb and type(cb.addToMainMenu) == \"function\" then return cb, fm end\
+end\
+\
+-- Library settings: what the library is made of, how it is browsed and\
+-- how its covers and folders look.\
+function Menu.items(plugin, ctx_menu)\
+    local ok_fc, FC = pcall(require, \"features/library/sui_foldercovers\")\
+    if not ok_fc or not FC then return {} end\
+\
+    return {\
+        makeHomeFolderItem(ctx_menu),\
+        -- ── Custom Covers ───────────────────────────────────────────\
+        {\
+            text           = _(\"Custom Covers\"),\
+            checked_func   = function() return FC.isEnabled() end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                local enabling = not FC.isEnabled()\
+                pcall(require(\"infra/sui_patches\").relayerLibrary, function()\
+                    FC.setEnabled(enabling)\
+                end)\
+                Refresh.library()\
+            end,\
+        },\
+        -- ── Browse by Author, Series and Tags ───────────────────────────\
+        {\
+            text         = _(\"Browse by Author, Series and Tags\"),\
+            separator    = true,\
+            checked_func = function()\
+                local ok_bm, BM = pcall(require, \"features/library/sui_library_browse\")\
+                return ok_bm and BM and BM.isEnabled()\
+            end,\
+            callback     = function()\
+                local ok_bm, BM = pcall(require, \"features/library/sui_library_browse\")\
+                if not (ok_bm and BM) then return end\
+                local enabling = not BM.isEnabled()\
+                BM.setEnabled(enabling)\
+                local FM2 = package.loaded[\"apps/filemanager/filemanager\"]\
+                local fm2 = FM2 and FM2.instance\
+                if fm2 then\
+                    local ok_tb, TB = pcall(require, \"screens/sui_titlebar\")\
+                    if ok_tb and TB then pcall(TB.restore, fm2) end\
+                end\
+                if not enabling then\
+                    local fc2 = fm2 and fm2.file_chooser\
+                    if fc2 and fc2.path then\
+                        if require(\"features/library/sui_virtual_path\").isVirtual(fc2.path) then\
+                            BM.exitToNormal(fc2, fm2, true)\
+                        end\
+                    end\
+                    BM.setSavedMode(\"normal\")\
+                end\
+                -- The setting decides whether the library reinstalls the browser.\
+                pcall(require(\"infra/sui_patches\").relayerLibrary, function() end)\
+                if fm2 then\
+                    local ok_tb, TB = pcall(require, \"screens/sui_titlebar\")\
+                    if ok_tb and TB then pcall(TB.apply, fm2) end\
+                end\
+            end,\
+        },\
+        -- ── Browsing ──────────────────────────────────────────────────────\
+        {\
+            text = _(\"Browsing\"),\
+            sub_item_table_func = function()\
+                return {\
+                    makeSeriesGroupingItem(FC),\
+                    makeFinishedBooksItem(FC),\
+                    {\
+                        text           = _(\"Hide Shell Scripts\"),\
+                        keep_menu_open = true,\
+                        checked_func   = function()\
+                            return require(\"features/library/sui_hide_scripts_patches\").isEnabled()\
+                        end,\
+                        callback       = function()\
+                            local HideScripts = require(\"features/library/sui_hide_scripts_patches\")\
+                            HideScripts.setEnabled(not HideScripts.isEnabled())\
+                            Refresh.library()\
+                        end,\
+                    },\
+                    {\
+                        text           = _(\"Folders in Recent Window\"),\
+                        keep_menu_open = true,\
+                        checked_func   = function()\
+                            return require(\"features/library/sui_recent_folders\").isEnabled()\
+                        end,\
+                        callback       = function()\
+                            local RecentFolders = require(\"features/library/sui_recent_folders\")\
+                            RecentFolders.setEnabled(not RecentFolders.isEnabled())\
+                        end,\
+                    },\
+                    {\
+                        text           = _(\"Show Uncategorized Books\"),\
+                        keep_menu_open = true,\
+                        enabled_func   = function()\
+                            local ok_bm, BM = pcall(require, \"features/library/sui_library_browse\")\
+                            return ok_bm and BM and BM.isEnabled()\
+                        end,\
+                        checked_func   = function()\
+                            local ok_bm, BM = pcall(require, \"features/library/sui_library_browse\")\
+                            return ok_bm and BM and BM.getShowEmpty()\
+                        end,\
+                        callback       = function()\
+                            local ok_bm, BM = pcall(require, \"features/library/sui_library_browse\")\
+                            if not (ok_bm and BM) then return end\
+                            BM.setShowEmpty(not BM.getShowEmpty())\
+                            local FM2 = package.loaded[\"apps/filemanager/filemanager\"]\
+                            local fc2 = FM2 and FM2.instance and FM2.instance.file_chooser\
+                            if fc2 and BM.getPathLevel(fc2.path) == \"dim_list\" then\
+                                pcall(function() fc2:refreshPath() end)\
+                            end\
+                        end,\
+                    },\
+                }\
+            end,\
+        },\
+        -- ── Views ────────────────────────────────────────────────────────\
+        -- One submenu per library tab with its view, sort and items per page\
+        -- (the Library tab takes the 3 size dialogs from CoverBrowser: portrait\
+        -- mosaic, landscape mosaic and portrait list), then the collections list.\
+        -- The remaining CoverBrowser items (cache, font size, flash) are omitted.\
+        {\
+            text = _(\"Views\"),\
+            enabled_func = function() return libraryCoverBrowser() ~= nil end,\
+            sub_item_table_func = function()\
+                -- We call addToMainMenu with a temporary table to\
+                -- get the items without depending on setUpdateItemTable having\
+                -- been invoked (which only happens when the native menu is opened).\
+                local cb, fm = libraryCoverBrowser()\
+                if not cb then return {} end\
+\
+                -- We pre-populate filebrowser_settings with a stub so that\
+                -- CoverBrowser doesn't bail out early on the check\
+                -- `if menu_items.filebrowser_settings == nil then return end`\
+                -- and injects the \"Mosaic and detailed list settings\" item.\
+                local tmp = {\
+                    filebrowser_settings = {\
+                        sub_item_table = {\
+                            {}, -- placeholder pos 1 (Show hidden files)\
+                            {}, -- placeholder pos 2 (Show unsupported files)\
+                            {}, -- placeholder pos 3 (Classic mode settings)\
+                        },\
+                    },\
+                }\
+                local ok = pcall(cb.addToMainMenu, cb, tmp)\
+                if not ok then return {} end\
+\
+                local BM         = require(\"features/library/sui_library_browse\")\
+                local SortSheet  = require(\"features/library/sui_sort_sheet\")\
+                local TabViews   = require(\"features/library/sui_tab_views\")\
+                local fc         = fm.file_chooser\
+                local function refreshMenu()\
+                    ctx_menu.refresh()\
+                end\
+\
+                -- Rows appended to the submenu of each tab.\
+                local extras = {}\
+\
+                -- Library tab: the file browser's own size dialogs, from the\
+                -- first 3 entries of \"Mosaic and detailed list settings\"\
+                -- (CoverBrowser inserts it at pos 4+ of the stub).\
+                local mosaic_item\
+                for i, child in ipairs(tmp.filebrowser_settings.sub_item_table) do\
+                    if i > 3 and (child.text or child.text_func) then\
+                        mosaic_item = child\
+                        break\
+                    end\
+                end\
+                if mosaic_item and fc and type(mosaic_item.sub_item_table) == \"table\" then\
+                    -- Entries keep their native dialogs, drawn as sheets\
+                    -- above this window. Each row gets a\
+                    -- static label and shows the current size as its value\
+                    -- (see the row title/value convention in\
+                    -- engines/sui_window.lua). Defaults mirror the native ones.\
+                    local size_rows = {\
+                        { label = _(\"Portrait Mosaic Mode\"),\
+                          value = function()\
+                              return T(_(\"%1 × %2\"), fc.nb_cols_portrait or 3, fc.nb_rows_portrait or 3)\
+                          end },\
+                        { label = _(\"Landscape Mosaic Mode\"),\
+                          value = function()\
+                              return T(_(\"%1 × %2\"), fc.nb_cols_landscape or 4, fc.nb_rows_landscape or 2)\
+                          end },\
+                        { label = _(\"Portrait List Mode\"),\
+                          value = function() return tostring(fc.files_per_page or 10) end },\
+                    }\
+                    local sizes = {}\
+                    for i, row in ipairs(size_rows) do\
+                        local entry = mosaic_item.sub_item_table[i]\
+                        if not entry then break end\
+                        entry.text           = row.label\
+                        entry.text_func      = nil\
+                        entry.value_func     = row.value\
+                        entry.separator      = nil\
+                        local native_callback = entry.callback\
+                        entry.callback = function(...)\
+                            return require(\"features/dialogs/sui_native_widgets\").showOverWindows(native_callback, ...)\
+                        end\
+                        sizes[#sizes + 1] = entry\
+                    end\
+                    if #sizes > 0 then\
+                        extras.normal = { { text = _(\"Items per Page\"), sub_item_table = sizes } }\
+                    end\
+                end\
+\
+                -- Metadata tabs: portrait list items per page, used while\
+                -- the tab is listed as a list.\
+                for _i, mode in ipairs(BM.MODES) do\
+                    if mode ~= \"normal\" then\
+                        extras[mode] = { Config.makeSpinItem{\
+                            text          = _(\"Items per Page\"),\
+                            title         = _(\"Items per page\"),\
+                            info          = _(\"Portrait list mode\"),\
+                            enabled_func  = function()\
+                                return TabViews.isListView(SortSheet.getView(fm, mode))\
+                            end,\
+                            get           = function() return SortSheet.getPerPage(fm, mode) end,\
+                            set           = function(n) SortSheet.setPerPage(fm, mode, n) end,\
+                            refresh       = refreshMenu,\
+                            value_min     = TabViews.PER_PAGE_MIN,\
+                            value_max     = TabViews.PER_PAGE_MAX,\
+                            default_value = TabViews.defaultPerPage(mode),\
+                        } }\
+                    end\
+                end\
+\
+                local items = tabDisplayItems(fm, extras)\
+\
+                -- Collections list: its view, and the items per page of\
+                -- its list views.\
+                local CollectionRows  = require(\"features/library/sui_collection_rows\")\
+                local CollectionViews = require(\"features/library/sui_collection_views\")\
+                items[#items + 1] = {\
+                    text           = _(\"Collections\"),\
+                    sub_item_table = { viewItem(fm, CollectionViews.MODE), Config.makeSpinItem{\
+                        text          = _(\"Items per Page\"),\
+                        title         = _(\"Items per page\"),\
+                        info          = _(\"Portrait list mode\"),\
+                        enabled_func  = CollectionViews.usesPerPage,\
+                        get           = CollectionRows.getPerPage,\
+                        set           = CollectionRows.setPerPage,\
+                        refresh       = refreshMenu,\
+                        value_min     = CollectionRows.PER_PAGE_MIN,\
+                        value_max     = CollectionRows.PER_PAGE_MAX,\
+                        default_value = CollectionRows.PER_PAGE_DEFAULT,\
+                    } },\
+                }\
+\
+                return items\
+            end,\
+        },\
+        -- ── Book Covers and Folders ───────────────────────────────────────\
+        makeBookCoversItem(plugin, FC, ctx_menu),\
+        makeFoldersItem(plugin, FC),\
+    }\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_navbar_menu"] = "-- sui_navbar_menu.lua — Simple UI\
+-- Settings > Bars > Navigation Bar.\
+\
+local Arrange     = require(\"features/sui_arrange\")\
+local BarSurface  = require(\"screens/settings/sui_bar_surface_menu\")\
+local Bottombar   = require(\"screens/sui_bottombar\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local QA          = require(\"features/sui_quickactions\")\
+local SUISettings = require(\"infra/sui_store\")\
+local UI          = require(\"infra/sui_core\")\
+local N_          = require(\"infra/sui_i18n\").ngettext\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+local function modeItem(plugin, label, mode_value)\
+    return {\
+        text           = label,\
+        radio          = true,\
+        keep_menu_open = true,\
+        checked_func   = function() return Config.getNavbarMode() == mode_value end,\
+        callback       = function()\
+            Config.saveNavbarMode(mode_value)\
+            plugin:_scheduleRebuild()\
+        end,\
+    }\
+end\
+\
+local function makeTypeMenu(plugin)\
+    return {\
+        modeItem(plugin, _(\"Icons\") .. \" + \" .. _(\"Text\"), \"both\"),\
+        modeItem(plugin, _(\"Icons only\"),                   \"icons\"),\
+        modeItem(plugin, _(\"Text only\"),                    \"text\"),\
+    }\
+end\
+\
+local function getActionLabel(id)\
+    if not id then return \"?\" end\
+    if id:match(\"^custom_qa_%d+$\") then return Config.getCustomQAConfig(id).label end\
+    if id == \"home\" then return Config.homeLabel() end\
+    -- QA.getMenuLabel resolves built-ins AND externally registered actions\
+    -- (e.g. a Custom Screen's QA).\
+    return QA.getMenuLabel(id)\
+end\
+\
+-- Every action a tab can show on this device.\
+local function getTabPool()\
+    local pool = {}\
+    for _i, id in ipairs(QA.allIds()) do\
+        if QA.isAvailable(id) then pool[#pool + 1] = { id = id, label = getActionLabel(id) } end\
+    end\
+    for _i, qa_id in ipairs(Config.getCustomQAList()) do\
+        pool[#pool + 1] = { id = qa_id, label = getActionLabel(qa_id) }\
+    end\
+    return pool\
+end\
+\
+local function makeTabsItem(plugin, ctx_menu)\
+    if plugin.orbitui_dock_menu_item then return plugin.orbitui_dock_menu_item(ctx_menu) end\
+    return Arrange.makeListItem{\
+        ctx_menu = ctx_menu,\
+        title    = _(\"Tabs\"),\
+        labels = {\
+            empty   = _(\"No items selected.\"),\
+            full    = function(max)\
+                return string.format(N_(\"The maximum of %d tab has been reached. Remove one first.\",\
+                    \"The maximum of %d tabs has been reached. Remove one first.\", max), max)\
+            end,\
+            at_min  = function()\
+                return Config.isNavpagerEnabled()\
+                    and _(\"Minimum 1 tab required in navpager mode.\")\
+                    or  _(\"Minimum 2 tabs required. Select another tab first.\")\
+            end,\
+        },\
+        max    = function() return Config.effectiveMaxTabs() end,\
+        min    = function() return Config.isNavpagerEnabled() and 1 or 2 end,\
+        pool   = getTabPool,\
+        label  = getActionLabel,\
+        getIds = Config.loadTabConfig,\
+        setIds = function(ids)\
+            Config._ensureHomePresent(ids)\
+            Config.saveTabConfig(ids)\
+            plugin:_scheduleRebuild()\
+        end,\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    -- Radio entry selecting a bar layout (\"full\" or \"floating\").\
+    local function layoutItem(label, layout)\
+        return {\
+            text           = label,\
+            radio          = true,\
+            checked_func   = function() return Bottombar.getBarLayout() == layout end,\
+            keep_menu_open = true,\
+            callback       = function()\
+                require(\"features/sui_wallpaper\").setNavbarLayout(layout)\
+                UI.invalidateDimCache()\
+                plugin:_scheduleRebuild()\
+                ctx_menu.refresh()\
+            end,\
+        }\
+    end\
+\
+    local master = {\
+        {\
+            text_func    = function()\
+                return _(\"Enable Navigation Bar\")\
+            end,\
+            checked_func = function() return SUISettings:nilOrTrue(\"simpleui_bar_enabled\") end,\
+            keep_menu_open = true,\
+            callback     = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_bar_enabled\")\
+                SUISettings:saveSetting(\"simpleui_bar_enabled\", not on)\
+                Dialogs.askRestart{ text = string.format(_(\"Navigation Bar will be %s after restart.\\n\\nRestart now?\"), on and _(\"disabled\") or _(\"enabled\")) }\
+            end,\
+            separator = true,\
+        },\
+    }\
+    local items = {\
+        makeTabsItem(plugin, ctx_menu),\
+    }\
+    local size_rows = {\
+        Config.makeSpinItem{\
+            text_func    = function() return _(\"Bar Size\") end,\
+            title        = _(\"Navigation Bar Size\"),\
+            info         = _(\"Height of the bottom navigation bar.\\n100% is the default size.\"),\
+            get          = Config.getBarSizePct,\
+            value_min    = Config.BAR_SIZE_MIN,\
+            value_max    = Config.BAR_SIZE_MAX,\
+            value_step   = Config.BAR_SIZE_STEP,\
+            default_value= Config.BAR_SIZE_DEF,\
+            unit         = \"%\",\
+            set          = function(value)\
+                Config.setBarSizePct(value)\
+                UI.invalidateDimCache()\
+                plugin:_rewrapAllWidgets()\
+                -- Navbar size is global chrome, not Homescreen-specific — refresh\
+                -- whichever screen(s) are actually live (Homescreen or a Custom\
+                -- Screen), not just the flat built-in-Homescreen instance.\
+                local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                if ok_se and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(true) end\
+                -- Repaint the settings screen itself so this row's value_func\
+                -- picks up the new percentage now, not the next time it's opened.\
+                ctx_menu.refresh()\
+                Dialogs.askRestart{ text = _(\"A restart is required to apply the new bar size across all layouts.\\n\\nRestart now?\") }\
+            end,\
+        },\
+        Config.makeScaleItem({\
+            text_func     = function() return _(\"Icon Size\") end,\
+            title         = _(\"Icon Size\"),\
+            info          = _(\"Size of the tab icons.\\n100% is the default size.\"),\
+            get           = function() return Config.getIconScalePct() end,\
+            set           = function(pct) Config.setIconScalePct(pct) end,\
+            refresh       = function()\
+                UI.invalidateDimCache(); plugin:_rebuildAllNavbars()\
+                ctx_menu.refresh()\
+            end,\
+        }),\
+        Config.makeScaleItem({\
+            text_func     = function() return _(\"Label Size\") end,\
+            title         = _(\"Label Size\"),\
+            info          = _(\"Size of the tab label text.\\n100% is the default size.\"),\
+            get           = function() return Config.getNavbarLabelScalePct() end,\
+            set           = function(pct) Config.setNavbarLabelScalePct(pct) end,\
+            refresh       = function()\
+                UI.invalidateDimCache(); plugin:_rebuildAllNavbars()\
+                ctx_menu.refresh()\
+            end,\
+        }),\
+        Config.makeScaleItem({\
+            text_func     = function() return _(\"Bottom Margin\") end,\
+            title         = _(\"Bottom Margin\"),\
+            info          = _(\"Space below the bottom navigation bar.\\n100% is the default spacing.\"),\
+            get           = function() return Config.getBottomMarginPct() end,\
+            set           = function(pct) Config.setBottomMarginPct(pct) end,\
+            refresh       = function()\
+                UI.invalidateDimCache(); plugin:_rewrapAllWidgets()\
+                -- Bottom margin is global chrome, not Homescreen-specific — refresh\
+                -- whichever screen(s) are actually live (Homescreen or a Custom\
+                -- Screen), not just the flat built-in-Homescreen instance.\
+                local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                if ok_se and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(true) end\
+                ctx_menu.refresh()\
+            end,\
+            value_min     = Config.BOT_MARGIN_MIN, value_max = Config.BOT_MARGIN_MAX,\
+            value_step    = Config.BOT_MARGIN_STEP, default_value = Config.BOT_MARGIN_DEF,\
+        }),\
+    }\
+    local appearance_extra = {\
+        {\
+            text = _(\"Tab Style\"),\
+            sub_item_table_func = function() return makeTypeMenu(plugin) end,\
+        },\
+        {\
+            text = _(\"Layout\"),\
+            sub_item_table = {\
+                layoutItem(_(\"Full-width\"), \"full\"),\
+                layoutItem(_(\"Floating\"),   \"floating\"),\
+            },\
+        },\
+        Config.makeChromeLabelFontItem({\
+            bar     = \"navbar\",\
+            title   = _(\"Label Font\"),\
+            _lc     = _,\
+            refresh = function()\
+                UI.invalidateDimCache(); plugin:_rebuildAllNavbars()\
+                ctx_menu.refresh()\
+            end,\
+        }),\
+        BarSurface.surfaceMenu(plugin, ctx_menu, \"navbar\"),\
+    }\
+    local behaviour = {\
+        {\
+            text         = _(\"Settings on Long Tap\"),\
+            checked_func = function()\
+                return SUISettings:nilOrTrue(\"simpleui_bar_settings_on_hold\")\
+            end,\
+            keep_menu_open = true,\
+            callback = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_bar_settings_on_hold\")\
+                SUISettings:saveSetting(\"simpleui_bar_settings_on_hold\", not on)\
+            end,\
+        },\
+    }\
+    return Config.buildModuleMenu({\
+        master     = master,\
+        items      = items,\
+        appearance = {\
+            size  = size_rows,\
+            extra = appearance_extra,\
+        },\
+        behaviour  = behaviour,\
+    }, ctx_menu)\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_pagination_menu"] = "-- sui_pagination_menu.lua — Simple UI\
+-- Settings > Bars > Pagination Bar.\
+\
+local BarSurface  = require(\"screens/settings/sui_bar_surface_menu\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local Refresh     = require(\"screens/settings/sui_settings_refresh\")\
+local SUISettings = require(\"infra/sui_store\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+function Menu.items(plugin, ctx_menu)\
+    -- ── helpers ──────────────────────────────────────────────────────────\
+    -- \"Geral\" state is encoded in two existing keys:\
+    --   Predefinido : pagination_visible=true,  navpager=false\
+    --   Navpager    : navpager=true             (pagination_visible ignored)\
+    --   Oculto      : pagination_visible=false, navpager=false\
+    local function getGeral()\
+        if SUISettings:isTrue(\"simpleui_bar_navpager_enabled\") then\
+            return \"navpager\"\
+        elseif SUISettings:nilOrTrue(\"simpleui_bar_pagination_visible\") then\
+            return \"predefinido\"\
+        else\
+            return \"oculto\"\
+        end\
+    end\
+\
+    local function setGeral(mode)\
+        if mode == \"navpager\" then\
+            SUISettings:saveSetting(\"simpleui_bar_navpager_enabled\", true)\
+            SUISettings:saveSetting(\"simpleui_bar_pagination_visible\", false)\
+            -- Navpager requires dot pager on homescreen (koreader style not allowed).\
+            if not SUISettings:nilOrTrue(\"simpleui_bar_dotpager_always\") then\
+                SUISettings:saveSetting(\"simpleui_bar_dotpager_always\", true)\
+            end\
+            -- Trim tabs to navpager limit if needed.\
+            local tabs = Config.loadTabConfig()\
+            if #tabs > Config.MAX_TABS_NAVPAGER then\
+                while #tabs > Config.MAX_TABS_NAVPAGER do\
+                    table.remove(tabs, #tabs)\
+                end\
+                Config.saveTabConfig(tabs)\
+            end\
+        elseif mode == \"predefinido\" then\
+            SUISettings:saveSetting(\"simpleui_bar_navpager_enabled\", false)\
+            SUISettings:saveSetting(\"simpleui_bar_pagination_visible\", true)\
+        else -- \"oculto\"\
+            SUISettings:saveSetting(\"simpleui_bar_navpager_enabled\", false)\
+            SUISettings:saveSetting(\"simpleui_bar_pagination_visible\", false)\
+        end\
+    end\
+\
+    -- ── menu ─────────────────────────────────────────────────────────────\
+    local items = {\
+            -- ── Subfolder: General ────────────────────────────────────────────\
+        {\
+            text           = _(\"Mode\"),\
+            sub_item_table = {\
+                {\
+                    text         = _(\"Default\"),\
+                    radio        = true,\
+                    checked_func = function() return getGeral() == \"predefinido\" end,\
+                    callback     = function()\
+                        if getGeral() == \"predefinido\" then return end\
+                        setGeral(\"predefinido\")\
+                        Dialogs.askRestart{ text = _(\"Pagination bar set to Default.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+                {\
+                    text         = _(\"Navpager\"),\
+                    radio        = true,\
+                    checked_func = function() return getGeral() == \"navpager\" end,\
+                    callback     = function()\
+                        if getGeral() == \"navpager\" then return end\
+                        setGeral(\"navpager\")\
+                        Dialogs.askRestart{ text = _(\"Navpager enabled.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+                {\
+                    text         = _(\"Hidden\"),\
+                    radio        = true,\
+                    checked_func = function() return getGeral() == \"oculto\" end,\
+                    callback     = function()\
+                        if getGeral() == \"oculto\" then return end\
+                        setGeral(\"oculto\")\
+                        Dialogs.askRestart{ text = _(\"Pagination bar hidden.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+            },\
+        },\
+            -- ── Subfolder: Home Screen ────────────────────────────────────────\
+        {\
+            text           = _(\"Home Screen Style\"),\
+            sub_item_table = {\
+                {\
+                    text         = _(\"Dot Pager\"),\
+                    radio        = true,\
+                    checked_func = function()\
+                        -- Dot Pager is always forced when Navpager is active.\
+                        return not SUISettings:isTrue(\"simpleui_hs_pagination_hidden\")\
+                            and (SUISettings:nilOrTrue(\"simpleui_bar_dotpager_always\")\
+                                or getGeral() == \"navpager\")\
+                    end,\
+                    callback     = function()\
+                        SUISettings:saveSetting(\"simpleui_hs_pagination_hidden\", false)\
+                        if not SUISettings:nilOrTrue(\"simpleui_bar_dotpager_always\") then\
+                            SUISettings:saveSetting(\"simpleui_bar_dotpager_always\", true)\
+                        end\
+                        plugin:_scheduleRebuild()\
+                        local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                        if ok_se and ScreenEngine then ScreenEngine.refresh(true) end\
+                    end,\
+                    keep_menu_open = true,\
+                },\
+                {\
+                    text         = _(\"KOReader\"),\
+                    radio        = true,\
+                    -- Not selectable when Navpager is active.\
+                    enabled_func = function() return getGeral() ~= \"navpager\" end,\
+                    checked_func = function()\
+                        return not SUISettings:isTrue(\"simpleui_hs_pagination_hidden\")\
+                            and not SUISettings:nilOrTrue(\"simpleui_bar_dotpager_always\")\
+                            and getGeral() ~= \"navpager\"\
+                    end,\
+                    callback     = function()\
+                        SUISettings:saveSetting(\"simpleui_hs_pagination_hidden\", false)\
+                        if SUISettings:nilOrTrue(\"simpleui_bar_dotpager_always\") then\
+                            SUISettings:saveSetting(\"simpleui_bar_dotpager_always\", false)\
+                        end\
+                        plugin:_scheduleRebuild()\
+                        local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                        if ok_se and ScreenEngine then ScreenEngine.refresh(true) end\
+                    end,\
+                    keep_menu_open = true,\
+                },\
+                {\
+                    text         = _(\"Hidden\"),\
+                    radio        = true,\
+                    -- Not selectable when Navpager is active (navpager needs dot pager).\
+                    enabled_func = function() return getGeral() ~= \"navpager\" end,\
+                    checked_func = function()\
+                        return SUISettings:isTrue(\"simpleui_hs_pagination_hidden\")\
+                            and getGeral() ~= \"navpager\"\
+                    end,\
+                    callback     = function()\
+                        if SUISettings:isTrue(\"simpleui_hs_pagination_hidden\") then return end\
+                        SUISettings:saveSetting(\"simpleui_hs_pagination_hidden\", true)\
+                        local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                        if ok_se and ScreenEngine then ScreenEngine.refresh(true) end\
+                    end,\
+                    keep_menu_open = true,\
+                },\
+            },\
+        },\
+            -- ── Subfolder: Size (only when general is not hidden) ─────────────\
+        {\
+            text           = _(\"Bar Size\"),\
+            enabled_func   = function() return getGeral() ~= \"oculto\" end,\
+            sub_item_table = {\
+                {\
+                    text           = _(\"Extra Small\"),\
+                    radio          = true,\
+                    enabled_func   = function() return getGeral() ~= \"oculto\" end,\
+                    checked_func   = function()\
+                        return (SUISettings:readSetting(\"simpleui_bar_pagination_size\") or \"s\") == \"xs\"\
+                    end,\
+                    callback       = function()\
+                        SUISettings:saveSetting(\"simpleui_bar_pagination_size\", \"xs\")\
+                        Dialogs.askRestart{ text = _(\"Pagination bar size will change after restart.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Small\"),\
+                    radio          = true,\
+                    enabled_func   = function() return getGeral() ~= \"oculto\" end,\
+                    checked_func   = function()\
+                        return (SUISettings:readSetting(\"simpleui_bar_pagination_size\") or \"s\") == \"s\"\
+                    end,\
+                    callback       = function()\
+                        SUISettings:saveSetting(\"simpleui_bar_pagination_size\", \"s\")\
+                        Dialogs.askRestart{ text = _(\"Pagination bar size will change after restart.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Default\"),\
+                    radio          = true,\
+                    enabled_func   = function() return getGeral() ~= \"oculto\" end,\
+                    checked_func   = function()\
+                        return (SUISettings:readSetting(\"simpleui_bar_pagination_size\") or \"s\") == \"m\"\
+                    end,\
+                    callback       = function()\
+                        SUISettings:saveSetting(\"simpleui_bar_pagination_size\", \"m\")\
+                        Dialogs.askRestart{ text = _(\"Pagination bar size will change after restart.\\n\\nRestart now?\") }\
+                    end,\
+                },\
+            },\
+        },\
+    }\
+\
+    -- ── Number of pages in the title bar ─────────────────────────────────\
+    -- The classic style shows the page count in the title bar subtitle;\
+    -- the tabs style at the right end of its bar.\
+    local Titlebar = require(\"screens/sui_titlebar\")\
+    if Titlebar.getStyle() == Titlebar.STYLE_CLASSIC then\
+        items[#items + 1] = {\
+            text         = _(\"Show Page Count in Title Bar\"),\
+            checked_func = function()\
+                return SUISettings:isTrue(\"simpleui_bar_pagination_show_subtitle\")\
+            end,\
+            callback     = function()\
+                local on = SUISettings:isTrue(\"simpleui_bar_pagination_show_subtitle\")\
+                SUISettings:saveSetting(\"simpleui_bar_pagination_show_subtitle\", not on)\
+                plugin:_scheduleRebuild()\
+            end,\
+            keep_menu_open = true,\
+        }\
+    else\
+        local page_id = Titlebar.PAGE_ID\
+        items[#items + 1] = {\
+            text         = _(\"Show Page Count in Title Bar\"),\
+            checked_func = function() return Titlebar.isItemVisible(page_id) end,\
+            callback     = function()\
+                Titlebar.setItemVisible(page_id, not Titlebar.isItemVisible(page_id))\
+                Refresh.titleBars()\
+            end,\
+            keep_menu_open = true,\
+        }\
+    end\
+\
+    items[#items + 1] = BarSurface.surfaceMenu(plugin, ctx_menu, \"pagination\")\
+\
+    return items\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_settings_refresh"] = "-- sui_settings_refresh.lua — Simple UI\
+-- Redraws shared by the settings menus: each one brings what is on screen up\
+-- to date after a setting changed.\
+\
+local UIManager = require(\"ui/uimanager\")\
+local UI        = require(\"infra/sui_core\")\
+\
+local Refresh = {}\
+\
+local function getFileManager()\
+    local FM = package.loaded[\"apps/filemanager/filemanager\"]\
+    return FM and FM.instance\
+end\
+\
+-- The Home Screen.\
+function Refresh.homeScreen()\
+    local HS = package.loaded[\"screens/sui_homescreen\"]\
+    if HS then HS.refreshNow() end\
+end\
+\
+-- The library view.\
+function Refresh.library()\
+    local fm = getFileManager()\
+    if fm and fm.file_chooser then\
+        fm._navbar_suppress_path_change = true\
+        fm.file_chooser:refreshPath()\
+        fm._navbar_suppress_path_change = nil\
+    end\
+end\
+\
+-- The title bars of the library and of the pages above it.\
+function Refresh.titleBars()\
+    local fm = getFileManager()\
+    require(\"screens/sui_titlebar\").reapplyAll(fm, UI.getWindowStack())\
+    if fm then UIManager:setDirty(fm[1], \"ui\") end\
+end\
+\
+-- Every screen, with its bars and wallpaper. Pass `{ keep_wallpaper = true }`\
+-- when the wallpaper image is unchanged.\
+function Refresh.layout(plugin, opts)\
+    plugin:_rewrapAllWidgets()\
+    local WallpaperPatch = package.loaded[\"infra/sui_patches\"]\
+    if WallpaperPatch then\
+        for _i, entry in ipairs(UI.getWindowStack() or {}) do\
+            if entry.widget and entry.widget._navbar_injected then\
+                pcall(WallpaperPatch.injectWallpaperIntoFullscreenWidget, entry.widget)\
+            end\
+        end\
+    end\
+    local ScreenEngine = package.loaded[\"engines/sui_screen_engine\"]\
+    if ScreenEngine then ScreenEngine.rebuildAllLayouts(opts) end\
+    local fm = getFileManager()\
+    if fm then\
+        fm._navbar_inner = nil\
+        pcall(function() fm:setupLayout() end)\
+        UIManager:setDirty(fm, \"ui\")\
+    end\
+end\
+\
+return Refresh\
+",
+    ["screens/settings/sui_statusbar_menu"] = "-- sui_statusbar_menu.lua — Simple UI\
+-- Settings > Bars > Status Bar.\
+\
+local BarSurface  = require(\"screens/settings/sui_bar_surface_menu\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local SUISettings = require(\"infra/sui_store\")\
+local Text        = require(\"infra/sui_text\")\
+local UI          = require(\"infra/sui_core\")\
+local N_          = require(\"infra/sui_i18n\").ngettext\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- Asks for the top bar custom text; `on_set(text)` runs once it is stored.\
+local function promptCustomText(on_set)\
+    Dialogs.prompt{\
+        title       = _(\"Custom Text\"),\
+        description = string.format(N_(\"Text shown in the top bar.\\nMaximum %d character.\",\
+                      \"Text shown in the top bar.\\nMaximum %d characters.\", Config.TOPBAR_CUSTOM_TEXT_MAX),\
+                      Config.TOPBAR_CUSTOM_TEXT_MAX),\
+        value       = Config.getTopbarCustomText(),\
+        ok_text     = _(\"Set\"),\
+        allow_empty = true,\
+        on_submit   = function(text)\
+            Config.setTopbarCustomText(text)\
+            on_set(text)\
+        end,\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    local master = {\
+        {\
+            text_func    = function()\
+                return _(\"Enable Status Bar\")\
+            end,\
+            checked_func = function() return SUISettings:nilOrTrue(\"simpleui_topbar_enabled\") end,\
+            keep_menu_open = true,\
+            callback     = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_topbar_enabled\")\
+                SUISettings:saveSetting(\"simpleui_topbar_enabled\", not on)\
+                Dialogs.askRestart{ text = string.format(_(\"Status Bar will be %s after restart.\\n\\nRestart now?\"), on and _(\"disabled\") or _(\"enabled\")) }\
+            end,\
+            separator = true,\
+        },\
+    }\
+    local items = {\
+        {\
+            text = _(\"Items\"),\
+            sui_build = function(ctx)\
+                local SUIWindow = require(\"engines/sui_window\")\
+                return SUIWindow.ListRow{\
+                    title        = _(\"Items\"),\
+                    subtitle     = function()\
+                        local cfg = Config.getTopbarConfig()\
+                        local names = {}\
+                        for _, key in ipairs(cfg.order_left) do\
+                            if (cfg.side[key] or \"hidden\") ~= \"hidden\" and Config.isTopbarItemKnown(key) then names[#names + 1] = Config.TOPBAR_ITEM_LABEL(key) end\
+                        end\
+                        for _, key in ipairs(cfg.order_center) do\
+                            if (cfg.side[key] or \"hidden\") == \"center\" and Config.isTopbarItemKnown(key) then names[#names + 1] = Config.TOPBAR_ITEM_LABEL(key) end\
+                        end\
+                        for _, key in ipairs(cfg.order_right) do\
+                            if (cfg.side[key] or \"hidden\") == \"right\" and Config.isTopbarItemKnown(key) then names[#names + 1] = Config.TOPBAR_ITEM_LABEL(key) end\
+                        end\
+                        return #names > 0 and table.concat(names, \"  ·  \") or _(\"No items selected.\")\
+                    end,\
+                    inner_w      = ctx.inner_w,\
+                    show_chevron = true,\
+                    on_tap       = function()\
+                        local cfg        = Config.getTopbarConfig()\
+                        local SEP_LEFT   = \"__sep_left__\"\
+                        local SEP_CENTER = \"__sep_center__\"\
+                        local SEP_RIGHT  = \"__sep_right__\"\
+                        local sort_items = {}\
+\
+                        local function add_item(k)\
+                            local subtitle = nil\
+                            local on_more = nil\
+                            if k == \"custom_text\" then\
+                                local t = Config.getTopbarCustomText()\
+                                if t ~= \"\" then subtitle = t else subtitle = _(\"Empty\") end\
+                                on_more = function(anchor_dimen)\
+                                    local SUIWindow2 = require(\"engines/sui_window\")\
+                                    SUIWindow2.ActionMenu{\
+                                        anchor = anchor_dimen,\
+                                        items = {\
+                                            {\
+                                                text = _(\"Edit Custom Text\"),\
+                                                icon = \"edit\",\
+                                                on_tap = function()\
+                                                    promptCustomText(function()\
+                                                        plugin:_scheduleRebuild()\
+                                                        ctx.repaint()\
+                                                    end)\
+                                                end,\
+                                            }\
+                                        }\
+                                    }\
+                                end\
+                            end\
+                            sort_items[#sort_items + 1] = {\
+                                text = Config.TOPBAR_ITEM_LABEL(k),\
+                                orig_item = k,\
+                                subtitle = subtitle,\
+                                on_more = on_more,\
+                            }\
+                        end\
+\
+                        sort_items[#sort_items + 1] = { text = Text.upper(_(\"Left\")), orig_item = SEP_LEFT, is_divider = true, pin_top = true }\
+                        for _, key in ipairs(cfg.order_left) do\
+                            if (cfg.side[key] or \"hidden\") ~= \"hidden\" and Config.isTopbarItemKnown(key) then add_item(key) end\
+                        end\
+                        sort_items[#sort_items + 1] = { text = Text.upper(_(\"Center\")), orig_item = SEP_CENTER, is_divider = true }\
+                        for _, key in ipairs(cfg.order_center) do\
+                            if (cfg.side[key] or \"hidden\") == \"center\" and Config.isTopbarItemKnown(key) then add_item(key) end\
+                        end\
+                        sort_items[#sort_items + 1] = { text = Text.upper(_(\"Right\")), orig_item = SEP_RIGHT, is_divider = true }\
+                        for _, key in ipairs(cfg.order_right) do\
+                            if (cfg.side[key] or \"hidden\") == \"right\" and Config.isTopbarItemKnown(key) then add_item(key) end\
+                        end\
+\
+                        ctx.push(\"arrange\", {\
+                            title = _(\"Items\"),\
+                            items = sort_items,\
+                            empty_text = _(\"No items selected.\"),\
+                            on_delete = function(item)\
+                                cfg.side[item.orig_item] = \"hidden\"\
+                            end,\
+                            on_change = function(items_to_save)\
+                                local new_left, new_center, new_right = {}, {}, {}\
+                                local current_side = nil\
+                                for _, item in ipairs(items_to_save) do\
+                                    if     item.orig_item == SEP_LEFT   then current_side = \"left\"\
+                                    elseif item.orig_item == SEP_CENTER then current_side = \"center\"\
+                                    elseif item.orig_item == SEP_RIGHT  then current_side = \"right\"\
+                                    elseif current_side == \"left\"   then new_left[#new_left + 1]     = item.orig_item; cfg.side[item.orig_item] = \"left\"\
+                                    elseif current_side == \"center\" then new_center[#new_center + 1] = item.orig_item; cfg.side[item.orig_item] = \"center\"\
+                                    elseif current_side == \"right\"  then new_right[#new_right + 1]   = item.orig_item; cfg.side[item.orig_item] = \"right\"\
+                                    end\
+                                end\
+                                -- Hidden items, and those of plugins not registered now, stay at the tail.\
+                                local function kept(key) return (cfg.side[key] or \"hidden\") == \"hidden\" or not Config.isTopbarItemKnown(key) end\
+                                for _, key in ipairs(cfg.order_left)   do if kept(key) then new_left[#new_left + 1]     = key end end\
+                                for _, key in ipairs(cfg.order_center) do if kept(key) then new_center[#new_center + 1] = key end end\
+                                for _, key in ipairs(cfg.order_right)  do if kept(key) then new_right[#new_right + 1]   = key end end\
+                                cfg.order_left   = new_left\
+                                cfg.order_center = new_center\
+                                cfg.order_right  = new_right\
+                                Config.saveTopbarConfig(cfg)\
+                                plugin:_scheduleRebuild()\
+                            end,\
+                            footer_text = _(\"Add Item\"),\
+                            footer_enabled = function()\
+                                local cfg2 = Config.getTopbarConfigCached()\
+                                for _, k in ipairs(Config.getAvailableTopbarItems()) do\
+                                    if (cfg2.side[k] or \"hidden\") == \"hidden\" then return true end\
+                                end\
+                                return false\
+                            end,\
+                            footer_action = function(ctx2)\
+                                local cfg2 = Config.getTopbarConfig()\
+                                local picker_items = {}\
+                                for _, k in ipairs(Config.getAvailableTopbarItems()) do\
+                                    if (cfg2.side[k] or \"hidden\") == \"hidden\" then\
+                                        local _k = k\
+                                        local _label = Config.TOPBAR_ITEM_LABEL(k)\
+                                        picker_items[#picker_items + 1] = {\
+                                            text = _label,\
+                                            on_tap = function(picker_ctx)\
+                                                cfg2.side[_k] = \"right\"\
+                                                local new_left, new_center = {}, {}\
+                                                for _, v in ipairs(cfg2.order_left) do if v ~= _k then new_left[#new_left + 1] = v end end\
+                                                cfg2.order_left = new_left\
+                                                for _, v in ipairs(cfg2.order_center) do if v ~= _k then new_center[#new_center + 1] = v end end\
+                                                cfg2.order_center = new_center\
+                                                local found = false\
+                                                for _, v in ipairs(cfg2.order_right) do if v == _k then found = true; break end end\
+                                                if not found then cfg2.order_right[#cfg2.order_right + 1] = _k end\
+                                                Config.saveTopbarConfig(cfg2)\
+                                                add_item(_k)\
+                                                plugin:_scheduleRebuild()\
+                                                picker_ctx.pop()\
+                                                ctx2.repaint()\
+                                            end\
+                                        }\
+                                    end\
+                                end\
+                                ctx2.push(\"item_picker\", {\
+                                    title = _(\"Add Item\"),\
+                                    items = picker_items,\
+                                })\
+                            end\
+                        })\
+                    end\
+                }\
+            end,\
+        },\
+    }\
+    local appearance_extra = {\
+        Config.makeSpinItem{\
+            text_func    = function() return _(\"Size\") end,\
+            title        = _(\"Status Bar Size\"),\
+            info         = _(\"Height of the top status bar.\\n100% is the default size.\"),\
+            get          = Config.getTopbarSizePct,\
+            value_min    = Config.TOPBAR_SIZE_MIN,\
+            value_max    = Config.TOPBAR_SIZE_MAX,\
+            value_step   = Config.TOPBAR_SIZE_STEP,\
+            default_value= Config.TOPBAR_SIZE_DEF,\
+            unit         = \"%\",\
+            set          = function(value)\
+                Config.setTopbarSizePct(value)\
+                UI.invalidateDimCache()\
+                plugin:_rewrapAllWidgets()\
+                -- Topbar size is global chrome, not Homescreen-specific — refresh\
+                -- whichever screen(s) are actually live (Homescreen or a Custom\
+                -- Screen), not just the flat built-in-Homescreen instance.\
+                local ok_se, ScreenEngine = pcall(require, \"engines/sui_screen_engine\")\
+                if ok_se and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(true) end\
+                -- Repaint the settings screen itself so this row's value_func\
+                -- picks up the new percentage now, not the next time it's opened.\
+                ctx_menu.refresh()\
+                Dialogs.askRestart{ text = _(\"A restart is required to apply the new bar size across all layouts.\\n\\nRestart now?\") }\
+            end,\
+        },\
+        {\
+            text           = _(\"Swipe Indicator\"),\
+            keep_menu_open = true,\
+            checked_func   = function() return SUISettings:nilOrTrue(\"simpleui_topbar_swipe_indicator\") end,\
+            callback = function()\
+                SUISettings:saveSetting(\"simpleui_topbar_swipe_indicator\",\
+                    not SUISettings:nilOrTrue(\"simpleui_topbar_swipe_indicator\"))\
+                plugin:_scheduleRebuild()\
+            end,\
+        },\
+        {\
+            text           = _(\"Hide Wi-Fi Icon When Off\"),\
+            keep_menu_open = true,\
+            checked_func   = function() return Config.getWifiHideWhenOff() end,\
+            callback = function()\
+                Config.setWifiHideWhenOff(not Config.getWifiHideWhenOff())\
+                plugin:_scheduleRebuild()\
+            end,\
+        },\
+        Config.makeRadioSubmenuItem{\
+            text    = _(\"Battery Icon\"),\
+            options = {\
+                { value = \"glyph\",  label = _(\"Symbol\") },\
+                { value = \"fill\",   label = _(\"Charge bar\") },\
+                { value = \"number\", label = _(\"Number inside\") },\
+            },\
+            get     = Config.getTopbarBatteryStyle,\
+            set     = Config.setTopbarBatteryStyle,\
+            refresh = function() plugin:_scheduleRebuild() end,\
+        },\
+        {\
+            text           = _(\"Battery Percentage\"),\
+            keep_menu_open = true,\
+            enabled_func   = function() return Config.getTopbarBatteryStyle() ~= \"number\" end,\
+            checked_func   = function() return Config.getTopbarBatteryPercent() end,\
+            callback = function()\
+                Config.setTopbarBatteryPercent(not Config.getTopbarBatteryPercent())\
+                plugin:_scheduleRebuild()\
+            end,\
+        },\
+        BarSurface.surfaceMenu(plugin, ctx_menu, \"statusbar\"),\
+    }\
+    local behaviour = {\
+        {\
+            text         = _(\"Settings on Long Tap\"),\
+            checked_func = function()\
+                return SUISettings:nilOrTrue(\"simpleui_topbar_settings_on_hold\")\
+            end,\
+            keep_menu_open = true,\
+            callback = function()\
+                local on = SUISettings:nilOrTrue(\"simpleui_topbar_settings_on_hold\")\
+                SUISettings:saveSetting(\"simpleui_topbar_settings_on_hold\", not on)\
+            end,\
+        },\
+    }\
+    return Config.buildModuleMenu({\
+        master     = master,\
+        items      = items,\
+        appearance = {\
+            extra = appearance_extra,\
+        },\
+        behaviour  = behaviour,\
+    }, ctx_menu)\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_style_menu"] = "-- sui_style_menu.lua — Simple UI\
+-- Settings > Style.\
+\
+local Accent      = require(\"infra/sui_accent\")\
+local Backdrop    = require(\"infra/sui_backdrop\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local Refresh     = require(\"screens/settings/sui_settings_refresh\")\
+local SUISettings = require(\"infra/sui_store\")\
+local UI          = require(\"infra/sui_core\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- Redraws what is painted in the palette colours after one of them changed:\
+-- every bar and the Home Screen when a surface takes the colour as its tone\
+-- (`surfaces`), else the navigation bars and the Home Screen; the Library\
+-- too when `library` is true.\
+local function refreshPalette(plugin, surfaces, library)\
+    UI.invalidateDimCache()\
+    if surfaces then\
+        Refresh.layout(plugin, { keep_wallpaper = true })\
+    else\
+        plugin:_rebuildAllNavbars()\
+        Refresh.homeScreen()\
+    end\
+    require(\"screens/sui_titlebar\").refreshAccent()\
+    if library then Refresh.library() end\
+end\
+\
+-- Diameter of the disc ending a colour row, relative to the body font size.\
+local COLOR_DISC_SCALE = 1.4\
+\
+-- Row that opens the colour picker for one palette colour. `spec`:\
+--   text, window  title of the row and picker, and name of the picker window\
+--   clear_text    label of the picker button that clears the colour\
+--   get_hex       the stored \"#RRGGBB\", or nil while none is set\
+--   unset_text    function returning what the row shows while none is set\
+--   apply         function(hex | nil) storing the choice and redrawing what uses it\
+local function makeColorItem(ctx_menu, spec)\
+    local function openPicker()\
+        require(\"features/sui_accent_picker\").show{\
+            title      = spec.text,\
+            name       = spec.window,\
+            hex        = spec.get_hex(),\
+            clear_text = spec.clear_text,\
+            on_apply   = function(hex)\
+                spec.apply(hex)\
+                ctx_menu.refresh()\
+            end,\
+        }\
+    end\
+    return {\
+        text           = spec.text,\
+        keep_menu_open = true,\
+        callback       = openPicker,\
+        -- In a window the row ends with a disc showing the colour, or with\
+        -- text while none is set.\
+        sui_build      = function(ctx, _item)\
+            local SUIStyle = require(\"features/sui_style\")\
+            local hex      = spec.get_hex()\
+            local size     = math.floor(ctx.SZ(SUIStyle.FS_BODY) * COLOR_DISC_SCALE)\
+            return require(\"engines/sui_window\").ListRow{\
+                title        = _item.text,\
+                inner_w      = ctx.inner_w,\
+                right_widget = hex and SUIStyle.buildColorChip(size, size, Accent.toColor(hex)) or nil,\
+                right_value  = not hex and spec.unset_text() or nil,\
+                on_tap       = openPicker,\
+            }\
+        end,\
+    }\
+end\
+\
+-- Style > Colors: the accent of the active controls and the secondary\
+-- colour of the surfaces.\
+local function makeColorItems(plugin, ctx_menu)\
+    local SUIStyle = require(\"features/sui_style\")\
+    return {\
+        makeColorItem(ctx_menu, {\
+            text         = _(\"Accent Color\"),\
+            window       = \"sui_win_accent\",\
+            clear_text   = _(\"Clear\"),\
+            get_hex      = Accent.getHex,\
+            unset_text   = function() return _(\"Not set\") end,\
+            apply        = function(hex)\
+                local first = hex ~= nil and Accent.getHex() == nil\
+                Accent.setHex(hex)\
+                -- Setting the first accent moves the gray surfaces to the secondary.\
+                local adopted = first and Accent.isEnabled() and Backdrop.adoptSecondary()\
+                -- A secondary that follows the accent changes with it. Library\
+                -- badges, folder names and captions are rebuilt with the new colour.\
+                local follows = not Accent.isSecondaryCustom()\
+                refreshPalette(\
+                    plugin,\
+                    adopted\
+                        or Backdrop.usesTone(Backdrop.TONE.ACCENT)\
+                        or follows and Backdrop.usesTone(Backdrop.TONE.SECONDARY),\
+                    true)\
+            end,\
+        }),\
+        makeColorItem(ctx_menu, {\
+            text         = _(\"Secondary Color\"),\
+            window       = \"sui_win_secondary\",\
+            clear_text   = _(\"Follow accent\"),\
+            get_hex      = function() return Accent.isSecondaryCustom() and Accent.getSecondaryHex() or nil end,\
+            unset_text   = function()\
+                return Accent.getHex() and _(\"Follows accent\") or _(\"Not set\")\
+            end,\
+            apply        = function(hex)\
+                Accent.setSecondaryHex(hex)\
+                if SUIStyle.usesColor(\"secondary\") then\
+                    refreshPalette(plugin, Backdrop.usesTone(Backdrop.TONE.SECONDARY), true)\
+                end\
+            end,\
+        }),\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    -- Name of the UI font in use, or \"Default\".\
+    local function uiFontValue()\
+        if not SUISettings:isTrue(\"simpleui_ui_font_enabled\") then return _(\"Default\") end\
+        return SUISettings:get(\"simpleui_ui_font_name\") or \"Noto Sans\"\
+    end\
+\
+    -- Style > Module Labels: the heading above each homescreen module.\
+    -- The \"Style\" row picks Classic or All caps; below it sit the Font,\
+    -- Size and Style of the selected style, plus Letter Spacing for All\
+    -- caps. Color (Default, Accent, Secondary) applies to both styles. Each style keeps its own values. Settings-window section\
+    -- headers use a fixed all-caps look independent of this choice.\
+    local function makeSectionLabelItems()\
+        local LabelStyle = require(\"features/sui_label_style\")\
+        local SUIStyle   = require(\"features/sui_style\")\
+        local function refreshLabels()\
+            Refresh.layout(plugin)\
+            ctx_menu.refresh()\
+        end\
+        local function isCaps() return LabelStyle.isCaps() end\
+        local function isClassic() return not LabelStyle.isCaps() end\
+\
+        local rows = {\
+            Config.makeRadioSubmenuItem{\
+                text      = _(\"Style\"),\
+                options   = {\
+                    { value = \"classic\", label = _(\"Classic\") },\
+                    { value = \"caps\",    label = _(\"All caps\") },\
+                },\
+                get       = function() return LabelStyle.isCaps() and \"caps\" or \"classic\" end,\
+                set       = function(v) LabelStyle.setCaps(v == \"caps\") end,\
+                refresh   = refreshLabels,\
+                separator = true,\
+            },\
+        }\
+\
+        -- Rows of one style, shown only while that style is selected.\
+        local function addStyleRows(elem, active)\
+            local text_style = Config.makeTextStyleItem{\
+                mod_id  = LabelStyle.MOD_ID,\
+                elem    = elem,\
+                title   = _(\"Module Labels\"),\
+                info    = _(\"Size of the module labels.\\n100% is the default size.\"),\
+                refresh = refreshLabels,\
+                _lc     = _,\
+            }\
+            for _i, entry in ipairs(text_style.sub_item_table) do\
+                entry.enabled_func = active\
+                rows[#rows + 1] = entry\
+            end\
+        end\
+        -- Offered only while a palette colour is on screen.\
+        local palette = SUIStyle.paletteOptions(_)\
+        if #palette > 0 then\
+            local options = { { value = \"none\", label = _(\"Default\") } }\
+            for _i, option in ipairs(palette) do options[#options + 1] = option end\
+            rows[#rows + 1] = Config.makeRadioSubmenuItem{\
+                text      = _(\"Color\"),\
+                options   = options,\
+                get       = function()\
+                    local choice = LabelStyle.getColor()\
+                    return choice and SUIStyle.paletteChoiceAvailable(choice) and choice or \"none\"\
+                end,\
+                set       = function(v) LabelStyle.setColor(v ~= \"none\" and v or nil) end,\
+                refresh   = refreshLabels,\
+                separator = true,\
+            }\
+        end\
+        addStyleRows(LabelStyle.ELEM_CLASSIC, isClassic)\
+        addStyleRows(LabelStyle.ELEM_CAPS, isCaps)\
+        rows[#rows + 1] = Config.makeSpinItem{\
+            text_func     = function() return _(\"Letter Spacing\") end,\
+            enabled_func  = isCaps,\
+            title         = _(\"Letter Spacing\"),\
+            info          = _(\"Space between the characters of a module label, as a percentage of its text size.\"),\
+            get           = LabelStyle.getTrackingPct,\
+            value_min     = LabelStyle.TRACK_MIN,\
+            value_max     = LabelStyle.TRACK_MAX,\
+            value_step    = LabelStyle.TRACK_STEP,\
+            default_value = LabelStyle.TRACK_DEF,\
+            unit          = \"%\",\
+            set           = function(v) LabelStyle.setTrackingPct(v) end,\
+            refresh       = refreshLabels,\
+        }\
+        return rows\
+    end\
+\
+    local items = {\
+        -- ── UI Font ───────────────────────────────────────────────────\
+        {\
+            text = _(\"UI Font\"),\
+            value_func     = uiFontValue,\
+            sub_item_table_func = function()\
+                local ok_ss, SUIStyle = pcall(require, \"features/sui_style\")\
+                if not ok_ss or not SUIStyle then return {} end\
+                local ok_fi, items = pcall(SUIStyle.makeFontMenuItems)\
+                if not ok_fi or type(items) ~= \"table\" then return {} end\
+                return items\
+            end,\
+        },\
+        -- ── Global Text Size ──────────────────────────────────────────\
+        -- Global scale applied to every KOReader UI text size, via a\
+        -- patch on ui/font.lua's Font:getFace() (sui_style_patches.lua\
+        -- patchFontGetFace) — covers native menus/dialogs AND\
+        -- SimpleUI's own widgets alike, not just Simple UI. Does not\
+        -- affect the book's reading font size (crengine, separate\
+        -- system). Like the UI Font picker above, a restart is needed\
+        -- to fully apply it everywhere (the scale is captured once, at\
+        -- plugin-init patch time).\
+        Config.makeSpinItem{\
+            text_func    = function() return _(\"Global Text Size\") end,\
+            title        = _(\"Global Text Size\"),\
+            info         = _(\"Global scale applied to all of KOReader's interface text — menus, dialogs, titles, and Simple UI. It does not change the book's reading font size, which has its own setting.\\n100% is the default size. Useful when a chosen UI font (see UI Font above) renders smaller or larger than usual.\"),\
+            get          = Config.getFontScalePct,\
+            value_min    = Config.FONT_SCALE_MIN,\
+            value_max    = Config.FONT_SCALE_MAX,\
+            value_step   = Config.FONT_SCALE_STEP,\
+            default_value= Config.FONT_SCALE_DEF,\
+            unit         = \"%\",\
+            set          = function(value)\
+                Config.setFontScalePct(value)\
+                Dialogs.askRestart{ text = _(\"A restart is required to apply the new text size everywhere.\\n\\nRestart now?\") }\
+            end,\
+        },\
+        -- ── Icons ─────────────────────────────────────────────────────\
+        {\
+            text                = _(\"Icons\"),\
+            sub_item_table_func = function()\
+                return require(\"screens/settings/sui_icons_menu\").items(plugin, ctx_menu)\
+            end,\
+        },\
+        -- ── Module Labels ─────────────────────────────────────────────\
+        {\
+            text                = _(\"Module Labels\"),\
+            value_func          = function()\
+                return require(\"features/sui_label_style\").isCaps() and _(\"All caps\") or _(\"Classic\")\
+            end,\
+            sub_item_table_func = makeSectionLabelItems,\
+        },\
+        -- ── Progress Bar Type ─────────────────────────────────────────\
+        {\
+            text      = _(\"Progress Bar Type\"),\
+            separator = true,\
+            sub_item_table = {\
+                {\
+                    text           = _(\"Flat\"),\
+                    radio          = true,\
+                    checked_func   = function() return (SUISettings:get(\"simpleui_style_progress_bar_type\") or \"flat\") == \"flat\" end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        SUISettings:set(\"simpleui_style_progress_bar_type\", \"flat\")\
+                        Refresh.homeScreen()\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Framed\"),\
+                    radio          = true,\
+                    checked_func   = function() return (SUISettings:get(\"simpleui_style_progress_bar_type\") or \"flat\") == \"framed\" end,\
+                    keep_menu_open = true,\
+                    separator      = true,\
+                    callback       = function()\
+                        SUISettings:set(\"simpleui_style_progress_bar_type\", \"framed\")\
+                        Refresh.homeScreen()\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+                {\
+                    text           = _(\"Rounded\"),\
+                    checked_func   = function() return SUISettings:isTrue(\"simpleui_style_progress_bar_rounded\") end,\
+                    keep_menu_open = true,\
+                    callback       = function()\
+                        SUISettings:set(\"simpleui_style_progress_bar_rounded\",\
+                            not SUISettings:isTrue(\"simpleui_style_progress_bar_rounded\"))\
+                        Refresh.homeScreen()\
+                        ctx_menu.refresh()\
+                    end,\
+                },\
+            },\
+        },\
+    }\
+    items[#items + 1] = {\
+        text                = _(\"Hide Menu Items\"),\
+        sub_item_table_func = function() return require(\"features/sui_menu_hide\").makeMenuItems(ctx_menu) end,\
+    }\
+    if Accent.isSupported() then\
+        table.insert(items, 1, {\
+            text                = _(\"Colors\"),\
+            sub_item_table_func = function() return makeColorItems(plugin, ctx_menu) end,\
+        })\
+    end\
+    return items\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_titlebar_menu"] = "-- sui_titlebar_menu.lua — Simple UI\
+-- Settings > Bars > Title Bar.\
+\
+local BarSurface = require(\"screens/settings/sui_bar_surface_menu\")\
+local Config     = require(\"infra/sui_config\")\
+local Dialogs    = require(\"features/dialogs/sui_dialogs\")\
+local Refresh    = require(\"screens/settings/sui_settings_refresh\")\
+local Text       = require(\"infra/sui_text\")\
+local UI         = require(\"infra/sui_core\")\
+local _          = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+-- Row of the buttons of one title bar context (\"fm\" or \"sub\"); its page\
+-- shows, hides and arranges them.\
+local function makeTitleBarSUIBuild(title_str, tb_ctx, cfg_getter, cfg_saver)\
+    return function(ctx)\
+        local SUIWindow = require(\"engines/sui_window\")\
+        local Titlebar  = require(\"screens/sui_titlebar\")\
+\
+        return SUIWindow.ListRow{\
+            title        = title_str,\
+            subtitle     = function()\
+                local cfg = cfg_getter()\
+                local labels = {}\
+                for _i, t_item in ipairs(Titlebar.ITEMS) do\
+                    if t_item.ctx == tb_ctx and not t_item.no_side then\
+                        labels[t_item.id] = t_item.label\
+                    end\
+                end\
+                local names = {}\
+                for _, key in ipairs(cfg.order_left) do\
+                    if Titlebar.isItemVisible(key) and labels[key] then names[#names + 1] = labels[key]() end\
+                end\
+                for _, key in ipairs(cfg.order_right) do\
+                    if Titlebar.isItemVisible(key) and labels[key] then names[#names + 1] = labels[key]() end\
+                end\
+                return #names > 0 and table.concat(names, \"  ·  \") or _(\"No items selected.\")\
+            end,\
+            inner_w      = ctx.inner_w,\
+            show_chevron = true,\
+            on_tap       = function()\
+                 ctx.push(\"nested_menu\", {\
+                    title = title_str,\
+                    footer_text = _(\"Add Button\"),\
+                    footer_enabled = function()\
+                        for _i, item in ipairs(Titlebar.ITEMS) do\
+                            if item.ctx == tb_ctx and not item.no_side then\
+                                if not Titlebar.isItemVisible(item.id) then return true end\
+                            end\
+                        end\
+                        return false\
+                    end,\
+                    footer_action = function(ctx2)\
+                        local picker_items = {}\
+                        for _i, item in ipairs(Titlebar.ITEMS) do\
+                            if item.ctx == tb_ctx and not item.no_side then\
+                                if not Titlebar.isItemVisible(item.id) then\
+                                    local _id = item.id\
+                                    local _label = item.label()\
+                                    picker_items[#picker_items + 1] = {\
+                                        text = _label,\
+                                        on_tap = function(picker_ctx)\
+                                            Titlebar.setItemVisible(_id, true)\
+                                            local cfg = cfg_getter()\
+                                            cfg.side[_id] = \"right\"\
+                                            local new_left = {}\
+                                            for _, v in ipairs(cfg.order_left) do if v ~= _id then new_left[#new_left + 1] = v end end\
+                                            cfg.order_left = new_left\
+                                            local found = false\
+                                            for _, v in ipairs(cfg.order_right) do if v == _id then found = true; break end end\
+                                            if not found then cfg.order_right[#cfg.order_right + 1] = _id end\
+                                            cfg_saver(cfg)\
+                                            Refresh.titleBars()\
+                                            picker_ctx.pop()\
+                                            ctx2.repaint()\
+                                        end\
+                                    }\
+                                end\
+                            end\
+                        end\
+                        ctx2.push(\"item_picker\", {\
+                            title = _(\"Add Button\"),\
+                            items = picker_items,\
+                        })\
+                    end,\
+                items_func = function()\
+                    local result_items = {}\
+\
+                    for _i, item in ipairs(Titlebar.ITEMS) do\
+                        if item.ctx == tb_ctx and item.no_side then\
+                            local item_id = item.id\
+                            local item_label = item.label\
+                            result_items[#result_items + 1] = {\
+                                text_func = function()\
+                                    local state = Titlebar.isItemVisible(item_id) and _(\"On\") or _(\"Off\")\
+                                    return item_label() .. \" — \" .. state\
+                                end,\
+                                checked_func   = function() return Titlebar.isItemVisible(item_id) end,\
+                                enabled_func   = function() return Titlebar.isEnabled() end,\
+                                keep_menu_open = true,\
+                                callback       = function()\
+                                    Titlebar.setItemVisible(item_id, not Titlebar.isItemVisible(item_id))\
+                                    Refresh.titleBars()\
+                                end,\
+                            }\
+                        end\
+                    end\
+\
+                    if #result_items > 0 then\
+                        result_items[#result_items].separator = true\
+                    end\
+\
+                    result_items[#result_items + 1] = {\
+                        text = \"Arrange List Wrapper\",\
+                        sui_build = function(ctx3, item3)\
+                            local SEP_LEFT  = \"__sep_left__\"\
+                            local SEP_RIGHT = \"__sep_right__\"\
+\
+                            local labels = {}\
+                            for _i, t_item in ipairs(Titlebar.ITEMS) do\
+                                if t_item.ctx == tb_ctx and not t_item.no_side then\
+                                    labels[t_item.id] = t_item.label\
+                                end\
+                            end\
+\
+                            local cfg = cfg_getter()\
+                            local sort_items = {}\
+                            sort_items[#sort_items + 1] = { text = Text.upper(_(\"Left\")), orig_item = SEP_LEFT, is_divider = true, pin_top = true }\
+                            for _i, key in ipairs(cfg.order_left) do\
+                                if Titlebar.isItemVisible(key) and labels[key] then\
+                                    sort_items[#sort_items + 1] = { text = labels[key](), orig_item = key }\
+                                end\
+                            end\
+                            sort_items[#sort_items + 1] = { text = Text.upper(_(\"Right\")), orig_item = SEP_RIGHT, is_divider = true }\
+                            for _i, key in ipairs(cfg.order_right) do\
+                                if Titlebar.isItemVisible(key) and labels[key] then\
+                                    sort_items[#sort_items + 1] = { text = labels[key](), orig_item = key }\
+                                end\
+                            end\
+\
+                            return SUIWindow.ArrangeList{\
+                                inner_w    = ctx3.inner_w,\
+                                items      = sort_items,\
+                                empty_text = _(\"No items selected.\"),\
+                                on_repaint = function() ctx3.repaint() end,\
+                                on_delete  = function(idx, sitem)\
+                                    Titlebar.setItemVisible(sitem.orig_item, false)\
+                                    Refresh.titleBars()\
+                                end,\
+                                on_change  = function(items_to_save)\
+                                    local cfg2 = cfg_getter()\
+                                    local new_left, new_right = {}, {}\
+                                    local current_side = nil\
+                                    for _i, sitem in ipairs(items_to_save) do\
+                                        if     sitem.orig_item == SEP_LEFT   then current_side = \"left\"\
+                                        elseif sitem.orig_item == SEP_RIGHT  then current_side = \"right\"\
+                                        elseif current_side == \"left\"   then new_left[#new_left + 1]   = sitem.orig_item; cfg2.side[sitem.orig_item] = \"left\"\
+                                        elseif current_side == \"right\"  then new_right[#new_right + 1] = sitem.orig_item; cfg2.side[sitem.orig_item] = \"right\"\
+                                        end\
+                                    end\
+                                    for _i, key in ipairs(cfg2.order_left)   do if not Titlebar.isItemVisible(key) then new_left[#new_left + 1]   = key end end\
+                                    for _i, key in ipairs(cfg2.order_right)  do if not Titlebar.isItemVisible(key) then new_right[#new_right + 1] = key end end\
+                                    cfg2.order_left   = new_left\
+                                    cfg2.order_right  = new_right\
+                                    cfg_saver(cfg2)\
+                                    Refresh.titleBars()\
+                                end\
+                            }\
+                        end\
+                    }\
+                    return result_items\
+                end\
+                })\
+            end\
+        }\
+    end\
+end\
+\
+-- Tabs style: one list for the browse tabs and the search button. The eye\
+-- shows or hides an entry; the arrows reorder it.\
+local function makeTitleBarTabsItems()\
+    local Titlebar = require(\"screens/sui_titlebar\")\
+    local title    = _(\"Tabs and Search\")\
+\
+    local function isEnabled() return Titlebar.isEnabled() end\
+\
+    -- Toggles an entry unless it is the last visible one. Returns whether it changed.\
+    local function toggleEntry(id)\
+        local visible = Titlebar.isItemVisible(id)\
+        if visible then\
+            local others = 0\
+            for _i, e in ipairs(Titlebar.getTabsEntries()) do\
+                if e.visible and e.id ~= id then others = others + 1 end\
+            end\
+            if others == 0 then\
+                UI.Notify.toast(_(\"At least one item must stay visible.\"), 2)\
+                return false\
+            end\
+        end\
+        Titlebar.setItemVisible(id, not visible)\
+        Refresh.titleBars()\
+        return true\
+    end\
+\
+    local function saveOrder(sort_items)\
+        local order = {}\
+        for _i, it in ipairs(sort_items) do order[#order + 1] = it.orig_item end\
+        Titlebar.setTabsOrder(order)\
+        Refresh.titleBars()\
+    end\
+\
+    local function summary()\
+        local names = {}\
+        for _i, e in ipairs(Titlebar.getTabsEntries()) do\
+            if e.visible then names[#names + 1] = e.label end\
+        end\
+        return #names > 0 and table.concat(names, \"  ·  \") or _(\"No items selected.\")\
+    end\
+\
+    local function arrangeItems(ctx)\
+        local items = {}\
+        for _i, e in ipairs(Titlebar.getTabsEntries()) do\
+            local id = e.id\
+            items[#items + 1] = Config.applyVisibilityToggle({\
+                text      = e.label,\
+                orig_item = id,\
+            }, {\
+                is_visible  = function() return Titlebar.isItemVisible(id) end,\
+                set_visible = function() return toggleEntry(id) end,\
+                repaint     = ctx.repaint,\
+            })\
+        end\
+        return items\
+    end\
+\
+    return {\
+        {\
+            text         = title,\
+            enabled_func = isEnabled,\
+            sui_build    = function(ctx)\
+                local SUIWindow = require(\"engines/sui_window\")\
+                return SUIWindow.ListRow{\
+                    title        = title,\
+                    subtitle     = summary,\
+                    inner_w      = ctx.inner_w,\
+                    show_chevron = true,\
+                    on_tap       = function()\
+                        ctx.push(\"arrange\", {\
+                            title     = title,\
+                            items     = arrangeItems(ctx),\
+                            on_change = saveOrder,\
+                        })\
+                    end,\
+                }\
+            end,\
+        },\
+    }\
+end\
+\
+function Menu.items(plugin, ctx_menu)\
+    local function titlebar() return require(\"screens/sui_titlebar\") end\
+\
+    -- Radio row bound to a getter/setter pair of the title-bar module.\
+    local function radioItem(label, key, get, set, on_change)\
+        return {\
+            text         = label,\
+            radio        = true,\
+            keep_menu_open = true,\
+            checked_func = function() return get() == key end,\
+            callback     = function()\
+                if get() == key then return end\
+                set(key)\
+                on_change()\
+            end,\
+        }\
+    end\
+    local function styleItem(label, key)\
+        return radioItem(label, key,\
+            function() return titlebar().getStyle() end,\
+            function(v) titlebar().setStyle(v) end,\
+            function() Dialogs.askRestart{ text = _(\"The title bar style will change after restart.\\n\\nRestart now?\") } end)\
+    end\
+    local function isEnabled() return titlebar().isEnabled() end\
+\
+    -- Size row shared by both styles. The classic bar rescales in place; the\
+    -- tabs bar is built at startup and rescales after a restart.\
+    local size_row = Config.makeScaleItem{\
+        text_func     = function() return _(\"Size\") end,\
+        title         = _(\"Title Bar Size\"),\
+        info          = _(\"Size of the title bar buttons and tabs.\\n100% is the default size.\"),\
+        get           = function() return titlebar().getSizePct() end,\
+        set           = function(pct) titlebar().setSizePct(pct) end,\
+        value_max     = titlebar().SIZE_MAX_PCT,\
+        refresh       = function()\
+            if titlebar().isTabsStyle() then\
+                Dialogs.askRestart{ text = _(\"A restart is required to apply the new bar size across all layouts.\\n\\nRestart now?\") }\
+            else\
+                Refresh.titleBars()\
+            end\
+            ctx_menu.refresh()\
+        end,\
+    }\
+    size_row.enabled_func = isEnabled\
+\
+    -- The enable toggle is the first row and stays on top as the master row.\
+    local master = {\
+        {\
+            text_func    = function()\
+                return _(\"Enable Title Bar\")\
+            end,\
+            checked_func = function() return require(\"screens/sui_titlebar\").isEnabled() end,\
+            separator    = true,\
+            callback     = function()\
+                local Titlebar = require(\"screens/sui_titlebar\")\
+                local on = Titlebar.isEnabled()\
+                Titlebar.setEnabled(not on)\
+                Dialogs.askRestart{ text = string.format(\
+                    _(\"Title Bar will be %s after restart.\\n\\nRestart now?\"),\
+                    on and _(\"disabled\") or _(\"enabled\")\
+                ) }\
+            end,\
+        },\
+    }\
+    local style_row = {\
+        text      = _(\"Style\"),\
+        enabled_func = isEnabled,\
+        sub_item_table = {\
+            styleItem(_(\"Classic\"), \"classic\"),\
+            styleItem(_(\"Tabs\"),    \"tabs\"),\
+        },\
+    }\
+\
+    -- The classic style offers the full item and size customization; the\
+    -- tabs style the arrangement of its tabs and search button.\
+    local items\
+    if titlebar().getStyle() == titlebar().STYLE_TABS then\
+        items = makeTitleBarTabsItems()\
+    else\
+        local Titlebar = require(\"screens/sui_titlebar\")\
+        items = {\
+            {\
+                text         = _(\"Library Buttons\"),\
+                enabled_func = isEnabled,\
+                sui_build = makeTitleBarSUIBuild(_(\"Library Buttons\"), \"fm\", Titlebar.getFMConfig, Titlebar.saveFMConfig),\
+            },\
+            {\
+                text         = _(\"Sub-page Buttons\"),\
+                enabled_func = isEnabled,\
+                sui_build = makeTitleBarSUIBuild(_(\"Sub-page Buttons\"), \"sub\", Titlebar.getSubConfig, Titlebar.saveSubConfig),\
+            },\
+        }\
+    end\
+\
+    -- What the library search button opens, in both styles.\
+    local SearchAction = require(\"features/library/sui_search_action\")\
+    local function fm() return require(\"apps/filemanager/filemanager\").instance end\
+    local search_row = Config.makeRadioSubmenuItem{\
+        text         = _(\"Search Button\"),\
+        enabled_func = function()\
+            local Titlebar = titlebar()\
+            return Titlebar.isEnabled() and Titlebar.isItemVisible(Titlebar.SEARCH_ID)\
+        end,\
+        options      = function() return SearchAction.options(fm()) end,\
+        get = function() return SearchAction.getEffective(fm()) end,\
+        set = SearchAction.set,\
+    }\
+\
+    return Config.buildModuleMenu({\
+        master     = master,\
+        items      = items,\
+        appearance = {\
+            size  = { size_row },\
+            extra = { style_row, BarSurface.surfaceMenu(plugin, ctx_menu, \"titlebar\") },\
+        },\
+        behaviour  = { search_row },\
+    }, ctx_menu)\
+end\
+\
+return Menu\
+",
+    ["screens/settings/sui_wallpaper_menu"] = "-- sui_wallpaper_menu.lua — Simple UI\
+-- Settings > Home Screen > Wallpaper.\
+\
+local UIManager  = require(\"ui/uimanager\")\
+local Backdrop   = require(\"infra/sui_backdrop\")\
+local BarSurface = require(\"screens/settings/sui_bar_surface_menu\")\
+local Refresh    = require(\"screens/settings/sui_settings_refresh\")\
+local _          = require(\"infra/sui_i18n\").translate\
+\
+local Menu = {}\
+\
+function Menu.items(plugin, ctx_menu)\
+    local SUIWallpaper = require(\"features/sui_wallpaper\")\
+\
+    local function strengthItem(opts)\
+        return BarSurface.backdropEntry(plugin, ctx_menu, opts)\
+    end\
+\
+    -- Wallpaper tint entry (0–99 %, no tint by default).\
+    local function tintItem(opts)\
+        opts.default_value = 0\
+        opts.value_max     = SUIWallpaper.TINT_MAX\
+        opts.format        = function(strength) return strength .. \"%\" end\
+        return strengthItem(opts)\
+    end\
+\
+    -- Image option that rebuilds the wallpaper when toggled.\
+    local function imageToggleItem(text, get, set)\
+        return {\
+            text           = text,\
+            enabled_func   = SUIWallpaper.styleGetWallpaperEnabled,\
+            checked_func   = get,\
+            keep_menu_open = true,\
+            callback       = function()\
+                set(not get())\
+                Refresh.layout(plugin)\
+            end,\
+        }\
+    end\
+\
+    local function selectWallpaperItems()\
+        local items = {\
+            {\
+                text           = _(\"Browse…\"),\
+                keep_menu_open = true,\
+                separator      = true,\
+                callback       = function()\
+                    local AssetBrowser = require(\"engines/sui_asset_browser\")\
+                    UIManager:show(AssetBrowser:new{\
+                        path       = SUIWallpaper.styleGetWallpapersDir(),\
+                        extensions = SUIWallpaper.SUPPORTED_WALLPAPER_EXTS,\
+                        title      = _(\"Choose wallpaper\"),\
+                        onConfirm  = function(path)\
+                            SUIWallpaper.styleSetWallpaper(path)\
+                            Refresh.layout(plugin)\
+                        end,\
+                    })\
+                end,\
+            },\
+        }\
+        for _i, wp in ipairs(SUIWallpaper.styleScanWallpapers()) do\
+            local _wp = wp\
+            items[#items + 1] = {\
+                text_func      = function() return _wp.label end,\
+                radio          = true,\
+                checked_func   = function() return SUIWallpaper.styleGetWallpaper() == _wp.path end,\
+                keep_menu_open = true,\
+                callback       = function()\
+                    SUIWallpaper.styleSetWallpaper(_wp.path)\
+                    Refresh.layout(plugin)\
+                end,\
+            }\
+        end\
+        local note = _(\"Place images in:\") .. \"\\n\" .. SUIWallpaper.styleGetWallpapersDir()\
+        if #items == 1 then note = _(\"No wallpapers found.\") .. \"\\n\" .. note end\
+        items[#items + 1] = { text = note, is_note = true }\
+        return items\
+    end\
+\
+    -- Ordered as: source → image rendering and tint → opacity of the\
+    -- surfaces over the wallpaper.\
+    local function imageItems()\
+        return {\
+            imageToggleItem(_(\"Stretch to fill screen\"),\
+                SUIWallpaper.styleGetWallpaperStretch, SUIWallpaper.styleSetWallpaperStretch),\
+            imageToggleItem(_(\"Auto-rotate\"),\
+                SUIWallpaper.styleGetWallpaperAutoRotate, SUIWallpaper.styleSetWallpaperAutoRotate),\
+            imageToggleItem(_(\"Invert in Night Mode\"),\
+                SUIWallpaper.styleGetWallpaperInvertNight, SUIWallpaper.styleSetWallpaperInvertNight),\
+            tintItem({\
+                title = _(\"Lighten\"),\
+                info  = _(\"Fades the wallpaper towards white to improve text readability.\"),\
+                get   = SUIWallpaper.styleGetWallpaperLighten,\
+                set   = SUIWallpaper.styleSetWallpaperLighten,\
+            }),\
+            tintItem({\
+                title = _(\"Darken\"),\
+                info  = _(\"Fades the wallpaper towards black.\"),\
+                get   = SUIWallpaper.styleGetWallpaperDarken,\
+                set   = SUIWallpaper.styleSetWallpaperDarken,\
+            }),\
+        }\
+    end\
+\
+    local function surfaceOpacityItems()\
+        return {\
+            strengthItem({\
+                title         = _(\"Home Screen\"),\
+                info          = _(\"Scrim over the wallpaper on the Home Screen and Custom Screens. 0% shows the wallpaper, 100% hides it.\"),\
+                get           = SUIWallpaper.getHomeStrength,\
+                set           = SUIWallpaper.setHomeStrength,\
+                default_value = Backdrop.STRENGTH_MIN,\
+            }),\
+            strengthItem({\
+                title         = _(\"Library/History/Collections\"),\
+                info          = _(\"Scrim over the wallpaper in Library, History and Collections. 0% shows the wallpaper, 100% hides it.\"),\
+                get           = SUIWallpaper.getLibraryStrength,\
+                set           = SUIWallpaper.setLibraryStrength,\
+                default_value = Backdrop.STRENGTH_MAX,\
+            }),\
+            BarSurface.opacityItem(plugin, ctx_menu, \"statusbar\", _(\"Status Bar Opacity\")),\
+            BarSurface.opacityItem(plugin, ctx_menu, \"titlebar\", _(\"Title Bar Opacity\")),\
+            BarSurface.opacityItem(plugin, ctx_menu, \"pagination\", _(\"Pagination Bar Opacity\")),\
+            BarSurface.opacityItem(plugin, ctx_menu, \"navbar\", _(\"Navigation Bar Opacity\")),\
+        }\
+    end\
+\
+    local items = {\
+        {\
+            text           = _(\"Enable Wallpaper\"),\
+            checked_func   = SUIWallpaper.styleGetWallpaperEnabled,\
+            keep_menu_open = true,\
+            separator      = true,\
+            callback       = function()\
+                SUIWallpaper.styleSetWallpaperEnabled(not SUIWallpaper.styleGetWallpaperEnabled())\
+                Refresh.layout(plugin)\
+            end,\
+        },\
+        {\
+            text                = _(\"Select Wallpaper\"),\
+            enabled_func        = SUIWallpaper.styleGetWallpaperEnabled,\
+            sub_item_table_func = selectWallpaperItems,\
+        },\
+        {\
+            text                = _(\"Display\"),\
+            enabled_func        = SUIWallpaper.styleGetWallpaperEnabled,\
+            sub_item_table_func = imageItems,\
+        },\
+        {\
+            text                = _(\"Surface Opacity\"),\
+            enabled_func        = SUIWallpaper.isWallpaperActive,\
+            sub_item_table_func = surfaceOpacityItems,\
+        },\
+    }\
+    local function refresh()\
+        Refresh.layout(plugin)\
+        ctx_menu.refresh()\
+    end\
+    if plugin.orbitui_wallpaper_softening then\
+        table.insert(items, 4, plugin.orbitui_wallpaper_softening(refresh))\
+    end\
+    if plugin.orbitui_wallpaper_text then\
+        items[#items + 1] = plugin.orbitui_wallpaper_text(refresh)\
+    end\
+    return items\
+end\
+\
+return Menu\
+",
+    ["screens/sui_launcher_window"] = "-- sui_launcher_window.lua — Simple UI\
+-- The Launcher window: a grid of the saved entries. A tap runs a plugin or a\
+-- system action, or shows the plugin's menu as a page of the window. Entries\
+-- are added, arranged and customised from pages of the same window.\
+\
+local Device          = require(\"device\")\
+local Font            = require(\"ui/font\")\
+local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
+local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
+local TextBoxWidget   = require(\"ui/widget/textboxwidget\")\
+local UIManager       = require(\"ui/uimanager\")\
+local VerticalGroup   = require(\"ui/widget/verticalgroup\")\
+local VerticalSpan    = require(\"ui/widget/verticalspan\")\
+local Screen          = Device.screen\
+\
+local ActionSheet = require(\"engines/sui_action_sheet\")\
+local Backdrop    = require(\"infra/sui_backdrop\")\
+local Config      = require(\"infra/sui_config\")\
+local Dialogs     = require(\"features/dialogs/sui_dialogs\")\
+local Menu        = require(\"features/launcher/sui_launcher_menu\")\
+local Plugins     = require(\"features/launcher/sui_launcher_plugins\")\
+local QA          = require(\"features/sui_quickactions\")\
+local QARenderer  = require(\"engines/sui_quickactions_render\")\
+local Store       = require(\"features/launcher/sui_launcher_store\")\
+local SUIStyle    = require(\"features/sui_style\")\
+local SUIWindow   = require(\"engines/sui_window\")\
+local UI          = require(\"infra/sui_core\")\
+local _           = require(\"infra/sui_i18n\").translate\
+\
+local LauncherWindow = {}\
+\
+--- What the tile of `entry` shows: { icon, label, dim }.\
+function LauncherWindow.entryView(entry)\
+    local is_plugin = entry.type == \"plugin\"\
+    return {\
+        icon  = entry.icon or entry.glyph\
+            or (is_plugin and Config.CUSTOM_PLUGIN_ICON or Config.CUSTOM_DISPATCHER_ICON),\
+        label = entry.label or entry.title,\
+        dim   = is_plugin and not Plugins.instance(entry.key),\
+    }\
+end\
+\
+--- Does what a tap on `entry` does, from the screen context `ctx`. Once it has\
+--- closed the window, further calls with that context are ignored.\
+function LauncherWindow.launch(entry, ctx)\
+    if ctx.closed then return end\
+    local label = entry.label or entry.title\
+\
+    local function closeAndRun(fn)\
+        ctx.closed = true\
+        ctx.close()\
+        UIManager:nextTick(fn)\
+    end\
+\
+    if entry.type == \"action\" then\
+        closeAndRun(function() QA.runSystemAction(entry.key, label, UI.Notify.toast) end)\
+        return\
+    end\
+\
+    local resolved = Plugins.resolve(entry.key)\
+    if not resolved then\
+        UI.Notify.toast(string.format(_(\"Plugin not available: %s\"), label))\
+    elseif resolved.kind == \"run\" then\
+        closeAndRun(function() Menu.guard(resolved.run, Menu.host{}) end)\
+    else\
+        -- The plugin's menu is read as the submenu of one item, so it is\
+        -- refreshed like any other.\
+        local entry_table = { { text = label, sub_item_table = resolved.items } }\
+        local host = Menu.host{\
+            item_table = entry_table,\
+            close      = ctx.close,\
+            repaint    = ctx.repaint,\
+            pop        = function(levels) ctx.pop{ levels = levels } end,\
+            current    = function() return ctx.current().params.items_func end,\
+        }\
+        local items_func = Menu.adapt(entry_table, host)[1].sub_item_table_func\
+        ctx.push(\"nested_menu\", { title = label, items = items_func(), items_func = items_func })\
+    end\
+end\
+\
+-- The Rename and Change icon actions of `entry`, as { text, callback }.\
+local function editActions(entry, repaint)\
+    local name = entry.label or entry.title\
+    return {\
+        { text = _(\"Rename\"), callback = function()\
+            Dialogs.prompt{\
+                title       = _(\"Rename\"),\
+                value       = name,\
+                allow_empty = true,\
+                on_submit   = function(text)\
+                    Store.setLabel(entry.type, entry.key, text)\
+                    repaint()\
+                end,\
+            }\
+        end },\
+        { text = _(\"Change icon\"), callback = function()\
+            QA.showIconPicker{\
+                icon          = entry.icon,\
+                default_label = name .. \" (\" .. _(\"default\") .. \")\",\
+                allow_nerd    = true,\
+                on_select     = function(icon)\
+                    Store.setIcon(entry.type, entry.key, icon)\
+                    repaint()\
+                end,\
+            }\
+        end },\
+    }\
+end\
+\
+--- The Rename, Change icon and Remove actions of `entry`, as { text, callback };\
+--- `repaint` runs after a change.\
+function LauncherWindow.entryActions(entry, repaint)\
+    local actions = editActions(entry, repaint)\
+    actions[#actions + 1] = { text = _(\"Remove\"), callback = function()\
+        Store.remove(entry.type, entry.key)\
+        repaint()\
+    end }\
+    return actions\
+end\
+\
+local function showEntrySheet(entry, repaint)\
+    ActionSheet.show{\
+        title      = entry.label or entry.title,\
+        auto_close = true,\
+        fit_width  = true,\
+        sections   = { ActionSheet.list(LauncherWindow.entryActions(entry, repaint)) },\
+    }\
+end\
+\
+--- The checked rows of the plugins or of the system actions (`kind` is \"plugin\"\
+--- or \"action\"), for SUIWindow.RowPage. A tap adds or removes the entry and\
+--- calls `repaint`.\
+function LauncherWindow.pickerItems(kind, repaint)\
+    local listed = {}\
+    for _i, entry in ipairs(Store.list()) do\
+        if entry.type == kind then listed[entry.key] = true end\
+    end\
+\
+    local function row(key, title, glyph)\
+        local item = { text = title, checked = listed[key] == true }\
+        item.on_tap = function()\
+            item.checked = not item.checked\
+            if item.checked then\
+                Store.add{ type = kind, key = key, title = title, glyph = glyph }\
+            else\
+                Store.remove(kind, key)\
+            end\
+            repaint()\
+        end\
+        return item\
+    end\
+\
+    local items = {}\
+    if kind == \"action\" then\
+        for _i, action in ipairs(QA.scanSystemActions()) do\
+            items[#items + 1] = row(action.id, action.title)\
+        end\
+        return items\
+    end\
+\
+    local found = Plugins.scan()\
+    for _i, section in ipairs({ { \"tools\", _(\"Tools\") }, { \"settings\", _(\"Settings\") } }) do\
+        local titled\
+        for _j, plugin in ipairs(found) do\
+            if plugin.section == section[1] then\
+                if not titled then\
+                    items[#items + 1] = { text = section[2], dim = true }\
+                    titled = true\
+                end\
+                items[#items + 1] = row(plugin.key, plugin.title, plugin.glyph)\
+            end\
+        end\
+    end\
+    return items\
+end\
+\
+-- One widget per row of tiles, so the window paginates between rows.\
+local function gridRows(ctx, entries)\
+    local mqa = require(\"modules/module_quick_actions\")\
+    local inner_w = ctx.inner_w\
+    local cols = math.max(3, math.min(6, math.floor(inner_w / (ctx.SZ(Screen:scaleBySize(70)) * 1.18))))\
+    local frame_sz = math.floor(inner_w * 0.86 / cols)\
+    local d = mqa.getQADims(math.max(0.45, math.min(1.4, frame_sz / mqa.FRAME_SZ)))\
+    local gap_w = math.min(ctx.SZ(Screen:scaleBySize(20)), math.floor((inner_w - cols * d.frame_sz) / (cols - 1)))\
+    local gap_h = ctx.SZ(Screen:scaleBySize(20))\
+    local left = math.floor((inner_w - cols * d.frame_sz - (cols - 1) * gap_w) / 2)\
+    local surface = Backdrop.resolveDefault(\"button\")\
+\
+    local function onTap(index) LauncherWindow.launch(entries[index], ctx) end\
+    local function onHold(index) showEntrySheet(entries[index], ctx.repaint) end\
+\
+    local rows = {}\
+    for first = 1, #entries, cols do\
+        local row = HorizontalGroup:new{ align = \"top\", HorizontalSpan:new{ width = left } }\
+        for i = first, math.min(first + cols - 1, #entries) do\
+            if i > first then row[#row + 1] = HorizontalSpan:new{ width = gap_w } end\
+            row[#row + 1] = QARenderer.buildCell(i, {\
+                entry      = LauncherWindow.entryView(entries[i]),\
+                icon_sz    = d.icon_sz,\
+                frame_sz   = d.frame_sz,\
+                frame_pad  = d.frame_pad,\
+                corner_r   = d.corner_r,\
+                shape      = \"rounded_square\",\
+                surface    = surface,\
+                show_label = true,\
+                lbl_sp     = d.lbl_sp,\
+                lbl_h      = d.lbl_h,\
+                lbl_fs     = d.lbl_fs,\
+                on_tap_fn  = onTap,\
+                on_hold_fn = onHold,\
+            })\
+        end\
+        rows[#rows + 1] = VerticalGroup:new{ align = \"left\", VerticalSpan:new{ width = gap_h }, row }\
+    end\
+    return rows\
+end\
+\
+local function buildRoot(ctx)\
+    local entries = Store.list()\
+    if #entries == 0 then\
+        return SUIWindow.RowPage{\
+            items      = {},\
+            inner_w    = ctx.inner_w,\
+            empty_text = _(\"Add the plugins you want to open from here.\"),\
+        }\
+    end\
+    return gridRows(ctx, entries)\
+end\
+\
+local function buildAdd(ctx)\
+    local function row(kind, title)\
+        return { text = title, show_chevron = true, on_tap = function()\
+            ctx.push(\"picker\", { kind = kind, title = title })\
+        end }\
+    end\
+    return SUIWindow.RowPage{\
+        items   = { row(\"plugin\", _(\"Plugins\")), row(\"action\", _(\"System Actions\")) },\
+        inner_w = ctx.inner_w,\
+    }\
+end\
+\
+-- The rows are made once per opening, so ticking one does not scan again.\
+local function buildPicker(ctx)\
+    local params = ctx.current().params\
+    local is_plugin = params.kind == \"plugin\"\
+    params.items = params.items or LauncherWindow.pickerItems(params.kind, ctx.repaint)\
+    local page = SUIWindow.RowPage{\
+        items      = params.items,\
+        inner_w    = ctx.inner_w,\
+        empty_text = is_plugin and _(\"No plugins found.\") or _(\"No system actions found.\"),\
+    }\
+    local reader = package.loaded[\"apps/reader/readerui\"]\
+    if is_plugin and not (reader and reader.instance) then\
+        page[#page + 1] = VerticalGroup:new{\
+            align = \"left\",\
+            VerticalSpan:new{ width = ctx.SZ(Screen:scaleBySize(6)) },\
+            TextBoxWidget:new{\
+                text    = _(\"Plugins that only work with a book open are listed while reading.\"),\
+                face    = Font:getFace(SUIStyle.FACE_REGULAR, ctx.SZ(SUIStyle.FS_CAPTION)),\
+                fgcolor = SUIStyle.COLOR.text_dim,\
+                width   = ctx.inner_w,\
+            },\
+        }\
+    end\
+    return page\
+end\
+\
+local function arrangeParams(repaint)\
+    return {\
+        title      = _(\"Arrange Items\"),\
+        items_func = function()\
+            local items = {}\
+            for i, entry in ipairs(Store.list()) do\
+                local more = {}\
+                for j, action in ipairs(editActions(entry, repaint)) do\
+                    more[j] = { text = action.text, on_tap = action.callback }\
+                end\
+                items[i] = { text = entry.label or entry.title, entry = entry, more_items = more }\
+            end\
+            return items\
+        end,\
+        on_delete  = function(item) Store.remove(item.entry.type, item.entry.key) end,\
+        on_change  = function(items)\
+            local entries = {}\
+            for i, item in ipairs(items) do entries[i] = item.entry end\
+            Store.setOrder(entries)\
+        end,\
+    }\
+end\
+\
+local function buildFooter(ctx)\
+    local add = { text = _(\"Add\"), on_tap = function() ctx.push(\"add\") end }\
+    if #Store.list() == 0 then\
+        return SUIWindow.CenteredButtonFooter(ctx, add)\
+    end\
+    return SUIWindow.TwoButtonFooter(ctx, add,\
+        { text = _(\"Edit\"), on_tap = function() ctx.push(\"arrange\", arrangeParams(ctx.repaint)) end })\
+end\
+\
+-- A plugin's menu page. The adapted items repaint or close the window\
+-- themselves, so the table gets no repaint of its own.\
+local function buildMenu(ctx)\
+    return SUIWindow.MenuTable{\
+        items      = ctx.current().params.items_func(),\
+        inner_w    = ctx.inner_w,\
+        push_stack = function(_id, params) ctx.push(\"nested_menu\", params) end,\
+    }\
+end\
+\
+--- Opens the window; `on_close` runs when it closes.\
+--- @return SUIWindow\
+function LauncherWindow.show(on_close)\
+    local screens = SUIWindow.makeSettingsScreens(buildRoot)\
+    screens.nested_menu = buildMenu\
+    screens.add         = buildAdd\
+    screens.picker      = buildPicker\
+    local win = SUIWindow:new{\
+        name                   = \"sui_win_launcher\",\
+        icon                   = \"group\",\
+        title                  = SUIWindow.paramsTitle(_(\"Launcher\")),\
+        position               = \"center\",\
+        auto_height_per_screen = true,\
+        keeps_screen           = true,\
+        screens                = screens,\
+        screen_footers         = { __root__ = buildFooter },\
+        on_close               = on_close,\
+    }\
+    win:show()\
+    return win\
+end\
+\
+return LauncherWindow\
+",
     ["core/orbitui_series_index"] = "-- Per-scan primary series index. Never add fields to Bookshelf's shared\
 -- records, keep covers, or use a spelling heuristic to join real series.\
 local M = {}\
@@ -3176,7 +11639,7 @@ end\
 function CoverStack.build(paths, L)\
     local FrameContainer   = require(\"ui/widget/container/framecontainer\")\
     local Geom             = require(\"ui/geometry\")\
-    local OverlapGroup     = require(\"ui/widget/overlapgroup\")\
+    local OverlapGroup     = require(\"infra/sui_overlap_group\")\
     local VerticalGroup    = require(\"ui/widget/verticalgroup\")\
     local VerticalSpan     = require(\"ui/widget/verticalspan\")\
     local CoverPlaceholder = require(\"engines/sui_cover_placeholder\")\
@@ -4120,7 +12583,7 @@ local GestureRange     = require(\"ui/gesturerange\")\
 local HorizontalGroup  = require(\"ui/widget/horizontalgroup\")\
 local HorizontalSpan   = require(\"ui/widget/horizontalspan\")\
 local InputContainer   = require(\"ui/widget/container/inputcontainer\")\
-local OverlapGroup     = require(\"ui/widget/overlapgroup\")\
+local OverlapGroup     = require(\"infra/sui_overlap_group\")\
 local VerticalGroup    = require(\"ui/widget/verticalgroup\")\
 local VerticalSpan     = require(\"ui/widget/verticalspan\")\
 local CoverPlaceholder = require(\"engines/sui_cover_placeholder\")\
@@ -4269,6 +12732,7 @@ end\
 local function placeholderStack(L, label)\
     return OverlapGroup:new{\
         dimen = Geom:new{ w = L.col_w, h = L.box_h },\
+        allow_mirroring = false,\
         CoverPlaceholder.build(L.w[1], L.h[1], label),\
     }\
 end\
@@ -27369,7 +35833,7 @@ function M.navigate(plugin, action_id, fm_self, tabs, already_active)\
     -- currently open (fm_self is the FM but that screen is on top — the tap\
     -- came through its injected bottombar). Generic via UI.getOpenScreen()\
     -- (infra/sui_core.lua — single authority also used by\
-    -- _showBookmarkBrowserSourceDialog in sui_quickactions.lua), so an open\
+    -- QA.showBookmarkBrowserSourceDialog), so an open\
     -- Custom Screen is matched too and FM-opening actions (Library, Authors,\
     -- Series, ...) do not run unseen beneath it.\
     local UI_core = require(\"infra/sui_core\")\
@@ -28330,11 +36794,14 @@ return Finished\
 \
 local M = {}\
 \
+local buried = setmetatable({}, { __mode = \"k\" })\
+\
 -- Registers `owner` as a user of the hooks stored on `target` under\
 -- `state_key`. Returns a new state ({ users, hooks }) when the caller must\
 -- install the hooks, nil when they are already installed. Users are weak\
 -- keys, so a dropped instance does not keep its UI alive.\
 function M.acquire(target, state_key, owner)\
+    owner = owner or target\
     local state = rawget(target, state_key)\
     if state then\
         state.users[owner] = true\
@@ -28364,6 +36831,23 @@ function M.track(state, entries)\
     end\
 end\
 \
+-- Installs the functions of `methods` (name -> function, the same ones on\
+-- every install) on `target`, and sets native[name] to the function each one\
+-- replaces. A method still called by an outer wrapper since an earlier\
+-- release is not installed over it: it would become its own native.\
+function M.addMethods(state, target, methods, native)\
+    for key, method in pairs(methods) do\
+        local hook = buried[method]\
+        if hook and rawget(target, key) ~= hook.orig then\
+            state.hooks[#state.hooks + 1] = hook\
+        else\
+            native[key] = target[key]\
+            M.add(state, target, key, method)\
+        end\
+        buried[method] = nil\
+    end\
+end\
+\
 -- The function a hook of the state replaced at target[key], or nil when the\
 -- state is not installed or holds no such hook.\
 function M.original(target, state_key, key)\
@@ -28378,13 +36862,18 @@ end\
 -- Unregisters `owner` and removes the hooks once no user is left, or at once\
 -- when `force` is set. Returns true when they were removed.\
 function M.release(target, state_key, owner, force)\
+    owner = owner or target\
     local state = rawget(target, state_key)\
     if not state then return false end\
     state.users[owner] = nil\
     if not force and next(state.users) then return false end\
     for i = #state.hooks, 1, -1 do\
         local h = state.hooks[i]\
-        if rawget(h.target, h.key) == h.wrapped then h.target[h.key] = h.orig end\
+        if rawget(h.target, h.key) == h.wrapped then\
+            h.target[h.key] = h.orig\
+        elseif h.wrapped then\
+            buried[h.wrapped] = h\
+        end\
     end\
     target[state_key] = nil\
     return true\
@@ -30001,7 +38490,7 @@ function M.show(opts)\
     local ok_ds, DocSettings = pcall(require, \"docsettings\")\
     if ok_ds and DocSettings and DocSettings.hasSidecarFile\
        and DocSettings:hasSidecarFile(filepath) then\
-        local ds, live = Common.openBookSettings(filepath)\
+        local ds = Common.openBookSettings(filepath)\
         if ds then\
             local doc_props = ds:readSetting(\"doc_props\")\
             if doc_props then\
@@ -30023,7 +38512,6 @@ function M.show(opts)\
                 end\
                 book.exclude_from_goals = summary.exclude_from_goals\
             end\
-            if not live then pcall(function() ds:close() end) end\
         end\
     end\
     if not book.title or book.title == \"\" then\
@@ -30421,6 +38909,13 @@ local function _openBookSettings(filepath)\
     return ds, false\
 end\
 \
+-- Brings the library in line with a status written to the sidecar: the cached\
+-- status it sorts by, then its listing.\
+local function _syncLibraryStatus(filepath, status)\
+    require(\"ui/widget/booklist\").setBookInfoCacheProperty(filepath, \"status\", status)\
+    require(\"infra/sui_patches\").relistWhenExposed()\
+end\
+\
 -- Applies `mutate(summary)` to the summary of `filepath` and flushes it,\
 -- unless `mutate` returns false (nothing to change). The stats provider is\
 -- then told the book changed, so the counts, the ledger and the screens\
@@ -30431,10 +38926,12 @@ local function _updateSummary(filepath, mutate)\
     if not ds then return false end\
 \
     local summary = ds:readSetting(\"summary\") or {}\
+    local old_status = summary.status\
     if mutate(summary) ~= false then\
         ds:saveSetting(\"summary\", summary)\
         ds:flush()\
     end\
+    if summary.status ~= old_status then _syncLibraryStatus(filepath, summary.status) end\
 \
     local Finished = package.loaded[\"infra/stats/sui_stats_finished\"]\
     if Finished then\
@@ -30486,7 +38983,7 @@ local function _setBookStatus(filepath, status, drop_completion)\
     summary.status = status\
     if drop_completion then summary.date_finished = nil end\
     require(\"apps/filemanager/filemanagerutil\").saveSummary(ds, summary)\
-    require(\"ui/widget/booklist\").setBookInfoCacheProperty(filepath, \"status\", status)\
+    _syncLibraryStatus(filepath, status)\
 \
     local Finished = package.loaded[\"infra/stats/sui_stats_finished\"]\
     if Finished then\
@@ -33594,20 +42091,12 @@ function M.usesPerPage()\
     return TabViews.isListView(view) and (view ~= ROWS_VIEW or CollectionRows.isActive())\
 end\
 \
--- Book paths of a collection in its order; books without one go last, by path.\
+-- Book paths of a collection in its order.\
 local function _bookPaths(name)\
-    local books = {}\
-    for _file, book in pairs(require(\"readcollection\").coll[name] or {}) do books[#books + 1] = book end\
-    table.sort(books, function(a, b)\
-        if a.order ~= b.order then\
-            if not a.order then return false end\
-            if not b.order then return true end\
-            return a.order < b.order\
-        end\
-        return a.file < b.file\
-    end)\
     local paths = {}\
-    for i, book in ipairs(books) do paths[i] = book.file end\
+    for i, item in ipairs(require(\"engines/sui_book_grid\").orderedCollectionItems(name)) do\
+        paths[i] = item.file\
+    end\
     return paths\
 end\
 \
@@ -58959,24 +67448,19 @@ local function hiddenLabel(n)\
     return string.format(N_(\"%d hidden\", \"%d hidden\", n), n)\
 end\
 \
--- Greys out `row` and makes it inert while `locked()` is true. The settings\
--- window drops rows with `enabled_func` false, so it gets `dim` instead.\
-local function applyLock(row, locked, is_sui)\
-    if is_sui then\
-        row.dim = locked() or nil\
-    else\
-        row.enabled_func = function() return not locked() end\
-    end\
+-- Greys out `row` and makes it inert while `locked()` is true.\
+local function applyLock(row, locked)\
+    row.dim = locked() or nil\
     return row\
 end\
 \
 -- Rows for `nodes`; `locked()` tells whether an ancestor submenu is hidden.\
-local function makeTreeRows(target, nodes, locked, is_sui)\
+local function makeTreeRows(target, nodes, locked)\
     local rows = {}\
     for _i, node in ipairs(nodes) do\
         local protected = treeHoldsProtected(node)\
         if node.children then\
-            local show = applyLock(makeToggleRow(target, node, _(\"Show this menu\"), protected), locked, is_sui)\
+            local show = applyLock(makeToggleRow(target, node, _(\"Show this menu\"), protected), locked)\
             show.separator = true\
             local function children_locked()\
                 return locked() or M.getHidden(target)[node.id] == true\
@@ -58989,17 +67473,16 @@ local function makeTreeRows(target, nodes, locked, is_sui)\
             rows[#rows + 1] = applyLock({\
                 text                = node.text,\
                 value_func          = state,\
-                mandatory_func      = state,\
                 sub_item_table_func = function()\
                     local sub = { show }\
-                    for _j, row in ipairs(makeTreeRows(target, node.children, children_locked, is_sui)) do\
+                    for _j, row in ipairs(makeTreeRows(target, node.children, children_locked)) do\
                         sub[#sub + 1] = row\
                     end\
                     return sub\
                 end,\
-            }, locked, is_sui)\
+            }, locked)\
         else\
-            rows[#rows + 1] = applyLock(makeToggleRow(target, node, node.text, protected), locked, is_sui)\
+            rows[#rows + 1] = applyLock(makeToggleRow(target, node, node.text, protected), locked)\
         end\
     end\
     return rows\
@@ -59007,7 +67490,7 @@ end\
 \
 local function notLocked() return false end\
 \
-local function makeContextRow(target, label, missing, is_sui)\
+local function makeContextRow(target, label, missing)\
     local function hiddenCount()\
         local hidden = M.getHidden(target)\
         local tree = M.loadTree(target)\
@@ -59022,13 +67505,12 @@ local function makeContextRow(target, label, missing, is_sui)\
     return {\
         text           = label,\
         value_func     = hiddenCount,\
-        mandatory_func = hiddenCount,\
         sub_item_table_func = function()\
             local tree = M.loadTree(target)\
             if not tree then\
                 return { { text = missing, callback = function() end } }\
             end\
-            return makeTreeRows(target, tree, notLocked, is_sui)\
+            return makeTreeRows(target, tree, notLocked)\
         end,\
     }\
 end\
@@ -59099,27 +67581,22 @@ local function makeNoteWidget(ctx, text)\
 end\
 \
 --- Menu items of Style > Hide Menu Items. `ctx_menu` is the caller's menu\
---- context; inside the settings window it has `is_sui` set.\
+--- context.\
 function M.makeMenuItems(ctx_menu)\
-    local is_sui = ctx_menu and ctx_menu.is_sui or false\
     buildLiveMenus()\
     local missing_fm    = _(\"Open the File Manager once to list its menu\")\
     local missing_reader = _(\"Open a book once to list the Reader menu\")\
-    local fm_row = makeContextRow(MenuHooks.TARGET.FM, _(\"File Manager\"), missing_fm, is_sui)\
-    local reader_row = makeContextRow(MenuHooks.TARGET.READER, _(\"Reader\"), missing_reader, is_sui)\
+    local fm_row = makeContextRow(MenuHooks.TARGET.FM, _(\"File Manager\"), missing_fm)\
+    local reader_row = makeContextRow(MenuHooks.TARGET.READER, _(\"Reader\"), missing_reader)\
     reader_row.separator = true\
     local note = _(\"Make sure you can still open Simple UI settings, e.g. with a quick action.\")\
     -- Asks to confirm `action`; the counts shown on the rows are stale once it runs.\
-    local function confirmThen(touch_menu, text, action)\
+    local function confirmThen(text, action)\
         require(\"features/dialogs/sui_dialogs\").confirm{\
             text        = text,\
             ok_callback = function()\
                 action()\
-                if is_sui then\
-                    if ctx_menu.refresh then ctx_menu.refresh() end\
-                elseif touch_menu and touch_menu.updateItems then\
-                    touch_menu:updateItems()\
-                end\
+                ctx_menu.refresh()\
             end,\
         }\
     end\
@@ -59128,14 +67605,14 @@ function M.makeMenuItems(ctx_menu)\
         reader_row,\
         {\
             text     = _(\"Apply File Manager Layout to Reader\"),\
-            callback = function(touch_menu)\
+            callback = function()\
                 local fm_tree     = M.loadTree(MenuHooks.TARGET.FM)\
                 local reader_tree = M.loadTree(MenuHooks.TARGET.READER)\
                 if not fm_tree or not reader_tree then\
                     require(\"infra/sui_core\").Notify.toast(fm_tree and missing_reader or missing_fm)\
                     return\
                 end\
-                confirmThen(touch_menu,\
+                confirmThen(\
                     _(\"Hide and show the Reader menu items shared with the File Manager as they are in the File Manager?\"),\
                     function()\
                         local set = M.mirrorHidden(fm_tree, reader_tree,\
@@ -59146,8 +67623,8 @@ function M.makeMenuItems(ctx_menu)\
         },\
         {\
             text     = _(\"Show All Items\"),\
-            callback = function(touch_menu)\
-                confirmThen(touch_menu, _(\"Show all hidden menu items again?\"), M.clearAll)\
+            callback = function()\
+                confirmThen(_(\"Show all hidden menu items again?\"), M.clearAll)\
             end,\
             separator = true,\
         },\
@@ -59155,7 +67632,7 @@ function M.makeMenuItems(ctx_menu)\
             text           = note,\
             keep_menu_open = true,\
             callback       = function() end,\
-            sui_build      = is_sui and function(ctx) return makeNoteWidget(ctx, note) end or nil,\
+            sui_build      = function(ctx) return makeNoteWidget(ctx, note) end,\
         },\
     }\
 end\
@@ -60224,8 +68701,6 @@ return M\
 -- The book the Critter module talks about: the one read last, when it is\
 -- started and not finished.\
 \
-local lfs = require(\"libs/libkoreader-lfs\")\
-\
 local Book = {}\
 \
 local DAY_SECS = 24 * 3600\
@@ -60244,7 +68719,8 @@ function Book.facts(title, fraction, last_read, now)\
     }\
 end\
 \
---- Facts (see Book.facts) of the book read last, nil when there is none.\
+--- Facts (see Book.facts) of the book read last, nil when there is none or it\
+--- was finished or abandoned.\
 function Book.current(now)\
     local ReadHistory = package.loaded[\"readhistory\"] or require(\"readhistory\")\
     local hist = ReadHistory and ReadHistory.hist\
@@ -60253,9 +68729,10 @@ function Book.current(now)\
     local hidden = require(\"features/library/sui_recent_hidden\").snapshot()\
     for i = 1, math.min(30, #hist) do\
         local entry = hist[i]\
-        if entry.file and not hidden[entry.file] and not SH.isHiddenEntry(entry) and lfs.attributes(entry.file, \"mode\") == \"file\" then\
-            local book = SH.getBookData(entry.file)\
-            if book.status == \"complete\" then return nil end\
+        local fp = not hidden[entry.file] and not SH.isHiddenEntry(entry) and SH.historyPath(entry)\
+        if fp and not hidden[fp] then\
+            local book = SH.getBookData(fp)\
+            if book.status == \"complete\" or book.status == \"dnf\" then return nil end\
             return Book.facts(book.title, book.percent, entry.time, now)\
         end\
     end\
@@ -60612,7 +69089,7 @@ local function makeCritterItem(refresh, Settings)\
             })\
             rows[#rows + 1] = {\
                 text    = T(_(\"Add your own critters in %1\"), Assets.userDir()),\
-                enabled = false,\
+                is_note = true,\
             }\
             return rows\
         end,\
@@ -60648,18 +69125,14 @@ local function makeNameItem(refresh)\
 end\
 \
 -- Arrange row for the decorations of both sides, in one list: those of the left\
--- side, then those of the right, each as they stand on the screen. The arrange\
--- screen needs a menu context, which the native menu does not have.\
-local function makeDecorItem(ctx_menu, refresh, Settings)\
+-- side, then those of the right, each as they stand on the screen.\
+local function makeDecorItem(ctx_menu, refresh)\
     local arrange_ctx = setmetatable({ _ = _, refresh = refresh }, { __index = ctx_menu })\
-    local title = _(\"Decorations\")\
     return Arrange.makeSectionedItem{\
         ctx_menu = arrange_ctx,\
-        title    = title,\
+        title    = _(\"Decorations\"),\
         labels   = {\
-            action  = string.format(_(\"Arrange %s\"), title),\
             empty   = _(\"No decorations selected.\"),\
-            too_few = _(\"Add at least 2 decorations to arrange.\"),\
             full    = function(max)\
                 return string.format(N_(\"The maximum of %d decoration per side has been reached. Remove one first.\",\
                     \"The maximum of %d decorations per side has been reached. Remove one first.\", max), max)\
@@ -60759,7 +69232,7 @@ function M.getItems(ctx_menu, rebuild, screen_prefix)\
         makeDecorItem(ctx_menu, refresh, scoped),\
         {\
             text    = T(_(\"Add your own decorations in %1\"), Assets.userDecorDir()),\
-            enabled = false,\
+            is_note = true,\
         },\
         makeStyleItem(refresh, scoped),\
         makeNameItem(refresh),\
@@ -60834,15 +69307,7 @@ local function openSettings(touch_menu)\
     local SUIWindow = require(\"engines/sui_window\")\
     local function buildRoot(ctx)\
         local ctx_menu = SUIWindow.makeCtxMenu(ctx)\
-        return SUIWindow.MenuTable{\
-            items      = M.getMenuItems(ctx_menu.refresh, ctx_menu),\
-            inner_w    = ctx.inner_w,\
-            repaint    = function() ctx.repaint() end,\
-            push_stack = function(id, params)\
-                if type(id) == \"string\" then ctx.push(id, params) else ctx.push(\"nested_menu\", params) end\
-            end,\
-            on_close   = function() end,\
-        }\
+        return SUIWindow.makeMenuScreen(ctx, M.getMenuItems(ctx_menu.refresh, ctx_menu))\
     end\
     local win = SUIWindow:new{\
         name           = \"sui_win_context\",\
@@ -62076,7 +70541,7 @@ local M = {}\
 local KINDLE_SERVICE = \"com.lab126.btfd\"\
 local BLUEZ_SERVICE  = \"org.bluez\"\
 local MTK_SERVICE    = \"com.kobo.mtk.bluedroid\"\
-local KOBO_PROVIDER  = \"kobo_plugin\"\
+local KOBO_PROVIDER  = \"kobo\"\
 local STATE_TTL      = 5\
 \
 local _backend    = nil -- \"kindle\" | \"kobo\" | \"pocketbook\" | false\
@@ -62471,7 +70936,8 @@ return RuleCollections\
 -- reverse_collate, collate_mixed) through the file manager's handlers, so the\
 -- file browser and the books of every group share one sort order, and the\
 -- CoverBrowser's display mode. Under the rows the sheet toggles the flat view\
--- (Library) and the grouping of series books. The Authors / Series / Tags\
+-- (Library) and the grouping of series books. The Library's sheet also leads\
+-- to the home folder options (see sui_home_folder). The Authors / Series / Tags\
 -- tabs keep a view and a sort of their own for their list (see\
 -- sui_tab_views), and, listed as a list, their own items per page. The\
 -- Collections tab sets the view and the rows per page of the collections list\
@@ -62500,6 +70966,7 @@ local T           = ffiUtil.template\
 local _           = require(\"infra/sui_i18n\").translate\
 local ActionSheet = require(\"engines/sui_action_sheet\")\
 local TabViews    = require(\"features/library/sui_tab_views\")\
+local HomeFolder  = require(\"features/library/sui_home_folder\")\
 \
 local M = {}\
 \
@@ -62844,6 +71311,7 @@ function M.show(fm, mode)\
     local per_page_row = { text = _(\"Items per page\"), keep_open = true }\
     local grid_row     = { text = _(\"Items per page\"), keep_open = true }\
     local sort_row     = { text = _(\"Sort\"), chevron = true, keep_open = true }\
+    local home_row     = { text = _(\"Home folder\"), chevron = true, keep_open = true }\
     local arrange_row  = { text = _(\"Arrange collections\"), chevron = true }\
     local function refreshRows()\
         view_row.value = _viewLabel(fm, mode)\
@@ -62855,6 +71323,7 @@ function M.show(fm, mode)\
             per_page_row.value = tostring(M.getLibraryPerPage(fm))\
         end\
         if mode ~= COLLECTIONS then sort_row.value = _sortLabel(fm, mode) end\
+        if mode == \"normal\" then home_row.value = HomeFolder.label() end\
     end\
 \
     -- Options of how the list is built, shown under the rows: the flat view\
@@ -62911,6 +71380,7 @@ function M.show(fm, mode)\
             rows[#rows + 1] = per_page_row\
         end\
         rows[#rows + 1] = sort_row\
+        if mode == \"normal\" then rows[#rows + 1] = home_row end\
         local sections = { ActionSheet.list(rows) }\
         local toggles  = viewToggles()\
         if #toggles > 0 then sections[#sections + 1] = ActionSheet.list(toggles) end\
@@ -63059,10 +71529,38 @@ function M.show(fm, mode)\
         }\
     end\
 \
+    -- The home folder page: its choice, which leaves the sheet, and its lock.\
+    local function homePage()\
+        local locked = HomeFolder.isLocked()\
+        return { ActionSheet.list{\
+            {\
+                text     = _(\"Choose folder…\"),\
+                value    = HomeFolder.label(),\
+                callback = function()\
+                    win:close()\
+                    HomeFolder.choose()\
+                end,\
+            },\
+            {\
+                text     = _(\"Lock home folder\"),\
+                toggle   = locked,\
+                enabled  = HomeFolder.get() ~= nil,\
+                callback = function()\
+                    HomeFolder.setLocked(not locked)\
+                    win:update{ sections = homePage() }\
+                end,\
+            },\
+        } }\
+    end\
+\
+    home_row.callback = function()\
+        win:showPage{ title = _(\"Home folder\"), icon = \"home\", sections = homePage() }\
+    end\
+\
     refreshRows()\
     win = ActionSheet.show{\
         name     = \"sui_win_sort\",\
-        title    = _(\"View and sort\"),\
+        title    = mode == \"normal\" and _(\"Library\") or _(\"View and sort\"),\
         icon     = \"sort\",\
         flow     = true,\
         sections = rootSections(),\
@@ -63078,7 +71576,7 @@ return M\
 -- Public API:\
 --   BookRows.progressText(book_info, pages, settings)   -- \"4 %\", \"Finished – 3 pages\", nil\
 --   BookRows.barFraction(book_info)                     -- 0..1 reading fraction\
---   BookRows.barText(book_info, pages, settings)        -- \"10%\", \"On hold\", \"Finished\", ...\
+--   BookRows.barText(book_info, pages, settings)        -- \"10%\", \"On hold\", \"Abandoned\", \"Finished\", ...\
 --   BookRows.dotsFilled(fraction, count)                -- read dots of a dotted bar\
 --   BookRows.fileInfoText(filetype, size, annotated, no_provider)\
 --   BookRows.seriesLine(series, index)                  -- \"NAME - 2\"\
@@ -63106,9 +71604,9 @@ function M.barFraction(book_info)\
 end\
 \
 -- Short progress text shown next to the bar: \"10%\" (also \"0%\" for a book never\
--- opened), \"On hold\" or \"Finished\". `settings` ({ pages_read, pages_left },\
+-- opened), \"On hold\", \"Abandoned\" or \"Finished\". `settings` ({ pages_read, pages_left },\
 -- optional) follows the file browser: pages read (\"50/503\") replace the\
--- percentage and follow \"On hold\" (\"On hold · 50/503\"); pages left\
+-- percentage and follow a status (\"On hold · 50/503\"); pages left\
 -- (\", 453 to read\") are appended.\
 function M.barText(book_info, pages, settings)\
     local status = book_info.status\
@@ -63117,10 +71615,10 @@ function M.barText(book_info, pages, settings)\
     local fraction = M.barFraction(book_info)\
     local read = pages and _round(fraction * pages)\
     local position = pages and (read .. \"/\" .. pages)\
-    local held = status == \"abandoned\"\
-    local text = held and _(\"On hold\") or string.format(\"%d%%\", math.floor(fraction * 100 + 0.5))\
+    local label = status == \"abandoned\" and _(\"On hold\") or status == \"dnf\" and _(\"Abandoned\")\
+    local text = label or string.format(\"%d%%\", math.floor(fraction * 100 + 0.5))\
     if settings.pages_read and position then\
-        text = held and (text .. \" · \" .. position) or position\
+        text = label and (text .. \" · \" .. position) or position\
     end\
     if pages and settings.pages_left then text = T(_(\"%1, %2 to read\"), text, pages - read) end\
     return text\
@@ -63135,11 +71633,12 @@ end\
 -- { pages_read = bool, pages_left = bool }.\
 function M.progressText(book_info, pages, settings)\
     local status, percent = book_info.status, book_info.percent_finished\
-    if status == \"complete\" or status == \"abandoned\" then\
-        local done = status == \"complete\"\
-        if not pages then return done and _(\"Finished\") or _(\"On hold\") end\
-        if done then return T(N_(\"Finished – 1 page\", \"Finished – %1 pages\", pages), pages) end\
-        return T(N_(\"On hold – 1 page\", \"On hold – %1 pages\", pages), pages)\
+    if status == \"complete\" then\
+        return pages and T(N_(\"Finished – 1 page\", \"Finished – %1 pages\", pages), pages) or _(\"Finished\")\
+    elseif status == \"abandoned\" then\
+        return pages and T(N_(\"On hold – 1 page\", \"On hold – %1 pages\", pages), pages) or _(\"On hold\")\
+    elseif status == \"dnf\" then\
+        return pages and T(N_(\"Abandoned – 1 page\", \"Abandoned – %1 pages\", pages), pages) or _(\"Abandoned\")\
     end\
     if percent then\
         if not pages then return string.format(\"%d %%\", math.floor(100 * percent)) end\
@@ -63232,7 +71731,7 @@ function M.build(item, dimen, opts)\
     local HorizontalGroup = require(\"ui/widget/horizontalgroup\")\
     local HorizontalSpan  = require(\"ui/widget/horizontalspan\")\
     local LeftContainer   = require(\"ui/widget/container/leftcontainer\")\
-    local OverlapGroup    = require(\"ui/widget/overlapgroup\")\
+    local OverlapGroup    = require(\"infra/sui_overlap_group\")\
     local RightContainer  = require(\"ui/widget/container/rightcontainer\")\
     local Screen          = require(\"device\").screen\
     local VerticalGroup   = require(\"ui/widget/verticalgroup\")\
@@ -63588,7 +72087,7 @@ end\
 \
 -- Framed card of one cover: `card.image` (a cover widget already fitted in\
 -- coverBox), `card.bb` (cover buffer of card.w × card.h; `card.shared` marks\
--- one that belongs to BookInfoManager and must outlive the widget), cached\
+-- one the widget must not free), cached\
 -- under `card.key` once fitted, or the generated cover for `card.title`.\
 local function _card(card, g)\
     local FrameContainer = require(\"ui/widget/container/framecontainer\")\
@@ -63639,7 +72138,7 @@ end\
 -- front, over one shadow cast by the whole fan.\
 function M.build(cards, g)\
     local Geom         = require(\"ui/geometry\")\
-    local OverlapGroup = require(\"ui/widget/overlapgroup\")\
+    local OverlapGroup = require(\"infra/sui_overlap_group\")\
     local Shadow       = require(\"engines/sui_cover_shadow\")\
     local n = math.min(#cards, M.MAX)\
     local frames = {}\
@@ -63680,6 +72179,8 @@ return M\
 --   ListRows.glyphWidget(dimen, glyph)                  -- trailing glyph and the width it reserves\
 --   ListRows.trailingRow(dimen, glyph, build)           -- lines from build(main_w) plus a trailing glyph\
 --   ListRows.setContent(item, widget)                   -- swaps the content of a list row\
+--   ListRows.updateFolderBare(item, update, draw)       -- native update of a folder row, then draw(item)\
+--   ListRows.updateBare(item, BookInfoManager, update, ...) -- native update of a book row about to be redrawn\
 \
 local _ = require(\"infra/sui_i18n\").translate\
 local N_ = require(\"infra/sui_i18n\").ngettext\
@@ -63842,6 +72343,58 @@ function M.setContent(item, widget)\
         VerticalSpan:new{ width = underline_h },\
         widget,\
     }\
+end\
+\
+-- Runs KOReader's `update` on a folder row, then `draw`, which replaces its\
+-- content. The native row is built without its text; when `draw` leaves it in\
+-- place (covers not extracted yet, folder covers off) it is built again whole.\
+function M.updateFolderBare(item, update, draw)\
+    local text, mandatory = item.text, item.mandatory\
+    item.text, item.mandatory = \"\", \"\"\
+    local ok, err = pcall(update, item)\
+    item.text, item.mandatory = text, mandatory\
+    if not ok then error(err, 0) end\
+    local bare = item._underline_container[1]\
+    draw(item)\
+    if item._underline_container[1] == bare then update(item) end\
+end\
+\
+-- Runs KOReader's `update` on a book row whose content is redrawn afterwards.\
+-- The native row is built without its text and cover, and the record it read is\
+-- returned so that the redraw needs no second read; the caller owns its cover.\
+-- Returns nil when the native row is complete: books not extracted yet, whose\
+-- cached cover no longer fits, unsupported or deleted.\
+function M.updateBare(item, BookInfoManager, update, ...)\
+    if item.entry.dim then return update(item, ...) end\
+    local record, shows_cover\
+    local get = BookInfoManager.getBookInfo\
+    BookInfoManager.getBookInfo = function(bim, path, ...)\
+        local info = get(bim, path, ...)\
+        if record or not info or path ~= item.filepath or info.unsupported then return info end\
+        local has_cover = item.do_cover_image and info.has_cover and not info.ignore_cover\
+        if item.do_cover_image and not info.ignore_cover and not info.cover_fetched\
+                or has_cover and not item.menu.no_refresh_covers\
+                    and BookInfoManager.isCachedCoverInvalid(info, item.menu.cover_specs) then\
+            return info\
+        end\
+        record, shows_cover = info, has_cover\
+        local bare = {}\
+        for field, value in pairs(info) do bare[field] = value end\
+        bare.title, bare.authors, bare.series = \" \", nil, nil\
+        bare.ignore_meta, bare.has_cover, bare.cover_bb = nil, nil, nil\
+        return bare\
+    end\
+    local ok, err = pcall(update, item, ...)\
+    BookInfoManager.getBookInfo = get\
+    if not ok then\
+        if record and record.cover_bb then record.cover_bb:free() end\
+        error(err, 0)\
+    end\
+    if shows_cover then\
+        item._has_cover_image = true\
+        item.menu._has_cover_images = true\
+    end\
+    return record\
 end\
 \
 return M\

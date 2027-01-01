@@ -125,7 +125,7 @@ function Menu.items(plugin, ctx_menu)
         }
     end
 
-    return {
+    local items = {
         {
             text           = _("Enable Wallpaper"),
             checked_func   = SUIWallpaper.styleGetWallpaperEnabled,
@@ -152,6 +152,17 @@ function Menu.items(plugin, ctx_menu)
             sub_item_table_func = surfaceOpacityItems,
         },
     }
+    local function refresh()
+        Refresh.layout(plugin)
+        ctx_menu.refresh()
+    end
+    if plugin.orbitui_wallpaper_softening then
+        table.insert(items, 4, plugin.orbitui_wallpaper_softening(refresh))
+    end
+    if plugin.orbitui_wallpaper_text then
+        items[#items + 1] = plugin.orbitui_wallpaper_text(refresh)
+    end
+    return items
 end
 
 return Menu

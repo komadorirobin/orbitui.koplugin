@@ -12,7 +12,7 @@ end
 for _, name in ipairs({
     "ui/bidi", "ffi/blitbuffer", "ui/widget/container/centercontainer",
     "ui/font", "ui/widget/container/framecontainer", "ui/geometry",
-    "ui/widget/linewidget", "ui/widget/overlapgroup", "ui/size",
+    "ui/widget/linewidget", "infra/sui_overlap_group", "ui/size",
     "ui/widget/textboxwidget", "ui/widget/textwidget", "ui/widget/verticalgroup",
     "ui/widget/verticalspan", "features/sui_style", "ui/widget/imagewidget", "ui/rendertext",
 }) do package.loaded[name] = {} end

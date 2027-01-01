@@ -281,7 +281,7 @@ local function drawFolderRow(self)
     end
     if not (self.do_cover_image and Settings.isEnabled()) then return end
     if not menu or menu.no_refresh_covers or self._foldercover_processed then return end
-    if not entry or entry.is_file or entry.file or not entry.path then return end
+    if not Plan.isFolderRow(entry) or not entry.path then return end
 
     -- A user-picked book leads and takes precedence over a static image.
     local lead = CoverOverrides.get(entry.path, true)

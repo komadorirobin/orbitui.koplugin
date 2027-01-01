@@ -168,6 +168,7 @@ local SH = { isFinished = function(fp) return fp == "done" end,
     isHiddenFile = function(fp) return fp == "hidden-in-history" end,
     isCurrentExcluded = function(pfx) return settings[pfx .. "exclude"] ~= false end }
 local deps = {
+    ["infra/sui_virtual_paths"] = { isVirtual = function() return false end },
     ["infra/sui_i18n"] = { translate = identity },
     ["engines/sui_book_grid"] = {},
     ["features/library/sui_filter_state"] = {},
@@ -372,6 +373,7 @@ H.test("tab grid rebuilds only its selected source without changing module heigh
         ["ui/font"] = { getFace = function() return {} end },
         ["ui/size"] = { padding = { button = 2 } }, ["ui/geometry"] = W,
     }
+    imports["infra/sui_overlap_group"] = W
     local mod = run(tab_src, { require = function(name)
         if name:find("ui/widget/", 1, true) == 1 then return W end
         return assert(imports[name], name)

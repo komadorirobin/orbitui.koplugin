@@ -30,7 +30,7 @@ function Book.current(now)
     local hidden = require("features/library/sui_recent_hidden").snapshot()
     for i = 1, math.min(30, #hist) do
         local entry = hist[i]
-        local fp = not SH.isHiddenEntry(entry) and SH.historyPath(entry)
+        local fp = not hidden[entry.file] and not SH.isHiddenEntry(entry) and SH.historyPath(entry)
         if fp and not hidden[fp] then
             local book = SH.getBookData(fp)
             if book.status == "complete" or book.status == "dnf" then return nil end

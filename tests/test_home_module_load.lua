@@ -53,7 +53,7 @@ local function fixture(done)
     }
     for _, name in ipairs({
         "ui/widget/container/bottomcontainer", "ui/widget/button", "ui/widget/container/centercontainer",
-        "ui/widget/overlapgroup", "ui/widget/container/framecontainer", "ui/geometry", "ui/gesturerange",
+        "infra/sui_overlap_group", "ui/widget/overlapgroup", "ui/widget/container/framecontainer", "ui/geometry", "ui/gesturerange",
         "ui/widget/horizontalspan", "ui/widget/container/inputcontainer", "ui/widget/container/leftcontainer",
         "ui/widget/textwidget", "ui/widget/titlebar", "ui/widget/horizontalgroup", "ui/widget/verticalgroup",
         "ui/widget/focusmanager", "ui/widget/verticalspan", "ui/widget/widget", "ui/widget/infomessage",

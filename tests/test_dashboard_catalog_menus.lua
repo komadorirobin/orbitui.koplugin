@@ -8,6 +8,7 @@ local language, saved, warnings, notices, windows = "en", {}, {}, {}, {}
 G_reader_settings = { readSetting = function(_, k) return k == "language" and language or saved[k] end }
 local tr = require("core/orbitui_i18n")
 local W = H.widget()
+package.loaded["infra/sui_overlap_group"] = W
 function W:getSize() return self.dimen or { w = self.width or 10, h = self.height or 20 } end
 local VG, HG = W:extend{}, W:extend{}
 function VG:getSize()
@@ -88,6 +89,7 @@ package.loaded["engines/sui_window"] = SUI
 function SUI:show() self._wrapper = require("engines/sui_focus").Scope:new{}; windows[#windows + 1] = self; self:_repaint(); return self end
 function SUI:_maxPageHeight() return self._modal_h - 100 end
 function SUI:_rebuildFrame(_, rows) self.rows = rows end
+package.loaded["screens/settings/sui_settings_refresh"] = H.componentModule(root, "screens/settings/sui_settings_refresh")
 package.loaded["screens/sui_settings_window"] = H.componentModule(root, "screens/sui_settings_window")
 local Settings = require("adapters/orbitui_dashboard_settings")
 local Dashboard = require("adapters/orbitui_dashboard")

@@ -161,6 +161,7 @@ local function statsFixture()
         require = function(name) return assert(f.deps[name], name) end,
         package = { loaded = f.deps },
     })
+    f.deps["infra/sui_book_status"] = run(read(root .. "infra/sui_book_status.lua"))
     f.sp = run(read(root .. "modules/module_stats_provider.lua"), {
         require = function(name) return assert(f.deps[name], name) end,
         package = { loaded = f.deps },

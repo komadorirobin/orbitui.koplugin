@@ -34,6 +34,7 @@
 -- Title resolution uses screen_titles (declarative map) so that adding a
 -- new screen requires only a single entry — no separate title function to edit.
 
+local UIManager   = require("ui/uimanager")
 local logger      = require("logger")
 local UI         = require("infra/sui_core")
 local _           = require("infra/sui_i18n").translate

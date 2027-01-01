@@ -228,15 +228,23 @@ end)
 t.test("cache listeners hear a changed book set, not just a changed directory mtime", function()
     setup()
     local Repo = freshRepo()
+    -- OrbitUI validates in-memory directory mtimes once per second.
+    local real_time = os.time
+    local now = real_time()
+    os.time = function() return now end
     local owner, heard = {}, {}
     Repo.onCacheInvalidation(owner, function(_, event) heard[#heard + 1] = event end)
     Repo.getLatest(10)
+    now = now + 1
     mtimes["/home"] = 11
     Repo.getLatest(10)
     assert(#heard == 0)
     tree["/home"] = { ".", "..", "sub" }
+    now = now + 1
     mtimes["/home"] = 12
-    assert(#Repo.getLatest(10) == 1)
+    local latest = Repo.getLatest(10)
+    os.time = real_time
+    assert(#latest == 1)
     assert(#heard == 1 and heard[1].kind == "walkChanged")
     assert(heard[1].epoch == Repo.cacheEpoch())
 end)

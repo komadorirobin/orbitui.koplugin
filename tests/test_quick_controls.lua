@@ -299,6 +299,7 @@ H.test("whole native Topbar builds host cells without losing its in-place label 
     for _, path in ipairs({ "leftcontainer", "rightcontainer" }) do
         package.loaded["ui/widget/container/" .. path] = W
     end
+    package.loaded["infra/sui_overlap_group"] = W
     package.loaded["ui/widget/overlapgroup"] = W
     package.loaded.logger = { warn = function() end }
     package.loaded["infra/sui_i18n"] = { translate = require("core/orbitui_i18n") }

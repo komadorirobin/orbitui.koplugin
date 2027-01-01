@@ -545,6 +545,7 @@ end
 --- class, Homescreen instance, or UIManager-injected fullscreen widgets).
 function M.applyGesturePriorityHandleEvent(target)
     if not target or target._simpleui_gesture_priority_applied then return end
+    local WidgetContainer = require("ui/widget/container/widgetcontainer")
     local InputContainer  = require("ui/widget/container/inputcontainer")
     local inherit         = _resolveInheritedHandleEvent(target)
     target._simpleui_gesture_priority_applied = true

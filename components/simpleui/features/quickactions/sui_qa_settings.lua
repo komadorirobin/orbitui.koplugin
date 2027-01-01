@@ -124,7 +124,7 @@ end
 -- sub-screen: the user's custom quick actions plus the "Create Quick
 -- Action" footer.
 -- ---------------------------------------------------------------------------
-function M.sui_show_custom_qa_list(plugin, ctx_menu, ctx)
+function M.customQAListParams(plugin, ctx_menu, ctx)
     local function get_rows()
         local rows = {}
 
@@ -204,7 +204,7 @@ function M.sui_show_custom_qa_list(plugin, ctx_menu, ctx)
 
     local MAX_CUSTOM_QA = Config.MAX_CUSTOM_QA
 
-    ctx_menu.show_row_page({
+    return {
         title = ctx_menu._("Custom Quick Actions"),
         items_func = get_rows,
         empty_text = ctx_menu._("No actions configured"),
@@ -226,7 +226,11 @@ function M.sui_show_custom_qa_list(plugin, ctx_menu, ctx)
                 ctx2.repaint()
             end)
         end
-    })
+    }
+end
+
+function M.sui_show_custom_qa_list(plugin, ctx_menu, ctx)
+    ctx_menu.show_row_page(M.customQAListParams(plugin, ctx_menu, ctx))
 end
 
 function M.sui_build_qa_icons(plugin, ctx_menu, ctx)

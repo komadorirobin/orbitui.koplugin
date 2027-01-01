@@ -286,7 +286,7 @@ end)
 H.test("top-window selection ignores toasts without mistaking a genuine dialog for Home", function()
     local M, stack = {}, {}
     M.getWindowStack = function() return stack end
-    run(section(read("simpleui/infra/sui_core.lua"), "function M.getTopWindow()", "-- Shared settings menu"), { M = M })
+    run(section(read("simpleui/infra/sui_core.lua"), "function M.getTopWindow()", "function M.isUncovered("), { M = M })
     H.eq(M.getTopWindow(), nil)
     local home, dialog, toast = { name = "homescreen" }, { name = "dialog" }, { toast = true }
     stack[1], stack[2], stack[3] = { widget = home }, { widget = dialog }, { widget = toast }

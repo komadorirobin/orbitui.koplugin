@@ -169,7 +169,10 @@ H.test("virtual path mapping is device gated, optional and retryable", function(
         if path == "/one" then return "KOBO_VIRTUAL://one" end
     end
     package.loaded.pluginloader = { getPluginInstance=function(_, id)
-        H.eq(id, "kobo_plugin"); lookups=lookups+1; return {virtual_library=library}
+        H.eq(id, "kobo"); lookups=lookups+1; return {virtual_library=library}
+    end }
+    package.loaded["libs/libkoreader-lfs"] = { attributes=function(path)
+        H.eq(path, "KOBO_VIRTUAL://"); return "directory"
     end }
     local paths = dofile("components/simpleui/infra/sui_virtual_paths.lua")
     H.eq(paths.toVirtual("/one"), "/one"); H.eq(lookups, 0)

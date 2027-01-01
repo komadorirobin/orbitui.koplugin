@@ -372,6 +372,10 @@ function SH.coverBadgeDesc(bd, cw, ch, opts)
     return desc, math_max(1, math_floor(base_min * getCoverWidgets().PROGRESS_INSET * fit))
 end
 
+function SH.pctStr(pct)
+    return string.format("%.0f%%", (pct or 0) * 100)
+end
+
 function SH.applyProgressBadge(cover_widget, bd, cw, ch, opts, ref_w, ref_h, scale_pct)
     -- Retain the positional API used by older modules and external patches.
     if type(opts) ~= "table" or ref_w ~= nil or ref_h ~= nil or scale_pct ~= nil then

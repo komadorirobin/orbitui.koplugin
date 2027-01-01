@@ -342,7 +342,14 @@ H.test("the hosted Custom quick actions route builds the saved list and its crea
     local deps, actions, opens = {}, {}, {}
     local root_dir = root .. "/components/simpleui/"
     local function loadNative(file)
-        return loadModule(root_dir .. file, { require = function(name) return deps[name] or {} end })
+        local env = { require = function(name) return deps[name] or {} end }
+        local name = file:gsub("%.lua$", "")
+        local map = dofile(root .. "/core/orbitui_module_map.lua")
+        local source = getmetatable(map).orbitui_embedded[name]
+        if not source then return loadModule(root_dir .. file, env) end
+        setmetatable(env, { __index = _G })
+        if setfenv then return setfenv(assert(loadstring(source)), env)() end
+        return assert(load(source, file, "t", env))()
     end
     deps["ui/uimanager"] = UI
     deps["infra/sui_i18n"] = { translate = translate }
@@ -371,6 +378,7 @@ H.test("the hosted Custom quick actions route builds the saved list and its crea
         opens[#opens + 1] = id or "create"
     end
     deps["features/sui_quickactions"] = QA
+    deps["features/quickactions/sui_qa_settings"] = loadNative("features/quickactions/sui_qa_settings.lua")
     local old_fm = package.loaded["apps/filemanager/filemanager"]
     local old_window = package.loaded["screens/sui_settings_window"]
     plugin.makeWallpaperMenuItems = function() end

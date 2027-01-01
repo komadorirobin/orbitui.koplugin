@@ -37,7 +37,7 @@ H.test("all reviewed embedded sources are valid Lua and retain the path-map API"
     H.eq(map["infra/stats/sui_stats_goal_pace"], "components/simpleui/infra/stats/sui_stats_goal_pace.lua")
     H.eq(map["infra/stats/sui_stats_year_ago"], "components/simpleui/infra/stats/sui_stats_year_ago.lua")
     H.eq(map["features/library/sui_recent_folders"], "components/simpleui/features/library/sui_recent_folders.lua")
-    H.eq(n, 549)
+    H.eq(n, 584)
 end)
 H.test("Critter defaults copy only and per-screen picks topics and decorations survive", function()
     local data = { simpleui_hs_critter_pick = "hazel", custom_critter_pick = "suey",
@@ -173,6 +173,9 @@ H.test("Critter current book respects hidden recent entries and a thirty-item bo
         probes = probes + 1; return path == "/31" and "file" or nil end },
         ["modules/module_books_shared"] = { isHiddenEntry = function(entry) return entry.file == "/2" end },
         ["features/library/sui_recent_hidden"] = { snapshot = function() return { ["/1"] = true } end } }
+    deps["modules/module_books_shared"].historyPath = function(entry)
+        if deps["libs/libkoreader-lfs"].attributes(entry.file, "mode") == "file" then return entry.file end
+    end
     local book = run(read("modules/critter/book"), { require = function(n) return assert(deps[n], n) end,
         package = { loaded = { readhistory = { hist = hist } } } })
     H.eq(book.current(100), nil); H.eq(probes, 28)
@@ -225,15 +228,15 @@ H.test("boot warming is inert after navigation reader suspend rotation or teardo
     }) do local calls = fixture(change); H.eq(calls.list, nil); H.eq(calls.warm, nil) end
 end)
 H.test("neither list nor mosaic extracts a folder cover for the parent navigation row", function()
-    local source = read("features/library/sui_foldercovers")
-    local testRow = part(source, "local function _isFolderRow", "-- Folder rows show")
-    local list = part(source, "local function updateFolderCover(self, ...)", "local dir_path = entry.path")
-    local grid = part(source, "-- ── Folder cover rendering", "-- Defer the first folder-cover")
-    local native = 0
+    local plan = read("features/library/sui_folder_cover_plan")
+    local testRow = part(plan, "function M.isFolderRow", "function M.folderName")
+    local list = part(read("features/library/sui_list_patches"), "local function drawFolderRow", "local lead =")
+    local grid = part(read("features/library/sui_mosaic_patches"), "local function drawFolderCover", "local display = readDisplay()")
+    local Plan = {}
     local update, mosaic = run(testRow .. list .. "return true end\n"
-        .. "return updateFolderCover, function(self)\n" .. grid .. "return true end", {
-        M = { isEnabled = function() return true end },
-        orig_lm_update = function() native = native + 1 end,
+        .. grid .. "return true end\nreturn drawFolderRow, drawFolderCover", {
+        M = Plan, Plan = Plan, Settings = { isEnabled = function() return true end },
+        deferToScreen = function() return false end,
     })
     local row = { menu = {}, do_cover_image = true, mandatory = "folder",
         entry = { path = "/books/..", is_go_up = true } }
@@ -244,14 +247,13 @@ H.test("neither list nor mosaic extracts a folder cover for the parent navigatio
         row.entry = { path = "virtual-parent", is_go_up = true }
         assert(not fn(row))
     end
-    H.eq(native, 3)
 end)
 H.test("folder warm-up runs one bounded visible entry per tick and cancels on path changes", function()
-    local source = part(read("features/library/sui_foldercovers"), "function M.warmFolderListings", "-- Collect up to")
+    local source = part(read("features/library/sui_folder_cover_plan"), "function M.warmFolderListings", "return M")
     local queue, probes, valid = {}, 0, true
-    local M = { isEnabled = function() return true end }
-    run(source, { M = M, _isRealFolder = function() return true end,
-        _resolveStyle = function() end, CoverFinder = { getDirSummary = function() probes = probes + 1 end },
+    local M = { isRealFolder = function() return true end, resolveStyle = function() end }
+    run(source, { M = M, Settings = { isEnabled = function() return true end },
+        CoverFinder = { getDirSummary = function() probes = probes + 1 end },
         require = function() return { nextTick = function(_, fn) queue[#queue + 1] = fn end } end })
     local fc = { item_table = {}, path = "/a", page = 1, perpage = 100 }
     for i = 1, 100 do fc.item_table[i] = { path = "/a/" .. i } end

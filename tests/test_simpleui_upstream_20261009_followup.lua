@@ -156,20 +156,20 @@ H.test("placeholder teardown restores its owned upvalue without clobbering later
             if name == target then return v, i end
         end
     end }
-    run(section(read("features/library/sui_foldercovers.lua"), "local function _nativeUpdate", "function M.install()"), {
-        HookState = dofile("components/simpleui/infra/sui_hook_state.lua"), MOSAIC_STATE = "_simpleui_fc_mosaic",
-        M = M, _getMosaicMenuItemAndPatch = function() return item, patch end,
+    run(section(read("features/library/sui_placeholder_patches.lua"), "local function _nativeUpdate", "return M"), {
+        HookState = dofile("components/simpleui/infra/sui_hook_state.lua"),
+        M = M, ItemClasses = { mosaic = function() return item, patch end, MOSAIC_STATE = "_simpleui_fc_mosaic" },
         _placeholderClass = function() return replacement end,
     })
-    M.installPlaceholder(); M.installPlaceholder(); H.eq(item.update(), replacement)
+    M.install(); M.install(); H.eq(item.update(), replacement)
     local wrapped = function() return owner() end
     item.update = wrapped
-    M.uninstallPlaceholder(); H.eq(item.update, wrapped); H.eq(item.update(), native)
-    item.update = owner; M.installPlaceholder()
+    M.uninstall(); H.eq(item.update, wrapped); H.eq(item.update(), native)
+    item.update = owner; M.install()
     local external = {}; FakeCover = external
-    M.uninstallPlaceholder(); H.eq(item.update(), external)
+    M.uninstall(); H.eq(item.update(), external)
     H.eq(item._simpleui_placeholder_update, nil); H.eq(item._simpleui_placeholder_class, nil)
-    M.uninstallPlaceholder(); H.eq(item.update(), external)
+    M.uninstall(); H.eq(item.update(), external)
 end)
 
 H.test("shadow masks are reused, bounded and freed exactly once with collision-free dimensions", function()

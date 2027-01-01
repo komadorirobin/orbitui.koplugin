@@ -28,6 +28,41 @@ local M = {}
 local _plugin_dir = require("infra/sui_paths").getPluginDir()
 local _P  = _plugin_dir .. "icons/"
 
+local _ko_root = ""
+if DataStorage and type(DataStorage.getDataDir) == "function" then
+    local _d = DataStorage.getDataDir():gsub("/$", "")
+    local lfs_ok, lfs_m = pcall(require, "libs/libkoreader-lfs")
+    if lfs_ok and lfs_m then
+        local function _is_root(dir)
+            return lfs_m.attributes(dir .. "/resources/icons/mdlight", "mode") == "directory"
+        end
+        if _is_root(_d) then
+            _ko_root = _d .. "/"
+        else
+            local parent = _d:match("^(.+)/[^/]+$")
+            if parent and _is_root(parent) then
+                _ko_root = parent .. "/"
+            end
+        end
+    end
+end
+if _ko_root == "" then
+    local lfs_ok, lfs_m = pcall(require, "libs/libkoreader-lfs")
+    if lfs_ok and lfs_m then
+        local p = (_plugin_dir:gsub("/$", ""))
+        for _i = 1, 8 do
+            if lfs_m.attributes(p .. "/resources/icons/mdlight", "mode") == "directory" then
+                _ko_root = p .. "/"
+                break
+            end
+            local parent = p:match("^(.+)/[^/]+$")
+            if not parent or parent == p then break end
+            p = parent
+        end
+    end
+end
+local _KO = _ko_root .. "resources/icons/mdlight/"
+
 -- Icon registry (Nerd Font glyphs via "nerd:XXXX"; custom_dir remains a path).
 -- Codepoints match SUIStyle.ICON (outline set used in SUI windows) so QA
 -- icons share the same weight and shape as the rest of the UI.
@@ -442,6 +477,10 @@ end
 
 function M.returnsToBookFolder()
     return M.getBookCloseTarget() == M.BOOK_CLOSE_TARGET.BOOK_FOLDER
+end
+
+function M.homeIcon()
+    return M.ICON.library
 end
 
 function M.homeLabel()
@@ -2113,7 +2152,7 @@ function M.appendRadioItems(items, opts)
     local get, set, refresh = opts.get, opts.set, opts.refresh
     local options = _resolveOptions(opts.options)
     if #options == 0 and opts.empty_text then
-        items[#items + 1] = { text = opts.empty_text, is_note = true }
+        items[#items + 1] = { text = opts.empty_text, is_note = true, enabled = false }
         return items
     end
     for _i, option in ipairs(options) do
@@ -2169,6 +2208,7 @@ function M.makeRadioSubmenuItem(opts)
     return {
         text_func      = opts.text_func or function() return opts.text end,
         value_func     = currentLabel,
+        mandatory_func = currentLabel,
         enabled_func   = opts.enabled_func,
         separator      = opts.separator,
         sub_item_table_func = function() return M.appendRadioItems({}, opts) end,
@@ -3115,6 +3155,10 @@ function M.getStatsDbStamp()
     return string.format("%d:%d|%d:%d",
         main.size, main.modification,
         wal and wal.size or 0, wal and wal.modification or 0)
+end
+
+function M.isStatsSyncGuarded()
+    return _stats_sync_guard
 end
 
 function M.beginStatsSyncGuard()

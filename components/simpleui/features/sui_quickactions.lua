@@ -115,6 +115,7 @@ local ON_DEMAND = {
     performResetAllQAIcons          = "sui_qa_settings",
     hasCustomIcons                  = "sui_qa_settings",
     sui_show_qa_list                = "sui_qa_settings",
+    customQAListParams              = "sui_qa_settings",
     sui_show_custom_qa_list         = "sui_qa_settings",
     sui_build_qa_icons              = "sui_qa_settings",
     showFrontlightDialog            = "sui_qa_windows",
@@ -938,6 +939,14 @@ end
 
 -- Returns an ordered list of all registered action ids (built-ins + externals).
 -- Custom QAs (custom_qa_N) are NOT included — use QA.getCustomQAList() for those.
+function QA.iterBuiltin()
+    local i = 0
+    return function()
+        i = i + 1
+        return _builtin_descriptors[i]
+    end
+end
+
 function QA.allIds()
     return _registry_order
 end
@@ -1068,6 +1077,10 @@ local function getQASettingsKey(qa_id)
         _qa_key_cache[qa_id] = k
     end
     return k
+end
+
+function QA.clearQAKeyCache()
+    for k in pairs(_qa_key_cache) do _qa_key_cache[k] = nil end
 end
 
 function QA.getCustomQAList()
@@ -1806,5 +1819,296 @@ function QA.isAsyncInPlaceCustomQA(action_id) return _customKind(action_id) == "
 -- Bootstrap: register all built-in actions at module load time.
 -- ---------------------------------------------------------------------------
 _registerBuiltins()
+
+function QA.makeMenuItems(plugin, ctx_menu)
+    local N_ = require("infra/sui_i18n").ngettext
+    local Text = require("infra/sui_text")
+    local Dialogs = require("features/dialogs/sui_dialogs")
+
+    local MAX_CUSTOM_QA = Config.MAX_CUSTOM_QA
+
+    local items = {}
+
+    if not (ctx_menu and ctx_menu.is_sui) then
+        items[#items + 1] = {
+            text         = _("Create Quick Action"),
+            enabled_func = function() return #Config.getCustomQAList() < MAX_CUSTOM_QA end,
+            callback     = function(_menu_self, suppress_refresh)
+                if #Config.getCustomQAList() >= MAX_CUSTOM_QA then
+                    UI.Notify.toast(string.format(N_("The maximum of %d quick action has been reached. Delete one first.", "The maximum of %d quick actions has been reached. Delete one first.", MAX_CUSTOM_QA), MAX_CUSTOM_QA), 2)
+                    return
+                end
+                if suppress_refresh then suppress_refresh() end
+                QA.showQuickActionDialog(plugin, nil, function()
+                    -- Whichever screen is live (Homescreen or Custom Screen) gets the
+                    -- immediate repaint, not just the Homescreen.
+                    local ok, ScreenEngine = pcall(require, "engines/sui_screen_engine")
+                    if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
+                    if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end
+                end)
+            end,
+            separator    = true,
+        }
+    end
+
+    local qa_list = Config.getCustomQAList()
+    if #qa_list == 0 then return items end
+    items[#items].separator = true
+
+    local sorted_qa = {}
+    for _i, qa_id in ipairs(qa_list) do
+        local cfg = Config.getCustomQAConfig(qa_id)
+        sorted_qa[#sorted_qa + 1] = { id = qa_id, label = cfg.label or qa_id }
+    end
+    table.sort(sorted_qa, function(a, b) return a.label:lower() < b.label:lower() end)
+
+    for _i, entry in ipairs(sorted_qa) do
+        local _id = entry.id
+        items[#items + 1] = {
+            text_func = function()
+                local c = Config.getCustomQAConfig(_id)
+                local desc
+                if c.qa_folder then
+                    local n = #Config.getQAFolderItems(_id)
+                    desc = "▤ " .. string.format(N_("%d item", "%d items", n), n)
+                elseif c.dispatcher_action and c.dispatcher_action ~= "" then
+                    desc = "⊕ " .. c.dispatcher_action
+                elseif c.plugin_key and c.plugin_key ~= "" then
+                    desc = "⬡ " .. c.plugin_key .. ":" .. (c.plugin_method or "?")
+                elseif c.collection and c.collection ~= "" then
+                    desc = "⊞ " .. c.collection
+                else
+                    desc = c.path or _("not configured")
+                    desc = Text.truncateStart(desc, 32)
+                end
+                return c.label .. "  |  " .. desc
+            end,
+            sub_item_table_func = function()
+                local sub = {}
+                sub[#sub + 1] = {
+                    text_func = function()
+                        local c = Config.getCustomQAConfig(_id)
+                        local desc
+                        if c.qa_folder then
+                            local n = #Config.getQAFolderItems(_id)
+                            desc = "▤ " .. string.format(N_("%d item", "%d items", n), n)
+                        elseif c.plugin_key and c.plugin_key ~= "" then
+                            desc = "⬡ " .. c.plugin_key .. ":" .. (c.plugin_method or "?")
+                        elseif c.collection and c.collection ~= "" then
+                            desc = "⊞ " .. c.collection
+                        else
+                            desc = c.path or _("not configured")
+                            desc = Text.truncateStart(desc, 36)
+                        end
+                        return c.label .. "  |  " .. desc
+                    end,
+                    enabled = false,
+                }
+                sub[#sub + 1] = {
+                    text     = _("Edit"),
+                    callback = function(_menu_self, suppress_refresh)
+                        if suppress_refresh then suppress_refresh() end
+                        QA.showQuickActionDialog(plugin, _id, function()
+                            -- Whichever screen is live (Homescreen or Custom Screen) gets the
+                            -- immediate repaint, not just the Homescreen.
+                            local ok, ScreenEngine = pcall(require, "engines/sui_screen_engine")
+                            if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
+                            if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end
+                        end)
+                    end,
+                }
+                sub[#sub + 1] = {
+                    text     = _("Delete"),
+                    callback = function()
+                        local c = Config.getCustomQAConfig(_id)
+                        Dialogs.confirm{
+                            text        = string.format(_("Delete quick action \"%s\"?"), c.label),
+                            ok_text     = _("Delete"),
+                            cancel_text = _("Cancel"),
+                            ok_callback = function()
+                                Config.deleteCustomQA(_id)
+                                Config.invalidateTabsCache()
+                                QA.invalidateCustomQACache()
+                                plugin:_rebuildAllNavbars()
+                                if ctx_menu and ctx_menu.refresh then ctx_menu.refresh() end
+                            end,
+                        }
+                    end,
+                }
+                return sub
+            end,
+        }
+    end
+
+    return items
+end
+
+local function _guardedSetIcon(path, on_valid, on_invalid)
+    -- nil = "reset to default" — always valid, no file to check.
+    if path == nil then
+        on_valid(nil)
+        return
+    end
+    if Config.isFontIcon(path) then
+        on_valid(path)
+        return
+    end
+    local ok_ss, SUIStyle = pcall(require, "features/sui_style")
+    local safe = ok_ss and SUIStyle and SUIStyle.safeIconPath(path, nil)
+    if safe then
+        on_valid(safe)
+    else
+        UI.Notify.toast(_("Unsupported icon format.\nPlease use a PNG or SVG file."))
+        if on_invalid then on_invalid() end
+    end
+end
+
+function QA.makeIconsMenuItems(plugin)
+    local items = {}
+
+    items[#items + 1] = {
+        text           = _("Reset All Quick Action Icons"),
+        keep_menu_open = true,
+        callback       = function()
+            for _k, slot in ipairs(QA.defaultIconSlots()) do
+                QA.setDefaultActionIcon(slot.id, nil)
+            end
+            for _i, qa_id in ipairs(QA.getCustomQAList()) do
+                local cfg = SUISettings:get("simpleui_qa_" .. qa_id)
+                if type(cfg) == "table" then
+                    cfg.icon = nil
+                    SUISettings:set("simpleui_qa_" .. qa_id, cfg)
+                end
+            end
+            local ok_ss, SUIStyle = pcall(require, "features/sui_style")
+            if ok_ss and SUIStyle then
+                for _, s in ipairs(SUIStyle.SLOTS) do
+                    if s.group == "sui_qa_defaults" then
+                        SUIStyle.setIcon(s.id, nil)
+                    end
+                end
+            end
+            QA.invalidateCustomQACache()
+            plugin:_rebuildAllNavbars()
+            -- Whichever screen is live (Homescreen or Custom Screen) gets the
+            -- immediate repaint, not just the Homescreen.
+            local ok, ScreenEngine = pcall(require, "engines/sui_screen_engine")
+            if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
+        end,
+        separator = true,
+    }
+
+    local ok_ss, SUIStyle = pcall(require, "features/sui_style")
+    if ok_ss and SUIStyle then
+        for _, slot in ipairs(SUIStyle.SLOTS) do
+            if slot.group == "sui_qa_defaults" then
+                items[#items + 1] = {
+                    text_func = function()
+                        local path = SUIStyle.getIcon(slot.id)
+                        local label = type(slot.label) == "function" and slot.label() or slot.label
+                        if path then
+                            return label .. "  \u{270E}"
+                        end
+                        return label
+                    end,
+                    keep_menu_open = true,
+                    callback = function()
+                        QA.showIconPicker{
+                            icon          = SUIStyle.getIcon(slot.id),
+                            default_label = type(slot.label) == "function" and slot.label() or slot.label,
+                            on_select     = function(new_path)
+                                _guardedSetIcon(new_path, function(safe_path)
+                                    SUIStyle.setIcon(slot.id, safe_path)
+                                    QA.invalidateCustomQACache()
+                                    plugin:_rebuildAllNavbars()
+                                    -- Whichever screen is live (Homescreen or Custom Screen) gets the
+                                    -- immediate repaint, not just the Homescreen.
+                                    local ok, ScreenEngine = pcall(require, "engines/sui_screen_engine")
+                                    if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
+                                end)
+                            end,
+                        }
+                    end,
+                }
+            end
+        end
+        if #items > 1 then
+            items[#items].separator = true
+        end
+    end
+
+    local pool = {}
+    for _k, slot in ipairs(QA.defaultIconSlots()) do
+        pool[#pool + 1] = { id = slot.id, is_default = true, title = slot.title }
+    end
+    for _i, qa_id in ipairs(Config.getCustomQAList()) do
+        local c = Config.getCustomQAConfig(qa_id)
+        pool[#pool + 1] = { id = qa_id, is_default = false, title = c.label or qa_id }
+    end
+    table.sort(pool, function(a, b)
+        return a.title:lower() < b.title:lower()
+    end)
+
+    for _k, entry in ipairs(pool) do
+        local _id         = entry.id
+        local _is_default = entry.is_default
+        local _title      = entry.title
+        items[#items + 1] = {
+            text_func = function()
+                local has_custom = _is_default
+                    and QA.getDefaultActionIcon(_id) ~= nil
+                    or (not _is_default and (function()
+                            local c = Config.getCustomQAConfig(_id)
+                            return c.icon ~= nil
+                                and c.icon ~= Config.CUSTOM_ICON
+                                and c.icon ~= Config.CUSTOM_PLUGIN_ICON
+                                and c.icon ~= Config.CUSTOM_DISPATCHER_ICON
+                                and c.icon ~= Config.CUSTOM_GROUP_ICON
+                        end)())
+                return _title .. (has_custom and "  \u{270E}" or "")
+            end,
+            keep_menu_open = true,
+            callback = function()
+                local current_icon
+                if _is_default then
+                    current_icon = QA.getDefaultActionIcon(_id)
+                else
+                    current_icon = Config.getCustomQAConfig(_id).icon
+                end
+                local default_label = _title .. " (" .. _("default") .. ")"
+                QA.showIconPicker{ icon = current_icon, default_label = default_label,
+                  on_select = function(new_icon)
+                    _guardedSetIcon(new_icon, function(safe_icon)
+                        if _is_default then
+                            QA.setDefaultActionIcon(_id, safe_icon)
+                        else
+                            local c = Config.getCustomQAConfig(_id)
+                            local type_default
+                            if c.qa_folder then
+                                type_default = Config.CUSTOM_GROUP_ICON
+                            elseif c.dispatcher_action and c.dispatcher_action ~= "" then
+                                type_default = Config.CUSTOM_DISPATCHER_ICON
+                            elseif c.plugin_key and c.plugin_key ~= "" then
+                                type_default = Config.CUSTOM_PLUGIN_ICON
+                            else
+                                type_default = Config.CUSTOM_ICON
+                            end
+                            Config.saveCustomQAConfig(_id, c.label, c.path, c.collection,
+                                safe_icon or type_default,
+                                c.plugin_key, c.plugin_method, c.dispatcher_action, c.qa_folder)
+                        end
+                        QA.invalidateCustomQACache()
+                        plugin:_rebuildAllNavbars()
+                        -- Whichever screen is live (Homescreen or Custom Screen) gets the
+                        -- immediate repaint, not just the Homescreen.
+                        local ok, ScreenEngine = pcall(require, "engines/sui_screen_engine")
+                        if ok and ScreenEngine then ScreenEngine.refreshAllLiveImmediate(false) end
+                    end)
+                end }
+            end,
+        }
+    end
+    return items
+end
 
 return QA

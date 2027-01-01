@@ -10310,3 +10310,55 @@ msgid "read"
 msgid_plural "read"
 msgstr[0] "läst"
 msgstr[1] "lästa"
+
+#: features/sui_quickactions.lua:679 infra/sui_config.lua:111
+#: screens/sui_launcher_window.lua:320
+msgid "Launcher"
+msgstr "Genvägar"
+
+#: main.lua:277
+msgid "Simple UI: Launcher"
+msgstr "Simple UI: Genvägar"
+
+#: screens/settings/sui_library_menu.lua:492
+msgid "Home Folder"
+msgstr "Hemmapp"
+
+#: features/library/sui_sort_sheet.lua:614
+#: screens/settings/sui_library_menu.lua:497
+msgid "Lock home folder"
+msgstr "Lås hemmappen"
+
+#: features/library/sui_sort_sheet.lua:606
+#: screens/settings/sui_library_menu.lua:506
+msgid "Choose folder…"
+msgstr "Välj mapp…"
+
+#: screens/sui_launcher_window.lua:237
+msgid "Plugins"
+msgstr "Insticksprogram"
+
+#: screens/sui_launcher_window.lua:162
+msgid "Tools"
+msgstr "Verktyg"
+
+#: screens/sui_launcher_window.lua:224
+msgid "Add the plugins you want to open from here."
+msgstr "Lägg till de insticksprogram du vill öppna härifrån."
+
+#: screens/sui_launcher_window.lua:258
+msgid "Plugins that only work with a book open are listed while reading."
+msgstr "Insticksprogram som kräver en öppen bok visas när du läser."
+
+#: screens/sui_launcher_window.lua:96
+msgid "Change icon"
+msgstr "Byt ikon"
+
+#: features/library/sui_book_rows.lua:47 features/library/sui_book_rows.lua:68
+#: modules/reading_stats/sui_module_reading_stats.lua:1245
+msgid "On hold"
+msgstr "Pausad"
+
+#: screens/sui_launcher_window.lua:292
+msgid "Add"
+msgstr "Lägg till"

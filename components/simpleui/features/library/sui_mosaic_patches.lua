@@ -133,7 +133,7 @@ local function drawFolderCover(self)
     local entry, menu = self.entry, self.menu
     if self._foldercover_processed or menu.no_refresh_covers then return end
     if not (self.do_cover_image and Settings.isEnabled()) then return end
-    if entry.is_file or entry.file or not self.mandatory then return end
+    if not Plan.isFolderRow(entry) or not self.mandatory then return end
     if deferToScreen(menu) or not entry.path then return end
 
     local display = readDisplay()

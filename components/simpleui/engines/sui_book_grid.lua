@@ -1472,8 +1472,8 @@ local function bookPercent(fp)
     local data = getSH().sidecarData(fp, true)
     return data and data.percent or 0
 end
-local function bookTitle(fp) return util.stringLower(getSH().getBookData(fp).title or "") end
-local function bookAuthor(fp) return util.stringLower(getSH().getBookData(fp).authors or "") end
+local function bookTitle(fp) return Text.lower(getSH().getBookData(fp).title or "") end
+local function bookAuthor(fp) return Text.lower(getSH().getBookData(fp).authors or "") end
 
 local SORTS = {
     title_asc    = { value = bookTitle,   ascending = true },

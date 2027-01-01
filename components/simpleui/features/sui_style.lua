@@ -493,6 +493,12 @@ function M.performResetAllSystemIcons(plugin)
     M.reapplyIcons(plugin)
 end
 
+function M.makeMenuItems(plugin)
+    return require("screens/settings/sui_style_menu").items(plugin, { refresh = function()
+        require("screens/settings/sui_settings_refresh").layout(plugin)
+    end })
+end
+
 function M.reapplyIcons(plugin)
     local UIManager = require("ui/uimanager")
     local FM        = package.loaded["apps/filemanager/filemanager"]

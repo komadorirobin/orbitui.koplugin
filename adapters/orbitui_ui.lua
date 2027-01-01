@@ -407,6 +407,16 @@ function M.classes(bookshelf, simpleui)
     Host.timeMethod(bookshelf, "_showAfterReaderReturn", "return_shelf")
     function bookshelf:_extendMenuOrder() end
     function bookshelf:addToMainMenu() end
+    -- Split settings windows can open before the legacy menu installer runs.
+    simpleui.orbitui_dock_menu_item = function(ctx)
+        return require("adapters/orbitui_navbar").menuItem(ctx)
+    end
+    simpleui.orbitui_wallpaper_text = function(refresh)
+        return require("adapters/orbitui_appearance").wallpaperTextMenu(refresh)
+    end
+    simpleui.orbitui_wallpaper_softening = function(refresh)
+        return require("adapters/orbitui_appearance").wallpaperSofteningItem(refresh)
+    end
     function simpleui:addToMainMenu() end
     function simpleui:onSimpleUISettingsWindow()
         require("adapters/orbitui_settings").show()
