@@ -4,6 +4,36 @@ This log is the durable handoff between development conversations. It records
 approved imports, not merely upstream commits seen by the monitor. An entry
 does not imply a public release or successful device testing.
 
+## 2027-01-01 — Library notifications, shortcuts and BookOrbit
+
+Starting point `5cc1fbae092e3385fe63d2db443e8d4abe008ffb` on main.
+Both subtrees retain their upstream history and original fork pins.
+
+- Bookshelf master moved from `069deca099a66d46a5cba98d13eb5f7b9556d973`
+  to `37a57d36053df4714790267d4b641f9a3b0c4195` in `d5c97a81`.
+  Cache listeners receive the new epoch after a library change. A directory
+  timestamp alone does not count as a book change. Keep OrbitUI's single
+  validation per second and its narrower progress invalidation.
+- SimpleUI main moved from `ba8da5173828c0ad46aa1d63920c2783b2a25dcd`
+  to `04d97c5ef30d7f6ce2d5df7dc3e1b3bcf5874c09` in `969daa28`.
+  Integrated the launcher, layout, long press, cover and settings changes in
+  `2794451e` and the optional KOReader status button in `73f03558`.
+  Keep the combined hook owner, canonical module names, the existing menu
+  installer, Material icon picker, wallpaper and dock controls, guarded
+  migrations and OrbitUI updater. The standalone loader, global JIT pause,
+  file deletion, switch removal and extra patch installers stay out.
+  New helpers load from the generated map within the API 1 file budget.
+- Merged #11 (`bc4dc30a`), #12 (`b87e4905`) and #13 (`e4f345cb`).
+  The optional QuickPanel receives an isolated Bookshelf context. BookOrbit
+  uses the catalog body dimensions above the dock. Dashboard cards use one
+  background request for the visible BookOrbit statistics and keep the last
+  valid account snapshot with its date when offline.
+
+The upstream review found overlapping work on shortcuts and library caches.
+No explicit attribution to an OrbitUI patch was found in the imported commits.
+Do not infer a backport from similar behavior. See [testing](TESTING.md) and
+[release records](OTA.md) for verification and remaining device checks.
+
 ## 2026-12-26 — Bookshelf 7.0.2 and SimpleUI reader menus
 
 Started from `89a1f063eb501d3433631a107ad21018b64b25ca` on main.

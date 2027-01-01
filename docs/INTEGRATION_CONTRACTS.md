@@ -24,6 +24,10 @@ Source: `main.lua`, `core/orbitui_plugin.lua`, `core/orbitui_guard.lua`, `core/o
 
 ## C02: Navigation and close ownership
 
+A dock press belongs to its original target. Keep the catalog body below its
+header and above the dock. Split SimpleUI settings must retain the OrbitUI
+dock editor and both wallpaper controls even on the first cold open.
+
 January 1. When the dock is visible in BookOrbit, size catalog fetches
 and list or grid rows to the same space above the dock. The outer widget
 still owns the full screen for touch input. Keep this adjustment local to
@@ -204,6 +208,10 @@ Device check: open new manga and prose through every route with path-based
 auto-execution configured; this still needs real KOReader verification.
 
 ## C04: Bounded background work and cache correctness
+
+Bookshelf cache notifications follow the effective invalidation or a changed
+book set. Keep the per-second validation limit. A folder warm-up stops on a
+page, path, listing or ownership change.
 
 January 1. Visible dashboard statistics set to BookOrbit share one
 read-only request through the connected plugin's subprocess API. Do not
@@ -1533,6 +1541,10 @@ Tests: `tests/test_backup.lua`, `test_runtime.lua`, `scripts/check-package.lua`.
 Recovery procedure: `MIGRATION.md`.
 
 ## C09: Reviewed imports and explicit releases
+
+The January 1 import keeps API 1 module identities across the SimpleUI file
+split. Update the embedded source map and archive exclusions together. Retain
+the combined plugin entry point, updater and file ownership.
 
 December 26. Bookshelf 7.0.2 adds 16 lazy modules. Keep their source
 files export-ignored and available through the generated registry

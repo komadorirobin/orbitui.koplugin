@@ -4,6 +4,16 @@ This is the durable orientation map for continuing OrbitUI work after the
 original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
+
+## OrbitUI 1.6.0-beta.14
+
+The January 1 preview supports Bookshelf QuickPanel as an optional plugin,
+reserves the dock's height in BookOrbit lists, and keeps dashboard statistics
+on the selected account and source. Older BookOrbit figures show their date.
+The previous stable version is 1.5.0. See the [January merge](MERGE_LOG.md)
+and [physical reader checks](TESTING.md). The bundled upstream versions are
+recorded in `sources.json`. Standalone Bookshelf and SimpleUI stay disabled.
+
 ## OrbitUI 1.6.0-beta.13
 
 This preview includes the December 18, 21 and 26 integrations below.

@@ -1,4 +1,29 @@
 # Verification and device acceptance
+
+## January 1, 2027 — Beta 14 device checks
+
+Use a backed-up profile on a Bigme B7 Pro. Start with Home and Bento,
+try long presses on adjacent dock buttons and arrows, then reopen settings
+and check Edit dock, wallpaper text, Material icons, launcher order and
+the home folder lock. Confirm no second action fires on release.
+
+- With the optional QuickPanel plugin enabled and standalone Bookshelf
+  disabled, check module selection, resize, tap and removal in both the
+  file manager and reader. Repeat after a restart.
+- Compare BookOrbit lists and grids with the dock on and off, including
+  rotation and pagination. Check that the header, index and last row
+  stay clear of the footer and Back returns to the previous screen.
+- Select BookOrbit for Reading today, This week and Reading streak.
+  Compare online data against the service. Cross midnight and a Monday
+  offline, check the saved date and reconnect. Switch accounts and sign
+  out to check that figures never cross accounts.
+- Open a large library, move or remove a book and return to Home. Check
+  folder pictures, series boxes, ornaments, reading status, MAL markers,
+  third-party patches, D-pad focus and e-ink repaint behavior.
+
+Host tests use controlled catalog, widget, clock and account responses.
+They do not measure hardware speed or validate a live BookOrbit account.
+
 ## January 1, 2027 — Bookshelf QuickPanel compatibility
 
 Tested the [public QuickPanel 0.1.0 example](https://www.reddit.com/r/koreader/comments/1v32eox/)
