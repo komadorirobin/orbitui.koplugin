@@ -13,7 +13,10 @@ local function legacyName(plugin)
     local name = tostring(plugin.name or ""):lower()
     if incompatible[name] then return name == "zen_ui" and "zenos" or name end
     if type(plugin.onShowAleph) == "function" then return "aleph" end
-    if name:find("bookshelf", 1, true) or name:find("simpleui", 1, true) then
+    -- QuickPanel consumes the host's micro-modules. Still check the class
+    -- signatures below in case a standalone UI was renamed to match.
+    if name ~= "bookshelf_quickpanel" and
+            (name:find("bookshelf", 1, true) or name:find("simpleui", 1, true)) then
         return name
     end
     if plugin.onSimpleUIGoHomescreen then return name .. " (SimpleUI)" end

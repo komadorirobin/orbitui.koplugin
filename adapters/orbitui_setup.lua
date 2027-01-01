@@ -19,8 +19,10 @@ function M.prepare(existing_host)
     local saved = opened:readSetting("setup")
     if saved == nil then
         local existing = false
+        local panel_file = require("adapters/orbitui_bookshelf_storage").quickPanelFile
         for name in fs.dir(dir) do
-            if name:match("^bookshelf.*%.lua$") or name:match("^bookshelf.*%.lua%.old$") then existing = true end
+            local file = name:gsub("%.old$", "")
+            if file ~= panel_file and file:match("^bookshelf.*%.lua$") then existing = true end
         end
         for _i, suffix in ipairs({ "", ".old" }) do
             existing = existing or fs.attributes(dir .. "/simpleui/sui_settings.lua" .. suffix, "mode") == "file"

@@ -17,6 +17,17 @@ H.test("renamed copies and already-instantiated predecessors block", function()
     H.eq(#out, 2)
     H.eq(#Guard.conflicts(nil, { { name = "renamed", onSimpleUIGoHomescreen = function() end } }), 1)
 end)
+H.test("QuickPanel is a Bookshelf client, not another instance of Bookshelf", function()
+    local panel = { name = "bookshelf_quickpanel" }
+    H.eq(#Guard.conflicts({ panel }, { panel }), 0)
+    local others = { panel, { name = "bookshelf" }, { name = "bookshelf_quickpanel-backup" },
+        { name = "simpleui" } }
+    H.eq(table.concat(Guard.conflicts(others), ","), "bookshelf,bookshelf_quickpanel-backup,simpleui")
+    H.eq(#Guard.conflicts({ panel }, nil, { bookshelf = {} }), 1)
+    H.eq(#Guard.conflicts({ panel }, { { name = panel.name, MENU_ORDER = {}, onOpenBookshelfProse = function() end } }), 1)
+    H.eq(#Guard.conflicts({ panel }, { { name = panel.name, onSimpleUIGoHomescreen = function() end } }), 1)
+    H.eq(panel.disabled, nil)
+end)
 H.test("owned aliases and unrelated plugins do not block", function()
     H.eq(#Guard.conflicts({ { name = "orbitui" }, { name = "statistics" } }, nil,
         { bookshelf = { _orbitui_owned = true } }), 0)

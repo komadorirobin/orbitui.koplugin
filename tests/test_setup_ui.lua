@@ -119,6 +119,14 @@ H.test("first OrbitUI install over standalone components uses neutral appearance
     Setup.started({ ui = {} }); drain(); H.eq(#hosts, 0)
     reset(true, Copy(data), true); H.eq(data.appearance.preset, "native")
 end)
+H.test("a QuickPanel preferences file alone does not suppress first-run setup", function()
+    for _, suffix in ipairs({ "", ".old" }) do
+        reset("/settings/bookshelf_quickpanel_modules.lua" .. suffix, nil, false)
+        H.eq(data.setup.status, "pending")
+        reset("/settings/bookshelf.lua" .. suffix, nil, false)
+        H.eq(data.setup.status, "kept")
+    end
+end)
 H.test("native Bookshelf alone, including its backup, is an existing setup, not a fresh install", function()
     for _, suffix in ipairs({ "", ".old" }) do
         local Setup = reset("/settings/bookshelf/settings.lua" .. suffix, nil, false)
