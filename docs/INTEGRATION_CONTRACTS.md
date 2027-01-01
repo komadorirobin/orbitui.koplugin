@@ -609,6 +609,18 @@ and server-backed Want to Read remains usable. No live credentials in tests.
 
 ## C06: External plugin and patch compatibility
 
+[Bookshelf QuickPanel #11](https://github.com/komadorirobin/orbitui.koplugin/issues/11)
+is an optional client of the embedded Bookshelf modules. Allow the exact
+plugin name `bookshelf_quickpanel` while keeping the standalone UI checks.
+The client owns its tab, module list and editor. Keep the 0.1.0 list at
+`settings/bookshelf_quickpanel_modules.lua`. Its presence alone does not
+indicate an earlier Bookshelf setup. Render the list with the row packer
+so all rows remain accessible on one tab. Do not write hero or full-screen
+positions, set migration flags or arm the hero crash marker for this tab.
+Discard late refreshes after a tab switch, rebuild or close.
+See `tests/test_bookshelf_quickpanel.lua`, `test_guard.lua` and
+`test_setup_ui.lua`.
+
 December 21. Keep `screens/sui_topbar_registry` available to external
 plugins. Providers cannot override built-ins. One provider leaving must
 not disable a shared refresh event. Observe that event in the hosted

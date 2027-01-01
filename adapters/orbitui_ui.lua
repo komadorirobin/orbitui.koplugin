@@ -21,6 +21,8 @@ M.modules = {
     ["lib/bookshelf_chip_editor"] = true,
     ["lib/bookshelf_collection_manager"] = true,
     ["lib/bookshelf_module_layout"] = true,
+    ["lib/bookshelf_file_store"] = true,
+    ["lib/bookshelf_hero_modules"] = true,
     ["lib/bookshelf_book_repository"] = true,
     ["lib/bookshelf_action_exec"] = true,
     ["lib/bookshelf_start_menu_model"] = true,
@@ -52,6 +54,51 @@ M.modules = {
     ["lib/bookshelf_published"] = true,
     ["lib/bookshelf_page_cache"] = true,
 }
+
+-- Bookshelf QuickPanel 0.1.0 manages its own one-page list, widths,
+-- hold menu and settings. The native grid treats other surfaces as the
+-- shelf hero, queues a save to hero_module_items and arms its crash marker.
+-- Reuse the original row packer and cells without touching either owner.
+local function quickPanelGrid(hero, bw, width, height, pad, items)
+    bw._hero_cells = {}
+    if #items == 0 then return hero._emptyState(bw, width, height) end
+    hero._applyPalette(bw)
+    local gap = math.max(1, math.floor(pad / 2))
+    local packed = hero._legacyPack(items, width, height, gap)
+    local group = require("lib/bookshelf_grid_container"):new{
+        dimen = require("ui/geometry"):new{ w = width, h = height }, pos = {},
+    }
+    -- The store keeps the entry tables alive. Do not retain the menu or
+    -- its widget tree through a registered entry's async refresh callback.
+    local menu = bw._quickpanel_touch_menu
+    local live = setmetatable({ bw = bw, tab = menu and menu.item_table, group = group }, { __mode = "v" })
+    local function refresh(id)
+        local panel = live.bw
+        local tm = panel and panel._quickpanel_touch_menu
+        local rec = panel and panel._hero_cells[id]
+        if tm and tm._bookshelf_qp_shim == panel and tm.item_table == live.tab
+                and rec and rec.group == live.group then
+            hero._reloadCellById(panel, id)
+        end
+    end
+    for r, row in ipairs(packed.rows) do
+        local x = 0
+        for _, cell in ipairs(row) do
+            local entry, i = cell.entry, #group + 1
+            -- The panel patches _ctx and _hold itself. Tag the render
+            -- context per entry without changing the last shelf's surface.
+            local id = entry.id
+            hero.adopt(entry, { surface = "quickpanel", refresh = function() refresh(id) end })
+            group[i] = hero._makeCell(bw, entry, cell.w, packed.cell_h, 100)
+            group.pos[i] = { x = x, y = (r - 1) * (packed.cell_h + gap) }
+            bw._hero_cells[entry.id] = {
+                group = group, idx = i, entry = entry, w = cell.w, h = packed.cell_h, scale = 100,
+            }
+            x = x + cell.w + gap
+        end
+    end
+    return group
+end
 
 function M.wrap(name, module)
     if name == "infra/sui_window_hooks" then
@@ -277,6 +324,16 @@ function M.wrap(name, module)
         module.cover_text_external = true
         -- The host owns profile-qualified bindings, including Kanzenban.
         module.book_binding_external = true
+    elseif name == "lib/bookshelf_file_store" then
+        return require("adapters/orbitui_bookshelf_storage").wrapFileStore(module)
+    elseif name == "lib/bookshelf_hero_modules" then
+        local build = module.build
+        function module.build(bw, width, height, pad, opts)
+            if bw and bw._quickpanel_surface and opts and opts.surface == "quickpanel" then
+                return quickPanelGrid(module, bw, width, height, pad, opts.items or {})
+            end
+            return build(bw, width, height, pad, opts)
+        end
     elseif name == "lib/bookshelf_module_layout" then
         module.preserve_legacy = true
     elseif name == "lib/bookshelf_book_repository" then

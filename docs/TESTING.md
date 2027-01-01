@@ -1,4 +1,25 @@
 # Verification and device acceptance
+## January 1, 2027 — Bookshelf QuickPanel compatibility
+
+Tested the [public QuickPanel 0.1.0 example](https://www.reddit.com/r/koreader/comments/1v32eox/)
+for [issue #11](https://github.com/komadorirobin/orbitui.koplugin/issues/11).
+The ZIP's SHA-256 was
+`13ab5e78adfd6db0bfb6cbaf8d29feb29ffb2aafe9ae4bbd72649ff1f342974f`.
+The reporter's exact build is unknown. OrbitUI does not ship the plugin.
+
+Ran its unmodified `main.lua` in an isolated Lua and LuaJIT harness with
+the OrbitUI resolver, Bookshelf cells, menu hooks, a test module and
+stand-ins for the native widgets, module picker and storage. Tested both
+hook orders, repeated initialization, file manager and reader tabs, add,
+tap, resize, remove, empty state and late refresh after close. The layout
+tests also cover reordering, rotation and independent hero settings.
+
+On a device, keep standalone Bookshelf and SimpleUI disabled. Enable
+OrbitUI and QuickPanel, restart KOReader, open the star tab and add a
+module. Long-press to edit it. Check the same panel in the reader, return
+to the file manager and restart. Confirm panel changes persist, the
+shelf's own modules are unchanged and the other menu tabs still work.
+
 ## December 26 — Bookshelf 7.0.2 and SimpleUI
 
 Local code candidate `2402515c119f1f7889d75cb0b493ed521c69de01`,

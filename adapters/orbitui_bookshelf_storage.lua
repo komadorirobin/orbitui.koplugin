@@ -2,6 +2,19 @@
 -- settings win if both layouts exist; a native-only Bookshelf keeps its paths.
 local M = {}
 local function ds() return require("datastorage") end
+
+-- QuickPanel 0.1.0 uses the old FileStore.new(filename) API. Modern
+-- Bookshelf passes a full path. Only this client's basename needs expansion.
+M.quickPanelFile = "bookshelf_quickpanel_modules.lua"
+function M.wrapFileStore(store)
+    local new = store.new
+    function store.new(path, ...)
+        if path == M.quickPanelFile then path = ds():getSettingsDir() .. "/" .. path end
+        return new(path, ...)
+    end
+    return store
+end
+
 local native_layout
 local function useNativeLayout()
     if native_layout == nil then
