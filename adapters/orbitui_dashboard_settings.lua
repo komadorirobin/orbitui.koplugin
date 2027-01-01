@@ -671,7 +671,7 @@ function M.items(refresh, pfx, ctx_menu)
                 end, sub_item_table_func = function() return M.sourceItems(key, refresh, pfx) end }
             elseif key == "streak" or key == "week" or key == "reading_today" or key == "pages_today" then
                 local help = key == "pages_today" and _("BookOrbit does not provide daily page counts. This card uses KOReader.")
-                    or _("Open the BookOrbit dashboard to sync. If statistics for today are unavailable, this card uses KOReader.")
+                    or _("Visible BookOrbit cards refresh in the background when online. Older figures show their date or time. A dash means no data is saved. Signing out restores KOReader statistics.")
                 rows[#rows + 1] = { text = _("Statistics source"), help_text = help, sub_item_table_func = function()
                     local function option(source, name)
                         return { text = name, radio = true, keep_menu_open = true, help_text = help,

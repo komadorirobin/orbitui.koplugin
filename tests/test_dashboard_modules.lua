@@ -737,6 +737,74 @@ H.test("BookOrbit carousel has independent paging and hidden pages never schedul
     v:free(); package.loaded["adapters/orbitui_bookorbit_rows"] = previous
 end)
 
+H.test("visible BookOrbit stats refresh once after build, redraw, date stale values and retire with Home", function()
+    local stats_id, rows_id = "adapters/orbitui_bookorbit_stats", "adapters/orbitui_bookorbit_rows"
+    local old_stats, old_rows = package.loaded[stats_id], package.loaded[rows_id]
+    local net, trap = package.loaded["ui/network/manager"], package.loaded["ui/trapper"]
+    local calls, online = 0, true
+    local day = os.date("*t")
+    local function ago(n)
+        return os.date("%Y-%m-%d", os.time{ year = day.year, month = day.month, day = day.day - n, hour = 12 })
+    end
+    local s = { username = "fixture", server_url = "server", catalog_account_identity = "server|fixture|true" }
+    local plugin = { settings = s, newClient = function() return {
+        canForkSubprocess = function() return true end,
+        runInSubprocess = function(_, fn) return true, { body = fn() } end,
+        catalogDashboard = function()
+            calls = calls + 1
+            return { username = s.username, readingStreak = { currentStreak = 4 },
+                readingYear = { startDate = ago(6), minutes = { 1, 2, 3, 4, 5, 6, 12 } } }
+        end,
+    } end }
+    package.loaded[stats_id] = H.componentModule(root, stats_id)
+    package.loaded[rows_id] = { account = function() return "fixture", nil, plugin end }
+    package.loaded["ui/network/manager"] = { isConnected = function() return online end }
+    package.loaded["ui/trapper"] = { wrap = function(_, fn) fn() end }
+    queued, scheduled = {}, {}
+    local c = only()
+    c.stat_sources = { streak = "bookorbit", week = "bookorbit", reading_today = "bookorbit" }
+    local ctx = { pfx = pfx, _screen_widget = {}, stats = { streak = 2, today_secs = 900, today_pages = 11 } }
+    top = ctx._screen_widget
+    local function build() return View.build(600, 730, ctx, Dashboard.readData(ctx)) end
+    local function tick() local q = queued; queued = {}; for _, fn in ipairs(q) do fn() end end
+    local function count(v, label)
+        local n = 0
+        for _, child in ipairs(v[1]) do if child.text == label then n = n + 1 end end
+        return n
+    end
+    local v = build()
+    H.eq(#queued, 0); v:free()
+    for _, key in ipairs(Model.stat_order) do c.hidden[key] = nil end
+    v = build()
+    H.eq(count(v, "No BookOrbit data"), 3); H.eq(count(v, "—"), 3)
+    H.eq(#queued, 1); H.eq(calls, 0)
+    top = {}; tick(); H.eq(calls, 0)
+    top = ctx._screen_widget
+    v:onSuspend(); v:onResume(); v._module_tick()
+    local worker
+    for fn, delay in pairs(scheduled) do if delay < 1 then worker = fn end end
+    assert(worker); H.eq(calls, 0); worker()
+    H.eq(calls, 1); H.eq(count(v, "12m"), 1); H.eq(count(v, "11"), 1)
+    H.eq(v._dashboard_data.stats.streak, 4); H.eq(ctx.stats.streak, 2)
+    tick(); H.eq(calls, 1)
+    online = false
+    local goals = package.loaded["infra/sui_goals"]
+    package.loaded["infra/sui_goals"] = { KEYS = {} }
+    local backup = H.componentModule(root, "features/sui_backup")
+    package.loaded["infra/sui_goals"] = goals
+    assert(saved.orbitui_bookorbit_stats_cache)
+    H.eq(backup.classifyKey("orbitui_bookorbit_stats_cache"), nil)
+    saved.orbitui_bookorbit_stats_cache = nil
+    s.catalog_dashboard_cache = { username = s.username, readingStreak = { currentStreak = 3 },
+        readingYear = { startDate = ago(7), minutes = { 1, 2, 3, 4, 5, 6, 9 } } }
+    v._module_tick()
+    H.eq(count(v, "As of " .. ago(1)), 3); H.eq(count(v, "Reading today"), 0)
+    H.eq(count(v, "9m"), 1); H.eq(count(v, "Weekly total"), 1)
+    v:free(); online = true; tick(); H.eq(calls, 1)
+    package.loaded[stats_id], package.loaded[rows_id] = old_stats, old_rows
+    package.loaded["ui/network/manager"], package.loaded["ui/trapper"] = net, trap
+end)
+
 local silverfish = os.getenv("ORBITUI_SILVERFISH_ROOT")
 if silverfish then
     -- Full, unmodified external adapters from the reviewed frozen checkout.

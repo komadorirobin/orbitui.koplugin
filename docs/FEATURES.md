@@ -113,6 +113,14 @@ It never turns off the external BookOrbit plugin's own reading-progress sync.
 Queued requests retire; an already-sent server write cannot be unsent, but its
 late response cannot overwrite OrbitUI's cache after a policy change.
 
+For **Reading today**, **This week** and **Reading streak**, choose
+**Statistics source → BookOrbit** separately on each dashboard card.
+Visible cards share a background read when connected. With no connection,
+older figures show the date or time they cover. A dash means no saved
+value is available. Signing out or disabling the integration restores
+KOReader figures without changing the saved choice. **Pages today** and
+the Reading log always use local statistics.
+
 **BookOrbit achievements / BookOrbit-prestationer** is an optional Home
 module under Statistics. It uses the account already connected in the BookOrbit
 plugin. The card shows recent awards. In 1.5.0-beta.2 it also shows the

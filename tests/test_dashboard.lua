@@ -450,6 +450,41 @@ H.test("staircase book columns have even gaps, aligned descending covers and ind
     Silverfish.snapshot, Silverfish.spriteWidget = snapshot, spriteWidget
 end)
 
+H.test("dated BookOrbit values keep their own line instead of today's charts in every dashboard layout", function()
+    local ui = package.loaded["ui/uimanager"]
+    ui.nextTick, ui.scheduleIn, ui.unschedule = function() end, function() end, function() end
+    local d = Dashboard.readData(ctx)
+    d.stats = { today_secs = 900, week_secs = 7200, streak = 11, streak_week = { 1, 2, 3, 4, 5, 6, 7 } }
+    d.stat_sources = { reading_today = "bookorbit", streak = "bookorbit", week = "bookorbit" }
+    d.stat_info = { as_of = "2026-12-31" }
+    for _, layout in ipairs({ "classic", "cover_row", "cover_stairs" }) do
+        d.layout = layout
+        for _, viewport in ipairs({ { 600, 730 }, { 300, 400 }, { 800, 480 }, { 1264, 1400 } }) do
+            local current = View.build(viewport[1], viewport[2], { _screen_widget = {} }, d)
+            local p, notes = current._plan, 0
+            for key in pairs(d.stat_sources) do
+                local area = p.cards[key]
+                if area then
+                    local note, bottom = nil, 0
+                    for _, child in ipairs(current[1]) do
+                        local x, y = child.overlap_offset[1], child.overlap_offset[2]
+                        if child.kind == "text" and x == area.x + p.pad and y >= area.y and y < area.y + area.h then
+                            if child.text == "As of 2026-12-31" or child.text == "2026-12-31" then
+                                note = child; notes = notes + 1
+                            else bottom = math.max(bottom, y + child:getSize().h) end
+                        end
+                    end
+                    assert(note and note.overlap_offset[2] >= bottom, layout .. " " .. key .. " " .. viewport[1])
+                    assert(note.overlap_offset[2] + note:getSize().h <= area.y + area.h)
+                end
+            end
+            assert(notes > 0)
+            current:free()
+        end
+    end
+    ui.nextTick, ui.scheduleIn, ui.unschedule = nil, nil, nil
+end)
+
 H.test("straight cover row keeps the last title below time and frames both cover stacks", function()
     local layout_key = "simpleui_hs_orbitui_dashboard_layout"
     local previous = saved[layout_key]

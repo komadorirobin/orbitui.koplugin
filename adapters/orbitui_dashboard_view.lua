@@ -875,13 +875,26 @@ function M.content(widget, p, ctx, data)
         { "This week", cover_summary and stats.week_secs == nil and "—"
             or Model.duration(stats.week_secs, cover_summary), "reading time", "week" },
     }
+    local remote_stats = {}
     for i, tile in ipairs(tiles) do
         r = p.stats[i] or p.cards and p.cards[tile[4]]
         if r then
         local key = tile[4]
         box(r, nil, nil, key)
+        local source = data.stat_sources and data.stat_sources[key]
+        local note
+        if source then
+            remote_stats[key] = "bookorbit"
+            if source == "unavailable" then
+                tile[2], note = "—", _("No BookOrbit data")
+            elseif source == "bookorbit" and data.stat_info and data.stat_info.as_of then
+                if key == "reading_today" then tile[1] = "Reading time" end
+                if key == "week" then tile[1] = "Weekly total" end
+                note = string.format(_("As of %s"), data.stat_info.as_of)
+            end
+        end
         local label = heading(key, _(tile[1]))
-        if data.stat_sources and data.stat_sources[key] == "local" then label = label .. " · KOReader" end
+        if source == "local" then label = label .. " · KOReader" end
         local opens_log = key == "streak"
         local has_override = data.config and data.config.tap_actions and data.config.tap_actions[key] ~= nil
         if opens_log and not has_override then
@@ -904,11 +917,16 @@ function M.content(widget, p, ctx, data)
                             - (unit._inner or unit):getBaseline()
                     end
                 end
-                summaryChart(tile[4], x, y + size.h + px(4), w, r.y + r.h - p.pad)
+                if not note then summaryChart(key, x, y + size.h + px(4), w, r.y + r.h - p.pad) end
             end
         else
             text(tile[2], r.x + p.pad, r.y + math.floor(r.h * 0.40), r.w - p.pad * 2, 23, true)
-            text(_(tile[3]), r.x + p.pad, r.y + r.h - p.pad - px(15), r.w - p.pad * 2, 11, false, muted)
+        end
+        if note and r.w - 2 * p.pad < 10 * math.max(7, 11 * p.scale) then
+            note = source == "unavailable" and "BookOrbit" or data.stat_info.as_of
+        end
+        if note or not p.cover_front then
+            text(note or _(tile[3]), r.x + p.pad, r.y + r.h - p.pad - px(15), r.w - p.pad * 2, 11, false, muted)
         end
         local edit_stats = settings("reading_stats")
         local open = opens_log and function() return openLog("log", "streak") end or edit_stats
@@ -1131,6 +1149,19 @@ function M.content(widget, p, ctx, data)
     local Sources = require("adapters/orbitui_dashboard_sources")
     local generation = widget._module_generation
     local ticks = {}
+    if next(remote_stats) and not data.preview then
+        local function current() return widget:modulesVisible(generation) end
+        local function redraw()
+            if not current() then return end
+            require("adapters/orbitui_dashboard").updateStats(widget, ctx, true)
+            require("ui/uimanager"):setDirty(ctx._screen_widget or widget, "ui", widget.dimen)
+        end
+        local function refreshStats()
+            require("adapters/orbitui_bookorbit_stats").refresh(remote_stats, data.stat_info, current, redraw)
+        end
+        ticks[#ticks + 1] = refreshStats
+        require("ui/uimanager"):nextTick(refreshStats)
+    end
     for _i, entry in ipairs(data.config and data.config.modules or {}) do
         local area = p.cards[entry.id]
         if area then

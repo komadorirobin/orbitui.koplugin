@@ -205,6 +205,15 @@ auto-execution configured; this still needs real KOReader verification.
 
 ## C04: Bounded background work and cache correctness
 
+January 1. Visible dashboard statistics set to BookOrbit share one
+read-only request through the connected plugin's subprocess API. Do not
+wake Wi-Fi or fetch during construction, preview or paint. Retire results
+when the view, plugin, connection or policy changes. Keep the compact
+minutes and streak cache bound to the account and outside SimpleUI's
+backup scope. Date older figures, leave missing values blank and keep
+local pages, the reading log and the annual goal independent. Covered by
+`test_bookorbit_stats`, `test_dashboard` and `test_dashboard_modules` (#13).
+
 December 18 SimpleUI integration. Persist the last book list separately for
 each screen prefix in `simpleui_stale_books_v2`. Recent prefetch must leave
 Home's preview intact. Remove a custom screen's entry on deletion and keep
