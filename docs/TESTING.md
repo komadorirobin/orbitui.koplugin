@@ -782,6 +782,23 @@ opened the reading log with the same counts and the source label “BookOrbit”
 With a simulated previous-year goal or a signed-out plugin, the card and log
 showed the local counts and the log identified “KOReader”.
 
+## January 1 — BookOrbit statistics on Home (#13)
+
+The Lua and LuaJIT tests use an isolated store, clock, account and
+subprocess responses. They exercise a missing dashboard, zero minutes,
+a calendar day change, Monday, daylight saving time, restart, sign-out,
+a newer native dashboard, failed reads, connection changes, suspend and
+the backup filter. Visible cards share a request. Covered or retired
+widgets cannot start a refresh or commit its result. Classic, staircase
+and straight-row layouts keep the date separate from the value at four
+screen sizes.
+
+On a device, leave Home open through midnight with Wi-Fi off, confirm
+the previous date on the three BookOrbit cards, reconnect and check
+that they update without opening the catalog. Check the local page count
+and Reading log, then sign out. A physical reader and live BookOrbit
+server remain untested.
+
 ## December 5 — dashboard statistics and registered shelf sources (issues #7 and #8)
 
 The Tolino Vision Color emulator loaded the OrbitUI package with BookOrbit

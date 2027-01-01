@@ -404,7 +404,9 @@ H.test("stat sources persist independently across screens, language changes and 
     local plugin = { settings = { server_url = "server", username = "reader", catalog_account_identity = "server|reader|true",
         catalog_dashboard_cache = { username = "reader", readingYear = { startDate = os.date("%Y-%m-%d"), minutes = { 0 } },
             readingStreak = { currentStreak = 32 } } } }
-    package.loaded["adapters/orbitui_bookorbit_rows"] = { connectedPlugin = function() return plugin end }
+    package.loaded["adapters/orbitui_bookorbit_rows"] = { account = function()
+        if plugin then return "account", nil, plugin end
+    end }
     local ctx = { pfx = pfx, stats = { streak = 2, week_secs = 100 } }
     local data = Dashboard.readData(ctx)
     H.eq(data.stats.streak, 32); H.eq(ctx.stats.streak, 2); H.eq(data.stats.week_secs, 100)
