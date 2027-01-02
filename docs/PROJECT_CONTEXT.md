@@ -5,6 +5,16 @@ original development conversation was lost. It summarizes the current state;
 it does not replace the detailed contracts, merge record, release procedures or
 device checklist linked below.
 
+## OrbitUI 1.6.0-beta.15
+
+This preview replaces the default BookOrbit dock tile with the two
+transparent galaxy outlines from [#14](https://github.com/komadorirobin/orbitui.koplugin/issues/14).
+The shortcut keeps its ID, asset paths and color selection. About OrbitUI
+shows the project link, attribution, terms, license and SVG source.
+The API 1 package includes the full additional terms verbatim in
+`assets/vector-icons/NOTICE.txt`. Preserve the source copy at
+`assets/integrations/ADDITIONAL_TERMS.md`. The stable channel stays on 1.5.0.
+
 ## OrbitUI 1.6.0-beta.14
 
 The January 1 preview supports Bookshelf QuickPanel as an optional plugin,

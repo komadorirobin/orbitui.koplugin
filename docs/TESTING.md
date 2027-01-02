@@ -1,5 +1,19 @@
 # Verification and device acceptance
 
+## January 2, 2027 — Beta 15 BookOrbit shortcut
+
+On a physical reader, upgrade with the default BookOrbit shortcut already
+in the dock. Check Home, the reader and the catalog. The galaxy should
+have no filled tile. Check black in grayscale and purple with color
+enabled, plus contrast in night mode. A custom icon should stay selected.
+Check taps, native Back, and return to the original screen.
+
+Open About OrbitUI in English and Swedish without the BookOrbit plugin.
+Check the project link and its clipboard fallback, scroll the additional
+terms and license offline, then inspect both SVGs. Check close and D-pad
+focus on a small display. The host tests exercise callbacks and archive
+contents. Physical e-ink rendering and browser handoff need a reader.
+
 ## January 1, 2027 — Beta 14 device checks
 
 Use a backed-up profile on a Bigme B7 Pro. Start with Home and Bento,
