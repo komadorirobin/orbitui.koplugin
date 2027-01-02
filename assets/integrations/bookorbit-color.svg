@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <defs><linearGradient id="olive" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2c2c22"/><stop offset="100%" stop-color="#1a1a10"/></linearGradient></defs>
-  <rect width="32" height="32" rx="6" fill="url(#olive)"/>
-  <g transform="translate(5.5 5.5) scale(.875)" fill="none" stroke="#eeeee8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
-  <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
-  <circle cx="12" cy="12" r="3" />
-  <circle cx="19" cy="5" r="2" />
-  <circle cx="5" cy="19" r="2" />
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <g transform="scale(2)" fill="none" stroke="#6c68d8" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 10C3.5 5 7.5 2 12.5 2C17.5 2 21 5.25 21 9.5C21 12.5 19 15 16 15.75C18.75 11.75 16.25 6 11 6C7.75 6 4.75 7.5 2 10Z"/>
+    <path d="M22 14C20.5 19 16.5 22 11.5 22C6.5 22 3 18.75 3 14.5C3 11.5 5 9 8 8.25C5.25 12.25 7.75 18 13 18C16.25 18 19.25 16.5 22 14Z"/>
+    <circle cx="12" cy="12" r="2.25"/>
   </g>
 </svg>

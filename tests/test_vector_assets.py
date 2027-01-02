@@ -73,6 +73,28 @@ class VectorAssetsTest(unittest.TestCase):
         self.assertEqual(mono, builder.normalized_svg((BASE / "custom/manga-outline.svg").read_bytes()))
         self.assertEqual(duo, builder.normalized_svg((BASE / "custom/manga-duotone.svg").read_bytes()))
 
+    def test_bookorbit_dock_icons_share_a_transparent_outline(self):
+        shapes = []
+        # Match the two bundled Solar styles on their 24-unit grid.
+        for variant, color, weight in (("mono", "#000000", "1"), ("color", "#6c68d8", "0.75")):
+            path = ROOT / "assets/integrations" / f"bookorbit-{variant}.svg"
+            svg = ET.parse(path).getroot()
+            self.assertEqual((svg.get("width"), svg.get("height")), ("48", "48"))
+            self.assertEqual(svg.get("viewBox"), "0 0 48 48")
+            group, = svg
+            self.assertEqual(group.tag, f"{{{builder.NS}}}g")
+            self.assertEqual(group.get("transform"), "scale(2)")
+            self.assertEqual(group.get("fill"), "none")
+            self.assertEqual(group.get("stroke"), color)
+            self.assertEqual(group.get("stroke-width"), weight)
+            self.assertEqual([node.tag.rsplit("}", 1)[-1] for node in group],
+                             ["path", "path", "circle"])
+            for node in group:
+                self.assertNotIn("fill", node.attrib)
+                self.assertNotIn("stroke", node.attrib)
+            shapes.append([node.attrib for node in group])
+        self.assertEqual(*shapes)
+
     def test_svg_sanitizer_rejects_nonlocal_content(self):
         for child in ('<image href="https://example.com"/>', '<text>font dependency</text>',
                       '<script>alert(1)</script>', '<path fill="url(https://example.com)"/>',
