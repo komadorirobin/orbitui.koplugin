@@ -24,9 +24,11 @@ Existing setups keep their shortcuts, including Manga.
 When KOReader loads the BookOrbit plugin, OrbitUI offers to add its catalog to
 the dock. Choose **Add to dock** or **No thanks**. If the dock is full, select
 the shortcut you want to replace. You can also add BookOrbit later under
-**Dock & interface > Edit dock > Add shortcut**. The icon uses BookOrbit’s
-colors when color rendering is enabled on a color screen and a black-and-white
-version on monochrome screens or in grayscale mode.
+**Dock & interface > Edit dock > Add shortcut**. BookOrbit’s galaxy appears
+as a purple outline when color rendering is enabled on a color screen and
+a black outline in grayscale. Open **About OrbitUI** to view the attribution,
+additional terms, license and both SVG sources offline. **Powered by BookOrbit**
+links to the original project.
 
 The BookOrbit catalog shows the dock by default, even if you open it without a
 BookOrbit shortcut. Tap a destination to switch views. BookOrbit’s Back button

@@ -75,9 +75,13 @@ class VectorAssetsTest(unittest.TestCase):
 
     def test_bookorbit_dock_icons_share_a_transparent_outline(self):
         shapes = []
-        # Match the two bundled Solar styles on their 24-unit grid.
-        for variant, color, weight in (("mono", "#000000", "1"), ("color", "#6c68d8", "0.75")):
+        # Exact outline assets by alxhslm, pinned in assets/vector-icons/NOTICE.txt.
+        for variant, color, digest in (
+            ("mono", "#000000", "7a83cf20fbdc7da176efd7762019ec3fda5c11650b672e3c895b2d69952e3c0a"),
+            ("color", "#6c68d8", "b7e616069dfb7f1bdea1de2bc8d1da871dd72f49e25fac1193bb7a693aed6104"),
+        ):
             path = ROOT / "assets/integrations" / f"bookorbit-{variant}.svg"
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
             svg = ET.parse(path).getroot()
             self.assertEqual((svg.get("width"), svg.get("height")), ("48", "48"))
             self.assertEqual(svg.get("viewBox"), "0 0 48 48")
@@ -86,7 +90,7 @@ class VectorAssetsTest(unittest.TestCase):
             self.assertEqual(group.get("transform"), "scale(2)")
             self.assertEqual(group.get("fill"), "none")
             self.assertEqual(group.get("stroke"), color)
-            self.assertEqual(group.get("stroke-width"), weight)
+            self.assertEqual(group.get("stroke-width"), "0.75")
             self.assertEqual([node.tag.rsplit("}", 1)[-1] for node in group],
                              ["path", "path", "circle"])
             for node in group:
@@ -94,6 +98,18 @@ class VectorAssetsTest(unittest.TestCase):
                 self.assertNotIn("stroke", node.attrib)
             shapes.append([node.attrib for node in group])
         self.assertEqual(*shapes)
+
+    def test_bookorbit_notice_preserves_upstream_text_and_provenance(self):
+        notice = (BASE / "NOTICE.txt").read_bytes()
+        terms = (ROOT / "assets/integrations/ADDITIONAL_TERMS.md").read_bytes()
+        self.assertIn(terms, notice)
+        self.assertIn(b"4aa9f9942ceabd41be7b78e0453659e89d7e7873", notice)
+        self.assertIn(b"f58823650d252364ce94749ed85fca429fb01262", notice)
+        self.assertIn(b"2027-01-02", notice)
+        self.assertIn(b"This is a modified version of BookOrbit and is not an official BookOrbit release.", notice)
+        self.assertEqual(builder.sha(terms), "2fa766f96ed569f2a0633dd5684aecd311707f80e8ac6cc68b79271678c48e36")
+        self.assertIn(b"BookOrbit Attribution and Legal Notice", notice)
+        self.assertIn(b"Powered by BookOrbit", notice)
 
     def test_svg_sanitizer_rejects_nonlocal_content(self):
         for child in ('<image href="https://example.com"/>', '<text>font dependency</text>',

@@ -22,6 +22,12 @@ assert(not entries[prefix .. "assets/ornaments/Authors/Clarice Lispector.png"],
 local function expect(path)
     assert(entries[prefix .. path], "Missing runtime file: " .. path)
 end
+-- Keep the complete additional terms available offline in the shared icon notice.
+local terms_file = assert(io.open("assets/integrations/ADDITIONAL_TERMS.md", "rb"))
+local terms = terms_file:read("*a"); terms_file:close()
+local notice_pipe = assert(io.popen("unzip -p " .. quoted .. " 'orbitui.koplugin/assets/vector-icons/NOTICE.txt'"))
+local notice = notice_pipe:read("*a"); assert(notice_pipe:close())
+assert(#terms > 0 and notice:find(terms, 1, true), "Missing or altered BookOrbit additional terms")
 local source_map = dofile("core/orbitui_module_map.lua")
 local map_pipe = assert(io.popen("unzip -p " .. quoted .. " 'orbitui.koplugin/core/orbitui_module_map.lua'"))
 local map_bytes = map_pipe:read("*a"); assert(map_pipe:close())

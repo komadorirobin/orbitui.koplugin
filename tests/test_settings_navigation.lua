@@ -468,4 +468,45 @@ H.test("the text selection menu settings are searchable and reachable from the r
     H.eq(latest().item_table[3].text, "1. Select")
     H.eq(latest().item_table[8].text, "6. Dictionary")
 end)
+H.test("About credits BookOrbit without a plugin and offers local terms, license and icon source", function()
+    local link
+    package.loaded["ui/widget/textviewer"] = { new = function(_, opts) return opts end }
+    package.loaded["lib/bookshelf_link_panel"] = { openLink = function(url) link = url end }
+    for _, locale in ipairs({ "en", "sv" }) do
+        lang = locale
+        hit(locale == "sv" and "villkor" or "license", "about")
+        link = nil
+        local about = Settings.open("about")
+        H.eq(dialogs[#dialogs], about)
+        assert(about.title:find(locale == "sv" and "Om OrbitUI" or "About OrbitUI", 1, true))
+        for _, line in ipairs({
+            "Copyright (C) 2025-2026 neon.",
+            "Additional copyright is held by the respective BookOrbit contributors.",
+            "Original project: https://github.com/bookorbit/bookorbit",
+            "Licensed under the GNU Affero General Public License, version 3 only, with additional terms.",
+            "This software is provided without warranty. You may redistribute and modify it under those terms.",
+            "This is a modified version of BookOrbit and is not an official BookOrbit release.",
+            "alxhslm", "2027-01-02",
+        }) do assert(about.text:find(line, 1, true), line) end
+        local project, documents = about.buttons_table[1][1], about.buttons_table[2]
+        H.eq(project.text, "Powered by BookOrbit")
+        H.eq(documents[1].text, locale == "sv" and "Villkor" or "Terms")
+        documents[1].callback()
+        local terms = dialogs[#dialogs].text
+        assert(terms:find("BookOrbit Attribution and Legal Notice", 1, true))
+        assert(terms:find("## 5. Preservation and Enforcement", 1, true))
+        documents[2].callback()
+        assert(dialogs[#dialogs].text:find("GNU AFFERO GENERAL PUBLIC LICENSE", 1, true))
+        documents[3].callback()
+        local source = dialogs[#dialogs].text
+        for _, variant in ipairs({ "mono", "color" }) do
+            local file = assert(io.open(root .. "/assets/integrations/bookorbit-" .. variant .. ".svg", "rb"))
+            assert(source:find(file:read("*a"), 1, true))
+            file:close()
+        end
+        H.eq(link, nil)
+        project.callback()
+        H.eq(link, "https://github.com/bookorbit/bookorbit")
+    end
+end)
 H.finish()

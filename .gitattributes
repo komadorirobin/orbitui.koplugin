@@ -8,6 +8,8 @@
 # Browser previews of separate ornament packs are for the repository only.
 /docs/*-preview.html export-ignore
 /addons/ export-ignore
+# The installed vector icon notice includes this file verbatim (API 1 file limit).
+/assets/integrations/ADDITIONAL_TERMS.md export-ignore
 /assets/ornaments/ export-ignore
 /components/*/tests/ export-ignore
 /components/*/tools/ export-ignore

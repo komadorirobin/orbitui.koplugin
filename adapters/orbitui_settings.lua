@@ -472,7 +472,7 @@ local nodes = {
     { "setup", "Setup guide", "system", "system", "startguide inställningar setup startvy" },
     { "recovery", "Backup & recovery information", "system", "system", "säkerhetskopia återställning backup restore settings" },
     { "backup", "Export & restore settings", "system", "system", "exportera importera backup restore säkerhetskopiera återställning" },
-    { "about", "About OrbitUI", "system", "system", "om version attribution credits" },
+    { "about", "About OrbitUI", "system", "system", "om version attribution credits bookorbit license terms licens villkor" },
 }
 local by_id = {}
 for _i, n in ipairs(nodes) do
@@ -937,6 +937,59 @@ local function categorySheet(n, opts, Modal)
     return panel
 end
 
+-- Load notices and source only on request, from the active OTA slot.
+local function showAbout()
+    local root = assert(debug.getinfo(1, "S").source:match("^@(.+)/adapters/orbitui_settings%.lua$"))
+    local Boot = require("orbitui_bootstrap")
+    local UI = require("ui/uimanager")
+    local TextViewer = require("ui/widget/textviewer")
+    local project = "https://github.com/bookorbit/bookorbit"
+    local function read(path)
+        return Boot.read(root .. "/" .. path, 128 * 1024)
+    end
+    local function document(title, text)
+        if not text then return Context.notify(_("Document unavailable.")) end
+        UI:show(TextViewer:new{ title = title, text = text, force_txt = true })
+    end
+    local function terms()
+        local notice = read("assets/vector-icons/NOTICE.txt")
+        local start = notice and notice:find("BookOrbit integration shortcut", 1, true)
+        document(_("BookOrbit notices and terms"), start and notice:sub(start))
+    end
+    local function source()
+        local mono = read("assets/integrations/bookorbit-mono.svg")
+        local color = read("assets/integrations/bookorbit-color.svg")
+        document(_("Icon source"), mono and color and
+            "bookorbit-mono.svg\n\n" .. mono .. "\nbookorbit-color.svg\n\n" .. color)
+    end
+    local about = TextViewer:new{
+        title = _("About OrbitUI") .. " " .. Boot.version(root),
+        text = table.concat({
+            _("OrbitUI builds on SimpleUI and Bookshelf for KOReader."),
+            _("BookOrbit dock icon"),
+            "Copyright (C) 2025-2026 neon.\nAdditional copyright is held by the respective BookOrbit contributors.",
+            "Original project: " .. project,
+            "Licensed under the GNU Affero General Public License, version 3 only, with additional terms. " ..
+                "This software is provided without warranty. You may redistribute and modify it under those terms.",
+            _("Outline icons by alxhslm, adapted for the dock on 2027-01-02."),
+            "This is a modified version of BookOrbit and is not an official BookOrbit release.",
+        }, "\n\n"),
+        buttons_table = {
+            {{ text = "Powered by BookOrbit", callback = function()
+                require("lib/bookshelf_link_panel").openLink(project)
+            end }},
+            {
+                { text = _("Terms"), callback = terms },
+                { text = _("License"), callback = function() document("GNU AGPLv3", read("LICENSE")) end },
+                { text = _("Icon source"), callback = source },
+            },
+        },
+        add_default_buttons = false,
+    }
+    UI:show(about)
+    return about
+end
+
 function M.open(id, opts)
     beginRequest()
     if id == "home_advanced" then id = "home_options" end
@@ -951,12 +1004,7 @@ function M.open(id, opts)
     if id == "shelf_size" then return withSettings(profile, function(S) return S:_openLayoutEditor() end) end
     if id == "dock" then return require("adapters/orbitui_navbar").editDock(opts and opts.return_to
         or function() M.open("navigation") end) end
-    if id == "about" then
-        local root = assert(debug.getinfo(1, "S").source:match("^@(.+)/adapters/orbitui_settings%.lua$"))
-        local version = require("orbitui_bootstrap").version(root)
-        return Context.notify("OrbitUI " .. version .. "\n\n" ..
-            _("OrbitUI builds on SimpleUI and Bookshelf for KOReader."))
-    end
+    if id == "about" then return showAbout() end
     if id == "reader_menu" then
         return host(_(n.label), { M.scopeRow("navigation"),
             require("adapters/orbitui_libraries").readerMenuSetting() }, "reader", opts)
